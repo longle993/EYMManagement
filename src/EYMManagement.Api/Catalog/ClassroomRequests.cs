@@ -23,5 +23,5 @@ internal sealed class ClassroomUpdateRequest
 internal sealed class ClassroomListRequest
 {
     [FromQuery(Name = "academicYearId")]
-    public string? AcademicYearId { get; init; }
+    public string[]? AcademicYearId { get; init; }
 }

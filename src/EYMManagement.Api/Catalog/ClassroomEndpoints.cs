@@ -1,6 +1,7 @@
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.OpenApi;
 
 namespace EYMManagement.Api.Catalog;
 
@@ -12,9 +13,15 @@ internal sealed class ClassroomEndpoints(ISender sender)
     {
         var group = catalog.MapGroup(Collection).WithTags("Classrooms");
         group.MapGet("", ([AsParameters] ClassroomListRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
-            .CatalogProblems(400);
+            .CatalogProblems(400, 503)
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                if (operation.Parameters?.SingleOrDefault(parameter => parameter.Name == "academicYearId") is OpenApiParameter year)
+                    year.Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" };
+                return Task.CompletedTask;
+            });
         group.MapGet("/{id:guid}", ([AsParameters] CatalogIdRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
-            .CatalogProblems(404);
+            .CatalogProblems(404, 503);
         group.MapPost("", ([AsParameters] ClassroomCreateRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 409, 415, 503);
         group.MapPut("/{id:guid}", ([AsParameters] ClassroomUpdateRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
@@ -26,9 +33,9 @@ internal sealed class ClassroomEndpoints(ISender sender)
     public async Task<Ok<IReadOnlyList<ClassroomDto>>> Handler(ClassroomListRequest request, CancellationToken ct)
     {
         Guid? year = null;
-        if (request.AcademicYearId is not null)
+        if (request.AcademicYearId is { Length: > 0 } values)
         {
-            if (!Guid.TryParse(request.AcademicYearId, out var id))
+            if (values.Length != 1 || !Guid.TryParse(values[0], out var id))
                 throw new CatalogException("binding_failed");
             if (id == Guid.Empty)
                 throw CatalogException.Validation("academicYearId", "The academic year filter must be a nonempty ID.");

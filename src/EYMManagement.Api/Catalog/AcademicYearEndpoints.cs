@@ -12,9 +12,9 @@ internal sealed class AcademicYearEndpoints(ISender sender)
     {
         var group = catalog.MapGroup(Collection).WithTags("AcademicYears");
         group.MapGet("", (AcademicYearEndpoints handler, CancellationToken ct) => handler.List(ct))
-            .CatalogProblems();
+            .CatalogProblems(503);
         group.MapGet("/{id:guid}", ([AsParameters] CatalogIdRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
-            .CatalogProblems(404);
+            .CatalogProblems(404, 503);
         group.MapPost("", ([AsParameters] AcademicYearCreateRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 409, 415, 503);
         group.MapPut("/{id:guid}", ([AsParameters] AcademicYearUpdateRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))

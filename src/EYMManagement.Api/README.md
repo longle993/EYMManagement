@@ -14,7 +14,7 @@ dotnet --version
 dotnet --list-runtimes
 ```
 
-Use the issuer and resource identifier from your OAuth 2.0 provider. Set the SQLite path to a database file on a writable local volume. The service applies the committed EF Core migration at startup. Back up existing data and stop other writers before deploying a migration.
+Use the issuer and resource identifier from your OAuth 2.0 provider. Set the SQLite path to a database file on a writable local volume. The service enables write-ahead logging and applies the committed EF Core migration at startup. Back up existing data and stop other writers before deploying a migration.
 
 ```powershell
 $env:CatalogAuth__Authority = 'https://your-issuer.example/'

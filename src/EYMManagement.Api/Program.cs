@@ -7,7 +7,6 @@ using EYMManagement.Application;
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Infrastructure;
 using EYMManagement.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Serilog.Filters;
 
@@ -36,7 +35,7 @@ var app = builder.Build();
 _ = app.Services.GetRequiredService<CatalogAuthOptions>();
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.MigrateAsync();
+    await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().InitializeAsync();
 }
 
 app.Use(async (context, next) =>
