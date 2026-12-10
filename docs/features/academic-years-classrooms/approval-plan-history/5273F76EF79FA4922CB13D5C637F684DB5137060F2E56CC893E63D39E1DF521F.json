@@ -1,0 +1,21 @@
+{
+  "featureId": "academic-years-classrooms",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Tech Lead GPT-6.2 Sol Medium, stage 3 approval in main-chat Plan handoff, 2026-12-10. Approved exact PreviewPlan 6DEA9B4CA4922AE72933C99D58506EBB5482B100A81F7829313BFE90607E1AD6.",
+  "reviewedDigest": "6DEA9B4CA4922AE72933C99D58506EBB5482B100A81F7829313BFE90607E1AD6",
+  "inputs": [
+    {
+      "path": "docs/features/academic-years-classrooms/spec.business.en.md",
+      "sha256": "D6A3AA70B5E9C5D9100BC920D1AA75765205CF06B5A6D43A0057E81D9D4CB6D7"
+    },
+    {
+      "path": "docs/features/academic-years-classrooms/spec.technical.en.md",
+      "sha256": "E6538E97AD56DBF04671DA22CEC2E2515DA24FA5377DCEC5EC2D94392A429221"
+    },
+    {
+      "path": "docs/features/academic-years-classrooms/plan.en.md",
+      "sha256": "7D55FA0FA2480B838DF0D7DFC83A7E99A1B4EF91643646A3A7C7D46EC9F89F3F"
+    }
+  ]
+}

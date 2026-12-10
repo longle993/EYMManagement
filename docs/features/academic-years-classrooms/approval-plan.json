@@ -1,0 +1,21 @@
+{
+  "featureId": "academic-years-classrooms",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Tech Lead GPT-6.2 Sol Medium, approval after Checklist finding CL-01, exact PreviewPlan E4AEFE581AD4D18A60D8553BAE8E75D75B0B4C78706ED205C5A567A57D6D54A8.",
+  "reviewedDigest": "E4AEFE581AD4D18A60D8553BAE8E75D75B0B4C78706ED205C5A567A57D6D54A8",
+  "inputs": [
+    {
+      "path": "docs/features/academic-years-classrooms/spec.business.en.md",
+      "sha256": "D6A3AA70B5E9C5D9100BC920D1AA75765205CF06B5A6D43A0057E81D9D4CB6D7"
+    },
+    {
+      "path": "docs/features/academic-years-classrooms/spec.technical.en.md",
+      "sha256": "E6538E97AD56DBF04671DA22CEC2E2515DA24FA5377DCEC5EC2D94392A429221"
+    },
+    {
+      "path": "docs/features/academic-years-classrooms/plan.en.md",
+      "sha256": "068F84F9BE645DCF8C5058D6631817641FED005867AA9F7CA08E826B4BEEF70F"
+    }
+  ]
+}

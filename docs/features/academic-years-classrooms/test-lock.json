@@ -1,0 +1,84 @@
+{
+  "featureId": "academic-years-classrooms",
+  "approver": "QA",
+  "reference": "main-chat/qa_lock/stage-7-approval-7F5BEDFB10DB",
+  "reviewedDigest": "7F5BEDFB10DBA1CC3EBB4B52CFA648BB2CC1AF90013A920457D93204253019B9",
+  "reason": "",
+  "evidence": {
+    "path": "docs/features/academic-years-classrooms/test-evidence.md",
+    "sha256": "3B195E67756B3E1029838A21104EC4DF6D2D12C1C5ED48DA3BBCA32A7BE0E3A6"
+  },
+  "documents": [
+    {
+      "path": "docs/features/academic-years-classrooms/spec.business.en.md",
+      "sha256": "D6A3AA70B5E9C5D9100BC920D1AA75765205CF06B5A6D43A0057E81D9D4CB6D7"
+    },
+    {
+      "path": "docs/features/academic-years-classrooms/spec.technical.en.md",
+      "sha256": "E6538E97AD56DBF04671DA22CEC2E2515DA24FA5377DCEC5EC2D94392A429221"
+    },
+    {
+      "path": "docs/features/academic-years-classrooms/plan.en.md",
+      "sha256": "068F84F9BE645DCF8C5058D6631817641FED005867AA9F7CA08E826B4BEEF70F"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+    "scopes": [
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AcademicYearTests.cs",
+        "sha256": "B69E55910D309107435B10C9F513BFB253A14CFC78A98FB56BC266E31A0FA856"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
+        "sha256": "C601F613E556B28F862D12B17DFE2F7339F89DC105141937B2303B202740F51A"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "7F148FC756E6ED3682BA7D01D27EE7AA0DA4480861317B9A87850A7388B2F47B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/ClassroomTests.cs",
+        "sha256": "8741811C42FC42E3B024AE8B4425F94A421376E3634DCF834149632968F7CE48"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/DivisionTests.cs",
+        "sha256": "0BB7FFC521C9B403F23FDDBBA60DC970492AA20F25C67C0426B28B9800C46C1F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+        "sha256": "161576671FB1156542146775F967991B739B4E12254B87B0B12EDFD45999B8C9"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+        "sha256": "6311FF3645B7C314AB3F9A33F222C3EE7F66CBC0BF0757F75A5B8BB3727174B4"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/TestIssuer.cs",
+        "sha256": "DF38B309D9749B59C91AFCBC06FAA1220B930E2FD8D0EB823D2310728F975B87"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "D4E311C462B6EC030BB372644501C3845E93BEDCF787B179745F3F21D3C88620"
+      }
+    ]
+  }
+}

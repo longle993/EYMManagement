@@ -1,0 +1,13 @@
+{
+  "featureId": "academic-years-classrooms",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User in this Codex chat: Duyệt đặc tả tiếng Anh. Tiếp tục lên kế hoạch Clean Architecture và triển khai CRUD cho Năm học, Lớp học, Phân Ngành theo workflow nhé.",
+  "reviewedDigest": "BBB7FEDB2193D919DBC2C26693C016D2E2F823E46817DBFA8F8F8A57336C2475",
+  "inputs": [
+    {
+      "path": "docs/features/academic-years-classrooms/spec.business.en.md",
+      "sha256": "D6A3AA70B5E9C5D9100BC920D1AA75765205CF06B5A6D43A0057E81D9D4CB6D7"
+    }
+  ]
+}

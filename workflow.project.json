@@ -1,0 +1,8 @@
+{
+  "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+  "testPaths": [
+    "global.json",
+    "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+    "tests/EYMManagement.Api.Tests/Acceptance"
+  ]
+}

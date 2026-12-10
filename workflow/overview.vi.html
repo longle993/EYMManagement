@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow Spec-Driven 9 bước</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182d28; background: #eef5f0; }
+  body { margin: 0; }
+  main { max-width: 62rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); line-height: 1.6; }
+  h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.12; letter-spacing: -.035em; }
+  a { color: #135c47; text-underline-offset: .16em; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { padding: .65rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid #cbdcd3; }
+  thead { background: #224b3e; color: white; }
+  tr:has(td > strong) { background: #dcf2e5; }
+  @media (max-width: 36rem) { th, td { padding: .45rem; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="workflow-spec-driven-9-buoc">Workflow Spec-Driven 9 bước</h1>
+<p><a href="README.md">Bắt đầu tính năng</a> · <a href="WORKFLOW.en.md">Quy trình EN</a> · <a href="SKILLS.md">Danh mục skill</a> · <a href="../MAP.md">Bản đồ dự án</a></p>
+<table>
+<thead>
+<tr>
+<th>Bước</th>
+<th>Phối hợp</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Specify</td>
+<td>Agent đặc tả + bạn</td>
+<td>Hành vi, phạm vi và tiêu chí nghiệm thu</td>
+</tr>
+<tr>
+<td>2 · Clarify</td>
+<td>Agent đặc tả + bạn</td>
+<td>Chốt câu hỏi nghiệp vụ và duyệt spec EN</td>
+</tr>
+<tr>
+<td>3 · Plan</td>
+<td>Điều phối + Tech Lead</td>
+<td>Tech Lead duyệt spec kỹ thuật và plan EN</td>
+</tr>
+<tr>
+<td>4 · Analyze</td>
+<td>AI</td>
+<td>Đối chiếu hai spec với plan</td>
+</tr>
+<tr>
+<td>5 · Tasks</td>
+<td>AI</td>
+<td>Chia việc theo thứ tự và mã tiêu chí</td>
+</tr>
+<tr>
+<td><strong>6 · Checklist</strong></td>
+<td><strong>QA · chat riêng</strong></td>
+<td>Rà độ rõ, độ đủ và liên kết giữa spec, plan và tasks</td>
+</tr>
+<tr>
+<td>7 · Test</td>
+<td>Agent viết test + QA</td>
+<td>Bằng chứng chạy test và phiên bản được QA khóa</td>
+</tr>
+<tr>
+<td>8 · Implement</td>
+<td>Agent triển khai</td>
+<td>Mã nguồn, kết quả chạy test và kiểm tra khóa</td>
+</tr>
+<tr>
+<td><strong>9 · Converge</strong></td>
+<td><strong>Reviewer · chat riêng khác</strong></td>
+<td>Xác minh từng tiêu chí và chuyển phần thiếu về đúng bước</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tai-lieu-va-ban-giao">Tài liệu và bàn giao</h2>
+<ul>
+<li>Agent chỉ đọc bản EN khi chạy workflow, kể cả khi QA và Converge. Khi duyệt, dùng bản EN. Bản VI và HTML dành để bạn tra cứu.</li>
+<li>Xem <a href="README.vi.md#bi%E1%BB%83u-m%E1%BA%ABu">các mẫu EN/VI</a> để viết spec nghiệp vụ, spec kỹ thuật, plan và skill.</li>
+<li>Mở chat theo <a href="templates/handoff-checklist.md">mẫu Checklist EN</a> và <a href="templates/handoff-converge.md">mẫu Converge EN</a>. Xem hướng dẫn đầy đủ trong <a href="WORKFLOW.vi.md">quy trình VI</a>.</li>
+<li>Converge tối đa ba vòng, chỉ review diff mới và gom lỗi mới theo loại. Lỗi cũ chỉ cập nhật trạng thái theo mã. Cờ đỏ bảo mật phải được sửa và xác minh trước khi nghiệm thu.</li>
+<li>Vòng 1 dùng <code>/review</code> → <code>Review uncommitted changes</code>. Vòng 2 và 3 chọn <code>Review a commit</code> và đúng commit sửa lỗi. Reviewer chỉ báo lỗi. Hết vòng 3 mà vẫn <code>FAIL</code> thì dừng và báo bạn.</li>
+<li>Khi cần sửa test đã khóa, quay lại bước 7 và chờ QA duyệt bộ test mới.</li>
+</ul>
+
+</main>
+</body>
+</html>
