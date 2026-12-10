@@ -1,0 +1,96 @@
+using System.Diagnostics;
+using EYMManagement.Application.Catalog;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EYMManagement.Api.Errors;
+
+internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<CatalogProblemHandler> logger)
+{
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await next(context);
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception error) when (!context.Response.HasStarted)
+        {
+            if (context.RequestAborted.IsCancellationRequested)
+                return;
+
+            var (status, code, fields) = error switch
+            {
+                BadHttpRequestException { StatusCode: 415 } => (415, "unsupported_media_type", null),
+                BadHttpRequestException bad => (bad.StatusCode, "binding_failed", null),
+                CatalogException catalog => (CatalogStatus(catalog.Code), catalog.Code, catalog.Errors),
+                _ => (500, "server_error", null)
+            };
+            if (status == 500)
+                logger.LogError("Catalog request failed. TraceId {TraceId}", TraceId(context));
+            context.Response.Clear();
+            await WriteAsync(context, status, code, fields);
+        }
+    }
+
+    public static Task WriteEmptyAsync(StatusCodeContext status)
+    {
+        var context = status.HttpContext;
+        var code = context.Response.StatusCode switch
+        {
+            400 => "binding_failed",
+            401 => "unauthenticated",
+            403 => "forbidden",
+            404 => "route_not_found",
+            415 => "unsupported_media_type",
+            500 => "server_error",
+            _ => "http_error"
+        };
+        return WriteAsync(context, context.Response.StatusCode, code, null);
+    }
+
+    private static int CatalogStatus(string code) => code switch
+    {
+        "binding_failed" or "validation_failed" => 400,
+        "resource_not_found" => 404,
+        "duplicate_name" or "duplicate_class_code" or "overlapping_academic_year" or "resource_in_use" => 409,
+        "storage_busy" => 503,
+        _ => 500
+    };
+
+    private static Task WriteAsync(HttpContext context, int status, string code, IReadOnlyDictionary<string, string[]>? fields)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = status,
+            Type = $"/problems/{code}",
+            Title = code switch
+            {
+                "binding_failed" => "The request could not be read.",
+                "validation_failed" => "The request contains invalid fields.",
+                "unauthenticated" => "Authentication is required.",
+                "forbidden" => "Access is forbidden.",
+                "route_not_found" or "resource_not_found" => "The requested resource was not found.",
+                "duplicate_name" or "duplicate_class_code" => "The catalog already contains that value.",
+                "overlapping_academic_year" => "The academic year overlaps an existing year.",
+                "resource_in_use" => "The resource is still used by a classroom.",
+                "unsupported_media_type" => "The request requires JSON.",
+                "storage_busy" => "The catalog is busy. Try again.",
+                _ => "The request could not be completed."
+            }
+        };
+        problem.Extensions["code"] = code;
+        problem.Extensions["traceId"] = TraceId(context);
+        if (fields is not null)
+            problem.Extensions["errors"] = fields;
+
+        context.Response.StatusCode = status;
+        return context.Response.WriteAsJsonAsync(problem, options: null,
+            contentType: "application/problem+json", cancellationToken: context.RequestAborted);
+    }
+
+    private static string TraceId(HttpContext context) => Activity.Current?.Id ?? context.TraceIdentifier;
+}

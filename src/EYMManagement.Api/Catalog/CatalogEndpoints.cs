@@ -1,0 +1,35 @@
+using EYMManagement.Api.Security;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EYMManagement.Api.Catalog;
+
+internal sealed class CatalogIdRequest
+{
+    [FromRoute(Name = "id")]
+    public Guid Id { get; init; }
+}
+
+internal static class CatalogEndpoints
+{
+    public static void AddCatalogEndpoints(this IServiceCollection services)
+    {
+        services.AddScoped<AcademicYearEndpoints>();
+        services.AddScoped<ClassroomEndpoints>();
+        services.AddScoped<DivisionEndpoints>();
+    }
+
+    public static void MapCatalog(this WebApplication app)
+    {
+        var catalog = app.MapGroup("/api/catalog").RequireAuthorization(CatalogAuthorization.Policy);
+        AcademicYearEndpoints.Map(catalog);
+        ClassroomEndpoints.Map(catalog);
+        DivisionEndpoints.Map(catalog);
+    }
+
+    public static RouteHandlerBuilder CatalogProblems(this RouteHandlerBuilder builder, params int[] statuses)
+    {
+        foreach (var status in statuses.Concat([401, 403, 500]))
+            builder.ProducesProblem(status);
+        return builder;
+    }
+}
