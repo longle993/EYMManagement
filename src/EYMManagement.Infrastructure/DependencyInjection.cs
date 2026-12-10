@@ -24,8 +24,7 @@ public static class DependencyInjection
             };
             if (sqlite.Mode is SqliteOpenMode.Memory or SqliteOpenMode.ReadOnly ||
                 string.IsNullOrWhiteSpace(sqlite.DataSource) ||
-                string.Equals(sqlite.DataSource, ":memory:", StringComparison.OrdinalIgnoreCase) ||
-                sqlite.DataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+                string.Equals(sqlite.DataSource, ":memory:", StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException("Configure a writable local SQLite database file for the catalog.");
             }
