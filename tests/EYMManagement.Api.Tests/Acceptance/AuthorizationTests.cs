@@ -189,10 +189,21 @@ public sealed class AuthorizationTests
     [InlineData(false, false)]
     public void Host_refuses_to_start_without_explicit_issuer_settings(bool authority, bool audience)
     {
-        using var factory = new CatalogApiFactory(configureAuthority: authority, configureAudience: audience);
+        using var owner = CatalogDatabaseOwner.CreateUnprovisioned();
+        using var factory = new CatalogApiFactory(
+            configureAuthority: authority,
+            configureAudience: audience,
+            database: owner,
+            bindConnectionFromConfiguration: true,
+            fixtureFiles: new CatalogFixtureFiles
+            {
+                ProductionJson = CatalogApiFactory.JsonConnection(owner.DatabaseName)
+            });
 
-        Assert.ThrowsAny<Exception>(() => factory.CreateClient());
-        Assert.False(File.Exists(factory.DatabasePath));
+        CatalogApiFactory.AssertStartupFailsWithoutCredentials(
+            () => factory.CreateClient(),
+            "Configure CatalogAuth:Authority as an HTTPS issuer and set CatalogAuth:Audience.");
+        Assert.False(CatalogApiFactory.CatalogDatabaseExists(owner.DatabaseName));
     }
 
     [Fact]

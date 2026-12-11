@@ -142,6 +142,30 @@ public sealed class AcademicYearTests
         }
     }
 
+    public static IEnumerable<object[]> DuplicatePrecedenceWrites()
+    {
+        foreach (var update in new[] { false, true })
+            yield return [update];
+    }
+
+    [Theory]
+    [MemberData(nameof(DuplicatePrecedenceWrites))]
+    public async Task DuplicateNamePrecedesOverlapOnCreateAndUpdate(bool update)
+    {
+        using var factory = new CatalogApiFactory();
+        using var client = factory.CreateAuthorizedClient();
+        var reserved = await CreateAsync(client, new("  Reserved  ", "2026-09-01", "2027-08-31"));
+        var original = await CreateAsync(client, new("Original", "2028-09-01", "2029-08-31"));
+        var conflicting = new YearInput("  reserved  ", "2026-10-01", "2027-07-31");
+
+        using var response = await WriteAsync(client, update, original.Id, conflicting);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "duplicate_name");
+        Assert.Equal(new[] { original, reserved }, await ListAsync(client));
+        Assert.Equal(original, await GetAsync(client, original.Id));
+        Assert.Equal(reserved, await GetAsync(client, reserved.Id));
+    }
+
     [Theory]
     [MemberData(nameof(OverlapWrites))]
     public async Task InclusiveOverlapIsRejectedWithoutWrites(bool update, string scenario, string startDate, string endDate)

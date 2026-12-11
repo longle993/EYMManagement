@@ -17,7 +17,8 @@ builder.Services.AddSerilog((_, logging) => logging
         Matching.FromSource<CatalogProblemHandler>()(entry))
     .WriteTo.Console());
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(provider => ReadConnection(provider.GetRequiredService<IConfiguration>()));
+builder.Services.AddInfrastructure(provider =>
+    provider.GetRequiredService<IConfiguration>().GetConnectionString("Catalog"));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, CurrentActor>();
 builder.Services.AddCatalogAuthorization();
@@ -35,7 +36,17 @@ var app = builder.Build();
 _ = app.Services.GetRequiredService<CatalogAuthOptions>();
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().InitializeAsync();
+    var catalog = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+    try
+    {
+        await catalog.InitializeAsync();
+    }
+    catch (Exception)
+    {
+        Console.Error.WriteLine(
+            "Catalog database initialization failed. Check SQL Server connectivity, permissions, and migration state.");
+        return 1;
+    }
 }
 
 app.Use(async (context, next) =>
@@ -65,10 +76,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 app.MapCatalog();
 app.Run();
-
-static string ReadConnection(IConfiguration configuration) =>
-    configuration.GetConnectionString("Catalog") is { Length: > 0 } value && !string.IsNullOrWhiteSpace(value)
-        ? value
-        : throw new InvalidOperationException("Configure ConnectionStrings:Catalog with the catalog database path.");
+return 0;
 
 public partial class Program;
