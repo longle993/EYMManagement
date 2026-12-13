@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Catalog;
@@ -13,10 +13,12 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     private const int Deadlock = 1205;
     private const int LockTimeout = 1222;
     private const int ForeignKeyConflict = 547;
+    private const int DuplicateKey = 2627;
+    private const string AssignmentKey = "PK_CatechistAssignments";
+    private const string AssignmentClassroomKey = "FK_CatechistAssignments_Classrooms_ClassroomId";
+    private const string AssignmentCatechistKey = "FK_CatechistAssignments_Catechists_CatechistId";
     private const int DuplicateName = 51001;
     private const int DuplicateClassCode = 51002;
-    private const string WriterGate = "EYMManagement.Catalog.Write";
-
     public async Task<IWriteTransaction> BeginWriteAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -39,9 +41,11 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     }
 
     public Task<int> SaveChangesAsync(CancellationToken ct) =>
-        MapAsync(() => db.SaveChangesAsync(ct), ct);
+        MapAsync(() => db.SaveChangesAsync(ct), ct, DatabaseName());
 
-    internal static async Task<T> MapAsync<T>(Func<Task<T>> operation, CancellationToken ct)
+    private string? DatabaseName() => db.Database.GetDbConnection().Database;
+
+    internal static async Task<T> MapAsync<T>(Func<Task<T>> operation, CancellationToken ct, string? database = null)
     {
         try
         {
@@ -49,7 +53,7 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         }
         catch (Exception exception)
         {
-            throw Rethrow(exception, ct);
+            throw Rethrow(exception, ct, database);
         }
     }
 
@@ -59,20 +63,20 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         await using var command = connection.CreateCommand();
         command.Transaction = db.Database.CurrentTransaction!.GetDbTransaction();
         command.CommandTimeout = 30;
+        // Parameter-free batch with a fixed literal: the catalog write session diagnostics are
+        // always English so constraint identity can be read from the native message grammar.
+        // A parameterized batch would run in sp_executesql and restore SET LANGUAGE on return.
         command.CommandText = """
+            SET LANGUAGE us_english;
             DECLARE @result int;
             EXEC @result = sys.sp_getapplock
-                @Resource = @resource,
+                @Resource = N'EYMManagement.Catalog.Write',
                 @LockMode = N'Exclusive',
                 @LockOwner = N'Transaction',
                 @LockTimeout = 5000,
                 @DbPrincipal = N'public';
             SELECT @result;
             """;
-        var resource = command.CreateParameter();
-        resource.ParameterName = "@resource";
-        resource.Value = WriterGate;
-        command.Parameters.Add(resource);
         var scalar = await command.ExecuteScalarAsync(ct);
         return scalar is null or DBNull ? -999 : Convert.ToInt32(scalar);
     }
@@ -110,13 +114,13 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         return new InvalidOperationException("The catalog writer gate could not be acquired.");
     }
 
-    private static Exception Rethrow(Exception exception, CancellationToken ct)
+    private static Exception Rethrow(Exception exception, CancellationToken ct, string? database = null)
     {
-        var mapped = Map(exception, ct);
+        var mapped = Map(exception, ct, database);
         return ReferenceEquals(mapped, exception) ? exception : mapped;
     }
 
-    private static Exception Map(Exception exception, CancellationToken ct)
+    private static Exception Map(Exception exception, CancellationToken ct, string? database)
     {
         if (ct.IsCancellationRequested)
             return new OperationCanceledException(ct);
@@ -124,32 +128,136 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         if (exception is CatalogException or OperationCanceledException)
             return exception;
 
+        if (Walk(exception).OfType<DbUpdateConcurrencyException>().Any(IsDisappearedRow))
+            return new CatalogException("resource_not_found", exception);
+
         foreach (var current in Walk(exception))
         {
             if (current is not SqlException sql)
                 continue;
 
-            if (sql.Number is Deadlock or LockTimeout)
-                return new CatalogException("storage_busy", exception);
+            // Each SqlError carries its own number and message; SqlException.Message concatenates them.
+            foreach (SqlError error in sql.Errors)
+            {
+                if (error.Number is Deadlock or LockTimeout)
+                    return new CatalogException("storage_busy", exception);
 
-            if (sql.Number == DuplicateName)
-                return new CatalogException("duplicate_name", exception);
+                if (error.Number == DuplicateName)
+                    return new CatalogException("duplicate_name", exception);
 
-            if (sql.Number == DuplicateClassCode)
-                return new CatalogException("duplicate_class_code", exception);
+                if (error.Number == DuplicateClassCode)
+                    return new CatalogException("duplicate_class_code", exception);
 
-            if (sql.Number == ForeignKeyConflict && IsParentClassroomReference(exception, sql))
-                return new CatalogException("resource_in_use", exception);
+                if (error.Number == DuplicateKey
+                    && UniqueConstraintName(error.Message) == AssignmentKey
+                    && HasEntry(exception, EntityState.Added, entity => entity is CatechistAssignment))
+                    return new CatalogException("duplicate_assignment", exception);
+
+                if (error.Number != ForeignKeyConflict)
+                    continue;
+
+                if (IsParentReference(exception, ForeignKeyName(error.Message, database, deleting: true)))
+                    return new CatalogException("resource_in_use", exception);
+
+                if (AssignmentInsertField(exception, ForeignKeyName(error.Message, database, deleting: false)) is { } field)
+                    return CatalogException.Validation(field, field == "classroomId"
+                        ? "The classroom does not exist."
+                        : "The catechist does not exist.");
+            }
         }
 
         return exception;
     }
 
-    private static bool IsParentClassroomReference(Exception exception, SqlException sql) =>
-        (sql.Message.Contains("FK_Classrooms_AcademicYears_AcademicYearId", StringComparison.Ordinal) ||
-         sql.Message.Contains("FK_Classrooms_Divisions_DivisionId", StringComparison.Ordinal)) &&
-        Walk(exception).OfType<DbUpdateException>().Any(update => update.Entries.Any(entry =>
-            entry.State == EntityState.Deleted && entry.Entity is AcademicYear or Division));
+    private static bool IsDisappearedRow(DbUpdateConcurrencyException exception) =>
+        exception.Entries.Any(entry =>
+            (entry.Entity is Child or Catechist or CatechistAssignment
+                && entry.State is EntityState.Modified or EntityState.Deleted)
+            || (entry.Entity is Classroom && entry.State == EntityState.Deleted));
+
+    private static bool IsParentReference(Exception exception, string? name) =>
+        name switch
+        {
+            AssignmentClassroomKey => HasEntry(exception, EntityState.Deleted, entity => entity is Classroom),
+            AssignmentCatechistKey => HasEntry(exception, EntityState.Deleted, entity => entity is Catechist),
+            "FK_Classrooms_AcademicYears_AcademicYearId" =>
+                HasEntry(exception, EntityState.Deleted, entity => entity is AcademicYear),
+            "FK_Classrooms_Divisions_DivisionId" =>
+                HasEntry(exception, EntityState.Deleted, entity => entity is Division),
+            _ => false
+        };
+
+    private static string? AssignmentInsertField(Exception exception, string? name)
+    {
+        if (name is null || !HasEntry(exception, EntityState.Added, entity => entity is CatechistAssignment))
+            return null;
+
+        return name switch
+        {
+            AssignmentClassroomKey => "classroomId",
+            AssignmentCatechistKey => "catechistId",
+            _ => null
+        };
+    }
+
+    private static bool HasEntry(Exception exception, EntityState state, Func<object, bool> entity) =>
+        Walk(exception).OfType<DbUpdateException>().Any(update =>
+            update.Entries.Any(entry => entry.State == state && entity(entry.Entity)));
+
+    // The catalog write session runs in us_english (see RequestWriterGateAsync), so the native grammar is:
+    //   2627: Violation of PRIMARY KEY|UNIQUE KEY constraint 'NAME'. Cannot insert duplicate key in object '...
+    //   547:  The INSERT statement conflicted with the FOREIGN KEY constraint "NAME". The conflict occurred
+    //         in database "DB", table "...   (DELETE ... REFERENCE for parent deletes)
+    // Identifiers are not escaped in the text, so a legal name (up to 128 characters) can contain quotes
+    // and the whole delimiter. The name is accepted only when the full boundary occurs exactly once
+    // within the first 128 characters after the fixed prefix; anything else is treated as unknown.
+    private const int MaxIdentifierLength = 128;
+
+    private static string? UniqueConstraintName(string message)
+    {
+        const string boundary = "'. Cannot insert duplicate key in object '";
+        return NameBefore(message, "Violation of PRIMARY KEY constraint '", boundary)
+            ?? NameBefore(message, "Violation of UNIQUE KEY constraint '", boundary);
+    }
+
+    private static string? ForeignKeyName(string message, string? database, bool deleting)
+    {
+        if (string.IsNullOrEmpty(database))
+            return null;
+
+        var boundary = "\". The conflict occurred in database \"" + database + "\", table \"";
+        return deleting
+            ? NameBefore(message, "The DELETE statement conflicted with the REFERENCE constraint \"", boundary)
+            : NameBefore(message, "The INSERT statement conflicted with the FOREIGN KEY constraint \"", boundary);
+    }
+
+    private static string? NameBefore(string message, string prefix, string boundary)
+    {
+        if (!message.StartsWith(prefix, StringComparison.Ordinal))
+            return null;
+
+        var rest = message.AsSpan(prefix.Length);
+        var found = -1;
+        var from = 0;
+        while (from <= rest.Length - boundary.Length)
+        {
+            var offset = rest[from..].IndexOf(boundary.AsSpan(), StringComparison.Ordinal);
+            if (offset < 0)
+                break;
+
+            var index = from + offset;
+            if (index > MaxIdentifierLength)
+                break;
+
+            if (found >= 0)
+                return null; // ambiguous: more than one candidate boundary inside the identifier span
+
+            found = index;
+            from = index + 1;
+        }
+
+        return found > 0 ? rest[..found].ToString() : null;
+    }
 
     private static IEnumerable<Exception> Walk(Exception exception)
     {

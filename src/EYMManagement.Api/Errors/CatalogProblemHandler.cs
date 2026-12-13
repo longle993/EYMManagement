@@ -56,7 +56,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
     {
         "binding_failed" or "validation_failed" => 400,
         "resource_not_found" => 404,
-        "duplicate_name" or "duplicate_class_code" or "overlapping_academic_year" or "resource_in_use" => 409,
+        "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
+            or "resource_in_use" => 409,
         "storage_busy" => 503,
         _ => 500
     };
@@ -75,8 +76,9 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "forbidden" => "Access is forbidden.",
                 "route_not_found" or "resource_not_found" => "The requested resource was not found.",
                 "duplicate_name" or "duplicate_class_code" => "The catalog already contains that value.",
+                "duplicate_assignment" => "The catechist is already assigned to that classroom.",
                 "overlapping_academic_year" => "The academic year overlaps an existing year.",
-                "resource_in_use" => "The resource is still used by a classroom.",
+                "resource_in_use" => "The resource is still in use.",
                 "unsupported_media_type" => "The request requires JSON.",
                 "storage_busy" => "The catalog is busy. Try again.",
                 _ => "The request could not be completed."

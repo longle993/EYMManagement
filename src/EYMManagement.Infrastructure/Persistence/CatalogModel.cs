@@ -50,6 +50,45 @@ internal static class CatalogModel
         classroom.HasOne<Division>().WithMany().HasForeignKey(x => x.DivisionId)
             .OnDelete(DeleteBehavior.Restrict);
         ConfigureAudit(classroom);
+
+        var child = modelBuilder.Entity<Child>();
+        child.ToTable("Children");
+        child.Property(x => x.Id).ValueGeneratedNever();
+        child.Property(x => x.DateOfBirth).HasColumnType("date");
+        ConfigurePerson(child.Property(x => x.SaintName), child.Property(x => x.SurnameAndMiddleName),
+            child.Property(x => x.GivenName));
+        child.Property(x => x.ParentPhone).HasColumnType("nvarchar(max)");
+        ConfigureAudit(child);
+
+        var catechist = modelBuilder.Entity<Catechist>();
+        // A restrictive delete must fail while the command executes (as it does for Classrooms), so the provider
+        // error is observable and mapped consistently; the default OUTPUT clause defers it to result reading.
+        catechist.ToTable("Catechists", table => table.UseSqlOutputClause(false));
+        catechist.Property(x => x.Id).ValueGeneratedNever();
+        catechist.Property(x => x.DateOfBirth).HasColumnType("date");
+        ConfigurePerson(catechist.Property(x => x.SaintName), catechist.Property(x => x.SurnameAndMiddleName),
+            catechist.Property(x => x.GivenName));
+        ConfigureAudit(catechist);
+
+        var assignment = modelBuilder.Entity<CatechistAssignment>();
+        assignment.ToTable("CatechistAssignments");
+        assignment.HasKey(x => new { x.ClassroomId, x.CatechistId }).HasName("PK_CatechistAssignments");
+        assignment.HasIndex(x => x.CatechistId).HasDatabaseName("IX_CatechistAssignments_CatechistId");
+        assignment.HasOne(x => x.Classroom).WithMany().HasForeignKey(x => x.ClassroomId)
+            .HasConstraintName("FK_CatechistAssignments_Classrooms_ClassroomId")
+            .OnDelete(DeleteBehavior.Restrict).IsRequired();
+        assignment.HasOne<Catechist>().WithMany().HasForeignKey(x => x.CatechistId)
+            .HasConstraintName("FK_CatechistAssignments_Catechists_CatechistId")
+            .OnDelete(DeleteBehavior.Restrict).IsRequired();
+        ConfigureAudit(assignment);
+    }
+
+    private static void ConfigurePerson(
+        PropertyBuilder<string?> saintName, PropertyBuilder<string> surname, PropertyBuilder<string> given)
+    {
+        saintName.HasColumnType("nvarchar(max)");
+        surname.HasColumnType("nvarchar(max)");
+        given.HasColumnType("nvarchar(max)");
     }
 
     internal static MethodInfo CanonicalGuidMethod() =>

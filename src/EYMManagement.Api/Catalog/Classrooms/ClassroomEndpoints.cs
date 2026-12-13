@@ -27,7 +27,7 @@ internal sealed class ClassroomEndpoints(ISender sender)
         group.MapPut("/{id:guid}", ([AsParameters] ClassroomUpdateRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 409, 415, 503);
         group.MapDelete("/{id:guid}", ([AsParameters] CatalogIdRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
-            .CatalogProblems(404, 503);
+            .CatalogProblems(404, 409, 503);
     }
 
     public async Task<Ok<IReadOnlyList<ClassroomDto>>> Handler(ClassroomListRequest request, CancellationToken ct)

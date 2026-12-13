@@ -21,8 +21,9 @@ public sealed class PersistenceTests
         await ListAsync<Year>(client, Years);
         using var db = OpenDatabase(factory);
 
-        var migration = Assert.Single(CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory"));
-        Assert.EndsWith("_InitialSqlServerCatalog", migration);
+        Assert.Equal(
+            ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists"],
+            CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
         Assert.Equal(
             new[] { "Classrooms:AcademicYears:NO_ACTION", "Classrooms:Divisions:NO_ACTION" },
             CatalogSql.ReadStrings(db, """

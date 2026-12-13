@@ -64,7 +64,7 @@ app.Use(async (context, next) =>
         var logger = context.RequestServices.GetRequiredService<Serilog.ILogger>();
         logger.ForContext("SourceContext", "Serilog.AspNetCore.CatalogRequests")
             .Information("HTTP {Method} {Path} returned {Status} in {ElapsedMilliseconds} ms. TraceId {TraceId}",
-                context.Request.Method, context.Request.Path.Value, status,
+                context.Request.Method, RouteTemplate(context), status,
                 timer.Elapsed.TotalMilliseconds, Activity.Current?.Id ?? context.TraceIdentifier);
     }
 });
@@ -77,5 +77,16 @@ if (app.Environment.IsDevelopment())
 app.MapCatalog();
 app.Run();
 return 0;
+
+// The static route template of the matched endpoint, never the raw path, so logs hold no identifiers or values.
+static string RouteTemplate(HttpContext context)
+{
+    if (context.GetEndpoint() is not RouteEndpoint { RoutePattern.RawText: { Length: > 0 } text })
+        return "unmatched";
+
+    // Route groups with an empty route can leave a terminal slash on the generated pattern text.
+    var template = text.Length > 1 ? text.TrimEnd('/') : text;
+    return template.Length == 0 ? "/" : template;
+}
 
 public partial class Program;

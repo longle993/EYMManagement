@@ -123,8 +123,9 @@ public sealed class SqlServerConfigurationTests
                 AssertSameSentinel(sentinelPath, originalBytes, createdAt, writtenAt);
 
                 await using var catalog = CatalogApiFactory.OpenCatalogConnection(development);
-                Assert.Contains("_InitialSqlServerCatalog", Assert.Single(CatalogSql.ReadStrings(
-                    catalog, "SELECT MigrationId FROM __EFMigrationsHistory")));
+                Assert.Equal(
+                    ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists"],
+                    CatalogSql.ReadStrings(catalog, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
                 AssertTypedYear(catalog, expected);
             }
 
