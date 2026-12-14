@@ -1,3 +1,5 @@
+using EYMManagement.Api.Security;
+using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -11,21 +13,38 @@ internal sealed class CatechistEndpoints(ISender sender)
     public static void Map(RouteGroupBuilder catalog)
     {
         var group = catalog.MapGroup(Collection).WithTags("Catechists");
-        group.MapGet("", (CatechistEndpoints handler, CancellationToken ct) => handler.List(ct))
+        group.MapGet("",
+            [Permission(CatalogFunctions.Catechist, CatalogActions.View)]
+            (CatechistEndpoints handler, CancellationToken ct) => handler.List(ct))
             .CatalogProblems(503);
-        group.MapGet("/{id:guid}", ([AsParameters] CatalogIdRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapGet("/paged",
+            [Permission(CatalogFunctions.Catechist, CatalogActions.View)]
+            ([AsParameters] CatalogPageRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
+            .CatalogProblems(400, 503);
+        group.MapGet("/{id:guid}",
+            [Permission(CatalogFunctions.Catechist, CatalogActions.View)]
+            ([AsParameters] CatalogIdRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(404, 503);
-        group.MapPost("", ([AsParameters] CatechistCreateRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPost("",
+            [Permission(CatalogFunctions.Catechist, CatalogActions.Create)]
+            ([AsParameters] CatechistCreateRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 415, 503)
             .WithLocationHeader();
-        group.MapPut("/{id:guid}", ([AsParameters] CatechistUpdateRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPut("/{id:guid}",
+            [Permission(CatalogFunctions.Catechist, CatalogActions.Update)]
+            ([AsParameters] CatechistUpdateRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 415, 503);
-        group.MapDelete("/{id:guid}", ([AsParameters] CatalogIdRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
+        group.MapDelete("/{id:guid}",
+            [Permission(CatalogFunctions.Catechist, CatalogActions.Delete)]
+            ([AsParameters] CatalogIdRequest request, CatechistEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
             .CatalogProblems(404, 409, 503);
     }
 
     public async Task<Ok<IReadOnlyList<CatechistDto>>> List(CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new ListCatechistsQuery(), ct));
+
+    public async Task<Ok<PageFiltered<CatechistDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new PageCatechistsQuery(request.Page, request.PageSize), ct));
 
     public async Task<Ok<CatechistDto>> Handler(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetCatechistQuery(request.Id), ct));

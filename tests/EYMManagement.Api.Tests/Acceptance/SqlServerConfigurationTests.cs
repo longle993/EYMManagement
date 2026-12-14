@@ -11,8 +11,6 @@ namespace EYMManagement.Api.Tests.Acceptance;
 public sealed class SqlServerConfigurationTests
 {
     private const string Years = "/api/catalog/academic-years";
-    private const string IssuerDiagnostic =
-        "Configure CatalogAuth:Authority as an HTTPS issuer and set CatalogAuth:Audience.";
 
     [Theory]
     [InlineData("Development")]
@@ -124,7 +122,7 @@ public sealed class SqlServerConfigurationTests
 
                 await using var catalog = CatalogApiFactory.OpenCatalogConnection(development);
                 Assert.Equal(
-                    ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists"],
+                    ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration],
                     CatalogSql.ReadStrings(catalog, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
                 AssertTypedYear(catalog, expected);
             }
@@ -184,24 +182,40 @@ public sealed class SqlServerConfigurationTests
     }
 
     [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(false, false)]
-    public void Missing_issuer_settings_leave_the_fixture_database_unprovisioned(bool authority, bool audience)
+    [InlineData("missing-name")]
+    [InlineData("missing-password")]
+    [InlineData("missing-both")]
+    [InlineData("invalid-name")]
+    public void Missing_or_invalid_bootstrap_settings_leave_the_access_schema_unprovisioned(string scenario)
     {
+        var (username, password) = scenario switch
+        {
+            "missing-name" => (null, CatalogApiFactory.FixturePassword),
+            "missing-password" => (CatalogApiFactory.BootstrapUsername, null),
+            "missing-both" => ((string?)null, (string?)null),
+            _ => ("bad bootstrap username", CatalogApiFactory.FixturePassword)
+        };
         using var owner = CatalogDatabaseOwner.CreateUnprovisioned();
         using var factory = new CatalogApiFactory(
-            configureAuthority: authority,
-            configureAudience: audience,
             database: owner,
             bindConnectionFromConfiguration: true,
+            extraConfiguration: new Dictionary<string, string?>
+            {
+                ["AccessBootstrap:Username"] = username,
+                ["AccessBootstrap:Password"] = password
+            },
             fixtureFiles: new CatalogFixtureFiles
             {
                 ProductionJson = CatalogApiFactory.JsonConnection(owner.DatabaseName)
             });
 
-        CatalogApiFactory.AssertStartupFailsWithoutCredentials(() => factory.CreateClient(), IssuerDiagnostic);
-        Assert.False(CatalogApiFactory.CatalogDatabaseExists(owner.DatabaseName));
+        var failure = Assert.ThrowsAny<Exception>(() => CatalogApiFactory.OpenClient(factory));
+        var diagnostic = failure.ToString();
+        Assert.False(new[] { username, password, owner.ConnectionString }
+            .Any(value => !string.IsNullOrEmpty(value) && diagnostic.Contains(value, StringComparison.OrdinalIgnoreCase)),
+            "Startup failure exposed a private fixture value.");
+        using var db = CatalogApiFactory.OpenCatalogConnection(factory);
+        Assert.Empty(IdentityAccessTests.AccessSnapshot(db));
     }
 
     private static string FixtureJson(string connectionString, string? selected = null, string? sharedOnlyInBase = null)

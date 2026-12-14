@@ -1,3 +1,5 @@
+using EYMManagement.Api.Security;
+using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -11,21 +13,38 @@ internal sealed class ChildEndpoints(ISender sender)
     public static void Map(RouteGroupBuilder catalog)
     {
         var group = catalog.MapGroup(Collection).WithTags("Children");
-        group.MapGet("", (ChildEndpoints handler, CancellationToken ct) => handler.List(ct))
+        group.MapGet("",
+            [Permission(CatalogFunctions.Child, CatalogActions.View)]
+            (ChildEndpoints handler, CancellationToken ct) => handler.List(ct))
             .CatalogProblems(503);
-        group.MapGet("/{id:guid}", ([AsParameters] CatalogIdRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapGet("/paged",
+            [Permission(CatalogFunctions.Child, CatalogActions.View)]
+            ([AsParameters] CatalogPageRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
+            .CatalogProblems(400, 503);
+        group.MapGet("/{id:guid}",
+            [Permission(CatalogFunctions.Child, CatalogActions.View)]
+            ([AsParameters] CatalogIdRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(404, 503);
-        group.MapPost("", ([AsParameters] ChildCreateRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPost("",
+            [Permission(CatalogFunctions.Child, CatalogActions.Create)]
+            ([AsParameters] ChildCreateRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 415, 503)
             .WithLocationHeader();
-        group.MapPut("/{id:guid}", ([AsParameters] ChildUpdateRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPut("/{id:guid}",
+            [Permission(CatalogFunctions.Child, CatalogActions.Update)]
+            ([AsParameters] ChildUpdateRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 415, 503);
-        group.MapDelete("/{id:guid}", ([AsParameters] CatalogIdRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
+        group.MapDelete("/{id:guid}",
+            [Permission(CatalogFunctions.Child, CatalogActions.Delete)]
+            ([AsParameters] CatalogIdRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
             .CatalogProblems(404, 503);
     }
 
     public async Task<Ok<IReadOnlyList<ChildDto>>> List(CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new ListChildrenQuery(), ct));
+
+    public async Task<Ok<PageFiltered<ChildDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new PageChildrenQuery(request.Page, request.PageSize), ct));
 
     public async Task<Ok<ChildDto>> Handler(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetChildQuery(request.Id), ct));

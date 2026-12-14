@@ -1,3 +1,4 @@
+using EYMManagement.Api.Access;
 using Microsoft.OpenApi;
 
 namespace EYMManagement.Api.Catalog;
@@ -21,7 +22,8 @@ internal static class CatalogOpenApi
             {
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",
-                BearerFormat = "JWT"
+                BearerFormat = "opaque",
+                Description = "Opaque application bearer credential."
             };
             document.Security =
             [
@@ -29,15 +31,31 @@ internal static class CatalogOpenApi
             ];
             return Task.CompletedTask;
         });
-        // Runtime binding stays nullable so omitted fields reach field validation; the document still states them.
         options.AddSchemaTransformer((schema, context, _) =>
         {
             if (RequiredBodyFields.TryGetValue(context.JsonTypeInfo.Type, out var required))
                 schema.Required = new HashSet<string>(required, StringComparer.Ordinal);
+            var model = context.JsonTypeInfo.Type;
+            if (model == typeof(LoginResponse) || model == typeof(UserResponse) || model == typeof(RoleResponse) ||
+                model == typeof(LoginBody) || model == typeof(RegisterUserBody) || model == typeof(CreateRoleBody))
+                ClearNullType(schema);
 
             return Task.CompletedTask;
         });
     });
+
+    private static void ClearNullType(OpenApiSchema schema)
+    {
+        if (schema.Type is { } type && type.HasFlag(JsonSchemaType.Null))
+            schema.Type = type & ~JsonSchemaType.Null;
+        if (schema.Properties is null)
+            return;
+        foreach (var property in schema.Properties.Values)
+        {
+            if (property is OpenApiSchema concrete)
+                ClearNullType(concrete);
+        }
+    }
 
     /// <summary>Publishes the <c>Location</c> header of a <c>201 Created</c> response.</summary>
     public static RouteHandlerBuilder WithLocationHeader(this RouteHandlerBuilder builder) =>

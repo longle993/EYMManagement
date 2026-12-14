@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using EYMManagement.Application.Catalog;
 
 namespace EYMManagement.Application.Abstractions;
 
@@ -10,6 +11,15 @@ public interface ICatalogRepository<TEntity> where TEntity : class
         Expression<Func<TEntity, TTie>> tie,
         Expression<Func<TEntity, Guid>> id,
         Expression<Func<TEntity, TProjection>> projection,
+        CancellationToken ct);
+
+    Task<PageFiltered<TProjection>> PageAsync<TSort, TTie, TProjection>(
+        Expression<Func<TEntity, bool>> predicate,
+        Expression<Func<TEntity, TSort>> sort,
+        Expression<Func<TEntity, TTie>> tie,
+        Expression<Func<TEntity, Guid>> id,
+        Expression<Func<TEntity, TProjection>> projection,
+        CatalogPage page,
         CancellationToken ct);
 
     Task<TProjection?> FirstOrDefaultAsync<TProjection>(

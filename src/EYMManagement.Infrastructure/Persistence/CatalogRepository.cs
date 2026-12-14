@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using EYMManagement.Application.Abstractions;
+using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Catalog;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,10 +16,26 @@ internal sealed class CatalogRepository<TEntity>(CatalogDbContext db) : ICatalog
         Expression<Func<TEntity, TProjection>> projection,
         CancellationToken ct)
     {
-        var query = db.Set<TEntity>().AsNoTracking().Where(predicate);
-        var ordered = ThenByKey(OrderByKey(query, sort), tie).ThenBy(CanonicalGuid(id));
+        var ordered = Ordered(predicate, sort, tie, id);
         return SqlServerUnitOfWork.MapAsync(
             async () => (IReadOnlyList<TProjection>)await ordered.Select(projection).ToListAsync(ct), ct);
+    }
+
+    public async Task<PageFiltered<TProjection>> PageAsync<TSort, TTie, TProjection>(
+        Expression<Func<TEntity, bool>> predicate,
+        Expression<Func<TEntity, TSort>> sort,
+        Expression<Func<TEntity, TTie>> tie,
+        Expression<Func<TEntity, Guid>> id,
+        Expression<Func<TEntity, TProjection>> projection,
+        CatalogPage page,
+        CancellationToken ct)
+    {
+        var filtered = db.Set<TEntity>().AsNoTracking().Where(predicate);
+        var totalCount = await SqlServerUnitOfWork.MapAsync(() => filtered.LongCountAsync(ct), ct);
+        var items = await SqlServerUnitOfWork.MapAsync(
+            async () => (IReadOnlyList<TProjection>)await Ordered(predicate, sort, tie, id)
+                .Skip(page.Offset).Take(page.Size).Select(projection).ToListAsync(ct), ct);
+        return new PageFiltered<TProjection>(items, page.Number, page.Size, totalCount);
     }
 
     public Task<TProjection?> FirstOrDefaultAsync<TProjection>(
@@ -39,6 +56,16 @@ internal sealed class CatalogRepository<TEntity>(CatalogDbContext db) : ICatalog
     public void Update(TEntity entity) => db.Entry(entity).Property(nameof(IAuditedRecord.UpdatedAt)).IsModified = true;
 
     public void Remove(TEntity entity) => db.Set<TEntity>().Remove(entity);
+
+    private IOrderedQueryable<TEntity> Ordered<TSort, TTie>(
+        Expression<Func<TEntity, bool>> predicate,
+        Expression<Func<TEntity, TSort>> sort,
+        Expression<Func<TEntity, TTie>> tie,
+        Expression<Func<TEntity, Guid>> id)
+    {
+        var query = db.Set<TEntity>().AsNoTracking().Where(predicate);
+        return ThenByKey(OrderByKey(query, sort), tie).ThenBy(CanonicalGuid(id));
+    }
 
     private static IOrderedQueryable<TEntity> OrderByKey<TKey>(
         IQueryable<TEntity> source, Expression<Func<TEntity, TKey>> key) =>

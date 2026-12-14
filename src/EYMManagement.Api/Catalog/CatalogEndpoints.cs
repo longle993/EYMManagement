@@ -23,7 +23,7 @@ internal static class CatalogEndpoints
 
     public static void MapCatalog(this WebApplication app)
     {
-        var catalog = app.MapGroup("/api/catalog").RequireAuthorization(CatalogAuthorization.Policy);
+        var catalog = app.MapGroup("/api/catalog").RequireAuthorization(AccessAuthorization.CatalogPolicy);
         AcademicYearEndpoints.Map(catalog);
         ClassroomEndpoints.Map(catalog);
         DivisionEndpoints.Map(catalog);

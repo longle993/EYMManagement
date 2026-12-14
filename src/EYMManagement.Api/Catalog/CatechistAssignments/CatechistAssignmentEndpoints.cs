@@ -1,7 +1,8 @@
+using EYMManagement.Api.Security;
+using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.OpenApi;
 
 namespace EYMManagement.Api.Catalog;
 
@@ -12,21 +13,24 @@ internal sealed class CatechistAssignmentEndpoints(ISender sender)
     public static void Map(RouteGroupBuilder catalog)
     {
         var group = catalog.MapGroup(Collection).WithTags("CatechistAssignments");
-        group.MapGet("", ([AsParameters] CatechistAssignmentListRequest request, CatechistAssignmentEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapGet("",
+            [Permission(CatalogFunctions.CatechistAssignment, CatalogActions.View)]
+            ([AsParameters] CatechistAssignmentListRequest request, CatechistAssignmentEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 503)
-            .AddOpenApiOperationTransformer((operation, _, _) =>
-            {
-                foreach (var name in new[] { "classroomId", "catechistId" })
-                {
-                    if (operation.Parameters?.SingleOrDefault(parameter => parameter.Name == name) is OpenApiParameter filter)
-                        filter.Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" };
-                }
-
-                return Task.CompletedTask;
-            });
-        group.MapPost("", ([AsParameters] CatechistAssignmentCreateRequest request, CatechistAssignmentEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+            .WithUuidQueries("classroomId", "catechistId");
+        group.MapGet("/paged",
+            [Permission(CatalogFunctions.CatechistAssignment, CatalogActions.View)]
+            ([AsParameters] CatechistAssignmentListRequest request, [AsParameters] CatalogPageRequest page, CatechistAssignmentEndpoints handler, CancellationToken ct) =>
+                handler.Page(request, page, ct))
+            .CatalogProblems(400, 404, 503)
+            .WithUuidQueries("classroomId", "catechistId");
+        group.MapPost("",
+            [Permission(CatalogFunctions.CatechistAssignment, CatalogActions.Create)]
+            ([AsParameters] CatechistAssignmentCreateRequest request, CatechistAssignmentEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 409, 415, 503);
-        group.MapDelete("/{classroomId:guid}/{catechistId:guid}", ([AsParameters] CatechistAssignmentPairRequest request, CatechistAssignmentEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
+        group.MapDelete("/{classroomId:guid}/{catechistId:guid}",
+            [Permission(CatalogFunctions.CatechistAssignment, CatalogActions.Delete)]
+            ([AsParameters] CatechistAssignmentPairRequest request, CatechistAssignmentEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
             .CatalogProblems(400, 404, 503);
     }
 
@@ -37,6 +41,15 @@ internal sealed class CatechistAssignmentEndpoints(ISender sender)
         var catechistId = SingleFilter(request.CatechistId);
         return TypedResults.Ok(await sender.Send(
             new ListCatechistAssignmentsQuery(request.AcademicYearId, classroomId, catechistId), ct));
+    }
+
+    public async Task<Ok<PageFiltered<CatechistAssignmentDto>>> Page(
+        CatechistAssignmentListRequest request, CatalogPageRequest page, CancellationToken ct)
+    {
+        var classroomId = SingleFilter(request.ClassroomId);
+        var catechistId = SingleFilter(request.CatechistId);
+        return TypedResults.Ok(await sender.Send(new PageCatechistAssignmentsQuery(
+            request.AcademicYearId, classroomId, catechistId, page.Page, page.PageSize), ct));
     }
 
     public async Task<NoContent> Handler(CatechistAssignmentCreateRequest request, CancellationToken ct)

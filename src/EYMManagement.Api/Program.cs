@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using EYMManagement.Api.Access;
 using EYMManagement.Api.Catalog;
 using EYMManagement.Api.Errors;
 using EYMManagement.Api.Security;
 using EYMManagement.Application;
 using EYMManagement.Application.Abstractions;
+using EYMManagement.Application.Access;
 using EYMManagement.Infrastructure;
 using EYMManagement.Infrastructure.Persistence;
 using Serilog;
@@ -15,13 +17,15 @@ builder.Logging.ClearProviders();
 builder.Services.AddSerilog((_, logging) => logging
     .Filter.ByIncludingOnly(entry => Matching.FromSource("Serilog.AspNetCore.CatalogRequests")(entry) ||
         Matching.FromSource<CatalogProblemHandler>()(entry))
-    .WriteTo.Console());
+    .WriteTo.Console(outputTemplate: "[{Level:u3}] {Message:lj}{NewLine}{Exception}"));
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(provider =>
     provider.GetRequiredService<IConfiguration>().GetConnectionString("Catalog"));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, CurrentActor>();
-builder.Services.AddCatalogAuthorization();
+builder.Services.AddAccessAuthorization();
+builder.Services.AddScoped<SessionTokenIssuer>();
+builder.Services.AddAccessEndpoints();
 builder.Services.AddCatalogEndpoints();
 builder.Services.AddCatalogOpenApi();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
@@ -33,13 +37,13 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 var app = builder.Build();
-_ = app.Services.GetRequiredService<CatalogAuthOptions>();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var catalog = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
     try
     {
         await catalog.InitializeAsync();
+        await scope.ServiceProvider.GetRequiredService<IAccessBootstrap>().EnsureAsync(CancellationToken.None);
     }
     catch (Exception)
     {
@@ -51,6 +55,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 app.Use(async (context, next) =>
 {
+    var traceId = Guid.NewGuid().ToString("D");
+    context.Items[CatalogProblemHandler.TraceItem] = traceId;
     var timer = Stopwatch.StartNew();
     try
     {
@@ -65,7 +71,7 @@ app.Use(async (context, next) =>
         logger.ForContext("SourceContext", "Serilog.AspNetCore.CatalogRequests")
             .Information("HTTP {Method} {Path} returned {Status} in {ElapsedMilliseconds} ms. TraceId {TraceId}",
                 context.Request.Method, RouteTemplate(context), status,
-                timer.Elapsed.TotalMilliseconds, Activity.Current?.Id ?? context.TraceIdentifier);
+                timer.Elapsed.TotalMilliseconds, traceId);
     }
 });
 app.UseMiddleware<CatalogProblemHandler>();
@@ -74,7 +80,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
+app.MapAccess();
 app.MapCatalog();
+// The DI composite receives these sources when the host builds the pipeline, so registration must read the route builder.
+try
+{
+    AccessAuthorization.ValidateEndpoints(((IEndpointRouteBuilder)app).DataSources);
+}
+catch (InvalidOperationException)
+{
+    Console.Error.WriteLine(
+        "Route authorization registration failed. Check endpoint authorization metadata before starting the service.");
+    return 1;
+}
+
 app.Run();
 return 0;
 

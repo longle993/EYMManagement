@@ -1,11 +1,13 @@
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Domain.Catalog;
+using EYMManagement.Infrastructure.Access;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace EYMManagement.Infrastructure.Persistence;
 
-internal sealed class AuditSaveChangesInterceptor(ICurrentActor actor, TimeProvider clock) : SaveChangesInterceptor
+internal sealed class AuditSaveChangesInterceptor(
+    ICurrentActor actor, AccessAuditContext audit, TimeProvider clock) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData, InterceptionResult<int> result)
@@ -34,7 +36,7 @@ internal sealed class AuditSaveChangesInterceptor(ICurrentActor actor, TimeProvi
             return;
 
         var utcNow = clock.GetUtcNow().UtcDateTime;
-        var actorId = actor.Id;
+        var actorId = audit.Actor ?? actor.Id;
         foreach (var entry in entries)
         {
             var createdAt = entry.Property(record => record.CreatedAt);

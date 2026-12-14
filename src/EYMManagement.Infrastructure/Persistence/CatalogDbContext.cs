@@ -1,8 +1,12 @@
+using EYMManagement.Infrastructure.Access;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EYMManagement.Infrastructure.Persistence;
 
-public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options) : DbContext(options)
+public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
+    : IdentityDbContext<AccessUser, Roles, Guid, IdentityUserClaim<Guid>, AccessUserRole, IdentityUserLogin<Guid>, IdentityRoleClaim<Guid>, IdentityUserToken<Guid>>(options)
 {
     public async Task InitializeAsync()
     {
@@ -30,7 +34,12 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         }
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) => CatalogModel.Configure(modelBuilder);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        AccessModel.Configure(modelBuilder);
+        CatalogModel.Configure(modelBuilder);
+    }
 
     private static bool IsEnabled(object? value) => value switch
     {

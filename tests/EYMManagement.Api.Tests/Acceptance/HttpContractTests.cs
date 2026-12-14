@@ -1,23 +1,27 @@
 ﻿using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using EYMManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Xunit;
 
 namespace EYMManagement.Api.Tests.Acceptance;
 
+[Collection("Configured diagnostics")]
 public sealed class HttpContractTests
 {
     private const string Divisions = "/api/catalog/divisions";
     private const string OpenApiDocument = "/openapi/v1.json";
     private const string PrivatePayload = "Private division payload";
     private const string InternalDatabaseError = "Internal database exception, SELECT from C:/catalog/private.db";
+    private const string CallerTraceId = "aabbccddeeff00112233445566778899";
+    private const string CallerTraceParent = $"00-{CallerTraceId}-abcdefababcd0001-01";
 
     [Theory]
     [InlineData("missing-body")]
@@ -62,25 +66,35 @@ public sealed class HttpContractTests
     public async Task Unexpected_save_failure_hides_internal_details_and_leaves_storage_unchanged()
     {
         using var fixture = new CatalogApiFactory();
+        var hook = new SaveHookInterceptor();
         using var factory = fixture.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<TimeProvider>();
-            services.AddSingleton<TimeProvider>(new FailingSaveTimeProvider());
+            services.ConfigureDbContext<CatalogDbContext>((_, options) => options.AddInterceptors(hook));
         }));
-        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        using var client = fixture.CreateAuthorizedClient(factory);
+        var token = client.DefaultRequestHeaders.Authorization!.Parameter!;
+        hook.ArmAfter(_ => throw new InvalidOperationException(InternalDatabaseError));
+        using var request = new HttpRequestMessage(HttpMethod.Post, Divisions)
         {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false
-        });
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", fixture.Issuer.Token());
-
-        using var response = await client.PostAsJsonAsync(Divisions, new { name = PrivatePayload });
+            Content = JsonContent.Create(new { name = PrivatePayload })
+        };
+        request.Headers.Add("traceparent", CallerTraceParent);
+        using var diagnostics = new ConfiguredDiagnostics();
+        using var response = await client.SendAsync(request);
 
         var problem = await ReadProblemAsync(response, HttpStatusCode.InternalServerError, "server_error");
         Assert.DoesNotContain("Internal database exception", problem.GetRawText(), StringComparison.Ordinal);
         Assert.DoesNotContain("SELECT", problem.GetRawText(), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("private.db", problem.GetRawText(), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(PrivatePayload, problem.GetRawText(), StringComparison.Ordinal);
+        var output = diagnostics.Output;
+        AssertPrivateValuesAbsent(problem.GetRawText() + output,
+            [CallerTraceId, PrivatePayload, token, InternalDatabaseError, "private.db",
+                fixture.AccountId(CatalogApiFactory.BootstrapUsername).ToString()]);
+        var trace = CheckRequestCorrelation(problem, output, HttpMethod.Post, 500);
+        var error = Assert.Single(OutputLines(output), line => line.Contains("[ERR]", StringComparison.Ordinal) &&
+            line.Contains("Catalog request failed.", StringComparison.Ordinal));
+        Assert.Equal(trace, ReadLoggedTrace(error));
         using var list = await client.GetAsync(Divisions);
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         Assert.Empty((await list.Content.ReadFromJsonAsync<JsonElement>()).EnumerateArray());
@@ -90,7 +104,7 @@ public sealed class HttpContractTests
     public async Task Production_does_not_expose_the_openapi_document()
     {
         using var factory = new CatalogApiFactory();
-        using var client = factory.CreateAuthorizedClient();
+        using var client = CatalogApiFactory.OpenClient(factory);
         using var response = await client.GetAsync(OpenApiDocument);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -100,7 +114,7 @@ public sealed class HttpContractTests
     public async Task Development_openapi_documents_all_catalog_operations_and_bearer_requirements()
     {
         using var factory = new CatalogApiFactory(environment: "Development");
-        using var client = factory.CreateAuthorizedClient();
+        using var client = CatalogApiFactory.OpenClient(factory);
         using var response = await client.GetAsync(OpenApiDocument);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var document = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -143,10 +157,115 @@ public sealed class HttpContractTests
     }
 
     [Fact]
+    public async Task Development_openapi_documents_anonymous_login_and_all_protected_access_operations()
+    {
+        using var factory = new CatalogApiFactory(environment: "Development");
+        using var client = CatalogApiFactory.OpenClient(factory);
+        using var response = await client.GetAsync(OpenApiDocument);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var document = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var paths = Required(document, "paths");
+        var login = Required(Required(paths, CatalogApiFactory.Login), "post");
+        var schemes = Required(Required(document, "components"), "securitySchemes");
+        var bearer = Assert.Single(schemes.EnumerateObject());
+        Assert.Equal("http", Required(bearer.Value, "type").GetString());
+        Assert.Equal("bearer", Required(bearer.Value, "scheme").GetString());
+        if (bearer.Value.TryGetProperty("bearerFormat", out var format))
+            Assert.False(string.Equals(format.GetString(), "JWT", StringComparison.OrdinalIgnoreCase));
+        Assert.True(bearer.Value.EnumerateObject().Any(property =>
+            property.Name is "bearerFormat" or "description" &&
+            property.Value.GetString()?.Contains("opaque", StringComparison.OrdinalIgnoreCase) == true),
+            "The bearer scheme must describe the opaque application credential.");
+        if (login.TryGetProperty("security", out var loginSecurity) ||
+            document.TryGetProperty("security", out loginSecurity))
+            Assert.Empty(loginSecurity.EnumerateArray());
+        VerifyJsonRequest(login, ("username", "string", null), ("password", "string", null));
+        var loginResponses = Required(login, "responses");
+        VerifyShape(JsonSchema(Required(loginResponses, "200")),
+            ("tokenType", "string", null), ("accessToken", "string", null), ("expiresIn", "integer", null));
+        Assert.True(Required(Required(Required(loginResponses, "401"), "content"), "application/problem+json")
+            .TryGetProperty("schema", out _));
+
+        var protectedOperations = new (string Path, string Method, string Success, string[] Errors, string[] Parameters)[]
+        {
+            (CatalogApiFactory.Users, "post", "201", ["400", "409", "415"], []),
+            (CatalogApiFactory.Roles, "post", "201", ["400", "409", "415"], []),
+            (CatalogApiFactory.Users + "/{userId}/roles/{roleId}", "put", "204", ["400", "404"], ["userId", "roleId"]),
+            (CatalogApiFactory.Roles + "/{roleId}/permissions/{function}/{action}", "put", "204", ["400", "404"], ["roleId", "function", "action"]),
+            (CatalogApiFactory.Roles + "/{roleId}/permissions/{function}/{action}", "delete", "204", ["400", "404"], ["roleId", "function", "action"])
+        };
+        foreach (var (path, method, success, errors, parameterNames) in protectedOperations)
+        {
+            var pathItem = Required(paths, path);
+            var operation = Required(pathItem, method);
+            VerifyOperation(document, operation, bearer.Name, success, errors);
+            var requirements = operation.TryGetProperty("security", out var operationRequirements)
+                ? operationRequirements : Required(document, "security");
+            var requirement = Assert.Single(Assert.Single(requirements.EnumerateArray()).EnumerateObject());
+            Assert.Equal(bearer.Name, requirement.Name);
+            Assert.Empty(requirement.Value.EnumerateArray());
+            var parameters = Parameters(pathItem).Concat(Parameters(operation)).ToArray();
+            Assert.Equal(parameterNames.Order(StringComparer.Ordinal),
+                parameters.Select(parameter => Required(parameter, "name").GetString()!).Order(StringComparer.Ordinal));
+            foreach (var parameter in parameters)
+            {
+                Assert.Equal("path", Required(parameter, "in").GetString());
+                Assert.True(Required(parameter, "required").GetBoolean());
+                AssertType(Required(parameter, "schema"), "string");
+            }
+
+            var successResponse = Required(Required(operation, "responses"), success);
+            if (path == CatalogApiFactory.Users)
+            {
+                VerifyJsonRequest(operation, ("username", "string", null), ("password", "string", null));
+                VerifyShape(JsonSchema(successResponse), ("id", "string", "uuid"), ("username", "string", null));
+            }
+            else if (path == CatalogApiFactory.Roles)
+            {
+                VerifyJsonRequest(operation, ("name", "string", null));
+                VerifyShape(JsonSchema(successResponse), ("id", "string", "uuid"), ("name", "string", null));
+            }
+            else
+            {
+                Assert.False(operation.TryGetProperty("requestBody", out _));
+                Assert.False(successResponse.TryGetProperty("content", out var content) && content.EnumerateObject().Any());
+            }
+        }
+
+        void VerifyJsonRequest(JsonElement operation, params (string Name, string Type, string? Format)[] fields)
+        {
+            var body = Required(operation, "requestBody");
+            Assert.True(Required(body, "required").GetBoolean());
+            var schema = JsonSchema(body);
+            VerifyShape(schema, fields);
+            Assert.Equal(fields.Select(field => field.Name).Order(StringComparer.Ordinal),
+                RequiredNames(document, schema).Order(StringComparer.Ordinal));
+        }
+
+        void VerifyShape(JsonElement schema, params (string Name, string Type, string? Format)[] fields)
+        {
+            Assert.Equal(fields.Select(field => field.Name).Order(StringComparer.Ordinal), PropertyNames(document, schema));
+            foreach (var (name, type, fieldFormat) in fields)
+            {
+                var property = Property(document, schema, name);
+                AssertType(property, type);
+                if (fieldFormat is not null)
+                    Assert.Equal(fieldFormat, FindFormat(document, property));
+            }
+        }
+
+        void AssertType(JsonElement schema, string expected) =>
+            Assert.Equal(expected, Required(Resolve(document, schema), "type").GetString());
+
+        static JsonElement JsonSchema(JsonElement owner) =>
+            Required(Required(Required(owner, "content"), "application/json"), "schema");
+    }
+
+    [Fact]
     public async Task Development_openapi_documents_person_and_staffing_operations_with_exact_contracts()
     {
         using var factory = new CatalogApiFactory(environment: "Development");
-        using var client = factory.CreateAuthorizedClient();
+        using var client = CatalogApiFactory.OpenClient(factory);
         using var response = await client.GetAsync(OpenApiDocument);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var document = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -257,6 +376,61 @@ public sealed class HttpContractTests
 
     private const string ActorSubject = "log-actor-subject-7f3a91c2";
 
+    [Fact]
+    public async Task Anonymous_catalog_challenge_uses_one_local_correlation_id_in_response_and_log()
+    {
+        using var fixture = new CatalogApiFactory();
+        using var anonymous = CatalogApiFactory.OpenClient(fixture);
+        using var request = new HttpRequestMessage(HttpMethod.Get, Divisions);
+        request.Headers.Add("traceparent", CallerTraceParent);
+        using var diagnostics = new ConfiguredDiagnostics();
+        using var response = await anonymous.SendAsync(request);
+        var problem = await ReadProblemAsync(response, HttpStatusCode.Unauthorized, "unauthenticated");
+        var output = diagnostics.Output;
+        AssertPrivateValuesAbsent(problem.GetRawText() + output, [CallerTraceId]);
+        CheckRequestCorrelation(problem, output, HttpMethod.Get, 401);
+    }
+
+    [Theory]
+    [InlineData("registration")]
+    [InlineData("credentials")]
+    [InlineData("administration")]
+    public async Task Access_rejections_preserve_safe_response_and_request_log_correlation(string scenario)
+    {
+        using var fixture = new CatalogApiFactory();
+        using var admin = fixture.CreateAuthorizedClient();
+        using var anonymous = CatalogApiFactory.OpenClient(fixture);
+        using var ordinary = CatalogApiFactory.OpenClient(fixture);
+        const string privateUsername = "diagnostic-fixture-private-user";
+        const string privatePassword = "diagnostic fixture password marker";
+        var ordinaryId = await CatalogApiFactory.RegisterAsync(admin, privateUsername);
+        await CatalogApiFactory.AuthenticateAsync(ordinary, privateUsername);
+        var missingId = Guid.NewGuid();
+        var (client, method, path, body, status, code) = scenario switch
+        {
+            "registration" => (admin, HttpMethod.Post, CatalogApiFactory.Users,
+                new { username = privateUsername.ToUpperInvariant(), password = privatePassword },
+                HttpStatusCode.Conflict, "duplicate_username"),
+            "credentials" => (anonymous, HttpMethod.Post, CatalogApiFactory.Login,
+                new { username = privateUsername, password = privatePassword },
+                HttpStatusCode.Unauthorized, "invalid_credentials"),
+            _ => (ordinary, HttpMethod.Put, CatalogApiFactory.Membership(missingId, ordinaryId),
+                null, HttpStatusCode.Forbidden, "forbidden")
+        };
+        using var request = new HttpRequestMessage(method, path);
+        if (body is not null)
+            request.Content = JsonContent.Create(body);
+        request.Headers.Add("traceparent", CallerTraceParent);
+        using var diagnostics = new ConfiguredDiagnostics();
+        using var response = await client.SendAsync(request);
+        var problem = await IdentityAccessTests.AssertProblemAsync(response, status, code);
+        var output = diagnostics.Output;
+        AssertPrivateValuesAbsent(problem.GetRawText() + output,
+            [CallerTraceId, privateUsername, privatePassword, ordinaryId.ToString(), missingId.ToString(),
+                ordinary.DefaultRequestHeaders.Authorization!.Parameter!, admin.DefaultRequestHeaders.Authorization!.Parameter!]);
+        CheckRequestCorrelation(problem, output, method, (int)status);
+    }
+
     [Theory]
     [MemberData(nameof(LogTargets))]
     public async Task Request_logs_keep_static_route_metadata_and_exclude_identifiers_and_values(string target)
@@ -264,12 +438,9 @@ public sealed class HttpContractTests
         var sink = new CapturingSink();
         using var fixture = new CatalogApiFactory();
         using var host = fixture.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-        {
-            var logger = new Serilog.LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(sink).CreateLogger();
-            services.RemoveAll<Serilog.ILogger>();
-            services.AddSingleton<Serilog.ILogger>(logger);
-        }));
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer, ActorSubject);
+            CaptureLogs(services, sink)));
+        using var client = fixture.CreateAuthorizedClient(host, ActorSubject);
+        var actorId = fixture.AccountId(ActorSubject).ToString();
         var year = await FeatureTestApi.CreateYearAsync(client, 2026);
         var division = await FeatureTestApi.CreateDivisionAsync(client, "Log division");
         var room = await FeatureTestApi.CreateClassroomAsync(client, year, "LOGA1", division);
@@ -297,8 +468,9 @@ public sealed class HttpContractTests
             BaseAddress = new Uri("https://localhost"),
             AllowAutoRedirect = false
         });
-        forbidden.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
-            "Bearer", fixture.Issuer.Token(ActorSubject, administrator: false, catalog: false));
+        const string blockedUsername = "fixture-log-forbidden";
+        var blockedId = await CatalogApiFactory.RegisterAsync(client, blockedUsername);
+        await CatalogApiFactory.AuthenticateAsync(forbidden, blockedUsername);
         const string childTemplate = "/api/catalog/children/{id:guid}";
         var (http, caller, status, template) = target switch
         {
@@ -329,27 +501,33 @@ public sealed class HttpContractTests
         else
             Assert.False(string.IsNullOrEmpty(sentToken), "The caller must send a bearer token.");
         sink.Drain();
+        http.Headers.Add("traceparent", CallerTraceParent);
+        using var diagnostics = new ConfiguredDiagnostics();
 
         using (http)
         using (await caller.SendAsync(http))
         {
         }
 
-        var logged = Assert.Single(sink.Drain());
-        var text = Flatten(logged);
-        var forbiddenValues = markers.Concat(ids).Append(ActorSubject);
+        var events = sink.Drain();
+        var text = diagnostics.Output + string.Join("\n", events.Select(Flatten));
+        var forbiddenValues = markers.Concat(ids).Concat([ActorSubject, actorId, blockedUsername, blockedId.ToString(), CallerTraceId]);
         if (sentToken is not null)
             forbiddenValues = forbiddenValues.Append(sentToken);
         var leaked = forbiddenValues.Count(value => text.Contains(value, StringComparison.OrdinalIgnoreCase));
         // Report only a count so the failure output never repeats the token, subject, identifier or marker.
         Assert.True(leaked == 0, $"The request log leaked {leaked} forbidden value(s).");
+        var logged = Assert.Single(events, entry => entry.Properties.TryGetValue("SourceContext", out var source) &&
+            source is Serilog.Events.ScalarValue { Value: "Serilog.AspNetCore.CatalogRequests" } &&
+            entry.Properties.ContainsKey("Method"));
         Assert.Equal(http.Method.Method, ScalarOf(logged, "Method"));
         Assert.Equal(status, ScalarOf(logged, "Status"));
         Assert.IsType<double>(ScalarOf(logged, "ElapsedMilliseconds"));
-        Assert.False(string.IsNullOrWhiteSpace(ScalarOf(logged, "TraceId") as string));
+        Assert.True(Guid.TryParse(ScalarOf(logged, "TraceId") as string, out _), "Expected a local GUID correlation ID.");
         var routeValues = logged.Properties.Values.OfType<Serilog.Events.ScalarValue>()
-            .Select(value => value.Value as string)
-            .Where(value => value is not null && value.StartsWith("/api/", StringComparison.Ordinal))
+            .Select(value => value.Value)
+            .OfType<string>()
+            .Where(value => value.StartsWith("/api/", StringComparison.Ordinal))
             .ToArray();
         // The structured route scalar is the request event's Path property: exactly the approved static template
         // when matched, exactly "unmatched" for the synthetic URL.
@@ -590,8 +768,61 @@ public sealed class HttpContractTests
 
     private static StringContent Json(string value) => new(value, Encoding.UTF8, "application/json");
 
-    private sealed class FailingSaveTimeProvider : TimeProvider
+    private static void CaptureLogs(IServiceCollection services, CapturingSink sink)
     {
-        public override DateTimeOffset GetUtcNow() => throw new InvalidOperationException(InternalDatabaseError);
+        services.RemoveAll<Serilog.ILogger>();
+        services.AddSingleton<Serilog.ILogger>(_ => new Serilog.LoggerConfiguration().WriteTo.Sink(sink).CreateLogger());
+    }
+
+    private static Guid CheckRequestCorrelation(JsonElement problem, string output, HttpMethod method, int status)
+    {
+        Assert.True(Guid.TryParse(problem.GetProperty("traceId").GetString(), out var trace),
+            "Expected a local GUID correlation ID.");
+        var request = Assert.Single(OutputLines(output), line =>
+            line.Contains($"HTTP {method} ", StringComparison.Ordinal) &&
+            line.Contains($" returned {status} ", StringComparison.Ordinal));
+        Assert.Equal(trace, ReadLoggedTrace(request));
+        return trace;
+    }
+
+    private static string[] OutputLines(string output) =>
+        output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+
+    private static Guid ReadLoggedTrace(string line)
+    {
+        var position = line.LastIndexOf("TraceId ", StringComparison.Ordinal);
+        Assert.True(position >= 0 && Guid.TryParse(line[(position + "TraceId ".Length)..].Trim(), out _),
+            "Expected a local GUID in the diagnostic trace field.");
+        return Guid.Parse(line[(position + "TraceId ".Length)..].Trim());
+    }
+
+    private static void AssertPrivateValuesAbsent(string text, IEnumerable<string> privateValues) =>
+        Assert.False(privateValues.Any(value => text.Contains(value, StringComparison.OrdinalIgnoreCase)),
+            "Diagnostics exposed a private fixture value.");
+
+    private sealed class ConfiguredDiagnostics : IDisposable
+    {
+        private readonly TextWriter _originalOut = Console.Out;
+        private readonly TextWriter _originalError = Console.Error;
+        private readonly StringWriter _capture = new();
+
+        public ConfiguredDiagnostics()
+        {
+            var writer = TextWriter.Synchronized(_capture);
+            Console.SetOut(writer);
+            Console.SetError(writer);
+        }
+
+        public string Output => _capture.ToString();
+
+        public void Dispose()
+        {
+            Console.SetOut(_originalOut);
+            Console.SetError(_originalError);
+            _capture.Dispose();
+        }
     }
 }
+
+[CollectionDefinition("Configured diagnostics", DisableParallelization = true)]
+public sealed class ConfiguredDiagnosticsCollection;

@@ -7,6 +7,7 @@ namespace EYMManagement.Api.Errors;
 
 internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<CatalogProblemHandler> logger)
 {
+    internal const string TraceItem = "LocalTraceId";
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -57,7 +58,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "binding_failed" or "validation_failed" => 400,
         "resource_not_found" => 404,
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
-            or "resource_in_use" => 409,
+            or "resource_in_use" or "duplicate_username" or "duplicate_role_name" => 409,
+        "invalid_credentials" => 401,
         "storage_busy" => 503,
         _ => 500
     };
@@ -73,7 +75,10 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "binding_failed" => "The request could not be read.",
                 "validation_failed" => "The request contains invalid fields.",
                 "unauthenticated" => "Authentication is required.",
+                "invalid_credentials" => "The credentials are not valid.",
                 "forbidden" => "Access is forbidden.",
+                "duplicate_username" => "That username is already registered.",
+                "duplicate_role_name" => "That role name is already registered.",
                 "route_not_found" or "resource_not_found" => "The requested resource was not found.",
                 "duplicate_name" or "duplicate_class_code" => "The catalog already contains that value.",
                 "duplicate_assignment" => "The catechist is already assigned to that classroom.",
@@ -94,5 +99,6 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
             contentType: "application/problem+json", cancellationToken: context.RequestAborted);
     }
 
-    private static string TraceId(HttpContext context) => Activity.Current?.Id ?? context.TraceIdentifier;
+    private static string TraceId(HttpContext context) =>
+        context.Items[TraceItem] as string ?? context.TraceIdentifier;
 }

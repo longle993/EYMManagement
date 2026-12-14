@@ -1,3 +1,5 @@
+using EYMManagement.Api.Security;
+using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -11,20 +13,37 @@ internal sealed class DivisionEndpoints(ISender sender)
     public static void Map(RouteGroupBuilder catalog)
     {
         var group = catalog.MapGroup(Collection).WithTags("Divisions");
-        group.MapGet("", (DivisionEndpoints handler, CancellationToken ct) => handler.List(ct))
+        group.MapGet("",
+            [Permission(CatalogFunctions.Division, CatalogActions.View)]
+            (DivisionEndpoints handler, CancellationToken ct) => handler.List(ct))
             .CatalogProblems(503);
-        group.MapGet("/{id:guid}", ([AsParameters] CatalogIdRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapGet("/paged",
+            [Permission(CatalogFunctions.Division, CatalogActions.View)]
+            ([AsParameters] CatalogPageRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
+            .CatalogProblems(400, 503);
+        group.MapGet("/{id:guid}",
+            [Permission(CatalogFunctions.Division, CatalogActions.View)]
+            ([AsParameters] CatalogIdRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(404, 503);
-        group.MapPost("", ([AsParameters] DivisionCreateRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPost("",
+            [Permission(CatalogFunctions.Division, CatalogActions.Create)]
+            ([AsParameters] DivisionCreateRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 409, 415, 503);
-        group.MapPut("/{id:guid}", ([AsParameters] DivisionUpdateRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPut("/{id:guid}",
+            [Permission(CatalogFunctions.Division, CatalogActions.Update)]
+            ([AsParameters] DivisionUpdateRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 409, 415, 503);
-        group.MapDelete("/{id:guid}", ([AsParameters] CatalogIdRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
+        group.MapDelete("/{id:guid}",
+            [Permission(CatalogFunctions.Division, CatalogActions.Delete)]
+            ([AsParameters] CatalogIdRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
             .CatalogProblems(404, 409, 503);
     }
 
     public async Task<Ok<IReadOnlyList<DivisionDto>>> List(CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new ListDivisionsQuery(), ct));
+
+    public async Task<Ok<PageFiltered<DivisionDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new PageDivisionsQuery(request.Page, request.PageSize), ct));
 
     public async Task<Ok<DivisionDto>> Handler(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetDivisionQuery(request.Id), ct));

@@ -132,7 +132,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
 {
     private const string InitialMigration = "20261211000000_InitialSqlServerCatalog";
     private const string FeatureMigration = "20261213000000_AddChildrenAndCatechists";
-    private static readonly string[] BothMigrations = [InitialMigration, FeatureMigration];
+    private static readonly string[] CurrentMigrations = [InitialMigration, FeatureMigration, CatalogApiFactory.AccessMigration];
 
     private sealed record Seed(Guid Year, Guid Division, Guid Room, Guid Room2, Guid Catechist);
 
@@ -171,7 +171,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
     // ---- TC-08: fresh schema and migration history ---------------------------------------------------------
 
     [Fact]
-    public async Task Fresh_database_records_both_migrations_in_order_and_creates_the_feature_schema()
+    public async Task Fresh_database_records_current_migrations_in_order_and_creates_the_feature_schema()
     {
         using var factory = new CatalogApiFactory();
         using var client = factory.CreateAuthorizedClient();
@@ -179,7 +179,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         Assert.Equal(HttpStatusCode.OK, started.StatusCode);
         using var db = CatalogApiFactory.OpenCatalogConnection(factory);
 
-        Assert.Equal(BothMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
+        Assert.Equal(CurrentMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
 
         var columns = FeatureSql.Rows(db, """
             SELECT t.name + '.' + c.name + ':' + ty.name + ':' + CASE WHEN c.is_nullable = 1 THEN 'null' ELSE 'not null' END
@@ -286,7 +286,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         Assert.Equal(yearId, Assert.Single(years).GetProperty("id").GetGuid());
         using var db = new SqlConnection(owner.ConnectionString);
         db.Open();
-        Assert.Equal(BothMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
+        Assert.Equal(CurrentMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
         Assert.Equal(
             ["CatechistAssignments", "Catechists", "Children"],
             FeatureSql.Rows(db, "SELECT name FROM sys.tables WHERE name IN ('Children', 'Catechists', 'CatechistAssignments') ORDER BY name"));
@@ -392,6 +392,9 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var factory = new CatalogApiFactory();
         using var creator = factory.CreateAuthorizedClient("catalog-creator");
         using var editor = factory.CreateAuthorizedClient("catalog-editor");
+        var creatorId = factory.AccountId("catalog-creator").ToString();
+        var editorId = factory.AccountId("catalog-editor").ToString();
+        Assert.NotEqual(creatorId, editorId);
         var beforeCreate = DateTimeOffset.UtcNow;
         var seed = await SeedAsync(creator);
         var childId = await FeatureTestApi.CreatePersonIdAsync(creator, "children");
@@ -399,9 +402,9 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         var afterCreate = DateTimeOffset.UtcNow;
         using var db = CatalogApiFactory.OpenCatalogConnection(factory);
 
-        var childInsert = AssertInsertAudit(db, "Children", beforeCreate, afterCreate);
-        var catechistInsert = AssertInsertAudit(db, "Catechists", beforeCreate, afterCreate);
-        AssertInsertAudit(db, "CatechistAssignments", beforeCreate, afterCreate);
+        var childInsert = AssertInsertAudit(db, "Children", beforeCreate, afterCreate, creatorId);
+        var catechistInsert = AssertInsertAudit(db, "Catechists", beforeCreate, afterCreate, creatorId);
+        AssertInsertAudit(db, "CatechistAssignments", beforeCreate, afterCreate, creatorId);
         Assert.Equal("2016-05-12", Assert.Single(FeatureSql.Rows(db, "SELECT CONVERT(varchar(10), DateOfBirth, 23) FROM Children")));
 
         var beforeUpdate = DateTimeOffset.UtcNow;
@@ -418,9 +421,9 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         }
 
         var afterUpdate = DateTimeOffset.UtcNow;
-        AssertUpdateAudit(db, "Children", childInsert, beforeUpdate, afterUpdate);
-        AssertUpdateAudit(db, "Catechists", catechistInsert, beforeUpdate, afterUpdate);
-        Assert.Equal("catalog-creator", ReadAudit(db, "CatechistAssignments").UpdatedBy);
+        AssertUpdateAudit(db, "Children", childInsert, beforeUpdate, afterUpdate, editorId);
+        AssertUpdateAudit(db, "Catechists", catechistInsert, beforeUpdate, afterUpdate, editorId);
+        Assert.Equal(creatorId, ReadAudit(db, "CatechistAssignments").UpdatedBy);
     }
 
     [Fact]
@@ -493,7 +496,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var fixture = new CatalogApiFactory(recordSqlExceptions: true);
         var hook = new SaveHookInterceptor();
         using var host = HostWith(fixture, hook);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var seed = await SeedAsync(client);
         IReadOnlyList<TrackedChange> observed = [];
         hook.ArmBefore((_, changes) =>
@@ -524,7 +527,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var fixture = new CatalogApiFactory(recordSqlExceptions: true);
         var hook = new SaveHookInterceptor();
         using var host = HostWith(fixture, hook);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var seed = await SeedAsync(client);
         var (table, id) = parent == "classroom" ? ("Classrooms", seed.Room) : ("Catechists", seed.Catechist);
         hook.ArmBefore((_, _) => FeatureSql.ExecuteIndependentAsync(
@@ -547,7 +550,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var fixture = new CatalogApiFactory(recordSqlExceptions: true);
         var hook = new SaveHookInterceptor();
         using var host = HostWith(fixture, hook);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var seed = await SeedAsync(client);
         var (table, id, path) = parent == "classroom"
             ? ("Classroom", seed.Room, $"{FeatureTestApi.Classrooms}/{seed.Room}")
@@ -584,7 +587,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var fixture = new CatalogApiFactory();
         var hook = new SaveHookInterceptor();
         using var host = HostWith(fixture, hook);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var seed = await SeedAsync(client);
         var childId = await FeatureTestApi.CreatePersonIdAsync(client, "children");
         var spareCatechist = await FeatureTestApi.CreatePersonIdAsync(client, "catechists", "Spare");
@@ -755,7 +758,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
             });
         var hook = new SaveHookInterceptor();
         using var host = HostWith(fixture, hook);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var seed = await SeedAsync(client);
         var spareYear = await FeatureTestApi.CreateYearAsync(client, 2027);
         var spareDivision = await FeatureTestApi.CreateDivisionAsync(client, "Secondary");
@@ -839,7 +842,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         var hook = new SaveHookInterceptor();
         var probe = new RequestProbe();
         using var hostA = HostWith(fixtureA, hook, probe);
-        using var clientA = FeatureTestApi.ClientFor(hostA, fixtureA.Issuer, "cancelled-writer");
+        using var clientA = fixtureA.CreateAuthorizedClient(hostA, "cancelled-writer");
         using var clientB = fixtureB.CreateAuthorizedClient("retry-writer");
         var seed = await SeedAsync(clientA);
         var gate = new PauseGate();
@@ -891,7 +894,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var fixture = new CatalogApiFactory();
         var hook = new SaveHookInterceptor();
         using var host = HostWith(fixture, hook);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var seed = await SeedAsync(client);
         Func<Task<HttpResponseMessage>> send = target switch
         {
@@ -961,7 +964,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         using var fixtureB = new CatalogApiFactory(database: owner);
         var hook = new SaveHookInterceptor();
         using var hostA = HostWith(fixtureA, hook);
-        using var clientA = FeatureTestApi.ClientFor(hostA, fixtureA.Issuer, "paused-writer");
+        using var clientA = fixtureA.CreateAuthorizedClient(hostA, "paused-writer");
         using var clientB = fixtureB.CreateAuthorizedClient("waiting-writer");
         var seed = await SeedAsync(clientA);
         var parentPath = parent == "classroom"
@@ -1027,11 +1030,11 @@ public sealed class ChildrenAndCatechistsPersistenceTests
 
     private sealed record Audit(string Status, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string CreatedBy, string UpdatedBy);
 
-    private static Audit AssertInsertAudit(SqlConnection db, string table, DateTimeOffset before, DateTimeOffset after)
+    private static Audit AssertInsertAudit(SqlConnection db, string table, DateTimeOffset before, DateTimeOffset after, string expectedActor)
     {
         var audit = ReadAudit(db, table);
         Assert.Equal("Active", audit.Status);
-        Assert.Equal("catalog-creator", audit.CreatedBy);
+        Assert.Equal(expectedActor, audit.CreatedBy);
         Assert.Equal(audit.CreatedBy, audit.UpdatedBy);
         Assert.Equal(audit.CreatedAt, audit.UpdatedAt);
         Assert.Equal(TimeSpan.Zero, audit.CreatedAt.Offset);
@@ -1039,13 +1042,13 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         return audit;
     }
 
-    private static void AssertUpdateAudit(SqlConnection db, string table, Audit insert, DateTimeOffset before, DateTimeOffset after)
+    private static void AssertUpdateAudit(SqlConnection db, string table, Audit insert, DateTimeOffset before, DateTimeOffset after, string expectedActor)
     {
         var audit = ReadAudit(db, table);
         Assert.Equal("Active", audit.Status);
         Assert.Equal(insert.CreatedAt, audit.CreatedAt);
         Assert.Equal(insert.CreatedBy, audit.CreatedBy);
-        Assert.Equal("catalog-editor", audit.UpdatedBy);
+        Assert.Equal(expectedActor, audit.UpdatedBy);
         Assert.InRange(audit.UpdatedAt, before, after);
         Assert.True(audit.UpdatedAt > insert.UpdatedAt);
     }

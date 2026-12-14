@@ -1,3 +1,5 @@
+using EYMManagement.Api.Security;
+using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -11,20 +13,37 @@ internal sealed class AcademicYearEndpoints(ISender sender)
     public static void Map(RouteGroupBuilder catalog)
     {
         var group = catalog.MapGroup(Collection).WithTags("AcademicYears");
-        group.MapGet("", (AcademicYearEndpoints handler, CancellationToken ct) => handler.List(ct))
+        group.MapGet("",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
+            (AcademicYearEndpoints handler, CancellationToken ct) => handler.List(ct))
             .CatalogProblems(503);
-        group.MapGet("/{id:guid}", ([AsParameters] CatalogIdRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapGet("/paged",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
+            ([AsParameters] CatalogPageRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
+            .CatalogProblems(400, 503);
+        group.MapGet("/{id:guid}",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
+            ([AsParameters] CatalogIdRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(404, 503);
-        group.MapPost("", ([AsParameters] AcademicYearCreateRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPost("",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.Create)]
+            ([AsParameters] AcademicYearCreateRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 409, 415, 503);
-        group.MapPut("/{id:guid}", ([AsParameters] AcademicYearUpdateRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
+        group.MapPut("/{id:guid}",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.Update)]
+            ([AsParameters] AcademicYearUpdateRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 409, 415, 503);
-        group.MapDelete("/{id:guid}", ([AsParameters] CatalogIdRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
+        group.MapDelete("/{id:guid}",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.Delete)]
+            ([AsParameters] CatalogIdRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
             .CatalogProblems(404, 409, 503);
     }
 
     public async Task<Ok<IReadOnlyList<AcademicYearDto>>> List(CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new ListAcademicYearsQuery(), ct));
+
+    public async Task<Ok<PageFiltered<AcademicYearDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new PageAcademicYearsQuery(request.Page, request.PageSize), ct));
 
     public async Task<Ok<AcademicYearDto>> Handler(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetAcademicYearQuery(request.Id), ct));

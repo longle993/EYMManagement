@@ -203,18 +203,6 @@ internal static class FeatureTestApi
             services.AddSingleton<TimeProvider>(new FixedTimeProvider(now));
         }));
 
-    internal static HttpClient ClientFor(WebApplicationFactory<Program> host, TestIssuer issuer, string subject = "admin")
-    {
-        var client = host.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false
-        });
-        client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", issuer.Token(subject));
-        return client;
-    }
-
     internal static async Task<(HttpResponseMessage First, HttpResponseMessage Second)> RaceAsync(
         Func<Task<HttpResponseMessage>> sendFirst, Func<Task<HttpResponseMessage>> sendSecond)
     {
@@ -645,7 +633,7 @@ public sealed class PersonCatalogTests
         var tomorrow = beforeMidnight ? "2026-12-14" : "2026-12-15";
         using var fixture = new CatalogApiFactory();
         using var host = FeatureTestApi.WithClock(fixture, now);
-        using var client = FeatureTestApi.ClientFor(host, fixture.Issuer);
+        using var client = fixture.CreateAuthorizedClient(host);
         var collection = FeatureTestApi.Collection(resource);
         var baseline = await FeatureTestApi.CreatePersonAsync(client, resource,
             FeatureTestApi.PersonBody(resource, given: "Baseline", dob: "2016-01-01"));

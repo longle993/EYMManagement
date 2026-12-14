@@ -1,0 +1,121 @@
+using EYMManagement.Api.Catalog;
+using EYMManagement.Api.Security;
+using EYMManagement.Application.Access;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.OpenApi;
+
+namespace EYMManagement.Api.Access;
+
+internal static class AccessApi
+{
+    public static void AddAccessEndpoints(this IServiceCollection services) =>
+        services.AddScoped<AccessEndpoints>();
+
+    public static void MapAccess(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/access").WithTags("Access");
+        group.MapPost("/login", ([AsParameters] LoginRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.Login(request, ct))
+            .AllowAnonymous()
+            .CatalogProblems(400, 415, 503)
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                operation.Security = new List<OpenApiSecurityRequirement>();
+                SetJsonSchema(operation, "200", ObjectSchema(
+                    ("tokenType", JsonSchemaType.String, null),
+                    ("accessToken", JsonSchemaType.String, null),
+                    ("expiresIn", JsonSchemaType.Integer, null)));
+                return Task.CompletedTask;
+            });
+
+        var admin = group.MapGroup("").RequireAuthorization(AccessAuthorization.AdministratorPolicy);
+        admin.MapPost("/users", ([AsParameters] RegisterUserRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.Register(request, ct))
+            .CatalogProblems(400, 409, 415, 503)
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                SetJsonSchema(operation, "201", ObjectSchema(
+                    ("id", JsonSchemaType.String, "uuid"),
+                    ("username", JsonSchemaType.String, null)));
+                return Task.CompletedTask;
+            });
+        admin.MapPost("/roles", ([AsParameters] CreateRoleRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.CreateRole(request, ct))
+            .CatalogProblems(400, 409, 415, 503)
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                SetJsonSchema(operation, "201", ObjectSchema(
+                    ("id", JsonSchemaType.String, "uuid"),
+                    ("name", JsonSchemaType.String, null)));
+                return Task.CompletedTask;
+            });
+        admin.MapPut("/users/{userId}/roles/{roleId}", ([AsParameters] AssignRoleRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.Assign(request, ct))
+            .CatalogProblems(400, 404, 503);
+        admin.MapPut("/roles/{roleId}/permissions/{function}/{action}",
+                ([AsParameters] GrantRequest request, AccessEndpoints handler, CancellationToken ct) => handler.Grant(request, ct))
+            .CatalogProblems(400, 404, 503);
+        admin.MapDelete("/roles/{roleId}/permissions/{function}/{action}",
+                ([AsParameters] GrantRequest request, AccessEndpoints handler, CancellationToken ct) => handler.Revoke(request, ct))
+            .CatalogProblems(400, 404, 503);
+    }
+
+    private static void SetJsonSchema(OpenApiOperation operation, string status, OpenApiSchema schema)
+    {
+        if (operation.Responses?.TryGetValue(status, out var existing) != true || existing is not OpenApiResponse response)
+            return;
+        response.Content ??= new Dictionary<string, OpenApiMediaType>();
+        response.Content["application/json"] = new OpenApiMediaType { Schema = schema };
+    }
+
+    private static OpenApiSchema ObjectSchema(params (string Name, JsonSchemaType Type, string? Format)[] fields) => new()
+    {
+        Type = JsonSchemaType.Object,
+        Properties = fields.ToDictionary(
+            field => field.Name,
+            field => (IOpenApiSchema)new OpenApiSchema { Type = field.Type, Format = field.Format }),
+        Required = fields.Select(field => field.Name).ToHashSet(StringComparer.Ordinal)
+    };
+}
+
+internal sealed class AccessEndpoints(AccessUseCases access, SessionTokenIssuer issuer, IHttpContextAccessor http)
+{
+    public async Task<Ok<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
+    {
+        NoStore();
+        return TypedResults.Ok(await issuer.LoginAsync(request.Body.Username, request.Body.Password, ct));
+    }
+
+    public async Task<Created<UserResponse>> Register(RegisterUserRequest request, CancellationToken ct)
+    {
+        var account = await access.RegisterAsync(request.Body.Username, request.Body.Password, ct);
+        NoStore();
+        return TypedResults.Created((string?)null, new UserResponse(account.Id, account.Username));
+    }
+
+    public async Task<Created<RoleResponse>> CreateRole(CreateRoleRequest request, CancellationToken ct)
+    {
+        var role = await access.CreateRoleAsync(request.Body.Name, ct);
+        return TypedResults.Created((string?)null, new RoleResponse(role.Id, role.Name));
+    }
+
+    public async Task<NoContent> Assign(AssignRoleRequest request, CancellationToken ct)
+    {
+        await access.AssignAsync(request.UserId, request.RoleId, ct);
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> Grant(GrantRequest request, CancellationToken ct)
+    {
+        await access.SetGrantAsync(request.RoleId, request.Function, request.Action, enabled: true, ct);
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> Revoke(GrantRequest request, CancellationToken ct)
+    {
+        await access.SetGrantAsync(request.RoleId, request.Function, request.Action, enabled: false, ct);
+        return TypedResults.NoContent();
+    }
+
+    private void NoStore() => http.HttpContext!.Response.Headers.CacheControl = "no-store";
+}

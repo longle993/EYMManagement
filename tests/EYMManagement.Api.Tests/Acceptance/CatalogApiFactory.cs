@@ -1,10 +1,11 @@
 using System.Collections.Concurrent;
 using System.Data;
 using System.Data.Common;
+using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -277,6 +278,12 @@ internal readonly record struct CatalogWriteSignal(int SqlErrorNumber);
 
 internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
 {
+    internal const string BootstrapUsername = "fixture-admin";
+    internal const string FixturePassword = "Catalog fixture password 2026";
+    internal const string AccessMigration = "20261214000000_AddIdentityRolePermissions";
+    internal const string Users = "/api/access/users";
+    internal const string Login = "/api/access/login";
+    internal const string Roles = "/api/access/roles";
     private readonly DirectoryInfo _directory;
     private readonly bool _ownsContentRoot;
     private readonly CatalogDatabaseOwner _database;
@@ -291,11 +298,7 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
     private int _disposed;
 
     public CatalogApiFactory(
-        bool configureIssuer = true,
         string environment = "Production",
-        bool configureAuthority = true,
-        bool configureAudience = true,
-        bool exposeSigningKeys = true,
         CatalogDatabaseOwner? database = null,
         DirectoryInfo? contentRoot = null,
         CatalogFixtureFiles? fixtureFiles = null,
@@ -308,11 +311,7 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
     {
         FixtureFiles = fixtureFiles;
         FixtureEnvironmentVariables = fixtureEnvironmentVariables;
-        ConfigureIssuer = configureIssuer;
         EnvironmentName = environment;
-        ConfigureAuthority = configureAuthority;
-        ConfigureAudience = configureAudience;
-        ExposeSigningKeys = exposeSigningKeys;
         ExtraConfiguration = extraConfiguration;
         _bindConnectionFromConfiguration = bindConnectionFromConfiguration;
         _recordSqlExceptions = recordSqlExceptions;
@@ -344,14 +343,8 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
 
     internal CatalogFixtureFiles? FixtureFiles { get; }
     internal IReadOnlyDictionary<string, string?>? FixtureEnvironmentVariables { get; }
-    internal bool ConfigureIssuer { get; }
     internal string EnvironmentName { get; }
-    internal bool ConfigureAuthority { get; }
-    internal bool ConfigureAudience { get; }
-    internal bool ExposeSigningKeys { get; }
     internal IReadOnlyDictionary<string, string?>? ExtraConfiguration { get; }
-
-    public TestIssuer Issuer { get; } = new();
 
     public string ContentRootPath => _directory.FullName;
 
@@ -367,16 +360,89 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
 
     public void RecordWriteSignal(CatalogWriteSignal signal) => _writeSignals.Enqueue(signal);
 
-    public HttpClient CreateAuthorizedClient(string subject = "admin")
-    {
-        var client = CreateClient(new WebApplicationFactoryClientOptions
+    public HttpClient CreateAuthorizedClient(string username = BootstrapUsername) =>
+        CreateAuthorizedClient(this, username);
+
+    internal HttpClient CreateAuthorizedClient(
+        WebApplicationFactory<Program> host, string username = BootstrapUsername) =>
+        Task.Run(() => CreateAuthorizedClientAsync(host, username)).GetAwaiter().GetResult();
+
+    internal static HttpClient OpenClient(WebApplicationFactory<Program> host) =>
+        host.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false
+            AllowAutoRedirect = false,
+            HandleCookies = false
         });
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Issuer.Token(subject));
-        return client;
+
+    private async Task<HttpClient> CreateAuthorizedClientAsync(
+        WebApplicationFactory<Program> host, string username)
+    {
+        var client = OpenClient(host);
+        try
+        {
+            if (username != BootstrapUsername)
+            {
+                using var setup = OpenClient(host);
+                await AuthenticateAsync(setup, BootstrapUsername);
+                var userId = LookupId("SELECT Id FROM [AccessUser] WHERE NormalizedUserName = @name", username);
+                if (userId is null)
+                    userId = await RegisterAsync(setup, username);
+                var administrator = AdministratorId();
+                using var assigned = await setup.PutAsync(Membership(userId.Value, administrator), null);
+                Assert.Equal(HttpStatusCode.NoContent, assigned.StatusCode);
+            }
+
+            await AuthenticateAsync(client, username);
+            return client;
+        }
+        catch
+        {
+            client.Dispose();
+            throw;
+        }
     }
+
+    internal Guid AccountId(string username) =>
+        LookupId("SELECT Id FROM [AccessUser] WHERE NormalizedUserName = @name", username)
+        ?? throw new InvalidOperationException("Expected a committed fixture account.");
+
+    internal Guid AdministratorId() =>
+        LookupId("SELECT Id FROM [Roles] WHERE NormalizedName = @name", "Administrator")
+        ?? throw new InvalidOperationException("Expected the committed Administrator role.");
+
+    private Guid? LookupId(string sql, string name)
+    {
+        using var db = OpenCatalogConnection(this);
+        using var query = db.CreateCommand();
+        query.CommandText = sql;
+        query.Parameters.AddWithValue("@name", name.ToUpperInvariant());
+        return query.ExecuteScalar() as Guid?;
+    }
+
+    internal static string Membership(Guid user, Guid role) => $"{Users}/{user}/roles/{role}";
+    internal static string Grant(Guid role, string function, string action) =>
+        $"{Roles}/{role}/permissions/{function}/{action}";
+
+    internal static async Task<Guid> RegisterAsync(HttpClient administrator, string username)
+    {
+        using var response = await administrator.PostAsJsonAsync(Users, new { username, password = FixturePassword });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+    }
+
+    internal static async Task AuthenticateAsync(
+        HttpClient client, string username, string password = FixturePassword)
+    {
+        using var response = await client.PostAsJsonAsync(Login, new { username, password });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var token = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
+        Assert.True(!string.IsNullOrWhiteSpace(token), "Login must return a bearer credential.");
+        UseBearer(client, token);
+    }
+
+    internal static void UseBearer(HttpClient client, string token) =>
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -396,12 +462,14 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
             if (!_bindConnectionFromConfiguration)
                 memory["ConnectionStrings:Catalog"] = _database.ConnectionString;
 
-            if (ConfigureIssuer)
+            memory["AccessBootstrap:Username"] = BootstrapUsername;
+            memory["AccessBootstrap:Password"] = FixturePassword;
+
+            // The pre-feature binary requires its retired configuration to start for Stage 6 red.
+            if (typeof(Program).Assembly.GetType("EYMManagement.Api.Security.CatalogAuthOptions") is not null)
             {
-                if (ConfigureAuthority)
-                    memory["CatalogAuth:Authority"] = TestIssuer.Authority;
-                if (ConfigureAudience)
-                    memory["CatalogAuth:Audience"] = TestIssuer.Audience;
+                memory["CatalogAuth:Authority"] = "https://localhost:1/";
+                memory["CatalogAuth:Audience"] = "https://api.eymmanagement.test";
             }
 
             if (ExtraConfiguration is not null)
@@ -415,11 +483,6 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
         });
         builder.ConfigureTestServices(services =>
         {
-            services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
-            {
-                options.BackchannelHttpHandler = Issuer.CreateBackchannel(ExposeSigningKeys);
-            });
-
             if (_recordSqlExceptions)
                 services.AddSingleton(new SqlErrorRecordingInterceptor(this));
             if (_relaxLockTimeoutForDeadlock)
@@ -520,7 +583,6 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
 
-        Issuer.Dispose();
         foreach (var provider in _fileProviders)
             provider.Dispose();
 
@@ -533,18 +595,6 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
 
     internal static string JsonConnection(string databaseName) =>
         JsonSerializer.Serialize(new { ConnectionStrings = new { Catalog = CatalogSql.BuildConnectionString(databaseName) } });
-
-    internal static void AssertStartupFailsWithoutCredentials(Action startup, string expectedMessage)
-    {
-        var exception = Assert.ThrowsAny<Exception>(startup);
-        var diagnostic = EnumerateExceptions(exception).OfType<InvalidOperationException>()
-            .FirstOrDefault(candidate => string.Equals(candidate.Message, expectedMessage, StringComparison.Ordinal));
-        Assert.True(diagnostic is not null, exception.ToString());
-        var report = exception.ToString();
-        Assert.DoesNotContain("password", report, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("SQLite", report, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("integrated security", report, StringComparison.OrdinalIgnoreCase);
-    }
 
     internal static void AssertSafeCatalogConnectionFailure(Exception exception)
     {

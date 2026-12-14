@@ -22,7 +22,7 @@ public sealed class PersistenceTests
         using var db = OpenDatabase(factory);
 
         Assert.Equal(
-            ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists"],
+            ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration],
             CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
         Assert.Equal(
             new[] { "Classrooms:AcademicYears:NO_ACTION", "Classrooms:Divisions:NO_ACTION" },
@@ -181,6 +181,9 @@ public sealed class PersistenceTests
         using var factory = new CatalogApiFactory();
         using var creator = factory.CreateAuthorizedClient("catalog-creator");
         using var editor = factory.CreateAuthorizedClient("catalog-editor");
+        var creatorId = factory.AccountId("catalog-creator").ToString();
+        var editorId = factory.AccountId("catalog-editor").ToString();
+        Assert.NotEqual(creatorId, editorId);
         var beforeCreate = DateTimeOffset.UtcNow;
         var year = await CreateAsync<Year>(creator, Years, new YearInput("Current", "2026-09-01", "2027-08-31"));
         var division = await CreateAsync<Division>(creator, Divisions, new { name = "Primary" });
@@ -188,9 +191,9 @@ public sealed class PersistenceTests
             creator, Classrooms, new { academicYearId = year.Id, classCode = "10A1", name = "Room", divisionId = division.Id });
         var afterCreate = DateTimeOffset.UtcNow;
         using var db = OpenDatabase(factory);
-        var yearInsert = AssertInsertAudit(db, "AcademicYears", beforeCreate, afterCreate);
-        var divisionInsert = AssertInsertAudit(db, "Divisions", beforeCreate, afterCreate);
-        var classroomInsert = AssertInsertAudit(db, "Classrooms", beforeCreate, afterCreate);
+        var yearInsert = AssertInsertAudit(db, "AcademicYears", beforeCreate, afterCreate, creatorId);
+        var divisionInsert = AssertInsertAudit(db, "Divisions", beforeCreate, afterCreate, creatorId);
+        var classroomInsert = AssertInsertAudit(db, "Classrooms", beforeCreate, afterCreate, creatorId);
 
         var beforeUpdate = DateTimeOffset.UtcNow;
         await UpdateAsync(editor, $"{Years}/{year.Id}", new YearInput("Renamed year", "2026-09-01", "2027-08-31"));
@@ -198,9 +201,9 @@ public sealed class PersistenceTests
         await UpdateAsync(editor, $"{Classrooms}/{classroom.Id}", new { name = "Renamed room", divisionId = division.Id });
         var afterUpdate = DateTimeOffset.UtcNow;
 
-        AssertUpdateAudit(db, "AcademicYears", yearInsert, beforeUpdate, afterUpdate);
-        AssertUpdateAudit(db, "Divisions", divisionInsert, beforeUpdate, afterUpdate);
-        AssertUpdateAudit(db, "Classrooms", classroomInsert, beforeUpdate, afterUpdate);
+        AssertUpdateAudit(db, "AcademicYears", yearInsert, beforeUpdate, afterUpdate, editorId);
+        AssertUpdateAudit(db, "Divisions", divisionInsert, beforeUpdate, afterUpdate, editorId);
+        AssertUpdateAudit(db, "Classrooms", classroomInsert, beforeUpdate, afterUpdate, editorId);
     }
 
     [Fact]
@@ -609,11 +612,11 @@ public sealed class PersistenceTests
         CatalogApiFactory.OpenCatalogConnection(factory);
 
     private static Audit AssertInsertAudit(
-        SqlConnection db, string table, DateTimeOffset before, DateTimeOffset after)
+        SqlConnection db, string table, DateTimeOffset before, DateTimeOffset after, string expectedActor)
     {
         var audit = ReadAudit(db, table);
         Assert.Equal("Active", audit.Status);
-        Assert.Equal("catalog-creator", audit.CreatedBy);
+        Assert.Equal(expectedActor, audit.CreatedBy);
         Assert.Equal(audit.CreatedBy, audit.UpdatedBy);
         Assert.Equal(audit.CreatedAt, audit.UpdatedAt);
         AssertUtcInRange(audit.CreatedAt, before, after);
@@ -621,13 +624,13 @@ public sealed class PersistenceTests
     }
 
     private static void AssertUpdateAudit(
-        SqlConnection db, string table, Audit insert, DateTimeOffset before, DateTimeOffset after)
+        SqlConnection db, string table, Audit insert, DateTimeOffset before, DateTimeOffset after, string expectedActor)
     {
         var audit = ReadAudit(db, table);
         Assert.Equal("Active", audit.Status);
         Assert.Equal(insert.CreatedAt, audit.CreatedAt);
         Assert.Equal(insert.CreatedBy, audit.CreatedBy);
-        Assert.Equal("catalog-editor", audit.UpdatedBy);
+        Assert.Equal(expectedActor, audit.UpdatedBy);
         AssertUtcInRange(audit.UpdatedAt, before, after);
         Assert.True(audit.UpdatedAt > insert.UpdatedAt);
     }
