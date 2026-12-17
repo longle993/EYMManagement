@@ -1,0 +1,7 @@
+﻿# JWT shared test lock successor for Excel Import and Export
+
+The active JWT lock covers the recursive Acceptance directory and the API test project. The Excel feature adds acceptance tests and fixture resources, and updates the latest schema and vocabulary expectations for its additive migration and grants. Replace the lock for shared promotion only after the independent JWT QA/Test owner approves this exact successor. Keep the previous lock, its approval history, Round 2 source snapshot, and Converge report as evidence of the previous closure.
+
+The locked command and path scopes remain the same. Staged HEAD 4a45370bc2c23119a6cf62f9993ad8bc84384794 with the preserved JWT changes and staged Excel changes ran the exact configured suite. Exit 0: 568 passed, 0 failed, 0 skipped; the entire protected suite, including the JWT tests, ran. The before and after snapshots matched at 131741449923FD34684E78A120C6966AE39C060F47DA9B825D62D58D7279F52E. See the [Excel replacement execution](../excel-import-export/test-evidence-replacement.md) and the [runner output](../../../.artifacts/excel-stage6-replacement-full-results.log). Inspect the current JWT test source bytes against the previous lock, and verify the exact candidate's historical targeted schema assertions and preservation of the 23 initial Administrator grants.
+
+The shared lock stays frozen until Excel Converge passes and the exact successor and new test inputs can be promoted together. A newer production or test snapshot needs independently checked execution evidence before promotion.

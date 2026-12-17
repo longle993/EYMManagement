@@ -1,6 +1,8 @@
 using EYMManagement.Application.Access;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Logging;
 
 namespace EYMManagement.Api.Security;
 
@@ -11,20 +13,38 @@ internal static class AccessAuthorization
 
     public static void AddAccessAuthorization(this IServiceCollection services)
     {
+        IdentityModelEventSource.ShowPII = false;
+        IdentityModelEventSource.LogCompleteSecurityArtifact = false;
+        services.AddSingleton(static provider => AccessJwtSettings.Create(provider.GetRequiredService<IConfiguration>()));
         services.AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = SessionTokenDefaults.Scheme;
-                options.DefaultChallengeScheme = SessionTokenDefaults.Scheme;
-                options.DefaultForbidScheme = SessionTokenDefaults.Scheme;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .AddScheme<AuthenticationSchemeOptions, SessionTokenAuthenticationHandler>(SessionTokenDefaults.Scheme, _ => { });
+            .AddJwtBearer();
+        // JwtBearerConfigureOptions parses Authentication:Schemes:Bearer before local options replace it.
+        // Drop only that registration. JwtBearerHandler and JwtBearerPostConfigureOptions stay.
+        for (var index = services.Count - 1; index >= 0; index--)
+        {
+            var descriptor = services[index];
+            if (descriptor.ServiceType == typeof(IConfigureOptions<JwtBearerOptions>) &&
+                descriptor.ImplementationType?.FullName == "Microsoft.AspNetCore.Authentication.JwtBearerConfigureOptions")
+            {
+                services.RemoveAt(index);
+            }
+        }
+
+        services.AddSingleton<AccessJwtPostConfigure>();
+        services.AddSingleton<IConfigureOptions<JwtBearerOptions>>(static provider => provider.GetRequiredService<AccessJwtPostConfigure>());
+        services.AddSingleton<IPostConfigureOptions<JwtBearerOptions>>(static provider => provider.GetRequiredService<AccessJwtPostConfigure>());
         services.AddAuthorizationBuilder()
             .AddPolicy(AdministratorPolicy, policy => policy
-                .AddAuthenticationSchemes(SessionTokenDefaults.Scheme)
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
                 .RequireAuthenticatedUser()
                 .AddRequirements(new AdministratorRequirement()))
             .AddPolicy(CatalogPolicy, policy => policy
-                .AddAuthenticationSchemes(SessionTokenDefaults.Scheme)
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
                 .RequireAuthenticatedUser()
                 .AddRequirements(new CatalogPermissionRequirement()));
         services.AddScoped<IAuthorizationHandler, AdministratorAuthorizationHandler>();

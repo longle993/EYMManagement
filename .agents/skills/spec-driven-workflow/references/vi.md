@@ -1,5 +1,3 @@
-# Điều phối workflow Spec-Driven
+# Điều phối Adaptive Workflow
 
-Khi chạy workflow, agent chỉ đọc `AGENTS.md`, `workflow/WORKFLOW.en.md` và các bản tiếng Anh của ngữ cảnh, skill, spec, plan và hồ sơ bàn giao. Với tính năng đang làm, tiếp tục từ hồ sơ đã xác minh gần nhất. Với Checklist hoặc Converge, dùng bàn giao EN trong chat riêng và trả kết quả vào đúng file yêu cầu. Bản VI này dành để bạn tra cứu.
-
-[Bản EN](../SKILL.md)
+Với thay đổi ứng dụng, chọn profile theo công cụ và xác định Fast, Standard hoặc Hard theo [quy tắc chọn mode](../../../../workflow/ROUTING.en.md). Khi nhận bàn giao Checklist hoặc Converge, tiếp tục từ bằng chứng đã xác minh và giữ mode cùng profile của công việc. Xem [tổng quan](../../../../workflow/overview.vi.md) cho người đọc.

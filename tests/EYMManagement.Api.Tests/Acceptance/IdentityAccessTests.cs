@@ -118,10 +118,10 @@ public sealed class IdentityAccessTests
     public async Task Login_commits_only_a_digest_and_accepts_the_live_credential_only_in_the_bearer_header()
     {
         using var fixture = new CatalogApiFactory();
-        using var client = OpenClient(fixture);
-        var before = DateTimeOffset.UtcNow;
+        var now = new DateTimeOffset(2026, 12, 13, 10, 30, 0, TimeSpan.Zero).AddMilliseconds(750);
+        using var host = FeatureTestApi.WithClock(fixture, now);
+        using var client = OpenClient(host);
         using var response = await client.PostAsJsonAsync(Login, new { username = BootstrapUsername, password = FixturePassword });
-        var after = DateTimeOffset.UtcNow;
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore);
         Assert.False(response.Headers.Contains("Set-Cookie"));
@@ -130,11 +130,30 @@ public sealed class IdentityAccessTests
         Assert.Equal("Bearer", body.GetProperty("tokenType").GetString());
         Assert.Equal(900, body.GetProperty("expiresIn").GetInt32());
         var token = body.GetProperty("accessToken").GetString()!;
-        Assert.True(token.Length == 48 && token.StartsWith("eym1_", StringComparison.Ordinal),
-            "Expected the canonical opaque bearer format.");
-        var random = WebEncoders.Base64UrlDecode(token[5..]);
-        Assert.Equal(32, random.Length);
-        Assert.True(WebEncoders.Base64UrlEncode(random) == token[5..], "Expected canonical bearer encoding.");
+        var parts = token.Split('.');
+        Assert.True(parts.Length == 3 && parts.All(part => part.Length > 0), "Login did not issue a compact signed JWT.");
+        using var header = JsonDocument.Parse(WebEncoders.Base64UrlDecode(parts[0]));
+        using var payload = JsonDocument.Parse(WebEncoders.Base64UrlDecode(parts[1]));
+        Assert.True(header.RootElement.GetProperty("alg").GetString() == "HS256", "The JWT algorithm must be HS256.");
+        Assert.True(header.RootElement.GetProperty("typ").GetString() == "JWT", "The credential must have JWT type.");
+        Assert.True(payload.RootElement.GetProperty("iss").GetString() == JwtIssuer, "The JWT issuer did not match configuration.");
+        Assert.True(payload.RootElement.GetProperty("aud").GetString() == JwtAudience, "The JWT audience did not match configuration.");
+        var accountId = fixture.AccountId(BootstrapUsername);
+        Assert.True(payload.RootElement.GetProperty("sub").GetString() == accountId.ToString("D"),
+            "The JWT subject did not match the account.");
+        Assert.True(!string.IsNullOrWhiteSpace(payload.RootElement.GetProperty("jti").GetString()), "JWT ID was absent.");
+        var issued = now.ToUnixTimeSeconds();
+        Assert.Equal(issued, payload.RootElement.GetProperty("iat").GetInt64());
+        Assert.Equal(issued, payload.RootElement.GetProperty("nbf").GetInt64());
+        Assert.Equal(issued + 900, payload.RootElement.GetProperty("exp").GetInt64());
+        Assert.True(payload.RootElement.EnumerateObject().All(p =>
+            p.Name is "iss" or "aud" or "sub" or "jti" or "iat" or "nbf" or "exp"),
+            "JWT payload included an unexpected claim.");
+        var signingInput = Encoding.UTF8.GetBytes(parts[0] + "." + parts[1]);
+        Assert.True(CryptographicOperations.FixedTimeEquals(
+            HMACSHA256.HashData(Convert.FromBase64String(JwtSigningKey), signingInput),
+            WebEncoders.Base64UrlDecode(parts[2])), "The JWT signature did not match the configured key.");
+        var tokenBytes = Encoding.UTF8.GetBytes(token);
 
         using var db = OpenCatalogConnection(fixture);
         using var command = db.CreateCommand();
@@ -148,18 +167,18 @@ public sealed class IdentityAccessTests
             Assert.True(rows.Read(), "Login must commit a session before returning a credential.");
             var stored = rows.GetFieldValue<byte[]>(0);
             Assert.Equal(32, stored.Length);
-            Assert.True(CryptographicOperations.FixedTimeEquals(SHA256.HashData(random), stored),
-                "The committed session key must equal the SHA-256 digest of the credential bytes.");
-            Assert.Equal(fixture.AccountId(BootstrapUsername), rows.GetGuid(1));
-            Assert.InRange(rows.GetFieldValue<DateTimeOffset>(2), before.AddSeconds(899), after.AddSeconds(901));
+            Assert.True(CryptographicOperations.FixedTimeEquals(SHA256.HashData(tokenBytes), stored),
+                "The committed session key must equal the SHA-256 digest of the exact JWT.");
+            Assert.True(accountId == rows.GetGuid(1), "The session did not retain the Identity account.");
+            Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(issued + 900), rows.GetFieldValue<DateTimeOffset>(2));
             Assert.Equal("system:access-login", rows.GetString(3));
             for (var column = 4; column < rows.FieldCount; column++)
             {
                 var value = rows.GetValue(column);
                 Assert.False(value is string text && text.Contains(token, StringComparison.Ordinal),
                     "The session row stored the plaintext bearer.");
-                Assert.False(value is byte[] bytes && CryptographicOperations.FixedTimeEquals(random, bytes),
-                    "The session row stored the raw random credential bytes.");
+                Assert.False(value is byte[] bytes && CryptographicOperations.FixedTimeEquals(tokenBytes, bytes),
+                    "The session row stored the raw JWT bytes.");
             }
             Assert.False(rows.Read());
         }
@@ -167,13 +186,22 @@ public sealed class IdentityAccessTests
         UseBearer(client, token);
         using var allowed = await client.GetAsync(Years);
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
-        using var anonymous = OpenClient(fixture);
+        using var anonymous = OpenClient(host);
         using var query = await anonymous.GetAsync($"{Years}?access_token={Uri.EscapeDataString(token)}");
         await AssertProblemAsync(query, HttpStatusCode.Unauthorized, "unauthenticated", token);
         using var cookieRequest = new HttpRequestMessage(HttpMethod.Get, Years);
         cookieRequest.Headers.Add("Cookie", $"access_token={token}");
         using var cookie = await anonymous.SendAsync(cookieRequest);
         await AssertProblemAsync(cookie, HttpStatusCode.Unauthorized, "unauthenticated", token);
+
+        await AuthenticateAsync(anonymous, BootstrapUsername);
+        Assert.False(string.Equals(token, anonymous.DefaultRequestHeaders.Authorization!.Parameter, StringComparison.Ordinal),
+            "Same-account sign-ins in one second must issue distinct credentials.");
+        Assert.Equal(2, Count(db, "SELECT COUNT(*) FROM [AccessSession] WHERE UserId = @target", accountId));
+        using var secondAllowed = await anonymous.GetAsync(Years);
+        Assert.Equal(HttpStatusCode.OK, secondAllowed.StatusCode);
+        using var firstStillAllowed = await client.GetAsync(Years);
+        Assert.Equal(HttpStatusCode.OK, firstStillAllowed.StatusCode);
     }
 
     [Fact]
@@ -195,6 +223,7 @@ public sealed class IdentityAccessTests
     [InlineData("expiry")]
     [InlineData("stamp")]
     [InlineData("inactive")]
+    [InlineData("inactive-session")]
     public async Task Invalidated_session_no_longer_authenticates(string change)
     {
         using var fixture = new CatalogApiFactory();
@@ -209,6 +238,7 @@ public sealed class IdentityAccessTests
             "expiry" => "UPDATE [AccessSession] SET ExpiresAt = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE UserId = @target",
             "stamp" => "UPDATE [AccessUser] SET SecurityStamp = CONVERT(nvarchar(36), NEWID()) WHERE Id = @target",
             "inactive" => "UPDATE [AccessUser] SET Status = 'Inactive' WHERE Id = @target",
+            "inactive-session" => "UPDATE [AccessSession] SET Status = 'Inactive' WHERE UserId = @target",
             _ => throw new ArgumentOutOfRangeException(nameof(change))
         };
         Assert.Equal(1, Execute(db, sql, userId));
@@ -239,6 +269,9 @@ public sealed class IdentityAccessTests
         using var db = OpenCatalogConnection(fixture);
         var before = Count(db, "SELECT COUNT(*) FROM [AccessSession] WHERE UserId = @target", user);
         var expected = await RejectedLoginAsync("unknown.fixture-user", ValidPassword);
+        Assert.Equal(1, Execute(db, "UPDATE [AccessUser] SET Status = 'Inactive' WHERE Id = @target", user));
+        Assert.Equal(expected, await RejectedLoginAsync(Username, FixturePassword));
+        Assert.Equal(1, Execute(db, "UPDATE [AccessUser] SET Status = 'Active' WHERE Id = @target", user));
         for (var attempt = 1; attempt <= 5; attempt++)
         {
             Assert.Equal(expected, await RejectedLoginAsync(Username, ValidPassword));

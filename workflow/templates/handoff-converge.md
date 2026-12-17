@@ -1,21 +1,27 @@
 # Converge handoff — <feature-id>
 
-**Stage** 9 · **Role** `reviewer` · **Output** `docs/features/<feature-id>/converge-report.md`
+**Stage 8** · **Mode** Hard · **Role** `reviewer` · **Output** `docs/features/<feature-id>/converge-report.md`
 
-Record the feature ID, project checkout, all `AC-*` and `TC-*` IDs, and the project-relative path and SHA-256 for the English feature specs, plan, tasks, approvals, Checklist report, test lock, and implementation evidence. Include the changed paths and the Git revision if the checkout matches it. For changes outside a committed revision, include project-relative source and configuration paths with SHA-256, plus deleted paths if applicable. Include the test command and expected evidence locations.
+- Feature ID, checkout, Hard mode, profile, Checklist chat reference, independent Converge chat reference, author or fixing context reference, round number, selected review skill, and `AC-*` and `TC-*` criterion IDs
+- Workflow artifact paths and SHA-256 for the English business and technical specs, plan, analysis, tasks, approvals, Checklist report, QA lock, and implementation evidence
+- Exact authorized feature paths, with before/after hashes and explicit absence for additions and deletions. Record both paths of a rename. Include changed tests and source configuration.
+- **Git target** · Record the base SHA for an uncommitted first round or the exact existing fix commit SHA and parent for later rounds. Verify they identify the correct before and tested states for the selected paths.
+- **File snapshot target** · Record the protected before and after snapshots and the paths and SHA-256 of their manifests. For each fix, use the immediately preceding reviewed state as the before snapshot and compare only new changes.
+- Test command, actual exit code and output evidence, and manifest of the files tested. For a fix, include prior report references and hashes, and IDs and status of unresolved findings.
 
-Record round `1`, `2`, or `3`, the review preset, and the exact Git target. For round 1 use `/review` → `Review uncommitted changes`, recording the base SHA and the working-tree diff snapshot. For rounds 2 and 3 use `/review` → `Review a commit`, recording the exact fix SHA and parent SHA. Include prior reports, their fingerprints, and unresolved blocking IDs. See the [Converge review rules](../WORKFLOW.en.md#converge-review-rules).
+Keep coordination-only artifacts outside the feature diff. Apply the [Converge review rules](../modes/HARD.en.md#converge-review-rules) to scope the inputs, protect sensitive values, and verify any security fix.
 
-## Prompt for a new project chat
+## Prompt for an independent review
 
-> Open `docs/features/<feature-id>/handoff-converge.md` in this checkout. Read only English workflow inputs. Use the recorded `/review` preset and confirm the exact target before reviewing. Report findings and verification evidence without changing source, tests, or Git history. Group new bugs by type, redact sensitive values in `RED FLAG` findings, and refer to old findings by ID and status. Write the report below into this checkout.
+> Open a separate fresh project chat with this handoff. Verify the review inputs, Git states or protected snapshot bytes, lock, and actual test outcome for the tested result. Compare the authorized path diff. Verify affected acceptance criteria and prior fixes. Document findings and verification evidence while leaving source, tests, and Git history to the coordinator. Redact sensitive values in findings and evidence. Write the report below.
 
 ## Report format
 
-- Status `PASS` or `FAIL`, round number, review preset, reviewer, chat reference if available, reviewed inputs, and the exact Git target. A failed third round includes `review limit reached`.
-- Criterion table with criterion ID, code location, test location or other verification, and actual result.
-- Exact verification command, exit code, and relevant evidence. Group new findings by type with stable ID, severity, diff location, and return step. Keep prior findings in a separate ID/status list and carry unresolved blocking IDs forward.
+- Start with `Status: PASS` or `Status: FAIL`. Include the round, fresh project chat reference, actual author or fixing context, review skill and comparison method, exact targets and reviewed paths, and verified fingerprints.
+- Criterion table with tested result, path or other verification evidence, and remaining gaps.
+- `CheckTestLock` result and separate test command, exit code, relevant output, and identity of the tested state.
+- New findings grouped by type with stable ID, severity, diff location, and return stage. Prior finding IDs with current status and correction evidence. All unresolved `RED FLAG` findings and other blocking findings.
 
-The main chat archives the round report and coordinates corrections. Open a fresh round only if one remains. If round 3 fails, escalate unresolved blocking IDs to the user and keep the feature open.
+The coordinator archives the report and requests another independent review after corrections if a round remains. Close only on PASS for the exact final state. A failed third round remains FAIL.
 
-[Vietnamese reference](handoff-converge.vi.md)
+Include the [machine-readable closure block](../README.md#check-state-and-closure) for the final evidence. Archive the full report for each completed round.

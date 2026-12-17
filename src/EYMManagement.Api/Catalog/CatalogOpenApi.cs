@@ -22,8 +22,8 @@ internal static class CatalogOpenApi
             {
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",
-                BearerFormat = "opaque",
-                Description = "Opaque application bearer credential."
+                BearerFormat = "JWT",
+                Description = "Signed JWT bearer credential."
             };
             document.Security =
             [

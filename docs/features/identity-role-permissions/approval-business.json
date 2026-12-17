@@ -1,0 +1,13 @@
+{
+  "featureId": "identity-role-permissions",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User in current conversation: tôi duyệt nhé, từ bước này trở đi Codex sẽ chỉ xài ở mức Medium",
+  "reviewedDigest": "E073C4DCF24349F7F01CD53AD5C11A908B6034ECB78FFF02EAA437EAC09A6B02",
+  "inputs": [
+    {
+      "path": "docs/features/identity-role-permissions/spec.business.en.md",
+      "sha256": "79E3C98CDAA6429C25350F105C09869B4F88183A7DF413BA20D7E8241F09652E"
+    }
+  ]
+}

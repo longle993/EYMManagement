@@ -22,12 +22,19 @@ internal sealed class AccessBootstrap(
         using (audit.Push(AccessAuditContext.Bootstrap))
         {
             await using var tx = await unitOfWork.BeginWriteAsync(ct);
-            if (await db.Set<Roles>().AnyAsync(role => role.Id == AccessIds.Administrator, ct))
-            {
-                await tx.CommitAsync(ct);
-                return;
-            }
+            var administratorExists = await db.Set<Roles>().AnyAsync(role => role.Id == AccessIds.Administrator, ct);
+            if (!administratorExists)
+                await ProvisionAdministratorAsync(ct);
 
+            await EnsureVocabularyAsync(grantBootstrap: !administratorExists, ct);
+            if (db.ChangeTracker.HasChanges())
+                await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+    }
+
+    private async Task ProvisionAdministratorAsync(CancellationToken ct)
+    {
             var username = configuration["AccessBootstrap:Username"];
             var password = configuration["AccessBootstrap:Password"];
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password) || !CanProvision(username, password))
@@ -60,33 +67,55 @@ internal sealed class AccessBootstrap(
                 RoleId = role.Id,
                 Status = AccessStatus.Active
             });
+    }
 
-            var functionIds = new Dictionary<string, Guid>(StringComparer.Ordinal);
-            foreach (var code in CatalogPermissionKeys.Functions)
-            {
-                var id = Guid.NewGuid();
-                functionIds[code] = id;
-                db.Set<Function>().Add(new Function(id, code));
-            }
+    private async Task EnsureVocabularyAsync(bool grantBootstrap, CancellationToken ct)
+    {
+        var functionIds = await db.Set<Function>().AsNoTracking()
+            .Select(row => new { row.Id, row.Code })
+            .ToDictionaryAsync(row => row.Code, row => row.Id, StringComparer.Ordinal, ct);
+        foreach (var code in CatalogPermissionKeys.Functions)
+        {
+            if (functionIds.ContainsKey(code))
+                continue;
+            var id = Guid.NewGuid();
+            functionIds[code] = id;
+            db.Set<Function>().Add(new Function(id, code));
+        }
 
-            var actionIds = new Dictionary<string, Guid>(StringComparer.Ordinal);
-            foreach (var code in CatalogPermissionKeys.Actions)
-            {
-                var id = Guid.NewGuid();
-                actionIds[code] = id;
-                db.Set<SystemAction>().Add(new SystemAction(id, code));
-            }
+        var actionIds = await db.Set<SystemAction>().AsNoTracking()
+            .Select(row => new { row.Id, row.Code })
+            .ToDictionaryAsync(row => row.Code, row => row.Id, StringComparer.Ordinal, ct);
+        foreach (var code in CatalogPermissionKeys.Actions)
+        {
+            if (actionIds.ContainsKey(code))
+                continue;
+            var id = Guid.NewGuid();
+            actionIds[code] = id;
+            db.Set<SystemAction>().Add(new SystemAction(id, code));
+        }
 
-            foreach (var pair in CatalogPermissionKeys.Pairs)
-            {
-                var pairId = Guid.NewGuid();
-                db.Set<ActionInFunction>().Add(new ActionInFunction(
-                    pairId, functionIds[pair.Function], actionIds[pair.Action]));
-                db.Set<Permission>().Add(new Permission(role.Id, pairId));
-            }
+        var existingPairs = await db.Set<ActionInFunction>().AsNoTracking()
+            .Select(row => new { row.Id, row.FunctionId, row.SystemActionId })
+            .ToListAsync(ct);
+        var pairIds = existingPairs.ToDictionary(row => (row.FunctionId, row.SystemActionId), row => row.Id);
+        foreach (var pair in CatalogPermissionKeys.Pairs)
+        {
+            var key = (functionIds[pair.Function], actionIds[pair.Action]);
+            if (pairIds.ContainsKey(key))
+                continue;
+            var id = Guid.NewGuid();
+            pairIds[key] = id;
+            db.Set<ActionInFunction>().Add(new ActionInFunction(id, key.Item1, key.Item2));
+        }
 
-            await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
+        if (!grantBootstrap)
+            return;
+
+        foreach (var pair in CatalogPermissionKeys.BootstrapGrants)
+        {
+            var pairId = pairIds[(functionIds[pair.Function], actionIds[pair.Action])];
+            db.Set<Permission>().Add(new Permission(AccessIds.Administrator, pairId));
         }
     }
 

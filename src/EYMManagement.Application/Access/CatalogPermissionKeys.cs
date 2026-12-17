@@ -16,6 +16,8 @@ public static class CatalogActions
     public const string Create = "CREATE";
     public const string Update = "UPDATE";
     public const string Delete = "DELETE";
+    public const string Import = "IMPORT";
+    public const string Export = "EXPORT";
 }
 
 public static class CatalogPermissionKeys
@@ -43,9 +45,14 @@ public static class CatalogPermissionKeys
         CatalogFunctions.CatechistAssignment
     ];
 
-    public static IReadOnlyList<string> Actions { get; } = ResourceActions;
+    public static IReadOnlyList<string> Actions { get; } =
+    [
+        ..ResourceActions,
+        CatalogActions.Import,
+        CatalogActions.Export
+    ];
 
-    public static IReadOnlyList<PermissionKey> Pairs { get; } = ResourceFunctions
+    public static IReadOnlyList<PermissionKey> BootstrapGrants { get; } = ResourceFunctions
         .SelectMany(function => ResourceActions.Select(action => new PermissionKey(function, action)))
         .Concat(
         [
@@ -54,6 +61,13 @@ public static class CatalogPermissionKeys
             new PermissionKey(CatalogFunctions.CatechistAssignment, CatalogActions.Delete)
         ])
         .ToArray();
+
+    public static IReadOnlyList<PermissionKey> Pairs { get; } =
+    [
+        ..BootstrapGrants,
+        new PermissionKey(CatalogFunctions.Child, CatalogActions.Import),
+        new PermissionKey(CatalogFunctions.Child, CatalogActions.Export)
+    ];
 
     public static bool Contains(string function, string action) =>
         Pairs.Contains(new PermissionKey(function, action));

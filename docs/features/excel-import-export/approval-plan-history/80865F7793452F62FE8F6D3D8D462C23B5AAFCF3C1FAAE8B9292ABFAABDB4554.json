@@ -1,0 +1,21 @@
+{
+  "featureId": "excel-import-export",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead GPT-6.2 Sol Medium explicit APPROVE in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3A83659b16-0bc9-4e06-95c5-de27cf36bbff%3Adelegate-task%3A89d114ee-2e4b-4e55-8fcc-7471a6d1bd9a",
+  "reviewedDigest": "45CE3264AFBF05203A86926644370BACBE6319236839941AFCB29C34871759BF",
+  "inputs": [
+    {
+      "path": "docs/features/excel-import-export/spec.business.en.md",
+      "sha256": "641173BD507F553CBAED396FB7E52BF4448633253B21B5A95C90F96B001A94CA"
+    },
+    {
+      "path": "docs/features/excel-import-export/spec.technical.en.md",
+      "sha256": "AF664BC3CCF607794E753B85D9A3CAFC518622449DBA95098E3ABC0810B07AEC"
+    },
+    {
+      "path": "docs/features/excel-import-export/plan.en.md",
+      "sha256": "EFD2600BC71760C724750CDF05F64CE39369C8173990B17EF40D2731F9288BAF"
+    }
+  ]
+}

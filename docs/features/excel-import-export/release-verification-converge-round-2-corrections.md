@@ -1,0 +1,31 @@
+# R07 published Release verification for Converge round 2 corrections
+
+Published Release verification passed for CV-03 and CV-09 on the 684-test Excel candidate. The probe used the normal published executable on loopback with a disposable LocalDB database, an explicitly granted synthetic operator and a private configured workbook root.
+
+## Candidate binding
+
+The final manifest SHA-256 is `FBDE8A7A69D7C30A8AF45F57E5BF9EEB8ED3507B2189E1F3BC3F819E97D81911`. All 67 paths matched the manifest in the live checkout and frozen archive. All 158 existing Release inputs named in the Stage 7 inventory matched the private copy, and the recorded deletion matched in both places. The private copy included the repository editor configuration, bringing the total to 159 hashed inputs. Their inventory SHA-256 is `17C1DBEE4ECB69AE339530D3D41F0A84E4D468F4C1D95BEE31E45EEDED020CDD`.
+
+.NET SDK 10.0.405 published Release from that private copy with exit 0. The final check matched all five published EYM binaries to the Release build output, found all six embedded workbook resources and rechecked the source hashes against the live checkout. The binary inventory SHA-256 is `75D6F066C06BDB1800509ADF52515F5E4FCB8052A3566A37E17B4263F80F2CA6`. The implementation runner recorded 684 passed, 0 failed and 0 skipped against its input inventory SHA-256 `E5B8C0CDB556F16865B02EC264D4D0B7F5D5F972A947DEC30EB2038854DB8268`. [Implementation evidence](C:/Users/Admin/AppData/Local/EYMManagement/excel-import-export-worktree/docs/features/excel-import-export/implementation-evidence-converge-round-2-corrections.md) · [Binding verification](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/final-binding.json) · [Build inputs](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/input-source.sha256) · [Publish output](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/publish.log) · [Published binary hashes](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/published-binaries.sha256)
+
+## Independently rerun against published Release
+
+| Check | Observed |
+| --- | --- |
+| CV-03 invalid inventory | Roster export returned HTTP 503 `storage_busy` with the five sanitized problem fields. The candidate owner file could be opened exclusively immediately after rejection. |
+| CV-03 same-process retry | After correcting the inventory, the same process and configured root returned HTTP 200 with a readable roster workbook. The pre-existing aged stage was deleted and the fresh stage retained its SHA-256. |
+| Exclusive ownership | A second published process using the same root returned HTTP 503 `storage_busy` while the first owned it. A replacement process subsequently exported successfully from that root after the first stopped. |
+| Actual stage cleanup | The filesystem watcher recorded five operation stages and a matching deletion for each. The aged control also had a deletion event. After the operations and replacement export, the only remaining stage was the unchanged fresh control. |
+| CV-09 ordinary Kestrel body cap | An ordinary JSON login request over the Kestrel cap returned HTTP 413, `application/problem+json`, `/problems/http_error`, code `http_error`, generic title and a trace ID. |
+| HTTP controls | The workbook cap returned HTTP 413 `workbook_too_large` with the problem media type. Ordinary JSON model binding failure returned HTTP 400 `binding_failed`. |
+| Workbook download and preview | Basic and Family Details blank downloads and detailed previews each returned HTTP 200. The previews used the same saved workbook bytes as the earlier desktop run. Each reported one create, zero errors and complete counts. Direct SQL confirmed that each preview preserved child and receipt state. |
+| Confirm and roster | Basic confirm returned HTTP 200 and created one child and one receipt, verified by direct SQL. A subsequent HTTP 200 roster contained the confirmed child in worksheet row 6. |
+
+The first pass observed all five stage creations and deletions but had an incorrect six-stage minimum in the private assertion. The corrected pass verified the five operations that reach staging, the aged stage deletion and replacement ownership. The probe stopped all owned hosts, dropped its database and removed its fixture directories. Its log scan found zero matches for the generated credentials, saved preview tokens, synthetic workbook markers or the fixture path. [Final private results](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/results.json) · [Initial observations](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/initial-observations.json)
+
+## Evidence carried forward
+
+The Stage 7 record supplies the full locked test result, the controlled provisional-adoption failure, thrown framework HTTP 413 `binding_failed`, chunked workbook cap, pagination and EF model parity. The published probe exercised the ordinary Kestrel HTTP 413 and fixed-length workbook cap through the normal host. [Current Stage 7 evidence](C:/Users/Admin/AppData/Local/EYMManagement/excel-import-export-worktree/docs/features/excel-import-export/implementation-evidence-converge-round-2-corrections.md)
+
+The earlier published record supplies desktop Excel open/save/reopen on both layouts, Family Details confirm, default-root restart behavior, held-stage recovery, the JWT migration recheck, the package advisory scan and the 100,001-row ordered SQL comparison. The benchmark observed a 38,064,128-byte working-set increase and zero projection mismatches. The previous and current manifests differ in the workspace implementation, problem handler and one locked test file. The workbook templates, workbook reader and writer, and roster projection carry the earlier evidence. [Prior published evidence](C:/Users/Admin/AppData/Local/EYMManagement/excel-import-export-worktree/docs/features/excel-import-export/release-verification-converge-corrections.md) · [Manifest delta](C:/Users/Admin/AppData/Local/EYMManagement/excel-r07-preparation/r07-round3-20261217T190513-314b6bde/final-binding.json)
+

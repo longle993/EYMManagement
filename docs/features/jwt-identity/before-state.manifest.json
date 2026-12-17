@@ -1,0 +1,59 @@
+﻿{
+    "featureId":  "jwt-identity",
+    "baseRevision":  "4a45370bc2c23119a6cf62f9993ad8bc84384794",
+    "snapshot":  ".artifacts/jwt-identity/before",
+    "paths":  [
+                  {
+                      "path":  "src/EYMManagement.Api/EYMManagement.Api.csproj",
+                      "sha256":  "DC1E78AAB87969C1485A64E6A78B29F2693C011358E68FF1336160FB43376C6F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Program.cs",
+                      "sha256":  "1A4D451ECD623D46924EC7C764889D34E062799812EB129EF6C8B25FCF84C906"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Security/AccessAuthorization.cs",
+                      "sha256":  "098FF5BBC7C38470DA6E813A259962E1DE6D300E2AB082BD885EF5B561550C39"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Security/AccessJwtSettings.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Security/SessionTokenAuthenticationHandler.cs",
+                      "sha256":  "EC2135978CC974715A51E6E36698E17D1ACA78E5C88E64D0264225EE9C75145F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Security/SessionTokenIssuer.cs",
+                      "sha256":  "BAAA01355EFDFE9F70763669DB8305EAB2E1C67977FE82D4C5EDEBE1C2A54390"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatalogOpenApi.cs",
+                      "sha256":  "3A89C3BCB577153FB41ED695D36565B65A580E07A7B00A99AD70C5EA249DF510"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/README.md",
+                      "sha256":  "5C59576B764882055B0107052D24DD352CAA2A6C52752C62D2E281C984C6E46F"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+                      "sha256":  "4EAFE8F9C32DCD8FEABD05151311C75FD3A739440DFD6E08FE95B34D89A58C71"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+                      "sha256":  "3E777FBA0D830C26514DFBC257D53AD4A3B95D7D84C0D35736223467E9FB6877"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
+                      "sha256":  "73A9B33CC39F11EB7B07B471B5D0B383B7EFC2270D890FC4B2B08A524AF560AE"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+                      "sha256":  "09228773B1ABF88B8DE0D0DDE380FC4C30AC5C1F3A7BD2C3B2555D0A9EA09CB1"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
+                      "sha256":  null
+                  }
+              ]
+}

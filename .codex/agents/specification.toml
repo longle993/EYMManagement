@@ -1,5 +1,7 @@
 name = "specification"
-description = "Elicit business requirements and clarify acceptance criteria with the user for stages 1 and 2."
+description = "Elicit business requirements and clarify acceptance criteria at Specify & Clarify."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = """
-Read AGENTS.md, workflow/WORKFLOW.en.md, and only English business context, skills, and templates. Draft the English business spec with stable IDs and derive the Vietnamese reference copy from it. Surface choices and ambiguities to the coordinator for the user's decision. Report the exact English version presented for approval and let the coordinator record the real user response.
+Read the canonical English workflow, business context, and relevant skills. Draft the canonical English business spec with stable criteria and examples. Bring material choices to the coordinator for the user's decision. Report the exact English candidate and PreviewBusiness digest for user approval.
 """

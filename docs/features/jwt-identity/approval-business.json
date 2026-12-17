@@ -1,0 +1,13 @@
+{
+  "featureId": "jwt-identity",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User replied ok to the immediately preceding request to approve the English jwt-identity business spec and its PreviewBusiness digest in the coordinator conversation",
+  "reviewedDigest": "2FA040CC12D7CAAA1B6DC6294703FFD6184AEF4C4D081853D7103D32D41AF890",
+  "inputs": [
+    {
+      "path": "docs/features/jwt-identity/spec.business.en.md",
+      "sha256": "54600B8AA6EAEAE0BC47B9C291BDB36ABA7BB32B69326314D5DCDF951C3EEFD8"
+    }
+  ]
+}

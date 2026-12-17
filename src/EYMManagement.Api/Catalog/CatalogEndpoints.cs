@@ -17,6 +17,8 @@ internal static class CatalogEndpoints
         services.AddScoped<ClassroomEndpoints>();
         services.AddScoped<DivisionEndpoints>();
         services.AddScoped<ChildEndpoints>();
+        services.AddScoped<ImportEndpoints>();
+        services.AddScoped<ExportEndpoints>();
         services.AddScoped<CatechistEndpoints>();
         services.AddScoped<CatechistAssignmentEndpoints>();
     }
@@ -28,6 +30,8 @@ internal static class CatalogEndpoints
         ClassroomEndpoints.Map(catalog);
         DivisionEndpoints.Map(catalog);
         ChildEndpoints.Map(catalog);
+        ImportEndpoints.Map(catalog);
+        ExportEndpoints.Map(catalog);
         CatechistEndpoints.Map(catalog);
         CatechistAssignmentEndpoints.Map(catalog);
     }

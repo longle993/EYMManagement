@@ -55,8 +55,14 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
 
     private static int CatalogStatus(string code) => code switch
     {
-        "binding_failed" or "validation_failed" => 400,
-        "resource_not_found" => 404,
+        "binding_failed" or "validation_failed" or "invalid_excel_request" => 400,
+        "resource_not_found" or "template_not_found" => 404,
+        "forbidden" => 403,
+        "import_preview_required" or "import_preview_stale" => 409,
+        "workbook_too_large" => 413,
+        "unsupported_workbook_media_type" => 415,
+        "export_capacity_exceeded" => 422,
+        "excel_busy" => 503,
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
             or "resource_in_use" or "duplicate_username" or "duplicate_role_name" => 409,
         "invalid_credentials" => 401,
@@ -85,6 +91,14 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "overlapping_academic_year" => "The academic year overlaps an existing year.",
                 "resource_in_use" => "The resource is still in use.",
                 "unsupported_media_type" => "The request requires JSON.",
+                "unsupported_workbook_media_type" => "The workbook media type is not supported.",
+                "invalid_excel_request" => "The Excel request is not valid.",
+                "template_not_found" => "The template was not found.",
+                "import_preview_required" => "A matching import preview is required.",
+                "import_preview_stale" => "The import preview is no longer current.",
+                "workbook_too_large" => "The workbook is too large.",
+                "export_capacity_exceeded" => "The export cannot be represented.",
+                "excel_busy" => "Excel processing is busy. Try again.",
                 "storage_busy" => "The catalog is busy. Try again.",
                 _ => "The request could not be completed."
             }

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "featureId": "excel-import-export",
+  "runtimeProfile": "mixed",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "routing": {
+    "reason": "The feature introduces an uploaded workbook trust boundary, a configurable export surface for business data, and bulk database writes.",
+    "scope": "Separate Excel Import and Export modules, multiple XML templates per screen and direction, and an initial screen to be confirmed in Clarify.",
+    "risks": [
+      "Workbook input must be validated before it can produce database changes.",
+      "Template selection and export fields must respect the screen's access controls and data restrictions.",
+      "Batch validation and persistence must have defined failure and retry behavior."
+    ],
+    "hardTriggers": ["Trust boundary", "Sensitive data", "Transaction semantics"]
+  },
+  "requiredGates": ["business-approval", "plan-approval", "independent-review", "test-lock", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

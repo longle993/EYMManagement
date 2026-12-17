@@ -1,0 +1,13 @@
+{
+  "featureId": "excel-import-export",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Current feature coordination conversation, explicit user reply “duyệt” to the English business specification approval request with SHA-256 47F85E74582A5A4669E1593806F96BA41014002E15086A38DEA711FDEC8A9705",
+  "reviewedDigest": "47F85E74582A5A4669E1593806F96BA41014002E15086A38DEA711FDEC8A9705",
+  "inputs": [
+    {
+      "path": "docs/features/excel-import-export/spec.business.en.md",
+      "sha256": "641173BD507F553CBAED396FB7E52BF4448633253B21B5A95C90F96B001A94CA"
+    }
+  ]
+}

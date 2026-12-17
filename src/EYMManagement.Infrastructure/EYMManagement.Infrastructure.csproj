@@ -16,6 +16,16 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Catalog\Children\Import\Templates\basic.xml" LogicalName="EYMManagement.ChildImport.basic.xml" />
+    <EmbeddedResource Include="Catalog\Children\Import\Templates\family-details.xml" LogicalName="EYMManagement.ChildImport.family-details.xml" />
+    <EmbeddedResource Include="Catalog\Children\Import\Templates\import-template-v1.xsd" LogicalName="EYMManagement.ChildImport.schema.xsd" />
+    <EmbeddedResource Include="Catalog\Children\Export\Templates\names.xml" LogicalName="EYMManagement.ChildExport.names.xml" />
+    <EmbeddedResource Include="Catalog\Children\Export\Templates\roster.xml" LogicalName="EYMManagement.ChildExport.roster.xml" />
+    <EmbeddedResource Include="Catalog\Children\Export\Templates\export-template-v1.xsd" LogicalName="EYMManagement.ChildExport.schema.xsd" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,6 @@
 using System.Reflection;
 using EYMManagement.Domain.Catalog;
+using EYMManagement.Infrastructure.Catalog.Children.Import;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
@@ -58,7 +59,22 @@ internal static class CatalogModel
         ConfigurePerson(child.Property(x => x.SaintName), child.Property(x => x.SurnameAndMiddleName),
             child.Property(x => x.GivenName));
         child.Property(x => x.ParentPhone).HasColumnType("nvarchar(max)");
+        child.Property<byte[]>("Version").IsRequired().IsRowVersion();
         ConfigureAudit(child);
+
+        var receipt = modelBuilder.Entity<ChildImportReceipt>();
+        receipt.ToTable("ChildImportReceipts");
+        receipt.HasKey(x => x.NonceHash);
+        receipt.Property(x => x.NonceHash).HasColumnType("binary(32)").IsFixedLength();
+        receipt.Property(x => x.ExpiresAtUtc).HasColumnType("datetimeoffset");
+        receipt.HasIndex(x => x.ExpiresAtUtc);
+        receipt.Property(x => x.Status).HasConversion<string>().HasColumnType("nvarchar(max)");
+        receipt.Property(x => x.CreatedAt).HasColumnType("datetime2")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        receipt.Property(x => x.UpdatedAt).HasColumnType("datetime2")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        receipt.Property(x => x.CreatedBy).HasColumnType("nvarchar(max)");
+        receipt.Property(x => x.UpdatedBy).HasColumnType("nvarchar(max)");
 
         var catechist = modelBuilder.Entity<Catechist>();
         // A restrictive delete must fail while the command executes (as it does for Classrooms), so the provider

@@ -1,0 +1,108 @@
+{
+  "featureId": "children-and-catechists",
+  "approver": "QA",
+  "reference": "Independent QA /root/qa_converge_candidate explicitly approved exact candidate 6282543524CF1B70CF14798EECBB6AC11B89F06DD6C2AB84C66484007B15316A bound to evidence SHA 98BEBF46364F175BB4F473882A415CFD94F14F5B5E96D368CE6FCED0A84980E1, in test-converge-round-3-qa-report.md.",
+  "reviewedDigest": "6282543524CF1B70CF14798EECBB6AC11B89F06DD6C2AB84C66484007B15316A",
+  "reason": "Converge Round 2 findings CAC-R1-001 and CAC-R2-001 require exact constraint framing and correct conflict responses under French SQL language settings.",
+  "evidence": {
+    "path": "docs/features/children-and-catechists/test-converge-round-3-evidence.md",
+    "sha256": "98BEBF46364F175BB4F473882A415CFD94F14F5B5E96D368CE6FCED0A84980E1"
+  },
+  "documents": [
+    {
+      "path": "docs/features/children-and-catechists/spec.business.en.md",
+      "sha256": "3145410EEB1E2718A62BA491BF2FDB127908C7F7FEFFEC56A566D0B401841C65"
+    },
+    {
+      "path": "docs/features/children-and-catechists/spec.technical.en.md",
+      "sha256": "14169FBF5BCCF6EBA90E891C2E94D5779E22349503BE07F87DE00990868EAD01"
+    },
+    {
+      "path": "docs/features/children-and-catechists/plan.en.md",
+      "sha256": "923BE6DF0BD14EC4C02813D91852F37A7121631DB3AEBC094A9E52D3370CC878"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+    "scopes": [
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AcademicYearTests.cs",
+        "sha256": "3D408CE3CE94948E753A110D882248805D3BECCD128545A09D201F3C9DBDB788"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
+        "sha256": "08A4290E6464A5CF96C788BC37F13A73F30682A5BCD4D86ACA957A66DF344C88"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "BF9CE06BD7F33F93819A1463A7C9D7DE93C9F7116E0E56887BDA11001306B02D"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAssignmentTests.cs",
+        "sha256": "2F128472028C93BD21B6EE01486F9B808FD2A6202FCBB0A705CCA5FFC7D508C8"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
+        "sha256": "5ABC67C24E3CCE12A209BA352261F4275E9562E0EFCDA93D19C9D35F870529C5"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/ClassroomTests.cs",
+        "sha256": "8741811C42FC42E3B024AE8B4425F94A421376E3634DCF834149632968F7CE48"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/DivisionTests.cs",
+        "sha256": "0BB7FFC521C9B403F23FDDBBA60DC970492AA20F25C67C0426B28B9800C46C1F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+        "sha256": "62B34E7DB7066F179A3798C6D6B6082205577B90E4EA970F1409D8FEB4098C88"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+        "sha256": "01AC1FA04038CFDF31615E4B80E818F36A91B08AF37DA509634BFF81C7EE6328"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
+        "sha256": "0F4EFF769A047B6865DE27BEECD0337A2370C42F2DBB40905BE9D2E08F111207"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/SqlServerConfigurationTests.cs",
+        "sha256": "2E97B768129272DEC8D839FBD78C29702438468A8D6EEE134ACF7A48082324F5"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/TestIssuer.cs",
+        "sha256": "DF38B309D9749B59C91AFCBC06FAA1220B930E2FD8D0EB823D2310728F975B87"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "CC09C836109825D2A241D2EEE98AB8DE19F7A382CE7B17F89252911865A86AEA"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

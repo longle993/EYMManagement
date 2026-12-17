@@ -7,8 +7,12 @@ using EYMManagement.Api.Security;
 using EYMManagement.Application;
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Access;
+using EYMManagement.Application.Catalog;
 using EYMManagement.Infrastructure;
 using EYMManagement.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Filters;
 
@@ -28,6 +32,11 @@ builder.Services.AddScoped<SessionTokenIssuer>();
 builder.Services.AddAccessEndpoints();
 builder.Services.AddCatalogEndpoints();
 builder.Services.AddCatalogOpenApi();
+var dataProtection = builder.Services.AddDataProtection()
+    .SetApplicationName(builder.Configuration["DataProtection:ApplicationName"] ?? "EYMManagement.Catalog");
+var dataProtectionKeys = builder.Configuration["DataProtection:KeyPath"];
+if (!string.IsNullOrWhiteSpace(dataProtectionKeys))
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeys));
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -37,13 +46,38 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 var app = builder.Build();
+try
+{
+    _ = app.Services.GetRequiredService<AccessJwtSettings>();
+    _ = app.Services.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>().Get(JwtBearerDefaults.AuthenticationScheme);
+}
+catch (Exception)
+{
+    // Parsers include the supplied text in the exception. Exit here so that text never reaches the console.
+    Console.Error.WriteLine(
+        "JWT configuration is invalid. Check the AccessJwt issuer, audience, and signing key before starting the service.");
+    return 1;
+}
+
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var catalog = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
     try
     {
+        _ = scope.ServiceProvider.GetRequiredService<IChildImportTemplates>();
+        _ = scope.ServiceProvider.GetRequiredService<IChildExportTemplates>();
+    }
+    catch (Exception)
+    {
+        Console.Error.WriteLine("The published template bundle is invalid.");
+        return 1;
+    }
+
+    try
+    {
         await catalog.InitializeAsync();
         await scope.ServiceProvider.GetRequiredService<IAccessBootstrap>().EnsureAsync(CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<IChildImportMaintenance>().PruneAsync(CancellationToken.None);
     }
     catch (Exception)
     {
@@ -57,6 +91,16 @@ app.Use(async (context, next) =>
 {
     var traceId = Guid.NewGuid().ToString("D");
     context.Items[CatalogProblemHandler.TraceItem] = traceId;
+    var path = context.Request.Path.Value ?? "";
+    if (path.Contains("/children/import/", StringComparison.OrdinalIgnoreCase) ||
+        path.Contains("/children/export/", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Task.CompletedTask;
+        });
+    }
     var timer = Stopwatch.StartNew();
     try
     {

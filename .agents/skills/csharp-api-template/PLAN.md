@@ -2,6 +2,8 @@
 
 Invoke `$csharp-api-template` with the objective, target project, and relevant endpoint or use case. In an existing repository, read `AGENTS.md`, project references, `global.json`, `.csproj` files, package configuration, migrations, DI registrations, and similar endpoints before choosing a pattern.
 
+For EYMManagement, trace the [Catalog and Access examples](references/eymmanagement.md) before applying the generic Orders–Customers examples.
+
 ## Choose the workflow
 
 | Request | Workflow |

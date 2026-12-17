@@ -122,7 +122,7 @@ public sealed class SqlServerConfigurationTests
 
                 await using var catalog = CatalogApiFactory.OpenCatalogConnection(development);
                 Assert.Equal(
-                    ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration],
+                    ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration],
                     CatalogSql.ReadStrings(catalog, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
                 AssertTypedYear(catalog, expected);
             }

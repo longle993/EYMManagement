@@ -1,0 +1,277 @@
+﻿{
+    "featureId":  "children-and-catechists",
+    "profile":  "spec-driven-workflow-mixed",
+    "baseRevision":  "f19b34d2f78e91a850139d29157770e8a71e81cd",
+    "paths":  [
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/Children/Child.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/Catechists/Catechist.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/CatechistAssignments/CatechistAssignment.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/PersonCatalogValues.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/ChildDto.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/CreateChild.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/UpdateChild.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/GetChild.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/ListChildren.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/DeleteChild.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/CatechistDto.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/CreateCatechist.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/UpdateCatechist.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/GetCatechist.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/ListCatechists.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/DeleteCatechist.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/PersonValidationRules.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistAssignments/CatechistAssignmentDto.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistAssignments/ListCatechistAssignments.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistAssignments/CreateCatechistAssignment.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistAssignments/DeleteCatechistAssignment.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Classrooms/DeleteClassroom.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "3F48DCDCA247C7C074356860702A7F60A04CEDDF044D37184B801D1211A7BDCE"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/CatalogModel.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "14EF85B94BB532E1028AD5F60753711826863CC54C5196A31BFACBDB1442E6CB"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/SqlServerUnitOfWork.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "819E053812E7874DFBA188ABA7618D1530D485D18BA39F08A5FA23FB442B880A"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261213000000_AddChildrenAndCatechists.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261213000000_AddChildrenAndCatechists.Designer.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "C64D64FC7D2394074F203AA474C8F8BD081CFD776FBC265089B1DA32246A6445"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Children/ChildRequests.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Children/ChildEndpoints.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Catechists/CatechistRequests.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Catechists/CatechistEndpoints.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatechistAssignments/CatechistAssignmentRequests.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatechistAssignments/CatechistAssignmentEndpoints.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "6D0594D7486D2C28B2B6D121AFBAA35B093DFF7EFDA994676B42C4962024193A"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatalogOpenApi.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "19599A7903CA5450F9D18D9FE5C51D39B1D197E2E5F80B3CE64B54A70FCDD933"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Classrooms/ClassroomEndpoints.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "12FC6BDF2CCACBD2975E54B44BDF0538CFD97C8F0C2B88CAF30FFF25CEBB9181"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "BE08D2FDFAB2D9FED38F174B27FE947901471E2AE90BB3C6954AE85CBD74DEFD"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Program.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "6C956694A619E7F06FE1769EFA5830715DE500BA8AAF7A010C1C01F281AE0F9C"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAssignmentTests.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
+                      "operation":  "Add",
+                      "exists":  false,
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "F073110553F02F8679637DDAB78BBAFA77BDDFBFFBAAFE4A2ECEEECD2FD797B3"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "161576671FB1156542146775F967991B739B4E12254B87B0B12EDFD45999B8C9"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "6041C4D4FC972969BA07B6A69464065F368AFFDA2BFE4ECF97406EFFB62221B1"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/SqlServerConfigurationTests.cs",
+                      "operation":  "Modify",
+                      "exists":  true,
+                      "sha256":  "0DE5E976CA504C753582DE02EF911182D15AE17E6CBB19B19643BE8DD920AA2D"
+                  }
+              ]
+}

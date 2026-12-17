@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -222,9 +221,6 @@ public sealed class AuthorizationTests
     {
         using var fixture = new CatalogApiFactory();
         using var client = OpenClient(fixture);
-        var schemes = await fixture.Services.GetRequiredService<IAuthenticationSchemeProvider>().GetAllSchemesAsync();
-        Assert.DoesNotContain(schemes, scheme => scheme.HandlerType.Name == "JwtBearerHandler");
-
         using var issuer = new TestIssuer();
         var token = issuer.Token();
         UseBearer(client, token);
@@ -303,6 +299,33 @@ public sealed class AuthorizationTests
         await SetGrantAsync(admin, role, "ACADEMIC_YEAR", "VIEW");
         using var restored = await admin.GetAsync(Years);
         Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
+    }
+
+    [Fact]
+    public async Task Existing_session_tracks_committed_administrator_membership_changes()
+    {
+        using var fixture = new CatalogApiFactory();
+        using var admin = fixture.CreateAuthorizedClient();
+        using var viewer = OpenClient(fixture);
+        var accountId = await RegisterAsync(admin, Viewer);
+        await AuthenticateAsync(viewer, Viewer);
+        using var db = OpenCatalogConnection(fixture);
+        var before = Count(db, "SELECT COUNT(*) FROM [Roles]");
+
+        await AssertDeniedAsync();
+        await AssignAsync(admin, accountId, fixture.AdministratorId());
+        await CreateRoleAsync(viewer, "Created after membership");
+        Assert.Equal(before + 1, Count(db, "SELECT COUNT(*) FROM [Roles]"));
+
+        Assert.Equal(1, Execute(db, "DELETE FROM [AccessUserRole] WHERE UserId = @target", accountId));
+        await AssertDeniedAsync();
+        Assert.Equal(before + 1, Count(db, "SELECT COUNT(*) FROM [Roles]"));
+
+        async Task AssertDeniedAsync()
+        {
+            using var result = await viewer.PostAsJsonAsync(Roles, new { name = "Denied fixture role" });
+            await AssertProblemAsync(result, HttpStatusCode.Forbidden, "forbidden", "Denied fixture role");
+        }
     }
 
     private static async Task<HttpResponseMessage> SendAsync(HttpClient client, Operation operation)

@@ -1,5 +1,6 @@
 /.dotnet/
 /.artifacts/
+/graphify-out/
 bin/
 obj/
 *.db

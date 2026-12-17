@@ -1,0 +1,11 @@
+<exportTemplate schemaVersion="1" screen="children" id="names" label="Names only" isDefault="true">
+  <layout sheet="Children Names" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
+    <title>Children</title>
+    <subtitle>Names only</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="saintName" header="Saint name"/>
+    <column index="2" field="surnameAndMiddleName" header="Surname and middle name"/>
+    <column index="3" field="givenName" header="Given name"/>
+  </columns>
+</exportTemplate>

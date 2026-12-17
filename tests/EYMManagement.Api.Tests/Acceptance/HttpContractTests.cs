@@ -170,12 +170,7 @@ public sealed class HttpContractTests
         var bearer = Assert.Single(schemes.EnumerateObject());
         Assert.Equal("http", Required(bearer.Value, "type").GetString());
         Assert.Equal("bearer", Required(bearer.Value, "scheme").GetString());
-        if (bearer.Value.TryGetProperty("bearerFormat", out var format))
-            Assert.False(string.Equals(format.GetString(), "JWT", StringComparison.OrdinalIgnoreCase));
-        Assert.True(bearer.Value.EnumerateObject().Any(property =>
-            property.Name is "bearerFormat" or "description" &&
-            property.Value.GetString()?.Contains("opaque", StringComparison.OrdinalIgnoreCase) == true),
-            "The bearer scheme must describe the opaque application credential.");
+        Assert.Equal("JWT", Required(bearer.Value, "bearerFormat").GetString());
         if (login.TryGetProperty("security", out var loginSecurity) ||
             document.TryGetProperty("security", out loginSecurity))
             Assert.Empty(loginSecurity.EnumerateArray());
@@ -395,6 +390,7 @@ public sealed class HttpContractTests
     [InlineData("registration")]
     [InlineData("credentials")]
     [InlineData("administration")]
+    [InlineData("bearer")]
     public async Task Access_rejections_preserve_safe_response_and_request_log_correlation(string scenario)
     {
         using var fixture = new CatalogApiFactory();
@@ -406,6 +402,7 @@ public sealed class HttpContractTests
         var ordinaryId = await CatalogApiFactory.RegisterAsync(admin, privateUsername);
         await CatalogApiFactory.AuthenticateAsync(ordinary, privateUsername);
         var missingId = Guid.NewGuid();
+        const string invalidBearer = "fixture-invalid.bearer.marker";
         var (client, method, path, body, status, code) = scenario switch
         {
             "registration" => (admin, HttpMethod.Post, CatalogApiFactory.Users,
@@ -414,10 +411,14 @@ public sealed class HttpContractTests
             "credentials" => (anonymous, HttpMethod.Post, CatalogApiFactory.Login,
                 new { username = privateUsername, password = privatePassword },
                 HttpStatusCode.Unauthorized, "invalid_credentials"),
+            "bearer" => (anonymous, HttpMethod.Get, FeatureTestApi.Years,
+                null, HttpStatusCode.Unauthorized, "unauthenticated"),
             _ => (ordinary, HttpMethod.Put, CatalogApiFactory.Membership(missingId, ordinaryId),
                 null, HttpStatusCode.Forbidden, "forbidden")
         };
         using var request = new HttpRequestMessage(method, path);
+        if (scenario == "bearer")
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", invalidBearer);
         if (body is not null)
             request.Content = JsonContent.Create(body);
         request.Headers.Add("traceparent", CallerTraceParent);
@@ -426,9 +427,47 @@ public sealed class HttpContractTests
         var problem = await IdentityAccessTests.AssertProblemAsync(response, status, code);
         var output = diagnostics.Output;
         AssertPrivateValuesAbsent(problem.GetRawText() + output,
-            [CallerTraceId, privateUsername, privatePassword, ordinaryId.ToString(), missingId.ToString(),
+            [CallerTraceId, privateUsername, privatePassword, ordinaryId.ToString(), missingId.ToString(), invalidBearer,
                 ordinary.DefaultRequestHeaders.Authorization!.Parameter!, admin.DefaultRequestHeaders.Authorization!.Parameter!]);
         CheckRequestCorrelation(problem, output, method, (int)status);
+    }
+
+    [Theory]
+    [InlineData("missing-key")]
+    [InlineData("malformed-key")]
+    [InlineData("undersized-key")]
+    [InlineData("noncanonical-key")]
+    [InlineData("blank-issuer")]
+    [InlineData("padded-audience")]
+    public void Invalid_access_jwt_settings_stop_startup_before_database_initialization(string scenario)
+    {
+        const string malformed = "fixture-invalid-signing-key!";
+        var shortKey = Convert.ToBase64String(new byte[31]);
+        var noncanonicalKey = CatalogApiFactory.JwtSigningKey + " ";
+        var (setting, value) = scenario switch
+        {
+            "missing-key" => ("SigningKey", (string?)null),
+            "malformed-key" => ("SigningKey", malformed),
+            "undersized-key" => ("SigningKey", shortKey),
+            "noncanonical-key" => ("SigningKey", noncanonicalKey),
+            "blank-issuer" => ("Issuer", " "),
+            "padded-audience" => ("Audience", " " + CatalogApiFactory.JwtAudience),
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario))
+        };
+
+        using var fixture = new CatalogApiFactory(
+            extraConfiguration: new Dictionary<string, string?> { [$"AccessJwt:{setting}"] = value },
+            probeConnectionOpens: true);
+        using var diagnostics = new ConfiguredDiagnostics();
+        var startupFailure = Record.Exception(() => { using var client = CatalogApiFactory.OpenClient(fixture); });
+
+        Assert.True(startupFailure is not null, "The API started with invalid JWT configuration.");
+        Assert.False(CatalogApiFactory.CatalogDatabaseExists(fixture.CatalogDatabaseName));
+        Assert.Equal(0, fixture.ConnectionOpens);
+        Assert.True(diagnostics.Output.Contains("JWT", StringComparison.OrdinalIgnoreCase),
+            "Expected a generic JWT configuration diagnostic.");
+        AssertPrivateValuesAbsent(diagnostics.Output + startupFailure.Message,
+            [malformed, shortKey, CatalogApiFactory.JwtSigningKey, CatalogApiFactory.JwtAudience, fixture.CatalogDatabaseName]);
     }
 
     [Theory]

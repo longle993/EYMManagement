@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "featureId": "catalog-pagination",
+  "runtimeProfile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "Additive catalog list contract using the current API, MediatR, repository, and SQL Server stack.",
+    "scope": "Six companion paged catalog reads and their acceptance tests.",
+    "risks": [
+      "Maintain legacy response schemas, existing access permission checks and read filtering.",
+      "Use stable ordering and prevent invalid offset arithmetic.",
+      "Identify active test locks and preserve their recorded inputs before authoring tests.",
+      "Preserve unrelated application and workflow changes already in the checkout."
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": [
+    "acceptance",
+    "business-approval",
+    "tests",
+    "diff-review",
+    "independent-review"
+  ],
+  "escalationHistory": []
+}

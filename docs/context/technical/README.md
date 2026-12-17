@@ -22,6 +22,6 @@ Graphify is an optional technical skill for mapping application source, interfac
 
 Before Plan or Analyze, confirm that the graph describes the current checkout and scope. After updating or rebuilding, query one affected symbol and check that the returned source paths exist and match the code. If the graph is unavailable or still out of date, use direct source inspection for the current task. [Graphify commands](https://github.com/Graphify-Labs/graphify#common-commands) · [Skill reference for full builds](https://github.com/Graphify-Labs/graphify/blob/v8/skills/graphify/SKILL.md)
 
-The graph helps locate evidence. The approved English spec, actual source, configured tests, and the selected `/review` diff still determine acceptance. [Graphify installation and commands](https://github.com/Graphify-Labs/graphify#install)
+The graph helps locate evidence. The approved English spec, actual source, configured tests, and the selected review diff or file snapshot comparison still determine acceptance. [Graphify installation and commands](https://github.com/Graphify-Labs/graphify#install)
 
 [Vietnamese reference](README.vi.md)

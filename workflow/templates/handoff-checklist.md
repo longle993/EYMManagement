@@ -1,19 +1,20 @@
 # Checklist handoff — <feature-id>
 
-**Stage** 6 · **Role** `qa-test-engineer` · **Output** `docs/features/<feature-id>/checklist-report.md`
+**Stage 5** · **Mode** Hard · **Role** `qa-test-engineer` · **Output** `docs/features/<feature-id>/checklist-report.md`
 
-Record the feature ID, project checkout, all `AC-*` and `TC-*` IDs, and the project-relative path and SHA-256 for the English feature documents, both approval records, `analysis.md`, and `tasks.md`. Include relevant English context or skill paths and hashes if used in approval decisions.
+- Feature ID, checkout, Hard mode, profile, and author and fresh project chat references
+- All `AC-*` and `TC-*` criterion IDs
+- Project-relative paths and SHA-256 for the English specs, plan, approvals, `analysis.md`, and `tasks.md`
+- Paths and hashes for any project context or skill input that affected a decision
 
-## Prompt for a new project chat
+## Prompt for an independent review
 
-> Open `docs/features/<feature-id>/handoff-checklist.md` in this checkout. Read only the English workflow and English documents listed in the handoff. Delegate the review to `qa-test-engineer` if the named role is available. Verify the input fingerprints and run `CheckApprovals`. Compare spec clarity, technical feasibility assumptions, task coverage, decisions, and criteria using the English inputs. Write the report below into this checkout. Report `FAIL` for missing or stale evidence or blocking findings.
+> Open a distinct fresh project chat with this handoff. Review the inputs as `qa-test-engineer` in the referenced checkout. Verify all fingerprints and run `CheckApprovals`. Check spec clarity, technical feasibility assumptions, the blast radius, criterion-to-task coverage, and proposed verification. Require each proposed test to protect a meaningful business rule, decision, state change, or failure path. Flag presence-only, incidental, implementation-mirroring, or duplicate coverage. Write the report below. Return `FAIL` for missing or stale evidence or a blocking finding.
 
 ## Report format
 
-- Status `PASS` or `FAIL`, reviewer, chat reference if available, and reviewed inputs with SHA-256.
-- Criterion table with criterion ID, requirement source, plan/task coverage, and result.
-- Each blocking issue with evidence and the step to revisit. Use 2 for ambiguous business scope, 3 for technical gaps, and 5 for task gaps.
+- Start with `Status: PASS` or `Status: FAIL`. Include the fresh project chat reference and input paths with SHA-256.
+- Criterion table with source, plan/task coverage, behavior to verify, and result.
+- Blocking issues with evidence and return stage. Use stages 1–4 for the affected business, planning, analysis, or task gap.
 
-The main chat advances to Test when the report passes for the listed inputs.
-
-[Vietnamese reference](handoff-checklist.vi.md)
+The coordinator advances to Test after the report passes for the current inputs.

@@ -280,6 +280,10 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
 {
     internal const string BootstrapUsername = "fixture-admin";
     internal const string FixturePassword = "Catalog fixture password 2026";
+    internal const string JwtIssuer = "https://access.eymmanagement.test/fixture";
+    internal const string JwtAudience = "https://api.eymmanagement.test/fixture";
+    internal static string JwtSigningKey { get; } =
+        Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
     internal const string AccessMigration = "20261214000000_AddIdentityRolePermissions";
     internal const string Users = "/api/access/users";
     internal const string Login = "/api/access/login";
@@ -464,6 +468,9 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
 
             memory["AccessBootstrap:Username"] = BootstrapUsername;
             memory["AccessBootstrap:Password"] = FixturePassword;
+            memory["AccessJwt:Issuer"] = JwtIssuer;
+            memory["AccessJwt:Audience"] = JwtAudience;
+            memory["AccessJwt:SigningKey"] = JwtSigningKey;
 
             // The pre-feature binary requires its retired configuration to start for Stage 6 red.
             if (typeof(Program).Assembly.GetType("EYMManagement.Api.Security.CatalogAuthOptions") is not null)

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "featureId": "jwt-identity",
+  "runtimeProfile": "mixed",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "routing": {
+    "reason": "Replacing the API's opaque bearer credential with a signed JWT changes authentication and the token trust boundary.",
+    "scope": "Access login, authentication of protected API requests, existing Identity-backed session and authorization behavior, and affected API verification and documentation.",
+    "risks": [
+      "Clients must obtain fresh credentials at the authentication cutover.",
+      "JWT validation must enforce the application's trust policy and existing account and session validity rules.",
+      "Authorization must continue to use current Identity role membership and catalog permission grants."
+    ],
+    "hardTriggers": ["Authentication and identity validation", "Token trust boundary"]
+  },
+  "requiredGates": ["business-approval", "plan-approval", "independent-review", "test-lock", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

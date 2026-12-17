@@ -1,0 +1,10 @@
+# Converge round 2 remaining corrections
+
+Hard mixed. The independent round 2 review verified CV-01, CV-02 and CV-04 through CV-08. CV-03 and CV-09 remain open. Return to Test after independent owning QA consent for both operative staged locks. Keep the original approved Plan, workflow scope and captured published Release evidence.
+
+| Finding | Source path authorized for implementation | Existing locked test path and proof |
+| --- | --- | --- |
+| CV-03 | src/EYMManagement.Infrastructure/Catalog/Children/Workbook/WorkbookWorkspace.cs | tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs. Prove that a failed candidate inventory adoption leaves zero live state/charge and no owned handle. On the same host, repair the inventory and verify successful admission and correct accounting without recreating the workspace. Prefer a deterministic test-local inventory validation seam or an independently verified disposable case-sensitive directory with ordinary synthetic files. No unsafe fixtures or exploit reproduction. Retain existing overflow/ancestry/ownership/recovery protections. |
+| CV-09 | src/EYMManagement.Api/Errors/CatalogProblemHandler.cs | The same exact test path. Verify the predecessor's empty-status-page 413 uses the generic HTTP error, with the existing thrown binding-exception path and both workbook transport cap controls kept distinct. The round 2 test's mistaken expectation requires QA-approved correction. |
+
+No other production, test, project, mode, Plan, or public behavior changes are authorized. The immediate prior reviewed snapshot is after-state-converge-round-2.manifest.json. Keep both staged lock records and the shared JWT predecessor intact while preparing the isolated candidate. Author and record targeted red, obtain exact Excel QA replacement approval, then implement. After green, obtain owning JWT QA approval for the new successor and verify affected real published Release behavior against the exact final bytes. Submit only this correction delta in fresh Converge round 3, preserving rounds 1 and 2 and all carried dispositions.

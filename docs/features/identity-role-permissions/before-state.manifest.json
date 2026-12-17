@@ -1,0 +1,405 @@
+{
+  "featureId": "identity-role-permissions",
+  "profile": "spec-driven-workflow-mixed",
+  "baseRevision": "6a6369124625cf52ec6993b0f51e0885b71cba69",
+  "paths": [
+    {
+      "path": "src/EYMManagement.Api/Access/AccessEndpoints.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Access/AccessRequests.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/AcademicYears/AcademicYearEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "0B51EB530B277DC59BF6B51E91D74F192FDE2570922D95BD4F533CFE9A92CC98",
+      "gitBlob": "fcc4063e5123ca3e25bc806709ee0427a76246e9",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "4D31CF1F0161F269E5DCDCD386814B24FE414268F9D390B047170F56388E3E9F",
+      "gitBlob": "4a50d87d1771f2cda6e55b9c68686b5178117f31",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/CatalogOpenApi.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "336332A5F1AF4DC4680DB4494D50A9137744113279CC1F590771DF479D045933",
+      "gitBlob": "dadddb83879233e701f6780ee820224205a24957",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/CatechistAssignments/CatechistAssignmentEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "27FEDAE344A30E74D12225AF226CC565AE5A292495EF43DB769B274BFF678C96",
+      "gitBlob": "21f5f14f586d1c937b70f59897e57aeeae98ec6d",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Catechists/CatechistEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "54C27077CC73DE9ED9FA3014088D34B4E9D30385F57EF7C375CE0B08DFD5242F",
+      "gitBlob": "9f6c7fbbe675fa8185f3e2364783448e82520033",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Children/ChildEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "4AFFBBEFFF813C827D08EC045F08F8F79A9514AAECE39D425A30FD76C1103CAC",
+      "gitBlob": "d4c61d8adafa8cd8ef7b894699dbdc2cd22d63b7",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Classrooms/ClassroomEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "25C20291CCC59985FE3FF55E36D4E97A374485323672B5ED32591ABD1CB6872E",
+      "gitBlob": "e47ad3b22f8986368d02e4d5e123a3ff2cb2250c",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Divisions/DivisionEndpoints.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "80143A6C917632EB6A90D741B6D377188066A156436ACC327943A5E16DF4AA5D",
+      "gitBlob": "30f1b112012bb1d51ce429cb2f59ff3b8edcaa1b",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "B2EA055F7625085E4B093634B079092EA513E2D3019752E7175384F8A58D91D3",
+      "gitBlob": "b1df50c4e6361d3f3b9ff2b418e3bfb561a3a688",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/EYMManagement.Api.csproj",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "EBFA3F7CA9C1252FF2ADDAD4776D21947049E7596694ADEC7DA4522E3F716D33",
+      "gitBlob": "3e94cc997e58bce156dbe679f750a6a81793450a",
+      "reconstruction": "git-checkout-filters"
+    },
+    {
+      "path": "src/EYMManagement.Api/Program.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "EEABD72B6FA7D868EF5DA6D94355C25D3450CEF36D4323F17A19C13B8553D70F",
+      "gitBlob": "689789d4fb73b05f980aad0b308368e862094223",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/README.md",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "F296364487FAF9A451A647D7C439C0ED77F5FB7366B717BC77D11519D1A66250",
+      "gitBlob": "08db2d0afd74cdf097fcbd7565a47dac752bba5f",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/AccessAuthorization.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/CatalogAuthOptions.cs",
+      "operation": "Delete",
+      "exists": true,
+      "sha256": "6961D9E8957D23C7FC964BC6E41F4422924EC821407E7A12FE7CC147BA6E5D8A",
+      "gitBlob": "5769cee6a3fae8a4fc74df63a85e143a606e395a",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/CatalogAuthorization.cs",
+      "operation": "Delete",
+      "exists": true,
+      "sha256": "E9787C7397885BBBF574FDC78C851155504F0F08E59EDFA758034047508911D7",
+      "gitBlob": "d0239f87640d6399e25eb727d53bee5f231cd0ea",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/CatalogPermissionHandler.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/CurrentActor.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "87DE13263F996CA164295389701CB54EEC82A61D3E22E31A75D694FE62DF84A6",
+      "gitBlob": "ee59259e9bf0eff18221419a1410a05f4485debe",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/PermissionAttribute.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/SessionTokenAuthenticationHandler.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/SessionTokenIssuer.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Access/AccessContracts.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Access/AccessUseCases.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Access/CatalogPermissionKeys.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Access/ActionInFunction.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Access/Function.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Access/Permission.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Access/SystemAction.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessAccountStore.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessAuditContext.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessBootstrap.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessModel.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessPolicyReader.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessRoleStore.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessSession.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessSessionStore.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessUser.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessUserRole.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/Roles.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "9569BAC62B5697CBB524CB5FCF018F8F51DFCCE21A9CD6DC68102F5C59B50F33",
+      "gitBlob": "fed27bd860e113b9a69339ee6b9cd8873991786b",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/EYMManagement.Infrastructure.csproj",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "C68B19616793DB94315B62F1BF3BFBE5955681AB68F04EDEFD39BA69AB3B6701",
+      "gitBlob": "d7d15001fcb0211c511a35845b2c6277e75210a8",
+      "reconstruction": "git-checkout-filters"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "327E5D908E99EDC0F621ACD3967370281A2C62B8B4BE1D44182FB688A442140B",
+      "gitBlob": "89862ce57a12ef179320ad3bc369c45e6f9e76a4",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/CatalogDbContext.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "90CDDD27652083CAC4F61715D821B18A8206F2A330C627CB6868E7EAD64775DE",
+      "gitBlob": "d045a7ffca8d483430b58aff95ce4670880d12b1",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/20261214000000_AddIdentityRolePermissions.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/20261214000000_AddIdentityRolePermissions.Designer.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "D36D891A087A0275BCC1D67A5BFDC0A5E78190ABD71A0BBB283814E3057131CC",
+      "gitBlob": "11e9e8301fa0ef9d044302ad15ea22e5c8cc549a",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "08A4290E6464A5CF96C788BC37F13A73F30682A5BCD4D86ACA957A66DF344C88",
+      "gitBlob": "0a37b61740ecd8ccb9b7402b7446557b1f5e150b",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "BF9CE06BD7F33F93819A1463A7C9D7DE93C9F7116E0E56887BDA11001306B02D",
+      "gitBlob": "d6782f3cba77729739d79d72d74e4d6e0051f993",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "5ABC67C24E3CCE12A209BA352261F4275E9562E0EFCDA93D19C9D35F870529C5",
+      "gitBlob": "fb062f5f894a738dccf5c280a13835f6a8731740",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "62B34E7DB7066F179A3798C6D6B6082205577B90E4EA970F1409D8FEB4098C88",
+      "gitBlob": "b7d22e78888a43c8ded833eaf0baaf31a2bc4122",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+      "operation": "Add",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "01AC1FA04038CFDF31615E4B80E818F36A91B08AF37DA509634BFF81C7EE6328",
+      "gitBlob": "eb271caddd32d8c4be3f91bb9626a4ca89fb974d",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "0F4EFF769A047B6865DE27BEECD0337A2370C42F2DBB40905BE9D2E08F111207",
+      "gitBlob": "97ad2b130e55ff6e68467bd0746f5bb2f0bca9a5",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/SqlServerConfigurationTests.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "2E97B768129272DEC8D839FBD78C29702438468A8D6EEE134ACF7A48082324F5",
+      "gitBlob": "6b30a3dacf33f59eab90b637ebe1a9b70ce11426",
+      "reconstruction": "git-blob"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/TestIssuer.cs",
+      "operation": "Modify",
+      "exists": true,
+      "sha256": "DF38B309D9749B59C91AFCBC06FAA1220B930E2FD8D0EB823D2310728F975B87",
+      "gitBlob": "05be7acc5fcad51970d9290f65b5f4fd51c4a83d",
+      "reconstruction": "git-blob"
+    }
+  ]
+}

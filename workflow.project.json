@@ -1,8 +1,14 @@
 {
+  "businessApprovalLanguage": "en",
   "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
   "testPaths": [
     "global.json",
     "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
     "tests/EYMManagement.Api.Tests/Acceptance"
-  ]
+  ],
+  "workflow": {
+    "schemaVersion": 2,
+    "defaultMode": "standard",
+    "supportedModes": ["fast", "standard", "hard"]
+  }
 }

@@ -1,0 +1,21 @@
+{
+  "featureId": "identity-role-permissions",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/identity_plan_review explicitly approved the revised English Plan pair in the current conversation after verifying canonical PreviewPlan",
+  "reviewedDigest": "23D124E6D9AB135A3D0B27FC43328FC3F671E6439C815F709D894C3B0B963AEC",
+  "inputs": [
+    {
+      "path": "docs/features/identity-role-permissions/spec.business.en.md",
+      "sha256": "79E3C98CDAA6429C25350F105C09869B4F88183A7DF413BA20D7E8241F09652E"
+    },
+    {
+      "path": "docs/features/identity-role-permissions/spec.technical.en.md",
+      "sha256": "869E1763BC586AD4FFC03A7791C7D75A9D3F286E3EDD2D7DC47D070F1DA24027"
+    },
+    {
+      "path": "docs/features/identity-role-permissions/plan.en.md",
+      "sha256": "9394EB8AD7BA7F618DBC1584492DE00B7E59AE17358C1304D9601FC3E807D2F6"
+    }
+  ]
+}

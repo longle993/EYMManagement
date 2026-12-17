@@ -7,6 +7,8 @@ description: Use when starting, extending, repairing, or reviewing a C# ASP.NET 
 
 Use this skill to start a project, add endpoints, fix defects, refactor, or review code. Preserve callers' contracts during structural changes. Identify the target project, .NET version, packages, EF Core provider, and authentication mechanism from the repository configuration before making changes.
 
+For EYMManagement, start with the [project reference](references/eymmanagement.md). Follow its endpoint, pagination, and access conventions wherever the reusable examples differ. Use the application workflow selected by the repository's `AGENTS.md`.
+
 ## Layer references
 
 | Reference | Scope |
@@ -18,7 +20,7 @@ Use this skill to start a project, add endpoints, fix defects, refactor, or revi
 
 Read the [workflow](PLAN.md) to choose an approach. For changes spanning layers, read each relevant reference and trace the Orders–Customers example. Follow these dependency directions: `Application → Domain`, `Infrastructure → Application/Domain`, and `API → Application`. API references Infrastructure at the DI composition root. Domain remains independent of ASP.NET Core, EF Core, and MediatR.
 
-## Shared rules
+## Reusable template conventions
 
 - Declare every HTTP data source in `*Request.cs`. Bind it with `[AsParameters]`, resolve the handler through DI, and call only `handler.Handler(request, ct)` in the endpoint body. The API handler maps the request to a command or query. Middleware produces `ProblemDetails` for errors.
 - Application coordinates the use case. Modules communicate through public interfaces and DTOs in `Contracts`. Domain owns entity invariants and transitions. Infrastructure executes predicates, sorting, and projections supplied by Application. Keep `DbContext` and `IQueryable` in Infrastructure.

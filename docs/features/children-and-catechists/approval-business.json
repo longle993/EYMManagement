@@ -1,0 +1,13 @@
+{
+  "featureId": "children-and-catechists",
+  "stage": "business",
+  "approver": "User",
+  "reference": "This conversation: user explicitly replied Duyệt đặc tả tiếng Anh to the English candidate and digest E90DD2B38AB7216E2CCD52AA7DB4E464C1475E1FA46694540CE0E2C701298154.",
+  "reviewedDigest": "E90DD2B38AB7216E2CCD52AA7DB4E464C1475E1FA46694540CE0E2C701298154",
+  "inputs": [
+    {
+      "path": "docs/features/children-and-catechists/spec.business.en.md",
+      "sha256": "3145410EEB1E2718A62BA491BF2FDB127908C7F7FEFFEC56A566D0B401841C65"
+    }
+  ]
+}

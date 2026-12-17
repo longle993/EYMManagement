@@ -8,7 +8,7 @@ $page = @"
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workflow Spec-Driven 9 bước</title>
+<title>Adaptive Workflow cho EYMManagement</title>
 <style>
   :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182d28; background: #eef5f0; }
   body { margin: 0; }

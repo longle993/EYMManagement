@@ -1,0 +1,21 @@
+{
+  "featureId": "children-and-catechists",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead GPT-6.2 Sol High /root/plan_recheck explicitly approved this exact revised digest and both artifact hashes after resolving finding P-01.",
+  "reviewedDigest": "DFEE9FB16E466D5ED0D530A64F83446A181770D6F9D52FA4CD9F8F41B8C98DD5",
+  "inputs": [
+    {
+      "path": "docs/features/children-and-catechists/spec.business.en.md",
+      "sha256": "3145410EEB1E2718A62BA491BF2FDB127908C7F7FEFFEC56A566D0B401841C65"
+    },
+    {
+      "path": "docs/features/children-and-catechists/spec.technical.en.md",
+      "sha256": "14169FBF5BCCF6EBA90E891C2E94D5779E22349503BE07F87DE00990868EAD01"
+    },
+    {
+      "path": "docs/features/children-and-catechists/plan.en.md",
+      "sha256": "923BE6DF0BD14EC4C02813D91852F37A7121631DB3AEBC094A9E52D3370CC878"
+    }
+  ]
+}

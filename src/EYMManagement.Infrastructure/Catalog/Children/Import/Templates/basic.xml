@@ -1,0 +1,16 @@
+<importTemplate schemaVersion="1" screen="children" id="basic" label="Basic details" isDefault="true">
+  <layout sheet="Children" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
+    <title>Children import</title>
+    <subtitle>Basic details</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="childId" header="Child ID"/>
+    <column index="2" field="surnameAndMiddleName" header="Surname and middle name"/>
+    <column index="3" field="givenName" header="Given name"/>
+    <column index="4" field="dateOfBirth" header="Date of birth"/>
+  </columns>
+  <writeModes keyField="childId" default="non-overwrite">
+    <mode>non-overwrite</mode>
+    <mode>overwrite</mode>
+  </writeModes>
+</importTemplate>

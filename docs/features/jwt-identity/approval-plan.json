@@ -1,0 +1,21 @@
+{
+  "featureId": "jwt-identity",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Codex Tech Lead jwt_plan_review explicitly approved exact Plan digest and both English file fingerprints in the coordinator conversation",
+  "reviewedDigest": "52CE9BFB651E80D9C378B9C3DC6ADD153082F571B0D27E3167767287614C924E",
+  "inputs": [
+    {
+      "path": "docs/features/jwt-identity/spec.business.en.md",
+      "sha256": "54600B8AA6EAEAE0BC47B9C291BDB36ABA7BB32B69326314D5DCDF951C3EEFD8"
+    },
+    {
+      "path": "docs/features/jwt-identity/spec.technical.en.md",
+      "sha256": "721594845D0EA9D7087E8ADE6C90EE06C9486497FFC1488C0A566A59F4464E67"
+    },
+    {
+      "path": "docs/features/jwt-identity/plan.en.md",
+      "sha256": "54FCFD921387F52C1AE4955DF3D0744361C846E294CDDAA0ED5865A1CB3E644B"
+    }
+  ]
+}

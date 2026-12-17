@@ -1,24 +1,19 @@
-# Workflow Spec-Driven 9 bước
+# Adaptive Workflow cho EYMManagement
 
-[Bắt đầu tính năng](README.md) · [Quy trình EN](WORKFLOW.en.md) · [Danh mục skill](SKILLS.md) · [Bản đồ dự án](../MAP.md)
+Chọn profile theo công cụ đang dùng. Chọn mode theo phạm vi và rủi ro của thay đổi.
 
-| Bước | Phối hợp | Kết quả |
+| Mode | Khi dùng | Quy trình |
 |---|---|---|
-| 1 · Specify | Agent đặc tả + bạn | Hành vi, phạm vi và tiêu chí nghiệm thu |
-| 2 · Clarify | Agent đặc tả + bạn | Chốt câu hỏi nghiệp vụ và duyệt spec EN |
-| 3 · Plan | Điều phối + Tech Lead | Tech Lead duyệt spec kỹ thuật và plan EN |
-| 4 · Analyze | AI | Đối chiếu hai spec với plan |
-| 5 · Tasks | AI | Chia việc theo thứ tự và mã tiêu chí |
-| **6 · Checklist** | **QA · chat riêng** | Rà độ rõ, độ đủ và liên kết giữa spec, plan và tasks |
-| 7 · Test | Agent viết test + QA | Bằng chứng chạy test và phiên bản được QA khóa |
-| 8 · Implement | Agent triển khai | Mã nguồn, kết quả chạy test và kiểm tra khóa |
-| **9 · Converge** | **Reviewer · chat riêng khác** | Xác minh từng tiêu chí và chuyển phần thiếu về đúng bước |
+| **Fast** | Thay đổi nhỏ, khu trú, ít rủi ro, dễ hoàn tác và giữ được các kiểm tra hiện hành | Khảo sát → Triển khai → Xác minh |
+| **Standard** | Thay đổi cần đặc tả và kế hoạch nhưng không có điều kiện bắt buộc dùng Hard | Đặc tả → Lập kế hoạch → Xây dựng → Xác minh |
+| **Hard** | Xác thực, phân quyền, kiến trúc, dữ liệu hoặc tính nhất quán có rủi ro cao, hợp đồng gây breaking change hoặc thay đổi cơ chế kiểm soát quy trình | Specify & Clarify → Plan → Analyze → Tasks → Checklist → Test → Implement → Converge → Afterwards |
 
-## Tài liệu và bàn giao
+Tăng mức xử lý khi phát hiện rủi ro mới. Lưu lý do, phạm vi bị ảnh hưởng và bước cần quay lại. Hồ sơ hiện có chưa ghi mode tiếp tục theo Hard.
 
-- Agent chỉ đọc bản EN khi chạy workflow, kể cả khi QA và Converge. Khi duyệt, dùng bản EN. Bản VI và HTML dành để bạn tra cứu.
-- Xem [các mẫu EN/VI](README.vi.md#biểu-mẫu) để viết spec nghiệp vụ, spec kỹ thuật, plan và skill.
-- Mở chat theo [mẫu Checklist EN](templates/handoff-checklist.md) và [mẫu Converge EN](templates/handoff-converge.md). Xem hướng dẫn đầy đủ trong [quy trình VI](WORKFLOW.vi.md).
-- Converge tối đa ba vòng, chỉ review diff mới và gom lỗi mới theo loại. Lỗi cũ chỉ cập nhật trạng thái theo mã. Cờ đỏ bảo mật phải được sửa và xác minh trước khi nghiệm thu.
-- Vòng 1 dùng `/review` → `Review uncommitted changes`. Vòng 2 và 3 chọn `Review a commit` và đúng commit sửa lỗi. Reviewer chỉ báo lỗi. Hết vòng 3 mà vẫn `FAIL` thì dừng và báo bạn.
-- Khi cần sửa test đã khóa, quay lại bước 7 và chờ QA duyệt bộ test mới.
+## Duyệt và xác minh
+
+- Gửi đúng tài liệu tiếng Anh kèm digest khi cần người dùng duyệt. Chỉ QA được duyệt Test Lock và bản thay thế. Chạy lệnh test thực tế riêng với lệnh kiểm tra lock.
+- Hard chạy Checklist và Converge trong hai chat dự án mới riêng biệt. Review tối đa ba vòng. Sau mỗi lần sửa, so sánh phần thay đổi mới với trạng thái vừa review. Dùng Git hoặc snapshot được bảo vệ để xác định đúng trạng thái.
+- Dùng `CheckMode` để kiểm tra metadata và `CheckClosure` để kiểm tra tính toàn vẹn của hồ sơ mới. Người điều phối đối chiếu nguồn phê duyệt, kết quả test và tính độc lập của review.
+
+[Khởi động nhanh](README.vi.md) · [Workflow chính thức](WORKFLOW.en.md) · [Quy tắc chọn mode](ROUTING.en.md)

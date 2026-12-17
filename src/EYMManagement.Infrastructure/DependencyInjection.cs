@@ -1,13 +1,48 @@
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Access;
+using EYMManagement.Application.Catalog;
 using EYMManagement.Infrastructure.Access;
+using EYMManagement.Infrastructure.Catalog.Children.Export;
+using EYMManagement.Infrastructure.Catalog.Children.Import;
+using EYMManagement.Infrastructure.Catalog.Children.Workbook;
 using EYMManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Collections;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace EYMManagement.Infrastructure;
+
+public static class WorkbookOperationLog
+{
+    public static void Write(IServiceProvider services, string code)
+    {
+        var level = code == "server_error" ? LogLevel.Error : LogLevel.Warning;
+        var state = new DiagnosticState(code);
+        foreach (var provider in services.GetServices<ILoggerProvider>())
+        {
+            provider.CreateLogger("EYMManagement.Api.Errors.CatalogProblemHandler").Log(
+                level, new EventId(0, code), state, null, static (value, _) => value.Text);
+        }
+    }
+
+    private sealed class DiagnosticState(string code) : IReadOnlyList<KeyValuePair<string, object?>>
+    {
+        private readonly KeyValuePair<string, object?>[] items =
+        [
+            new("Code", code),
+            new("{OriginalFormat}", "Workbook operation stopped.")
+        ];
+
+        internal string Text => "Workbook operation stopped.";
+        public KeyValuePair<string, object?> this[int index] => items[index];
+        public int Count => items.Length;
+        public IEnumerator<KeyValuePair<string, object?>> GetEnumerator() => ((IEnumerable<KeyValuePair<string, object?>>)items).GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => items.GetEnumerator();
+    }
+}
 
 public static class DependencyInjection
 {
@@ -49,6 +84,23 @@ public static class DependencyInjection
         services.AddScoped<IAccessSessionStore, AccessSessionStore>();
         services.AddScoped<IAccessBootstrap, AccessBootstrap>();
         services.AddScoped<AccessUseCases>();
+        services.AddSingleton(_ => ChildImportDeploymentBundle.Production());
+        services.AddSingleton<IChildImportTemplates, ChildImportTemplateCatalog>();
+        services.AddSingleton<IChildExportTemplates, ChildExportTemplateCatalog>();
+        services.AddSingleton(sp => new WorkbookWorkspace(
+            sp.GetService<WorkbookWorkspace.ProbeOptions>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp));
+        services.AddSingleton<IWorkbookAdmission>(sp => sp.GetRequiredService<WorkbookWorkspace>());
+        services.AddSingleton<IWorkbookFiles>(sp => sp.GetRequiredService<WorkbookWorkspace>());
+        services.AddSingleton<IChildImportBlankWriter, ChildImportBlankWriter>();
+        services.AddSingleton<IChildImportWorkbookReader, ChildImportWorkbookReader>();
+        services.AddSingleton<IChildExportWorkbookWriter, ChildExportWorkbookWriter>();
+        services.AddSingleton<IChildImportPreviewProtector, ChildImportPreviewProtector>();
+        services.AddScoped<ChildImportStore>();
+        services.AddScoped<IChildImportStore>(provider => provider.GetRequiredService<ChildImportStore>());
+        services.AddScoped<IChildImportMaintenance>(provider => provider.GetRequiredService<ChildImportStore>());
+        services.AddScoped<IChildExportReader, ChildExportReader>();
         return services;
     }
 }

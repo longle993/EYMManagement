@@ -1,0 +1,7 @@
+﻿# Excel Test Lock replacement request
+
+Return from Implement to Test in the coordinator-owned isolated worktree. Preserve the original approved Test Lock and its exact red evidence. The shared JWT lock still verifies; it is outside this candidate rework.
+
+The first complete implementation run executed 568 cases: 565 passed, 3 failed, 0 skipped. All failures were fixture errors. In migration coverage, read the SQL rowversion as binary or explicitly convert it to binary(8) before rendering hex and retain every version, schema, audit and index assertion. In rollback injection, use an unused SQL user error number to exercise the approved unexpected-storage-fault response; the original 51001 is already mapped to duplicate_name by SqlServerUnitOfWork. Keep detection of the earlier DML, injected SQL error, safe 500, unchanged Child/receipt state and successful retry. In the restart test, assign an explicit common collation to string operands in both equivalent test snapshot queries and preserve exact comparisons of inactive vocabulary, identity state, and current grants. No production contract, implementation path or criterion changes.
+
+The test-writing agent may prepare this candidate in staging, regenerate executable evidence, and present a new PreviewTests digest. Only independent QA can approve the replacement. The coordinator records it with the concrete reason above after approval. Unrun E09 release checks remain pending.

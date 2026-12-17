@@ -1,0 +1,25 @@
+Workflow-Snapshot-SHA256: 82C0C07EE086B7961C43D01AA07616538E949337FE8663803ACDA867F621E853
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Tests -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   481, Skipped:     0, Total:   481, Duration: 7 m 57 s - EYMManagement.Api.Tests.dll (net10.0)
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Pagination.Tests -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Pagination.Tests\debug\EYMManagement.Api.Pagination.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Pagination.Tests\debug\EYMManagement.Api.Pagination.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    18, Skipped:     0, Total:    18, Duration: 1 m 7 s - EYMManagement.Api.Pagination.Tests.dll (net10.0)

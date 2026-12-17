@@ -1,0 +1,13 @@
+{
+  "featureId": "catalog-pagination",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Coordinator conversation: user replied ok to the exact English catalog-pagination business specification and PreviewBusiness digest 185818FB79A5C8E7CEAEF07E8BBEF5CFA583CEA808F9A4B7BF937FE0603ECAC7.",
+  "reviewedDigest": "185818FB79A5C8E7CEAEF07E8BBEF5CFA583CEA808F9A4B7BF937FE0603ECAC7",
+  "inputs": [
+    {
+      "path": "docs/features/catalog-pagination/spec.business.en.md",
+      "sha256": "6928420139658EA5388EC702670CBE50E4937595353BB65DCB60577628F133D9"
+    }
+  ]
+}

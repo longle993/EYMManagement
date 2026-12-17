@@ -1,0 +1,14 @@
+<exportTemplate schemaVersion="1" screen="children" id="roster" label="Extended roster" isDefault="false">
+  <layout sheet="Children Roster" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+    <title>Children</title>
+    <subtitle>Extended roster</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="childId" header="Child ID"/>
+    <column index="2" field="givenName" header="Given name"/>
+    <column index="3" field="surnameAndMiddleName" header="Surname and middle name"/>
+    <column index="4" field="saintName" header="Saint name"/>
+    <column index="5" field="dateOfBirth" header="Date of birth"/>
+    <column index="6" field="parentPhone" header="Parent phone"/>
+  </columns>
+</exportTemplate>
