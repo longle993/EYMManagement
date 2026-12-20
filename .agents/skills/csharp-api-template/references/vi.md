@@ -7,6 +7,8 @@ description: Use when starting, extending, repairing, or reviewing a C# ASP.NET 
 
 Dùng skill để khởi tạo dự án, thêm endpoint, sửa lỗi, refactor hoặc review. Giữ hợp đồng của bên gọi hiện tại trong mọi thay đổi cấu trúc. Trước khi làm việc, xác định project đích và phiên bản .NET, package, EF Core provider và cơ chế xác thực từ cấu hình của repo.
 
+Với EYMManagement, đọc [cơ chế hiện hành và các điểm khác với mẫu tái sử dụng](vi/eymmanagement.md). Áp dụng quy ước của dự án về xử lý HTTP, use case, lưu dữ liệu, xác thực, phân quyền, audit và kiểm thử. Chọn quy trình ứng dụng theo [AGENTS.md](../../../../AGENTS.md).
+
 ## Đọc theo lớp
 
 | Spec | Phạm vi |
@@ -18,7 +20,7 @@ Dùng skill để khởi tạo dự án, thêm endpoint, sửa lỗi, refactor h
 
 Đọc [quy trình](vi/PLAN.md) để chọn cách làm. Với thay đổi xuyên tầng, đọc tất cả spec liên quan và lần theo luồng ví dụ Orders–Customers. Áp dụng chiều tham chiếu `Application → Domain`, `Infrastructure → Application/Domain` và `API → Application`. API tham chiếu Infrastructure tại nơi cấu hình DI. Domain độc lập với ASP.NET Core, EF Core và MediatR.
 
-## Quy tắc chung
+## Quy ước của mẫu tái sử dụng
 
 - Khai báo toàn bộ nguồn dữ liệu HTTP trong `*Request.cs`. Minimal API bind bằng `[AsParameters]`, nhận handler qua DI và chỉ gọi `handler.Handler(request, ct)` trong thân endpoint. Handler API chuyển request sang command hoặc query. Middleware tạo `ProblemDetails` cho lỗi.
 - Application điều phối use case. Module trao đổi qua interface và DTO công khai của `Contracts`. Domain giữ bất biến và chuyển trạng thái của entity. Infrastructure thực thi predicate, sắp xếp và projection do Application truyền vào. `DbContext` và `IQueryable` ở Infrastructure.

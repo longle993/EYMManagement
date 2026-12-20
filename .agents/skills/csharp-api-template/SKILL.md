@@ -7,7 +7,7 @@ description: Use when starting, extending, repairing, or reviewing a C# ASP.NET 
 
 Use this skill to start a project, add endpoints, fix defects, refactor, or review code. Preserve callers' contracts during structural changes. Identify the target project, .NET version, packages, EF Core provider, and authentication mechanism from the repository configuration before making changes.
 
-For EYMManagement, start with the [project reference](references/eymmanagement.md). Follow its endpoint, pagination, and access conventions wherever the reusable examples differ. Use the application workflow selected by the repository's `AGENTS.md`.
+For EYMManagement, start with the [project reference and differences from the reusable template](references/eymmanagement.md). Follow the project conventions for HTTP dispatch, use cases, saves, authentication, permissions, auditing, and tests. Use the application workflow selected by the repository's `AGENTS.md`.
 
 ## Layer references
 

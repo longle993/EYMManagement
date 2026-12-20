@@ -30,11 +30,17 @@ Run the workflow in the selected client. Both profiles use the same five named r
 | `senior-dev` | Test authoring, Implement, fixes, and implementation verification |
 | `reviewer` | Independent Converge review |
 
-The coordinator handles authorized Afterwards work unless it has been delegated. Hard Checklist and Converge each use a distinct fresh project chat initialized with its own handoff. A named subagent in the main chat may contribute evidence but cannot satisfy either gate. The selected mode determines which gates apply.
+The coordinator handles authorized Afterwards work unless it has been delegated. The selected mode determines which gates apply. Use the [session and independence rules](WORKFLOW.en.md#reuse-named-agents-and-sessions) for assignments and handoffs.
 
 For manual selection, use the active profile's role model where available. Use High for technical planning and analysis. Medium suits specification drafting, routine QA, development, evidence recording and standard review where the role and stage permit it. Use High for complex or high-risk assessments and apply the review skill required by the registry. Preserve all configured settings and mandatory reasoning floors. Request Medium for standard `code-review` when the client supports per-invocation effort, independently of the reviewer's session effort.
 
 Codex pins `gpt-6.2-sol` with High for `tech-lead` and Medium for the other named roles. Select GPT-6.2 Sol High for direct planning and GPT-6.2 Sol Medium for routine direct authoring, implementation, fixes and evidence recording. Claude Code uses Opus for specification, Opus High for the Tech Lead and Reviewer, and Sonnet High for QA and development. If the client cannot apply a profile default, record the actual model and effective effort. See [Codex subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents) and [Claude Code subagent configuration](https://code.claude.com/docs/en/sub-agents).
+
+### Runtime identity and resume
+
+The role files in `.codex/agents/` and `.claude/agents/` define what a named agent does and its model settings. The client creates a runtime agent instance or project chat and issues its reference. When supported, send follow-up work to that agent ID or reopen that chat by its actual reference. Selecting the role name again can create another instance. Record the actual context reference with the stage evidence or handoff. Carry the saved mode and profile across clients, and use a new context with the saved handoff when the original session cannot be resumed.
+
+Use the client's project-chat action for an isolated Hard gate if it is available. Otherwise give the operator the frozen handoff as a copyable prompt and keep the gate BLOCKED until an eligible chat returns a report. The PowerShell verifier checks recorded evidence and context references. The coordinator verifies their provenance in the client.
 
 ## Mixed routing
 

@@ -37,7 +37,7 @@ Run the corresponding `Preview` for the candidate and attach its digest to the r
 ## Handoffs and rework
 
 1. Use the [Checklist handoff](../templates/handoff-checklist.md) and [Converge handoff](../templates/handoff-converge.md). Send a concise frozen handoff containing all template-required inputs, scope, and evidence. Reference the exact reviewed artifacts by project-relative path and SHA-256. Keep the inputs stable during review.
-2. Open two distinct fresh project chats for Checklist and Converge, each initialized only with its frozen handoff. A subagent in the coordinating chat does not satisfy either gate. When a fresh project chat is unavailable, provide the handoff and report BLOCKED. The participant verifies the inputs and writes the report into the checkout. Record the fresh reviewer context and the author or fixing context so the coordinator can check their independence.
+2. Start Checklist and Converge in distinct fresh project chats, each initialized only with its frozen handoff. Follow the [session and independence rules](../WORKFLOW.en.md#reuse-named-agents-and-sessions) when resuming or repeating either gate. When a fresh project chat is unavailable, provide the handoff and report BLOCKED. The participant verifies the inputs and writes the report into the checkout. Record the actual gate chat and author or fixing context so the coordinator can check their independence.
 3. Resolve business questions at stage 1, technical questions at stage 2, analysis gaps at stage 3, task gaps at stage 4, test gaps at stage 6, and implementation defects at stage 7. Rerun the affected gates in order. Refresh any handoff whose inputs have changed.
 
 ## Test lock

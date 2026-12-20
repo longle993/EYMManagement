@@ -9,6 +9,8 @@
 3. Set the actual test command and test paths in `workflow.project.json` before Hard Checklist or when the selected mode needs the configured suite. Record the [routing decision](ROUTING.en.md). Complete the selected mode and its applicable gates. Hard uses distinct fresh project chats for Checklist and Converge.
 4. For application projects, use [Graphify](../docs/context/technical/README.md#graphify) during Analyze when a current local graph is available. Inspect source directly when the graph is unavailable.
 
+When continuing the same feature, use the actual context reference to resume the coordinator or a named agent when eligible. Check changed inputs and preserve independent gate contexts. See [Reuse named agents and sessions](WORKFLOW.en.md#reuse-named-agents-and-sessions).
+
 For Standard and Hard, use `CheckMode` to inspect saved mode and phase or identify a legacy Hard feature. This validates routing metadata rather than establishing gate completion. Use `CheckBusiness` when only the business digest approval applies.
 
 ## Templates
@@ -21,7 +23,7 @@ For Standard and Hard, use `CheckMode` to inspect saved mode and phase or identi
 | Project skills | [Business template](templates/skills/business/SKILL.md) · [Technical template](templates/skills/technical/SKILL.md) |
 | Independent review | [Checklist handoff](templates/handoff-checklist.md) · [Converge handoff](templates/handoff-converge.md) |
 
-Copy each handoff to the feature directory as `handoff-checklist.md` or `handoff-converge.md`. Fill in checkout, project-relative paths, SHA-256 values, and the requested evidence. Open the appropriate fresh Hard project chat with the handoff prompt. The participant writes the report to the checkout so the coordinator can verify the result and resume.
+Copy each handoff to the feature directory as `handoff-checklist.md` or `handoff-converge.md`. Fill in checkout, project-relative paths, SHA-256 values, and the requested evidence. Open the appropriate fresh Hard project chat with the handoff prompt and record its actual reference. The participant writes the report to the checkout so the coordinator can verify the result and resume.
 
 ## Checks and audit records
 

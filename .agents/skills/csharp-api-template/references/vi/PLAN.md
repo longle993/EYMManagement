@@ -2,6 +2,8 @@
 
 Gọi `$csharp-api-template` kèm mục tiêu, dự án đích và endpoint hoặc use case liên quan. Với repo hiện có, đọc `AGENTS.md`, project references, file `global.json`, `.csproj`, cấu hình package, migrations, điểm đăng ký DI và endpoint tương tự trước khi chọn mẫu.
 
+Với EYMManagement, lần theo [ví dụ Catalog và Access của dự án](eymmanagement.md) trước khi áp dụng ví dụ Orders–Customers.
+
 ## Chọn luồng
 
 | Yêu cầu | Luồng |

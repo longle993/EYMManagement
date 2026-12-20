@@ -1,10 +1,14 @@
 # EYMManagement technical context
 
-Record stack, architecture boundaries, local run and test commands, and technical constraints as the project takes shape. The initial workspace contains workflow infrastructure. When there is a test suite, set `testCommand` and `testPaths` in [`workflow.project.json`](../../../workflow.project.json). Include shared fixtures and configuration that can affect the run.
+## C# application
+
+EYMManagement runs .NET 10 Minimal APIs with four projects for API, Application, Domain, and Infrastructure. The API composes MediatR and FluentValidation for Catalog, ASP.NET Core Identity and JWT Bearer for Access, and EF Core with SQL Server for persistence. Read the [C# project reference](../../../.agents/skills/csharp-api-template/references/eymmanagement.md) for the actual behavior and differences from the reusable template. Use the [API runbook](../../../src/EYMManagement.Api/README.md) for local startup, migrations, and test prerequisites.
+
+The [workflow configuration](../../../workflow.project.json) selects the API acceptance suite and its lock paths. Run the separate pagination suite when a change affects those reads. Include affected shared fixtures and runner configuration when selecting a test scope.
 
 ## Graphify
 
-Graphify is an optional technical skill for mapping application source, interfaces, and dependencies. Enable it in the application checkout once there is source to index. For this starter workspace, use direct inspection until application code exists.
+Graphify is an optional technical skill for mapping application source, interfaces, and dependencies. Use a current graph for focused navigation and verify important results in source. Inspect source directly if the graph is unavailable or stale.
 
 1. Install the official CLI with `uv tool install graphifyy` and register the skill with `graphify install --platform codex`. Review any generated instruction additions and keep the workflow and EN-only rules in force.
 2. In a fresh Codex chat for the application checkout, run `$graphify <source-directory>` to build the first graph. Choose a scope that contains relevant code and English technical context. If including multiple kinds of material, exclude Vietnamese reference copies and files containing credentials or user data from the graph input.

@@ -2,11 +2,15 @@
 
 Bản tham khảo tiếng Việt · [Bản EN áp dụng](README.md)
 
-Ghi stack, ranh giới kiến trúc, lệnh chạy tại máy, lệnh kiểm thử và các ràng buộc khi dự án hình thành. Workspace ban đầu có bộ workflow. Khi có bộ test ứng dụng, điền `testCommand` và `testPaths` trong [`workflow.project.json`](../../../workflow.project.json). Bao gồm fixture dùng chung và cấu hình ảnh hưởng đến lần chạy.
+## Ứng dụng C#
+
+EYMManagement dùng .NET 10 Minimal API với bốn project API, Application, Domain và Infrastructure. API cấu hình MediatR và FluentValidation cho Catalog, ASP.NET Core Identity và JWT Bearer cho Access, cùng EF Core với SQL Server để lưu trữ. Xem [tài liệu C# của dự án](../../../.agents/skills/csharp-api-template/references/vi/eymmanagement.md) để biết cơ chế hiện hành và các điểm khác với mẫu tái sử dụng. Xem [runbook API](../../../src/EYMManagement.Api/README.md) để chạy tại máy, áp dụng migration và chuẩn bị môi trường test.
+
+[Cấu hình workflow](../../../workflow.project.json) chọn bộ test nghiệm thu API và các đường dẫn thuộc Test Lock. Chạy riêng bộ test phân trang khi thay đổi ảnh hưởng các luồng đọc đó. Khi xác định phạm vi test, tính cả fixture dùng chung và cấu hình trình chạy bị ảnh hưởng.
 
 ## Graphify
 
-Graphify là skill kỹ thuật tùy chọn để lập bản đồ mã nguồn, giao diện và phụ thuộc. Bật trong checkout của ứng dụng khi đã có mã nguồn cần lập chỉ mục. Với workspace mới chỉ có bộ workflow, agent đọc và tìm trực tiếp trong dự án.
+Graphify là skill kỹ thuật tùy chọn để lập bản đồ mã nguồn, giao diện và phụ thuộc. Dùng đồ thị hiện hành để truy vấn theo phạm vi hẹp và kiểm tra lại kết quả quan trọng trong mã nguồn. Đọc trực tiếp mã nguồn nếu chưa có đồ thị hoặc đồ thị đã cũ.
 
 1. Cài CLI chính thức bằng `uv tool install graphifyy`, rồi đăng ký skill bằng `graphify install --platform codex`. Rà lại các hướng dẫn được tạo để giữ nguyên quy tắc workflow và chỉ đọc EN.
 2. Mở chat Codex mới tại checkout ứng dụng và chạy `$graphify <thư-mục-mã-nguồn>` để tạo đồ thị. Chọn phạm vi gồm mã nguồn và ngữ cảnh kỹ thuật EN liên quan. Loại bản VI, tệp chứa thông tin xác thực và dữ liệu người dùng khỏi đầu vào.

@@ -6,6 +6,7 @@ For application changes, invoke the wrapper for the active [runtime profile](wor
 - In Hard, the coordinator delegates specification, technical planning, QA, implementation, and convergence to the corresponding roles. Use the project agent configuration when the client supports named roles. Fast and Standard use the specialists and independent gates required by their contracts.
 - For codebase navigation and dependency questions, use scoped Graphify queries when the current checkout has a graph. Follow the [technical context](docs/context/technical/README.md#graphify) for setup, scope, and fallback. Verify important graph results against the English source files.
 - In Hard, run Checklist (5) and Converge (8) in two separate fresh project chats. Carry state through handoff files and retrieve results from those files. The main chat coordinates the remaining stages.
+- Follow the [named agent and session reuse rules](workflow/WORKFLOW.en.md#reuse-named-agents-and-sessions) when continuing a feature. Preserve the actual context identity and the independence of applicable gates.
 - Apply the [Converge review rules](workflow/WORKFLOW.en.md#converge-review-rules). Allow at most three rounds per feature, review only the new diff, and require verified fixes for security red flags.
 - Only QA approves or replaces a test lock. The implementation agent verifies the saved lock and reports changes that need QA review.
 - Use the user-supplied skill index and the relevant project context. Keep business requirements and technical contracts in their separate specs.

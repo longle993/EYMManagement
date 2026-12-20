@@ -1,6 +1,6 @@
 # Catalog API
 
-Run the catalog API on .NET 10 against SQL Server LocalDB. The service stores academic years, classrooms, divisions, children, catechists, and catechist assignments, and it controls those operations with application accounts and role grants. The HTTP contract is [the catalog technical specification](../../docs/features/academic-years-classrooms/spec.technical.en.md) together with [the identity technical specification](../../docs/features/identity-role-permissions/spec.technical.en.md).
+Run the catalog API on .NET 10 against SQL Server. The service stores academic years, classrooms, divisions, children, catechists, and catechist assignments, and controls those operations with application accounts and role grants. The [C# project reference](../../.agents/skills/csharp-api-template/references/eymmanagement.md) maps the current implementation. See the [Catalog specification](../../docs/features/academic-years-classrooms/spec.technical.en.md) for its original CRUD contract and the [Excel specification](../../docs/features/excel-import-export/spec.technical.en.md) for the workbook contract. The [original identity specification](../../docs/features/identity-role-permissions/spec.technical.en.md) covers Access administration. The [JWT identity specification](../../docs/features/jwt-identity/spec.technical.en.md) supersedes its opaque bearer transport.
 
 ## Run locally
 
@@ -100,5 +100,7 @@ dotnet tool restore
 dotnet ef migrations has-pending-model-changes --project src/EYMManagement.Infrastructure --startup-project src/EYMManagement.Api
 dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts
 ```
+
+For pagination changes, also run `dotnet test tests/EYMManagement.Api.Pagination.Tests/EYMManagement.Api.Pagination.Tests.csproj --artifacts-path .artifacts`. This project uses the same LocalDB fixture.
 
 `dotnet ef` uses the local tool version in `.config/dotnet-tools.json`. Design-time commands target the separate LocalDB database `EYMManagementCatalogDesign`. They do not need the application database.

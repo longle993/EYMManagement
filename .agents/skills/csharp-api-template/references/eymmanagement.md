@@ -1,12 +1,25 @@
 # EYMManagement API
 
-EYMManagement uses .NET 10 Minimal APIs, MediatR, FluentValidation, and EF Core with SQL Server. Local development and acceptance tests use SQL Server LocalDB. Read the [API runbook](../../../../src/EYMManagement.Api/README.md) for configuration, migrations, and test prerequisites.
+EYMManagement uses .NET 10 Minimal APIs, MediatR, FluentValidation, ASP.NET Core Identity, and EF Core with SQL Server. The checked-in environments and HTTP test fixtures use SQL Server LocalDB. Read the [API runbook](../../../../src/EYMManagement.Api/README.md) for configuration, migrations, and test prerequisites.
+
+## Project differences from the reusable template
+
+| Topic | Reusable example or previous guidance | Current EYMManagement convention |
+| --- | --- | --- |
+| HTTP dispatch | One `handler.Handler(request, ct)` method with all inputs in a request DTO | Catalog CRUD delegates call scoped endpoint methods such as `Handler`, `List`, `Page`, and `Delete`. Excel import reads the raw workbook through `HttpContext` and returns a specialized preview report where required. |
+| Use cases and saves | MediatR and an explicit command-level save throughout | Catalog CRUD uses `ISender`, the validation pipeline, and an explicit `IUnitOfWork.SaveChangesAsync(ct)` for normal writes. Access calls `AccessUseCases` directly and its Infrastructure stores own Identity writes and applicable transactions. |
+| Authentication | The older project note described an opaque bearer token. The reusable example uses an OAuth 2.0/OpenID Connect issuer and session claims. | Login issues a signed JWT valid for 900 seconds. JwtBearer checks the JWT and then binds it to the current database session using the token digest. This API exposes no refresh or logout endpoint. |
+| Authorization | `[Permission(function, action, allowAdmin: ...)]` and an illustrative `ActionInFuction` schema | Each Catalog route declares one `[Permission(function, action)]` under the Catalog policy. The database uses `ActionInFunction`. The separate Administrator policy protects Access management. Administrator membership grants no Catalog bypass. |
+| Errors and audit | Generic `ApiProblems`, `UseSerilogRequestLogging()`, and example `DateTimeOffset` audit fields | `CatalogProblemHandler` and status-code pages produce the project problem contract. The host logs static route templates with a local trace ID. Audited records use UTC `DateTime` with SQL Server `datetime2` and a scoped save interceptor. |
+| Persistence and tests | Provider-neutral examples and a single list operation | Startup migrates SQL Server and requires `READ_COMMITTED_SNAPSHOT`. Catalog keeps existing array routes and adds separate `/paged` reads. Dedicated HTTP acceptance and pagination projects use isolated LocalDB databases. |
+
+Use the conventions in this reference for EYMManagement. The Orders–Customers examples illustrate patterns for other projects.
 
 ## Trace an endpoint
 
-- Use [ChildEndpoints](../../../../src/EYMManagement.Api/Catalog/Children/ChildEndpoints.cs) as a Catalog example. Bind route, query, and body inputs with request types and `[AsParameters]` where a request is needed. The route delegate calls a DI-resolved endpoint method such as `Handler`, `List`, `Page`, or `Delete`. That method maps inputs to an `ISender` command or query and returns typed HTTP results.
-- Preserve the published status, response shape, and headers for each route. Use existing `CatalogProblems(...)` and OpenAPI helpers for metadata. Follow [CatalogProblemHandler](../../../../src/EYMManagement.Api/Errors/CatalogProblemHandler.cs) and [Program.cs](../../../../src/EYMManagement.Api/Program.cs) for runtime error handling and composition.
-- Keep validation and use-case coordination in Application, and entity invariants in Domain. Follow [CreateChild](../../../../src/EYMManagement.Application/Catalog/Children/CreateChild.cs) for an explicit `IUnitOfWork.SaveChangesAsync(ct)` in a Catalog write.
+- Use [ChildEndpoints](../../../../src/EYMManagement.Api/Catalog/Children/ChildEndpoints.cs) for JSON Catalog routes. Bind route, query, and body inputs through request types and `[AsParameters]` where needed. Endpoint methods map inputs to an `ISender` command or query and return typed HTTP results. For raw workbook transport, follow [ImportEndpoints](../../../../src/EYMManagement.Api/Catalog/Children/Import/ImportEndpoints.cs).
+- Preserve each route's status, JSON or workbook response, and headers. Use `CatalogProblems(...)` and the existing OpenAPI helpers for metadata. [CatalogProblemHandler](../../../../src/EYMManagement.Api/Errors/CatalogProblemHandler.cs) writes `application/problem+json` with `code`, `traceId`, and optional field `errors`. [Program.cs](../../../../src/EYMManagement.Api/Program.cs) configures strict JSON binding, status-code pages, authentication, authorization, and Development OpenAPI.
+- Follow [Application registration](../../../../src/EYMManagement.Application/DependencyInjection.cs) for FluentValidation and MediatR, and [CreateChild](../../../../src/EYMManagement.Application/Catalog/Children/CreateChild.cs) for an explicit Catalog save. Keep entity invariants in Domain. [AccessEndpoints](../../../../src/EYMManagement.Api/Access/AccessEndpoints.cs) invokes [AccessUseCases](../../../../src/EYMManagement.Application/Access/AccessUseCases.cs) directly. Follow the existing [Infrastructure Access stores](../../../../src/EYMManagement.Infrastructure/Access/) for Identity write boundaries and transactions.
 
 ## Query projections and pagination
 
@@ -22,10 +35,16 @@ Follow [ListChildren](../../../../src/EYMManagement.Application/Catalog/Children
 
 ## Accounts and permissions
 
-Follow [AccessAuthorization](../../../../src/EYMManagement.Api/Security/AccessAuthorization.cs) and [SessionTokenAuthenticationHandler](../../../../src/EYMManagement.Api/Security/SessionTokenAuthenticationHandler.cs). ASP.NET Core Identity manages accounts and roles. `POST /api/access/login` issues an opaque session-backed bearer token. The API reads it from the Authorization header and authenticates it through the registered session scheme.
+ASP.NET Core Identity manages accounts and roles. [SessionTokenIssuer](../../../../src/EYMManagement.Api/Security/SessionTokenIssuer.cs) issues a compact signed JWT after a successful anonymous `POST /api/access/login`. Clients send `Authorization: Bearer <accessToken>`. After JWT validation, [AccessJwtSettings](../../../../src/EYMManagement.Api/Security/AccessJwtSettings.cs) resolves the current account through [AccessSessionStore](../../../../src/EYMManagement.Infrastructure/Access/AccessSessionStore.cs). The store checks the token digest, expiry, active session and account, and current security stamp.
 
-Use exactly one `[Permission(function, action)]` on each Catalog route with the shared function and action codes. For example, both children list routes require `CHILD:VIEW`. Catalog authorization reads current grants and requires the exact grant even for an Administrator. Use the separate Administrator policy for protected access-management endpoints that manage accounts, roles, and grants. The login route allows anonymous access.
+Use exactly one `[Permission(function, action)]` with the shared function and action codes on each Catalog route. [CatalogPermissionHandler](../../../../src/EYMManagement.Api/Security/CatalogPermissionHandler.cs) checks the current grant, including for Administrator accounts. Both Children list routes require `CHILD:VIEW`. Import and export use `CHILD:IMPORT` and `CHILD:EXPORT` respectively. [AccessAuthorization](../../../../src/EYMManagement.Api/Security/AccessAuthorization.cs) registers the separate Administrator policy for account, role, and grant management.
+
+## Persistence and auditing
+
+[CatalogDbContext](../../../../src/EYMManagement.Infrastructure/Persistence/CatalogDbContext.cs) applies migrations at startup and checks the database isolation setting. [AccessModel](../../../../src/EYMManagement.Infrastructure/Access/AccessModel.cs) maps the current account, role, membership, session, function, action, and grant records. [AuditSaveChangesInterceptor](../../../../src/EYMManagement.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs) writes UTC timestamps and actor IDs for tracked `IAuditedRecord` changes and preserves creation fields on update. When changing writes outside tracked saves, inspect their audit behavior separately.
 
 ## Verify the contract
 
-Use the [API acceptance suite](../../../../tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj) for HTTP binding, permissions, errors, and persistence. Use the [pagination suite](../../../../tests/EYMManagement.Api.Pagination.Tests/EYMManagement.Api.Pagination.Tests.csproj) for list compatibility, filter and sort parity, invalid inputs, empty pages, and filtered totals. Check query and schema behavior against the SQL Server provider used by the project.
+Use the [API acceptance suite](../../../../tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj) for HTTP binding, permissions, errors, and persistence. Use the [pagination suite](../../../../tests/EYMManagement.Api.Pagination.Tests/EYMManagement.Api.Pagination.Tests.csproj) for list compatibility, filter and sort parity, invalid inputs, empty pages, and filtered totals. The [project workflow configuration](../../../../workflow.project.json) selects the acceptance project as its test command. Run the pagination project separately when a change affects those reads.
+
+[Vietnamese reference](vi/eymmanagement.md)
