@@ -8,11 +8,17 @@ One coordinator uses the [routing policy](ROUTING.en.md), [skill registry](SKILL
 | [Standard](modes/STANDARD.en.md) | Specify, Plan, Build, Verify |
 | [Hard](modes/HARD.en.md) | Specify & Clarify, Plan, Analyze, Tasks, Checklist, Test, Implement, Converge, Afterwards |
 
-Read the routing policy and the selected mode. Incoming Checklist and Converge handoffs resume the existing gate with its role, frozen inputs and evidence requirements. Existing features without mode state resume as Hard. The coordinator verifies exit evidence before advancing.
+## Entry and resume
+
+Start with [MAP.md](../MAP.md), the root instructions and the active wrapper. For new application work, read the routing policy and applicable profile instructions before selecting the mode. Then load the selected mode's shared rules and current stage, its required role instructions and skill bindings, and the relevant English context, templates, evidence and source. Use the indexes to locate inputs as needed. Open other modes, later stages, additional skills, templates, or historical records only when the current work or a mandatory check requires them.
+
+An incoming Checklist or Converge handoff resumes the existing gate with its saved mode, profile, role, frozen inputs and evidence requirements. The receiver verifies the inputs, performs the role, and returns the required evidence or blocker. Only the coordinator reassigns the gate. Existing features without mode state resume as Hard. The coordinator verifies exit evidence before advancing.
+
+In the same live author session, reuse verified context whose files and dependencies are unchanged. On continuation, check what changed and reread changed files and affected dependencies. Reread required context if its identity or validity cannot be established. Carry forward approvals and evidence only after verifying their exact inputs and continued applicability under the existing gate rules. Run required checks for the current candidate and obtain fresh evidence when inputs have changed. Keep independent reviews in their required contexts, including the distinct fresh Hard project chats for Checklist and Converge.
 
 ## Shared evidence
 
-Use English inputs, decisions, approvals, handoffs, and review evidence. Present only the canonical English candidate and its digest when the user owns an approval. Vietnamese documents are references for people. Keep approval and lock histories, respect existing independent review obligations, and record the exact command, inputs, and tested Git revision or SHA-256 file snapshot. Keep coordination artifacts and sensitive content out of reportable diffs.
+Use English inputs, decisions, approvals, handoffs, and review evidence. Present only the canonical English candidate and its digest when the user owns an approval. Use `PreviewBusiness` for the business candidate digest. Vietnamese documents are references for people. Keep approval and lock histories, respect existing independent review obligations, and record the exact command, inputs, and tested Git revision or SHA-256 file snapshot. Keep coordination artifacts and sensitive content out of reportable diffs.
 
 Record PASS only when all mandatory gates for the current state passed. An executed check with a failing result is FAIL. Missing tools, approvals, or other required evidence block completion. Verify relevant approvals and locks before and after changing affected inputs. Preserve the existing test scope and use the actual test runner as well as the lock verifier.
 
