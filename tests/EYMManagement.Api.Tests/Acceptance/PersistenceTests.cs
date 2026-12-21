@@ -22,7 +22,7 @@ public sealed class PersistenceTests
         using var db = OpenDatabase(factory);
 
         Assert.Equal(
-            ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration],
+            ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest],
             CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
         Assert.Equal(
             new[] { "Classrooms:AcademicYears:NO_ACTION", "Classrooms:Divisions:NO_ACTION" },

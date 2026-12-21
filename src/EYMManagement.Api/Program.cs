@@ -66,6 +66,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     {
         _ = scope.ServiceProvider.GetRequiredService<IChildImportTemplates>();
         _ = scope.ServiceProvider.GetRequiredService<IChildExportTemplates>();
+        _ = scope.ServiceProvider.GetRequiredService<ICatalogWorkbookTemplates>();
     }
     catch (Exception)
     {
@@ -78,6 +79,8 @@ await using (var scope = app.Services.CreateAsyncScope())
         await catalog.InitializeAsync();
         await scope.ServiceProvider.GetRequiredService<IAccessBootstrap>().EnsureAsync(CancellationToken.None);
         await scope.ServiceProvider.GetRequiredService<IChildImportMaintenance>().PruneAsync(CancellationToken.None);
+        var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+        await scope.ServiceProvider.GetRequiredService<ICatalogImportReceipts>().PruneAsync(clock.GetUtcNow(), CancellationToken.None);
     }
     catch (Exception)
     {
@@ -92,8 +95,7 @@ app.Use(async (context, next) =>
     var traceId = Guid.NewGuid().ToString("D");
     context.Items[CatalogProblemHandler.TraceItem] = traceId;
     var path = context.Request.Path.Value ?? "";
-    if (path.Contains("/children/import/", StringComparison.OrdinalIgnoreCase) ||
-        path.Contains("/children/export/", StringComparison.OrdinalIgnoreCase))
+    if (WorkbookRoute(path))
     {
         context.Response.OnStarting(() =>
         {
@@ -150,6 +152,20 @@ static string RouteTemplate(HttpContext context)
     // Route groups with an empty route can leave a terminal slash on the generated pattern text.
     var template = text.Length > 1 ? text.TrimEnd('/') : text;
     return template.Length == 0 ? "/" : template;
+}
+
+static bool WorkbookRoute(string path)
+{
+    if (path.Contains("/children/import/", StringComparison.OrdinalIgnoreCase) ||
+        path.Contains("/children/export/", StringComparison.OrdinalIgnoreCase))
+        return true;
+    foreach (var screen in new[] { "classrooms", "catechists" })
+    {
+        if (path.StartsWith($"/api/catalog/{screen}/import/", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith($"/api/catalog/{screen}/export/", StringComparison.OrdinalIgnoreCase))
+            return true;
+    }
+    return false;
 }
 
 public partial class Program;

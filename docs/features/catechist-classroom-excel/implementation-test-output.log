@@ -1,0 +1,16 @@
+Workflow-Snapshot-SHA256: 0A771596A6F447BE557ADF441B75575F7D576C8ABFC29A052B2DED5EAEBC5FE5
+Git HEAD: d17d2bea2b97c97ebeb03c07d05c10e688de2995
+Command: dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.'
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> C:\Users\Admin\AppData\Local\EYMManagement\catechist-classroom-excel-worktree\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> C:\Users\Admin\AppData\Local\EYMManagement\catechist-classroom-excel-worktree\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> C:\Users\Admin\AppData\Local\EYMManagement\catechist-classroom-excel-worktree\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> C:\Users\Admin\AppData\Local\EYMManagement\catechist-classroom-excel-worktree\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Tests -> C:\Users\Admin\AppData\Local\EYMManagement\catechist-classroom-excel-worktree\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll
+Test run for C:\Users\Admin\AppData\Local\EYMManagement\catechist-classroom-excel-worktree\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    43, Skipped:     0, Total:    43, Duration: 24 s - EYMManagement.Api.Tests.dll (net10.0)
+Exit code: 0

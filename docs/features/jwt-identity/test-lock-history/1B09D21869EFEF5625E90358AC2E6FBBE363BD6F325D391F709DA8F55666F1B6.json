@@ -1,0 +1,208 @@
+{
+  "featureId": "jwt-identity",
+  "approver": "QA",
+  "reference": "Independent /root/predecessor_qa explicit approval of exact OpenAPI round 2 candidate",
+  "reviewedDigest": "254A2FAADD635FD9A569C991578B9E39BA174EE63FD396748474704C1B14D4A1",
+  "reason": "Verify effective path-level OpenAPI metadata on the revised frozen candidate while preserving the preceding lock.",
+  "evidence": {
+    "path": "docs/features/jwt-identity/test-evidence-openapi-round-2.md",
+    "sha256": "205381A085A8255547CFE0397C09CC0EB75EA4ED96929FF86703F3489216BF5E"
+  },
+  "documents": [
+    {
+      "path": "docs/features/jwt-identity/spec.business.en.md",
+      "sha256": "54600B8AA6EAEAE0BC47B9C291BDB36ABA7BB32B69326314D5DCDF951C3EEFD8"
+    },
+    {
+      "path": "docs/features/jwt-identity/spec.technical.en.md",
+      "sha256": "721594845D0EA9D7087E8ADE6C90EE06C9486497FFC1488C0A566A59F4464E67"
+    },
+    {
+      "path": "docs/features/jwt-identity/plan.en.md",
+      "sha256": "54FCFD921387F52C1AE4955DF3D0744361C846E294CDDAA0ED5865A1CB3E644B"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.'",
+    "scopes": [
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AcademicYearTests.cs",
+        "sha256": "3D408CE3CE94948E753A110D882248805D3BECCD128545A09D201F3C9DBDB788"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+        "sha256": "E9F74459FD8F27D0F51FCF0EF5CF2BC06C117734E838C33C94FFB72BE8A355EA"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
+        "sha256": "DE0C4659D4C56CA20E49575C4320489A55735D56A9B3213D6646269B9349A32B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAssignmentTests.cs",
+        "sha256": "2F128472028C93BD21B6EE01486F9B808FD2A6202FCBB0A705CCA5FFC7D508C8"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/CatechistImportTests.cs",
+        "sha256": "8DD9102C56DBEF887AEF9E4F928649E675B7326D8550AC74EE94F069F8836F1A"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ClassroomImportTests.cs",
+        "sha256": "5778CC135E797E1F93EE7DF0270EAB95560C1F1FA1F63A0523F0DCABEFD27190"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ExportTests.cs",
+        "sha256": "754826F1ADD9AB73F9549E34B87E491DFFE7FC2CE6ADD5D06986588917A38E4A"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ImportConcurrencyTests.cs",
+        "sha256": "A6D8885AF4313CE2FCDD8B7EF4E61B74462A22C70351C848347B53A6A44F6A67"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/MigrationTests.cs",
+        "sha256": "384F3219EB6AF3D6D6C1B2778DF3007780828D2807B26888586E7A5CF493E606"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+        "sha256": "6A2A49CCED5ADCBFE5DB71036832AB4404B135F66D3EE93CAD18677C27A85C1B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
+        "sha256": "B72FFB3A76125BCCBBE5066F92B8FEC69B52E10A1916AE4664B88601885DD1FF"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
+        "sha256": "E64AFF6A193D086A3E646CEBA88A993AE8F139AAABF4B4541572AB10EB7D08D3"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportHttpTests.cs",
+        "sha256": "0714080340C8B31AED1B0F13A83AD57164ECB350709D415D265E43685F58B6BA"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportTemplateTests.cs",
+        "sha256": "889466BA8F5805B2D61BC028E048B13E48C7C754BF0328CD35E897B7A7A75A67"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportWorkbookAssertions.cs",
+        "sha256": "D5360A151EB5196B67D3DA0019C8F276188DB1644F31E4D78759CBC41280CC89"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelMigrationTests.cs",
+        "sha256": "75B84BE217E22F3118E03044A9E6FAF12C4E8F50CAB53B05DE15C576F365AF81"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+        "sha256": "74B584D295841B095FCD38D5AE4A93482B0A83B836117B9575C0CA82CA0642CC"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
+        "sha256": "3A6C9A12484412F5291F1C9D88A149B8CB1766A4385F3BECDE87C5526C2212A4"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportConcurrencyTests.cs",
+        "sha256": "CBFBB201AFD050A56199FF92C4A61D2B792EEE814F9178117C9DCF35E3814E1B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportConfirmationTests.cs",
+        "sha256": "DC071EECE6AEFCB351192C07DEC7F80D4D2BBB97C2DA55B56692F945C6B77222"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportHttpTests.cs",
+        "sha256": "91987A60636F41C7DD5000B07653AFE8E9C398DA1A8D7D664E8E61F6A320CC08"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportPreviewTests.cs",
+        "sha256": "B010E6F594F658A0A13A2FDE0AE725EBF0A20B1925A748CEBAE8D1D090665CFC"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportTemplateTests.cs",
+        "sha256": "E1F4D8F4518E9B385589036F7B3A54E95ACBC0718B619E98B63B5CDD0DC352F0"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
+        "sha256": "5DA29FDD2ECDA9E58478BE7D6E994B86695CC6DC54B13FF98741E11315352720"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookTests.cs",
+        "sha256": "DED4D155DA6D8809BB1CFE1965E16ED69C34C5ED81624DF893D4EBCF778707C6"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/Fixtures/excel-saved-calc-chain.xlsx",
+        "sha256": "BA5846482CC3EE83455A0A59E7D1A2B81B977EEA718CE7BF1237C20FFDBDAEFE"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
+        "sha256": "C466FB2924B34D48F76A44ACCA7978DB9400C37158E2C5E0C4077EDA8E6A3FF7"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/ClassroomTests.cs",
+        "sha256": "8741811C42FC42E3B024AE8B4425F94A421376E3634DCF834149632968F7CE48"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/DivisionTests.cs",
+        "sha256": "0BB7FFC521C9B403F23FDDBBA60DC970492AA20F25C67C0426B28B9800C46C1F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+        "sha256": "9B554F6C768CA955B65E7022B7EED614F4A9BC13598C881887FB110066261AF0"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+        "sha256": "F50B7D5ACCAA43E840015BDB195BD273EF3B19B57631128CE5CD80A28C51C389"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
+        "sha256": "8A0D6864F8EDF317AF9A5F0CC97A77B3DD661E1104920F392C6F374C9B8A7902"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+        "sha256": "9CD985C404811E346E7003172CB7B2EFB46F86B1BAC88253E4486FD7CD6E2D19"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
+        "sha256": "A4358F959C9833B7809EFBCC2F9002E360DE1939DA56157FD6107F48795E1636"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/SqlServerConfigurationTests.cs",
+        "sha256": "894414DE893F7BB650CE19F4BFDE013B8267EB9F375B4F10A946409C7B3B13C8"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/TestIssuer.cs",
+        "sha256": "A394591200DFDCFB1F15B0B014058587F5553F335BECA82172F9401D64BBD0C4"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

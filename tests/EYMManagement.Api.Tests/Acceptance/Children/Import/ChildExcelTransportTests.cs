@@ -72,8 +72,8 @@ public sealed class ChildExcelTransportTests
             ($"{Export}/{{templateId}}/workbook", "get", false, true)
         };
         Assert.Equal(expected.Select(candidate => candidate.Path).OrderBy(p => p, StringComparer.Ordinal),
-            paths.EnumerateObject().Where(path => path.Name.Contains("/import/", StringComparison.Ordinal)
-                || path.Name.Contains("/export/", StringComparison.Ordinal)).Select(path => path.Name)
+            paths.EnumerateObject().Where(path => path.Name.StartsWith(Children + "/import/", StringComparison.Ordinal)
+                || path.Name.StartsWith(Children + "/export/", StringComparison.Ordinal)).Select(path => path.Name)
                 .OrderBy(p => p, StringComparer.Ordinal));
         foreach (var (path, method, input, file) in expected)
         {

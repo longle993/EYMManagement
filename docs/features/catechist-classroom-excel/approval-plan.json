@@ -1,0 +1,21 @@
+{
+  "featureId": "catechist-classroom-excel",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Codex Tech Lead /root/plan_approver: explicit approval of the exact English technical spec and plan at the reported digest in the coordinator chat",
+  "reviewedDigest": "D81AC52E0F7E90E2E802E5249FDDF64B6D9ED5585B18CB30FB8E8ADE57015043",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-classroom-excel/spec.business.en.md",
+      "sha256": "3BCECB72BE3389E9DCA910D985C31C9DE0D1A52B9866CB058E913EBDFD569AA3"
+    },
+    {
+      "path": "docs/features/catechist-classroom-excel/spec.technical.en.md",
+      "sha256": "B4A74174EE5C6A377DCDDB89514D55FBC9B2657AC42719A265B211EAD01FD912"
+    },
+    {
+      "path": "docs/features/catechist-classroom-excel/plan.en.md",
+      "sha256": "ABAA2E1240277A6952E69E726F59F83CCFA743051DDF3A693B3B468B8FA24422"
+    }
+  ]
+}

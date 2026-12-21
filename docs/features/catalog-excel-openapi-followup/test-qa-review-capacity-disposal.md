@@ -1,0 +1,9 @@
+# Independent QA approval — capacity timer disposal follow-up
+
+**APPROVE** exact isolated Catalog Excel OpenAPI follow-up replacement `1343E4835C3317D82C8A15041038A7A62333371D4B77DEA62855A2EEB87AFF79` with evidence SHA-256 `64D91FD975A3E2A5BB569BAD4C9E13B078BB37DABFDD89FEBC82761B88F0F556`. Independent QA context `/root/predecessor_qa` verified the revised approvals, reproduced `PreviewTests`, and matched all four live paths to the protected final snapshot `51FEACA7381A12F5C254940ECF487564C68D6AC5D570488AFA842DD243A52899`. [Test evidence](test-evidence-capacity-disposal.md) · [Protected manifest](after-state-capacity-disposal.manifest.json)
+
+The replacement reason is the authorized capacity-fixture timing correction. The sole delta from the prior candidate adds `Assert.Equal(0, clock.Armed)` after the rejected response and workspace checks and before the recovery request. It closes the earlier Stage 6 finding. The maximum-row, 422, successful recovery and final timer assertions remain in place. Production and the separate deliberate deadline scenarios are unchanged. [Previous QA return](test-qa-review-capacity-final.md) · [Checklist](checklist-report.md)
+
+The exact unchanged two-method follow-up runner passed 2/2, with zero failed or skipped and exit 0. Its log SHA-256 is `EBE59C55C31D2F908A66318146539E5DE503A2A99DE97DF76A8F21B1B22BC5DF`. The approved supplemental capacity theory passed both cases on the same snapshot, exit 0, with log SHA-256 `F54E60E6B33273E334B098101CB5258EA6E11A2407235577D8F4A2F7ED89A91F`. No API tests ran during this review.
+
+The coordinator may record this exact replacement and archive prior follow-up lock digest `765E523188A6A7AC91A4B0C5124B37A0E0185E01C44E009A0958A58C8E0E4130`. This decision covers the follow-up lock only. The original feature, JWT and Children Excel replacements, independent follow-up Converge and shared promotion remain separate.

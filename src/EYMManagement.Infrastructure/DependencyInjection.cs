@@ -1,3 +1,9 @@
+using EYMManagement.Infrastructure.Catalog.Catechists.Import;
+using EYMManagement.Infrastructure.Catalog.Classrooms.Import;
+using EYMManagement.Infrastructure.Catalog.Workbook.Import;
+using EYMManagement.Infrastructure.Catalog.Catechists.Export;
+using EYMManagement.Infrastructure.Catalog.Classrooms.Export;
+using EYMManagement.Infrastructure.Catalog.Workbook;
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
@@ -93,6 +99,17 @@ public static class DependencyInjection
             sp));
         services.AddSingleton<IWorkbookAdmission>(sp => sp.GetRequiredService<WorkbookWorkspace>());
         services.AddSingleton<IWorkbookFiles>(sp => sp.GetRequiredService<WorkbookWorkspace>());
+        services.AddScoped<ICatechistWorkbookImportStore, CatechistWorkbookImportStore>();
+        services.AddScoped<IClassroomWorkbookImportStore, ClassroomWorkbookImportStore>();
+        services.AddScoped<ICatalogImportReceipts, CatalogImportReceiptStore>();
+        services.AddSingleton<ICatalogImportPreviewProtector, CatalogImportPreviewProtector>();
+        services.AddSingleton<ICatalogWorkbookTemplates, PublishedWorkbookTemplates>();
+        services.AddSingleton<WorkbookSheetReader>();
+        services.AddSingleton<ICatalogWorkbookSheetReader>(provider => provider.GetRequiredService<WorkbookSheetReader>());
+        services.AddSingleton<WorkbookSheetWriter>();
+        services.AddSingleton<ICatalogWorkbookSheetWriter>(provider => provider.GetRequiredService<WorkbookSheetWriter>());
+        services.AddKeyedScoped<ICatalogWorkbookExportReader, CatechistWorkbookExportReader>(WorkbookScreen.Catechists);
+        services.AddKeyedScoped<ICatalogWorkbookExportReader, ClassroomWorkbookExportReader>(WorkbookScreen.Classrooms);
         services.AddSingleton<IChildImportBlankWriter, ChildImportBlankWriter>();
         services.AddSingleton<IChildImportWorkbookReader, ChildImportWorkbookReader>();
         services.AddSingleton<IChildExportWorkbookWriter, ChildExportWorkbookWriter>();

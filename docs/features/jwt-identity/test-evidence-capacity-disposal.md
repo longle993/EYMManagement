@@ -1,0 +1,7 @@
+# QA replacement evidence for jwt-identity
+
+Exact command: dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.'
+Snapshot: 51FEACA7381A12F5C254940ECF487564C68D6AC5D570488AFA842DD243A52899
+Runner log: .artifacts/capacity-disposal-jwt-identity.log SHA-256 D9C862EAAAB0053187F8AC65D230103A5E9034D23CCD7782D0B63CB2D8D31088
+Result: Passed!  - Failed:     0, Passed:   175, Skipped:     0, Total:   175, Duration: 3 m 42 s - EYMManagement.Api.Tests.dll (net10.0) Exit 0.
+The capacity theory uses the existing host-local controllable timer. It observes its arming and disposal while leaving it unexpired. Production deadlines and all previous reviewed production and test inputs outside that theory are unchanged. No unfiltered runs.

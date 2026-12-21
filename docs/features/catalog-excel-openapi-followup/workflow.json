@@ -1,0 +1,26 @@
+{
+  "mode": "hard",
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "tests",
+    "test-lock",
+    "independent-review"
+  ],
+  "phase": "converge",
+  "routing": {
+    "reason": "Separate follow-up to the verified Excel candidate and changes to predecessor QA test scope.",
+    "risks": [
+      "Existing Test Locks and historical execution coverage."
+    ],
+    "hardTriggers": [
+      "Quality-gate scope change"
+    ],
+    "scope": "OpenAPI acceptance assertions and separately reviewed predecessor command scopes."
+  },
+  "schemaVersion": 2,
+  "runtimeProfile": "codex",
+  "status": "pass",
+  "featureId": "catalog-excel-openapi-followup",
+  "escalationHistory": []
+}

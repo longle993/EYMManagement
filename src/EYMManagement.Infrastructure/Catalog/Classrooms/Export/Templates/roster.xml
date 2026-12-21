@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exportTemplate schemaVersion="1" screen="classrooms" id="roster" label="Classrooms roster" isDefault="false">
+  <layout sheet="Classrooms roster" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+    <title>Classrooms export</title>
+    <subtitle>Roster layout</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="classroomId" header="Classroom ID"/>
+    <column index="2" field="academicYearId" header="Academic year ID"/>
+    <column index="3" field="classCode" header="Class code"/>
+    <column index="4" field="name" header="Classroom name"/>
+    <column index="5" field="divisionId" header="Division ID"/>
+  </columns>
+</exportTemplate>

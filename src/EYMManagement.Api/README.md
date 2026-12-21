@@ -31,7 +31,7 @@ dotnet run --project src/EYMManagement.Api/EYMManagement.Api.csproj --no-launch-
 
 Both checked-in environment files point at LocalDB database `EYMManagementCatalog` with Windows integrated authentication, encryption, and `TrustServerCertificate=True` for that local connection only. To point Production at another SQL Server, change `ConnectionStrings:Catalog` in `appsettings.Production.json` or set `ConnectionStrings__Catalog` for that deployment. Do not put a password in the checked-in files. Supply credentials through the deployment configuration when the server requires them.
 
-Startup rejects a missing, blank, malformed, or system-database connection string before it opens a connection. The connection string must name a server and a user database. On a valid database, startup applies the EF Core migrations through `20261216000000_AddChildExcelImportReceipts` and requires `READ_COMMITTED_SNAPSHOT`. The access migration adds Identity, session, and permission tables. It does not copy or rewrite catalog rows. A new database starts empty and then receives the built-in Administrator, that account, and the 23 catalog grants in one transaction. Restarting or switching environments against the same database keeps committed rows. Existing SQLite files are left untouched. This release does not import SQLite data.
+Startup rejects a missing, blank, malformed, or system-database connection string before it opens a connection. The connection string must name a server and a user database. On a valid database, startup applies the EF Core migrations through `20261220000000_AddCatalogExcelImportReceipts` and requires `READ_COMMITTED_SNAPSHOT`. The access migration adds Identity, session, and permission tables. It does not copy or rewrite catalog rows. A new database starts empty and then receives the built-in Administrator, that account, and the 23 catalog grants in one transaction. Restarting or switching environments against the same database keeps committed rows. Existing SQLite files are left untouched. This release does not import SQLite data.
 
 Back up the target database and stop every old API instance before the upgrade. Start the new binaries with one shared issuer, audience, signing key, and catalog database. Do not let the old and new binaries serve that database at the same time. If this process creates the database or enables `READ_COMMITTED_SNAPSHOT`, start one instance and wait until it is listening before starting the others. After provisioning, sign in as the Administrator and read one catalog route. Confirm that a pre-cutover opaque credential and a retired external token are rejected. Then remove the bootstrap credentials and start again against the same database. Replacing the signing key invalidates JWTs that were already issued, so clients sign in again after that coordinated restart. An application rollback keeps the new tables. Restoring the previous binary also restores its opaque bearer contract, so that rollback needs an explicit deployment decision.
 
@@ -62,18 +62,34 @@ A successful paged response is a JSON object with `items`, `page`, `pageSize`, a
 
 ## Excel import and export
 
-Children import and export are separate routes, grants, and published XML bundles. A caller needs `CHILD:IMPORT` or `CHILD:EXPORT`. Administrator membership does not add either grant. The application does not create those grants during startup. Assign them with the existing role-grant API. Startup only adds the `IMPORT` and `EXPORT` action rows and the two `CHILD` pairs when they are missing. It does not reread bootstrap credentials or rewrite existing accounts, grants, or inactive rows.
+Children, Catechists, and Classrooms each have their own Import and Export grants. Assign each grant with the existing role-grant API. Startup adds missing permission definitions. It preserves existing accounts and grants, and Administrator membership does not confer any Excel grant.
+
+| Catalog route prefix | Import grant | Export grant |
+| --- | --- | --- |
+| /api/catalog/children | CHILD:IMPORT | CHILD:EXPORT |
+| /api/catalog/catechists | CATECHIST:IMPORT | CATECHIST:EXPORT |
+| /api/catalog/classrooms | CLASS:IMPORT | CLASS:EXPORT |
+
+Append the following paths to the selected catalog prefix.
 
 | Method and path | Grant | Success |
 | --- | --- | --- |
-| `GET /api/catalog/children/import/templates` | `CHILD:IMPORT` | Template list. The default item is first. |
-| `GET /api/catalog/children/import/templates/{templateId}/blank` | `CHILD:IMPORT` | Blank `.xlsx` attachment |
-| `POST /api/catalog/children/import/templates/{templateId}/preview` | `CHILD:IMPORT` | Preview report |
-| `POST /api/catalog/children/import/templates/{templateId}/confirm` | `CHILD:IMPORT` | `{created, updated, skipped}` |
-| `GET /api/catalog/children/export/templates` | `CHILD:EXPORT` | Template list. The default item is first. |
-| `GET /api/catalog/children/export/templates/{templateId}/workbook` | `CHILD:EXPORT` | Full Children workbook |
+| GET /import/templates | Import | Template list, with the default first |
+| GET /import/templates/{templateId}/blank | Import | Blank .xlsx attachment |
+| POST /import/templates/{templateId}/preview | Import | Preview report |
+| POST /import/templates/{templateId}/confirm | Import | Counts for created, updated, and skipped rows |
+| GET /export/templates | Export | Template list, with the default first |
+| GET /export/templates/{templateId}/workbook | Export | Complete selected .xlsx attachment |
 
-The pilot bundles are fixed resources in the deployment: import `basic` (default) and `family-details`, export `names` (default, names only) and `roster`. There is no template upload. An unknown, wrong-direction, or unpublished id returns `404 template_not_found`.
+| Catalog | Published Import templates | Published Export templates |
+| --- | --- | --- |
+| Children | basic (default), family-details | names (default), roster |
+| Catechists | basic (default), roster | names (default), roster |
+| Classrooms | basic (default), roster | directory (default), roster |
+
+Deployment supplies the XML bundles. An unknown, wrong-direction, or unpublished template ID returns 404 template_not_found. For import, leave the record ID blank to create a record or supply the generated ID to match one. The Classroom import sheets use existing academic year and division IDs. A Classroom update keeps its original year and code.
+
+The default Catechist export contains the three name fields. The roster also contains the generated ID and date of birth. The default Classroom directory shows year and division names, class code, and classroom name. Its roster includes the generated IDs. Classroom export accepts one optional academicYearId query value on the workbook route. Omitting the filter includes all years. A well-formed unknown ID produces a headings-only workbook. A malformed, empty, or repeated value returns 400 invalid_excel_request.
 
 Preview requires `report=summary-only` or `report=detailed`. `mode` is optional and must be `non-overwrite` or `overwrite` when present. The body is the raw workbook with `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` and no content encoding. A wrong type returns `415` with the preview report. An invalid workbook returns `422` with that report. A valid preview adds `previewToken` and `expiresAtUtc` (15 minutes) and writes nothing.
 
@@ -83,13 +99,13 @@ The body limit is 5 MiB, including chunked requests. Above that the response is 
 
 Import and export share one private workspace root. Set `EYM_WORKBOOK_ROOT` to an absolute directory outside the web root, the checkout, other instance roots, and the Data Protection key ring. The process creates it when missing, keeps an exclusive lock for the life of the process, and refuses the root when it cannot prove ownership or any existing path component is a reparse point. Without that variable, the process uses a stable private directory under local application data for the service account, keyed by the application directory. Concurrent instances from the same application directory must use distinct configured roots. The root allows the current account only. Quotas are 5 MiB for one import, 512 MiB for one export, 1 GiB across both, and 64 workbook files. Bytes are reserved before they are written, including ZIP finalization, and stay reserved until the file is actually deleted. A full disk or a quota failure is `503 storage_busy`, which is distinct from `503 excel_busy`. Startup rebuilds those charges from the files it finds. It does not delete an unexpected or overflowing inventory. Each maintenance pass deletes at most 16 abandoned files, using a 24-hour age for files left by a previous process, and it skips a file that a live operation still has open. A failed delete keeps the charge and retries on a later pass.
 
-The import interpretation prefix is `EYM/child-import/2`. A preview token from prefix 1 is rejected and must be previewed again. Drain hosts that still issue prefix 1 before relying on confirm. Previously downloaded workbooks remain valid input after a new preview. Confirm checks expiry before it reads the workbook, and checks it again after it enters the writer gate.
+The Children import interpretation prefix is `EYM/child-import/2`. A preview token from prefix 1 is rejected and must be previewed again. Drain hosts that still issue prefix 1 before relying on confirm. Previously downloaded workbooks remain valid input after a new preview. Confirm checks expiry before it reads the workbook, and checks it again after it enters the writer gate.
 
 Publish one template bundle and one protocol version before routing Excel traffic. Preview tokens use ASP.NET Core Data Protection, not the JWT signing key. Set `DataProtection:ApplicationName` to the same value on every instance of one deployment, and set `DataProtection:KeyPath` to a shared encrypted key directory. Keep those keys after the 15-minute preview window so a retry can still decrypt. A restored database is a new trust boundary: use a new key ring, or wait until outstanding previews expire, before serving confirm. Clocks must stay within five minutes. Receipts are kept for five minutes after expiry so a slower replica can still recognize a retry, then startup and confirm delete them.
 
-The additive migration is `20261216000000_AddChildExcelImportReceipts`. It adds a database `rowversion` on `Children` and the `ChildImportReceipts` table. It does not rewrite Child values. Drain the old instances, back up the database, start one new instance, confirm startup and the four template ids, then start the other instances. Rolling back the binary can leave the new table and column in place. Do not drop them as an ordinary rollback.
+The additive migration 20261220000000_AddCatalogExcelImportReceipts creates a receipt table for Catechist and Classroom confirmations. It preserves the Children receipt table and rowversion. Drain old instances, back up the database, and start one upgraded instance to apply migrations and reconcile the permission definitions. Check startup and the published template lists before routing traffic to the upgraded instances. Assign the new grants explicitly. Keep the same template revisions and compatible Data Protection settings across serving replicas. Older binaries cannot serve the new workbook routes or manage the new grant pairs. Leave the additive table and committed data in place on binary rollback.
 
-Startup logs the static route template and a trace id. It does not log workbook names, cell values, Child ids, tokens, or SQL text.
+Startup logs the static route template and a trace id. It does not log workbook names, cell values, catalog IDs, tokens, or SQL text.
 
 ## Tests and migrations
 

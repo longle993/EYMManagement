@@ -1,0 +1,5 @@
+# Capacity fixture candidate resume
+
+Independent Tech Lead approved revised Plan E3FFAF308BDB0F4A1069C1EF8F4C74D169A19A7F67B89C7435FF82A16FF4F66E. Fresh Checklist passed in 01a298dc-2bf8-7423-af76-a6389e29e18c. Independent QA authorized isolated preparation. The first fixture draft passed both boundary cases but QA required observing timer disposal before recovery. That precise assertion has been added. ChildExportHttpTests.cs SHA-256 F0CEBE98437CF2ACC548CF2259ECDD99BFD14ED84234AA6772F852996B2F8ADA. Production source has no changes.
+
+The superseded batch was stopped when QA requested the additional assertion. The replacement batch captures exact filtered runs under .artifacts/capacity-disposal-*.log, using the frozen after-state-capacity-disposal.manifest.json. It runs only the exact capacity theory and four approved filtered commands. Successful runs emit test-evidence-capacity-disposal.md in their respective feature directories. All four exact QA replacement decisions and independent follow-up Converge remain required before promotion. Main is unchanged by this follow-up.

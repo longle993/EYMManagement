@@ -16,12 +16,12 @@ public sealed class ChildExcelPermissionTests
         using var db = OpenCatalogConnection(fixture);
         Assert.Equal(6, Count(db, "SELECT COUNT(*) FROM [Function]"));
         Assert.Equal(6, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
-        Assert.Equal(25, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(29, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, Count(db, "SELECT COUNT(*) FROM [Permission]"));
-        Assert.Equal(new[] { "CHILD:EXPORT", "CHILD:IMPORT" }, CatalogSql.ReadStrings(db, """
+        Assert.Equal(new[] { "CATECHIST:EXPORT", "CATECHIST:IMPORT", "CHILD:EXPORT", "CHILD:IMPORT", "CLASS:EXPORT", "CLASS:IMPORT" }, CatalogSql.ReadStrings(db, """
             SELECT CONCAT(f.Code, ':', a.Code) FROM [ActionInFunction] p
             JOIN [Function] f ON f.Id = p.FunctionId JOIN [SystemAction] a ON a.Id = p.SystemActionId
-            WHERE a.Code IN ('IMPORT','EXPORT') ORDER BY a.Code
+            WHERE a.Code IN ('IMPORT','EXPORT') ORDER BY f.Code, a.Code
             """));
         var role = fixture.AdministratorId();
         foreach (var (action, path) in new[] { ("IMPORT", Import), ("EXPORT", Export) })
@@ -34,7 +34,7 @@ public sealed class ChildExcelPermissionTests
             await SetGrantAsync(admin, role, "CHILD", action, false);
             using var revoked = await admin.GetAsync(path);
             await AssertProblemAsync(revoked, HttpStatusCode.Forbidden, "forbidden");
-            foreach (var (function, candidate) in new[] { ("CATECHIST", action), ("CHILD", action.ToLowerInvariant()) })
+            foreach (var (function, candidate) in new[] { ("DIVISION", action), ("CHILD", action.ToLowerInvariant()) })
             {
                 using var invalid = await admin.PutAsync(Grant(role, function, candidate), null);
                 Assert.Contains(invalid.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.BadRequest });
@@ -54,7 +54,7 @@ public sealed class ChildExcelPermissionTests
             SELECT CONCAT(Id, '|', NormalizedUserName, '|', PasswordHash, '|', SecurityStamp, '|', UpdatedAt)
             FROM [AccessUser]
             """);
-        Assert.Equal(2, Execute(db, """
+        Assert.Equal(6, Execute(db, """
             DELETE p FROM [ActionInFunction] p
             JOIN [SystemAction] a ON a.Id = p.SystemActionId WHERE a.Code IN ('IMPORT','EXPORT')
             """));
@@ -63,7 +63,7 @@ public sealed class ChildExcelPermissionTests
         using var repaired = new CatalogApiFactory(database: owner, extraConfiguration: NoCredentials());
         using var repairedClient = OpenClient(repaired);
         db.Open();
-        Assert.Equal(25, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(29, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(1, Execute(db, "UPDATE [SystemAction] SET Status = 'Inactive' WHERE Code = 'IMPORT'"));
         var actions = CatalogSql.ReadStrings(db, """
             SELECT CONCAT(Id, '|', Code COLLATE Latin1_General_BIN, '|', Status COLLATE Latin1_General_BIN,

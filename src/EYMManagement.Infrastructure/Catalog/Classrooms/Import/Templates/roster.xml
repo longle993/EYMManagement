@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<importTemplate schemaVersion="1" screen="classrooms" id="roster" label="Classrooms roster" isDefault="false">
+  <layout sheet="Classrooms roster" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+    <title>Classrooms import</title>
+    <subtitle>Roster layout</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="academicYearId" header="Academic year ID"/>
+    <column index="2" field="classCode" header="Class code"/>
+    <column index="3" field="name" header="Classroom name"/>
+    <column index="4" field="divisionId" header="Division ID"/>
+    <column index="5" field="classroomId" header="Classroom ID"/>
+  </columns>
+  <writeModes keyField="classroomId" default="non-overwrite"><mode>non-overwrite</mode><mode>overwrite</mode></writeModes>
+</importTemplate>

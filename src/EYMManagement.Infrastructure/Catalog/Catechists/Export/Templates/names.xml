@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exportTemplate schemaVersion="1" screen="catechists" id="names" label="Catechists names" isDefault="true">
+  <layout sheet="Catechists" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
+    <title>Catechists export</title>
+    <subtitle>Standard layout</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="saintName" header="Saint name"/>
+    <column index="2" field="surnameAndMiddleName" header="Surname and middle name"/>
+    <column index="3" field="givenName" header="Given name"/>
+  </columns>
+</exportTemplate>

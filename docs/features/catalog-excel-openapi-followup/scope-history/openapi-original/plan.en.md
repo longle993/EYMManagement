@@ -1,0 +1,40 @@
+# Implementation plan — Catalog Excel OpenAPI follow-up
+
+[Approved business specification](spec.business.en.md) · [Technical specification](spec.technical.en.md) · [Prior follow-up evidence](../catechist-classroom-excel/post-converge-predecessor-followup.md)
+
+Hard Plan in the isolated `catechist-classroom-excel-worktree`. The approved English business digest is `0014EE79BD31BB82BF65CEB54A0EE77CEFFC7ACCF507FE92FE655AAD71F8F07D`. `CheckBusiness` passed. Git HEAD is `d17d2bea2b97c97ebeb03c07d05c10e688de2995`, with the separately reviewed feature and predecessor candidates present as working-tree changes. Use protected file snapshots, rather than Git HEAD alone, for this follow-up and preserve the extant reviewed application scope. The independent Tech Lead reviews the exact English pair before Analyze.
+
+## Design and sequence
+
+The existing Children test enumerates all document paths containing an import/export segment, then compares them against six Children paths. The additional twelve workbook paths make that assertion fail even though each Children operation still advertises its expected metadata. Scope the enumeration at the existing test and put the new-screen assertions in the feature's existing test class. This preserves each test's ownership and runner selection. A consolidated test or common helper across both suites would couple predecessor and feature scope and add unnecessary test dependencies for a two-file change. Likewise, the existing per-feature command map can select each approved scope, while a new verifier code path would change the gate itself. The previous independent QA design review authorized this split for isolated preparation, pending a passing Checklist and exact successor decisions.
+
+| Unit | Paths and ownership | Criteria | Verification |
+| --- | --- | --- | --- |
+| 1. Freeze independent baseline | `tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs`, `tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs`, `workflow.project.json` | AC-01–04, TC-01–04 | Tasks freezes the exact existing hashes, protects the original review snapshot and records existing lock applicability. Run Checklist in a fresh eligible project chat before editing protected files. |
+| 2. Correct workbook OpenAPI checks | The two test files above | AC-01–02, TC-01–02 | Record the existing Children's widened-path failure with the exact method if still on the unedited test. Confirm that the new-screen report tests actual OpenAPI, including Classroom-only optional UUID year filtering. Preserve all previous Children method/status/media checks and use actual baseline evidence if the new metadata assertions pass already. |
+| 3. Bind and run the approved filters | `workflow.project.json` and separate evidence records | AC-03–04, TC-03–04 | Add the two predecessor overrides and the follow-up-only two-test override. Keep the existing original-feature override as written. Record exact commands, nonzero case counts, exits and snapshots. Execute the original feature filter on the same follow-up candidate. The whole API suite is outside execution scope. |
+| 4. Obtain independent approvals | QA decisions and successor records, and distinct fresh Converge chat for this follow-up | AC-04, TC-04 | The coordinator must preserve historical evidence, confirm both exact predecessor owner decisions and record their successors through the verifier. Verify applicable follow-up and original feature locks for their respective scoped candidates. Keep shared promotion pending when a required approval or matching run is missing. |
+
+The only source/configuration candidates for Tasks are those three files. QA evidence and lock/history records are coordination artifacts owned by the gate participants. Any feature behavior change, row-test alteration or verifier change is a new scope decision. The original feature has exhausted its three-round Converge allowance. This follow-up uses its own approvals, Tasks scope and fresh Checklist and Converge chats.
+
+## Exact runner commands
+
+The two predecessor values below reproduce the separately reviewed proposal. Use them as candidates only on the isolated checkout until QA approves their captured test inputs and run evidence. The new follow-up value binds the two exact OpenAPI method names. Unfiltered invocation is not part of any authorized execution.
+
+```json
+{
+  "testCommandsByFeature": {
+    "jwt-identity": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.'",
+    "excel-import-export": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConcurrencyTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConfirmationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportPreviewTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportWorkbookTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.'",
+    "catalog-excel-openapi-followup": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.OpenAPI_lists_only_approved_directional_methods_and_advertises_binary_media|FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.TemplateTransportTests.OpenAPI_documents_catechist_and_classroom_workbook_paths_and_classroom_year_filter'"
+  }
+}
+```
+
+The existing original-feature command remains mandatory verification on the follow-up integration candidate:
+
+```powershell
+dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.'
+```
+
+The follow-up selector should execute two facts. For red evidence on the unchanged candidate, the existing Children method alone is within the approved predecessor scope. If the new fact is absent in that state, record precisely which method was selected. After authoring, record one execution of each selected method, and use the exact full predecessor commands to evaluate their successor locks. Preserve existing scope fingerprints for previous historical records. A verified runtime regression requires a return to scope review rather than an assertion change.

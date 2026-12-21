@@ -1,0 +1,13 @@
+# Isolated Stage 6 decision
+
+Independent QA `/root/predecessor_qa` approved the exact candidate `FAF6257ED5A5DC30A6D337F92E2E02B3F06093C5BFD1B6914A1FFD36C79B6FBC` in `C:/Users/Admin/AppData/Local/EYMManagement/catechist-classroom-excel-worktree`. Evidence SHA-256 is `7D896377109CDD31BC56DEA9795A5E7020F34C64ADC440036945A1A14156CFCE`. The final review in that worktree has SHA-256 `C7D80E057AFB111A32D2270DD5D13A9065DAA96FE64D9E2F3BE1A08A28670D9C`.
+
+The exact feature-only command executed 42 cases on the production baseline. All 42 exhibited expected red outcomes due to the absent new routes, vocabulary and migration. The remaining assertions await implementation. No predecessor class executed. `LockTests` and `CheckTestLock` passed in the isolated worktree for the approved candidate.
+
+The same Senior Dev context `/root/test_author` resumed for production work in isolation. All predecessor successor approvals and shared promotion remain pending. The isolated approval permits only the authorized production changes with feature tests pinned and the exact feature-only command.
+
+The first integrated run passed 40 cases and found two fixture defects. The feature correctly ignored a fully blank row, and the expiry test's postcondition request used a JWT expired by the advanced test clock. The independent QA context approved preparation, reviewed the completed corrections, and approved exact replacement `4CB94E3A0D3EEC4D94ABD886752D5BE5A5D9A032F744D5CC1D202474ADA3C2F0`. The isolated verifier recorded the replacement and archived the prior feature lock. The prior evidence remains available at its original path.
+
+The authoritative feature-only run passed 43 tests, with no failures or skips, against source snapshot `0A771596A6F447BE557ADF441B75575F7D576C8ABFC29A052B2DED5EAEBC5FE5`. Verify commands passed before and after. The isolated implementation evidence and log are under the feature directory in the worktree. Independent QA recorded the five predecessor successor decisions as blocked for shared promotion because the locked predecessor commands and acceptance criteria were outside the feature-only run.
+
+Hard Converge round 3 passed in independent project chat `01a2929c-3194-7790-b59a-40e6eda4e346` against final isolated candidate `FCEAFA2169F01020968A2688E9D47651A9C1D401A7A7AB46664F5811BF0BD00A`. The final report was archived with SHA-256 `D0CC398DCA31B1CCCC5E79CB135471676EF8B4A783D056C8761D2F07721B43F9`. All 43 focused tests passed on that candidate and `CheckClosure` exited 0 in the isolated checkout. The shared source and test files remain at baseline. Shared promotion stays blocked on the previously recorded predecessor decisions, which require evidence outside the current execution authorization.

@@ -1,0 +1,23 @@
+{
+  "featureId": "catalog-excel-openapi-followup",
+  "baseRevision": "d17d2bea2b97c97ebeb03c07d05c10e688de2995",
+  "snapshot": "C:/Users/Admin/AppData/Local/EYMManagement/catalog-excel-openapi-followup-review-snapshots/baseline-capacity-scope",
+  "paths": [
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
+      "sha256": "698EF7DD8678CF3F40162B5B5ACF10BA9826F966A0D88BD015690A228FC2BE3E"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
+      "sha256": "E6B05704FB1B2ED9D73F8CA18930EA4778C208C16F4C4B352B19ED34D97C3C2F"
+    },
+    {
+      "path": "workflow.project.json",
+      "sha256": "8D07C3CB4CA4FECB7631D69A51D2045AE405C6D433DBB91267D6C1C1C27C3787"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportHttpTests.cs",
+      "sha256": "0714080340C8B31AED1B0F13A83AD57164ECB350709D415D265E43685F58B6BA"
+    }
+  ]
+}

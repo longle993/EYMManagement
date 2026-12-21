@@ -33,6 +33,8 @@ internal static class CatalogEndpoints
         ImportEndpoints.Map(catalog);
         ExportEndpoints.Map(catalog);
         CatechistEndpoints.Map(catalog);
+        CatalogWorkbookImportEndpoints.Map(catalog);
+        CatalogWorkbookExportEndpoints.Map(catalog);
         CatechistAssignmentEndpoints.Map(catalog);
     }
 

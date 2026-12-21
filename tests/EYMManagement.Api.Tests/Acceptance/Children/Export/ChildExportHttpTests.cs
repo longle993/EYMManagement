@@ -776,10 +776,19 @@ public sealed class ChildExportHttpTests
     {
         using var fixture = new CatalogApiFactory();
         using var stage = new WorkspaceProbe();
+        var clock = new UploadClock();
+        int? armedDuringWrite = null;
+        stage.At = e =>
+        {
+            if (e.Point == "stage-before-write")
+                armedDuringWrite ??= clock.Armed;
+        };
         var source = new GeneratedExportRows { Count = rows };
         using var host = fixture.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             stage.Configure(services);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(clock);
             services.RemoveAll<IChildExportReader>();
             services.AddScoped<IChildExportReader>(_ =>
             {
@@ -817,10 +826,15 @@ public sealed class ChildExportHttpTests
             Assert.False((await result.Content.ReadAsByteArrayAsync()).AsSpan().StartsWith("PK"u8));
             if (stage.Attached)
                 await stage.AssertDrained(host.Services);
+            Assert.Equal(0, clock.Armed);
             source.Count = 1;
             var bytes = await ChildExportWorkbookAssertions.Download(client, url, "names");
             new ChildExportWorkbookAssertions(bytes).Literal("C4", "Synthetic");
         }
+
+        Assert.Equal<int?>(1, armedDuringWrite);
+        Assert.Equal(rows == 1_048_573 ? 1 : 2, clock.Created);
+        Assert.Equal(0, clock.Armed);
     }
 
     public class ExportRowSource : DispatchProxy

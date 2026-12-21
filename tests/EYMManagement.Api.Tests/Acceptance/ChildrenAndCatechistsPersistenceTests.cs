@@ -132,7 +132,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
 {
     private const string InitialMigration = "20261211000000_InitialSqlServerCatalog";
     private const string FeatureMigration = "20261213000000_AddChildrenAndCatechists";
-    private static readonly string[] CurrentMigrations = [InitialMigration, FeatureMigration, CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration];
+    private static readonly string[] CurrentMigrations = [InitialMigration, FeatureMigration, CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest];
 
     private sealed record Seed(Guid Year, Guid Division, Guid Room, Guid Room2, Guid Catechist);
 

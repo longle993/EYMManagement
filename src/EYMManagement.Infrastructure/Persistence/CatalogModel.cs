@@ -1,6 +1,7 @@
 using System.Reflection;
 using EYMManagement.Domain.Catalog;
 using EYMManagement.Infrastructure.Catalog.Children.Import;
+using EYMManagement.Infrastructure.Catalog.Workbook.Import;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
@@ -75,6 +76,15 @@ internal static class CatalogModel
             .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
         receipt.Property(x => x.CreatedBy).HasColumnType("nvarchar(max)");
         receipt.Property(x => x.UpdatedBy).HasColumnType("nvarchar(max)");
+
+        var catalogReceipt = modelBuilder.Entity<CatalogImportReceipt>();
+        catalogReceipt.ToTable("CatalogImportReceipts", table => table.HasCheckConstraint(
+            "CK_CatalogImportReceipts_Screen", "[Screen] COLLATE Latin1_General_100_BIN2 IN (N'Catechists', N'Classrooms')"));
+        catalogReceipt.HasKey(x => new { x.Screen, x.NonceHash });
+        catalogReceipt.Property(x => x.Screen).HasConversion<string>().HasMaxLength(16);
+        catalogReceipt.Property(x => x.NonceHash).HasColumnType("binary(32)").IsFixedLength();
+        catalogReceipt.Property(x => x.ExpiresAtUtc).HasColumnType("datetimeoffset");
+        catalogReceipt.HasIndex(x => x.ExpiresAtUtc);
 
         var catechist = modelBuilder.Entity<Catechist>();
         // A restrictive delete must fail while the command executes (as it does for Classrooms), so the provider

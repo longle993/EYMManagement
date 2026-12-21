@@ -1,0 +1,7 @@
+# QA replacement evidence for jwt-identity
+
+Exact command: dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.'
+Snapshot: D092C61B17188D6ADDCFCCC5196A14F2DED4F079C79A56F6A06A7D037C42CDEB
+Runner log: .artifacts/openapi-round-2-jwt-identity.log SHA-256 CE1AC9C18A16429B7524C0806AB6B4403623CD180F192A4AACCEFF6A1D5DD915
+Result: Passed!  - Failed:     0, Passed:   175, Skipped:     0, Total:   175, Duration: 8 m 3 s - EYMManagement.Api.Tests.dll (net10.0) Exit 0.
+Only the separately reviewed TemplateTransportTests OpenAPI fact changed since the preceding candidate. It now verifies the effective year query including path-level metadata. Production and all other test inputs retain their reviewed content. No unfiltered run.

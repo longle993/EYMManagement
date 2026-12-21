@@ -67,7 +67,7 @@ internal sealed class ImportEndpoints(
         var context = http.HttpContext ?? throw new CatalogException("invalid_excel_request");
         var report = Query(context.Request, "report");
         var mode = Query(context.Request, "mode");
-        return Execute(context, MediaAccepted(context.Request), ct, async (staged, token) =>
+        return Execute(context, MediaAccepted(context.Request), files, lifetime, ct, async (staged, token) =>
         {
             var result = await sender.Send(new PreviewChildImportCommand(
                 request.TemplateId, report.Value, mode.Value, report.Repeated, mode.Repeated,
@@ -80,7 +80,7 @@ internal sealed class ImportEndpoints(
     {
         var context = http.HttpContext ?? throw new CatalogException("invalid_excel_request");
         var mode = Query(context.Request, "mode");
-        return Execute(context, MediaAccepted(context.Request), ct, async (staged, token) =>
+        return Execute(context, MediaAccepted(context.Request), files, lifetime, ct, async (staged, token) =>
         {
             var outcome = await sender.Send(new ConfirmChildImportCommand(
                 request.TemplateId, mode.Value, mode.Repeated, MediaAccepted(context.Request), request.Preview,
@@ -89,8 +89,8 @@ internal sealed class ImportEndpoints(
         });
     }
 
-    private async Task<IResult> Execute(
-        HttpContext context, bool media, CancellationToken ct, Func<IStagedWorkbook?, CancellationToken, Task<IResult>> execute)
+    internal static async Task<IResult> Execute(
+        HttpContext context, bool media, IWorkbookFiles files, IHostApplicationLifetime lifetime, CancellationToken ct, Func<IStagedWorkbook?, CancellationToken, Task<IResult>> execute)
     {
         if (media && context.Request.ContentLength > BodyLimit)
             throw new CatalogException("workbook_too_large");
@@ -140,7 +140,7 @@ internal sealed class ImportEndpoints(
         return filter?.Invoke(context, owned) ?? owned;
     }
 
-    private static (string? Value, bool Repeated) Query(HttpRequest request, string name)
+    internal static (string? Value, bool Repeated) Query(HttpRequest request, string name)
     {
         var values = request.Query[name];
         return values.Count switch
@@ -151,7 +151,7 @@ internal sealed class ImportEndpoints(
         };
     }
 
-    private static bool MediaAccepted(HttpRequest request)
+    internal static bool MediaAccepted(HttpRequest request)
     {
         if (request.Headers.ContentEncoding.Count > 0)
             return false;

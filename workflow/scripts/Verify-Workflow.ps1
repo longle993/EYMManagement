@@ -213,10 +213,32 @@ function Get-TestFiles([string]$Directory, [System.Collections.Generic.HashSet[s
     }
 }
 
+function Get-TestCommand($Config) {
+    if ($Config.ContainsKey('testCommandsByFeature')) {
+        $overrides = $Config.testCommandsByFeature
+        if ($overrides -isnot [System.Collections.IDictionary]) {
+            throw 'Configure testCommandsByFeature as an object keyed by exact feature IDs.'
+        }
+        if ($overrides.Contains($FeatureId)) {
+            $command = $overrides[$FeatureId]
+            if ($command -isnot [string] -or [string]::IsNullOrWhiteSpace($command)) {
+                throw "Configure a nonblank test command for '$FeatureId' in testCommandsByFeature."
+            }
+            return $command
+        }
+    }
+    $command = $Config.testCommand
+    if ($command -isnot [string] -or [string]::IsNullOrWhiteSpace($command)) {
+        throw 'Configure a nonblank testCommand in workflow.project.json.'
+    }
+    $command
+}
+
 function Get-TestInputs([switch]$LegacyLock) {
     $config = Read-Record 'workflow.project.json' 'Missing workflow.project.json.'
-    if ([string]::IsNullOrWhiteSpace($config.testCommand) -or $config.testPaths -isnot [array] -or $config.testPaths.Count -eq 0) {
-        throw 'Configure testCommand and at least one testPaths entry in workflow.project.json.'
+    $command = Get-TestCommand $config
+    if ($config.testPaths -isnot [array] -or $config.testPaths.Count -eq 0) {
+        throw 'Configure at least one testPaths entry in workflow.project.json.'
     }
 
     $excludedDirectories = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -251,7 +273,7 @@ function Get-TestInputs([switch]$LegacyLock) {
         }
     })
     $inputs = [ordered]@{
-        command = $config.testCommand
+        command = $command
         scopes = $scopes
         files = @(Get-UniquePaths $paths | ForEach-Object { Get-Fingerprint $_ })
     }
@@ -353,7 +375,7 @@ function Get-WorkflowMode([switch]$IncludeState) {
     [ordered]@{ mode = $state.mode; phase = $state.phase; legacy = $false }
 }
 
-function Assert-TestLock {
+function Assert-TestLock([switch]$IncludeCommand) {
     Assert-Approval 'business'
     Assert-Approval 'plan'
     $lock = Read-Record $lockPath 'Missing test lock.'
@@ -377,6 +399,7 @@ function Assert-TestLock {
     if ((ConvertTo-CanonicalJson $lock.inputs) -cne (ConvertTo-CanonicalJson (Get-TestInputs -LegacyLock:$legacyLock))) {
         throw 'Locked test scope or content changed. Return to Test.'
     }
+    if ($IncludeCommand) { $lock.inputs.command }
 }
 
 function Test-Sha256($Value) {
@@ -571,7 +594,7 @@ function Assert-Closure {
     $requiresLock = $hard -or 'test-lock' -cin $state.requiredGates -or
         (Test-Path -LiteralPath (Resolve-ProjectPath $lockPath))
     if ($requiresLock) {
-        Assert-TestLock
+        $command = Assert-TestLock -IncludeCommand
     }
     elseif ('plan-approval' -cin $state.requiredGates -or
         (Test-Path -LiteralPath (Resolve-ProjectPath "$feature/approval-plan.json"))) {
@@ -583,10 +606,6 @@ function Assert-Closure {
         Assert-Approval 'business'
     }
 
-    $configPath = Resolve-ProjectPath 'workflow.project.json'
-    $command = if (Test-Path -LiteralPath $configPath -PathType Leaf) {
-        (Read-Record 'workflow.project.json' 'Missing project configuration.').testCommand
-    }
     if ($requiresLock -or 'tests' -cin $state.requiredGates -or $record.test) {
         if ($record.test -isnot [System.Collections.IDictionary] -or
             $record.test.command -isnot [string] -or [string]::IsNullOrWhiteSpace($record.test.command) -or

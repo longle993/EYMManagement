@@ -1,0 +1,19 @@
+# Catechist and Classroom Excel routing
+
+The user initially requested Standard under the Codex profile. Discovery paused Specify to resolve whether the feature should retain full Children parity. The user then explicitly chose Hard for full parity and requested the English business specification and its SHA-256 before Plan. The feature resumed at Hard Clarify. This routing decision is separate from approval of the English business specification.
+
+Full parity requires Hard. The [permission registry](../../../src/EYMManagement.Application/Access/CatalogPermissionKeys.cs) defines the workbook grant pairs for Children alone. Adding separate grants for Catechists and Classrooms changes authorization. The [Children import store](../../../src/EYMManagement.Infrastructure/Catalog/Children/Import/ChildImportStore.cs) uses SQL locking and confirmation receipts for bulk writes. Extending its atomic confirmation guarantees to the two catalogs affects transaction semantics and concurrency.
+
+The specification role completed read-only discovery at runtime reference `/root/specification`. The coordinator resumed the same agent for the Hard Clarify candidate. Discovery used a scoped Graphify query checked against source at `d17d2be`.
+
+The user explicitly approved [spec.business.en.md](spec.business.en.md) with candidate digest `7B08FC8DA99C38394DC508A1463915DFA6EAE0BBD4567F3BF723CD4230FE0137`. `RecordBusiness` and `CheckBusiness` passed. The approval reference and fingerprints are in [approval-business.json](approval-business.json). The feature advanced to Hard Plan.
+
+During Plan, the user limited execution to tests for the newly added functionality. The full API suite is out of execution scope. The current verifier derives both Test Lock and closure commands from the root `workflow.project.json`, whose configured command runs the entire API acceptance project. Plan must resolve this mismatch before any test baseline can be approved. Existing Test Lock checks are integrity checks and do not execute tests.
+
+The user authorized a separate workflow maintenance change to allow feature-specific Test Lock commands while preserving the current default, with focused workflow regression verification. The feature's independently approved Plan and technical specification remain frozen while that prerequisite is addressed.
+
+The Plan author was `/root/plan_author`. Independent Tech Lead `/root/plan_approver` approved the English pair with digest `D81AC52E0F7E90E2E802E5249FDDF64B6D9ED5585B18CB30FB8E8ADE57015043`. `RecordPlan` and `CheckApprovals` passed. The feature advanced to Hard Analyze. Checklist and Test remain pending resolution of the configured command and existing shared-root Test Locks.
+
+Workflow maintenance design and implementation were reviewed in independent Tech Lead context `/root/workflow_design_review`. The verifier now resolves `testCommandsByFeature` by exact feature ID and compares closure evidence to the command captured in the verified Test Lock. The feature entry uses the exact filter in the approved Plan. `testCommand`, `testPaths` and exclusions are preserved as defaults. The new regression failed before implementation, then `pwsh -NoProfile -File workflow/tests/Test-Workflow.ps1` passed with 112 reported checks. Current and baseline `CheckTestLock` results matched: `excel-import-export` and `jwt-identity` passed, while `academic-years-classrooms`, `children-and-catechists`, and `identity-role-permissions` had pre-existing scope or content mismatches. No API tests ran. Existing shared-root approvals remain applicable to changes in their protected inputs.
+
+Analyze completed in the reused `/root/plan_author` context. [analysis.md](analysis.md) has SHA-256 `D659B0CD51B2F3E57B4888C7DE762FF0DCACDD8E6B2F26A7A60FFCC472281C13`. `CheckApprovals` passed and the feature entered Hard Tasks.

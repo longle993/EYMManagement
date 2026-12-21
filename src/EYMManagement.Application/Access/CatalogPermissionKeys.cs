@@ -66,7 +66,11 @@ public static class CatalogPermissionKeys
     [
         ..BootstrapGrants,
         new PermissionKey(CatalogFunctions.Child, CatalogActions.Import),
-        new PermissionKey(CatalogFunctions.Child, CatalogActions.Export)
+        new PermissionKey(CatalogFunctions.Child, CatalogActions.Export),
+        new PermissionKey(CatalogFunctions.Catechist, CatalogActions.Import),
+        new PermissionKey(CatalogFunctions.Catechist, CatalogActions.Export),
+        new PermissionKey(CatalogFunctions.Class, CatalogActions.Import),
+        new PermissionKey(CatalogFunctions.Class, CatalogActions.Export)
     ];
 
     public static bool Contains(string function, string action) =>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<importTemplate schemaVersion="1" screen="catechists" id="roster" label="Catechists roster" isDefault="false">
+  <layout sheet="Catechists roster" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+    <title>Catechists import</title>
+    <subtitle>Roster layout</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="surnameAndMiddleName" header="Surname and middle name"/>
+    <column index="2" field="givenName" header="Given name"/>
+    <column index="3" field="saintName" header="Saint name" blank="clear"/>
+    <column index="4" field="dateOfBirth" header="Date of birth"/>
+    <column index="5" field="catechistId" header="Catechist ID"/>
+  </columns>
+  <writeModes keyField="catechistId" default="non-overwrite"><mode>non-overwrite</mode><mode>overwrite</mode></writeModes>
+</importTemplate>

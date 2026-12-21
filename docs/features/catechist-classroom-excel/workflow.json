@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "featureId": "catechist-classroom-excel",
+  "runtimeProfile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "checklistContext": "01a29210-205d-7ef1-a1e9-d014f50d92a5",
+  "checklistReportSha256": "F377E1540ECDB65BE5D17D208D4CC5A43D5FE506374B540182A82BBC6E8DA6D5",
+  "testContext": "/root/test_author",
+  "testWorktree": "C:/Users/Admin/AppData/Local/EYMManagement/catechist-classroom-excel-worktree",
+  "predecessorQaContext": "/root/predecessor_qa",
+  "isolatedTestLockDigest": "4CB94E3A0D3EEC4D94ABD886752D5BE5A5D9A032F744D5CC1D202474ADA3C2F0",
+  "convergeRound": 3,
+  "convergeContext": "01a2929c-3194-7790-b59a-40e6eda4e346",
+  "convergeReportSha256": "D0CC398DCA31B1CCCC5E79CB135471676EF8B4A783D056C8761D2F07721B43F9",
+  "isolatedStatus": "pass",
+  "sharedPromotionStatus": "pass",
+  "routing": {
+    "reason": "The user confirmed Hard for full parity with the Children Excel workflow. Separate workbook grants and atomic batch confirmation require Hard.",
+    "scope": "Excel import and export for the Catechists and Classrooms catalog screens, using the Children workflow as the reference.",
+    "risks": [
+      "Classroom writes must respect the existing academic year, normalized class code, and division rules. Catechist exports need an explicit field scope."
+    ],
+    "hardTriggers": [
+      "Authorization and per-screen workbook grants",
+      "Transaction semantics and concurrent batch confirmation"
+    ]
+  },
+  "requiredGates": [
+    "acceptance",
+    "business-approval",
+    "plan-approval",
+    "tests",
+    "test-lock",
+    "diff-review",
+    "independent-review"
+  ],
+  "escalationHistory": [
+    {
+      "from": "standard",
+      "to": "hard",
+      "reason": "The user chose full Children parity after review identified authorization, transaction and concurrency triggers.",
+      "returnPhase": "clarify",
+      "affectedGates": [
+        "business-approval",
+        "plan-approval",
+        "test-lock",
+        "independent-review"
+      ]
+    }
+  ]
+}

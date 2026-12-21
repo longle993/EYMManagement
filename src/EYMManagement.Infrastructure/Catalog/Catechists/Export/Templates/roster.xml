@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exportTemplate schemaVersion="1" screen="catechists" id="roster" label="Catechists roster" isDefault="false">
+  <layout sheet="Catechists roster" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+    <title>Catechists export</title>
+    <subtitle>Roster layout</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="catechistId" header="Catechist ID"/>
+    <column index="2" field="saintName" header="Saint name"/>
+    <column index="3" field="surnameAndMiddleName" header="Surname and middle name"/>
+    <column index="4" field="givenName" header="Given name"/>
+    <column index="5" field="dateOfBirth" header="Date of birth"/>
+  </columns>
+</exportTemplate>

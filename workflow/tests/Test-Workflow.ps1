@@ -272,6 +272,52 @@ try {
     $closure.test.command = 'run sample tests'
     Write-ClosureFixture
     Invoke-Check CheckClosure
+
+    $configPath = "$root/workflow.project.json"
+    $lockPath = "$feature/test-lock.json"
+    $savedLockPath = "$root/default-test-lock.json"
+    $commandConfig = $originalConfig | ConvertFrom-Json -AsHashtable
+    $commandConfig.testCommandsByFeature = @{ 'cir-12345' = 'run other case tests' }
+    $commandConfig | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath
+    Invoke-Check CheckTestLock
+    Invoke-Check CheckClosure
+
+    $commandConfig.testCommandsByFeature = @{ $featureId = 'run only feature tests' }
+    $commandConfig | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath
+    Invoke-Check CheckTestLock 'Locked test scope or content changed'
+    Move-Item -LiteralPath $lockPath -Destination $savedLockPath
+    try {
+        Invoke-Check LockTests '' @{ Reference = 'feature-command-qa'; Evidence = $qa.Evidence }
+        $featureLock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json -AsHashtable
+        if ($featureLock.inputs.command -cne 'run only feature tests') {
+            throw 'The lock must capture the exact feature test command.'
+        }
+        Invoke-Check CheckTestLock
+        Invoke-Check CheckClosure 'exact locked command'
+        $closure.test.command = 'run only feature tests'
+        Write-ClosureFixture
+        Invoke-Check CheckClosure
+
+        $commandConfig.testCommandsByFeature[$featureId] = 'changed feature command'
+        $commandConfig | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath
+        Invoke-Check CheckTestLock 'Locked test scope or content changed'
+        Invoke-Check CheckClosure 'Locked test scope or content changed'
+        $commandConfig.testCommandsByFeature[$featureId] = 42
+        $commandConfig | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath
+        Invoke-Check CheckTestLock 'Configure a nonblank test command for'
+        $commandConfig.testCommandsByFeature = @()
+        $commandConfig | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath
+        Invoke-Check CheckTestLock 'Configure testCommandsByFeature as an object'
+        $commandConfig = $originalConfig | ConvertFrom-Json -AsHashtable
+        $commandConfig.testCommand = @('run sample tests')
+        $commandConfig | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath
+        Invoke-Check CheckTestLock 'Configure a nonblank testCommand'
+    }
+    finally {
+        Move-Item -LiteralPath $savedLockPath -Destination $lockPath -Force
+        Set-Content -LiteralPath $configPath -Value $originalConfig
+        $closure.test.command = 'run sample tests'
+    }
     Remove-Item -LiteralPath $statePath, $reportPath
 
     # Exercise the Hard closure checks over existing approval and lock fixtures.

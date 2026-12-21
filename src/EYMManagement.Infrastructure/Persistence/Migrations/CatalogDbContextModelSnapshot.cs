@@ -714,6 +714,38 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetRoleClaims", (string)null);
                 });
 
+            modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.Workbook.Import.CatalogImportReceipt", b =>
+                {
+                    b.Property<string>("Screen")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<byte[]>("NonceHash")
+                        .HasColumnType("binary(32)")
+                        .IsFixedLength();
+
+                    b.Property<int>("CreatedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("SkippedCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UpdatedCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Screen", "NonceHash");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.ToTable("CatalogImportReceipts", t =>
+                        {
+                            t.HasCheckConstraint("CK_CatalogImportReceipts_Screen", "[Screen] COLLATE Latin1_General_100_BIN2 IN (N'Catechists', N'Classrooms')");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")

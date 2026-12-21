@@ -1,0 +1,13 @@
+{
+  "featureId": "catalog-excel-openapi-followup",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Coordinator chat: user explicitly approved the English business specification and the displayed SHA-256",
+  "reviewedDigest": "0014EE79BD31BB82BF65CEB54A0EE77CEFFC7ACCF507FE92FE655AAD71F8F07D",
+  "inputs": [
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/spec.business.en.md",
+      "sha256": "1880FE552A1B0B8A450DC7EF90739942EAB066AFE562FC8AFD41ED859E3FD721"
+    }
+  ]
+}

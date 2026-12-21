@@ -43,7 +43,8 @@ public sealed class ChildExcelMigrationTests
         using var client = fixture.CreateAuthorizedClient();
         await db.OpenAsync();
         Assert.Equal(before, Snapshot(db));
-        Assert.Equal(Migration, CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId")[^1]);
+        var history = CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId");
+        Assert.True(history.IndexOf(AccessMigration) >= 0 && history.IndexOf(Migration) > history.IndexOf(AccessMigration));
         var versionColumn = Assert.Single(CatalogSql.ReadStrings(db, """
             SELECT CONCAT(name, '|', max_length, '|', is_nullable) FROM sys.columns
             WHERE object_id = OBJECT_ID('dbo.Children') AND system_type_id = 189

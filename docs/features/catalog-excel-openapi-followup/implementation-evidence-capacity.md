@@ -1,0 +1,2 @@
+# Follow-up implementation evidence, round 2
+The separate test-only capacity correction uses the existing host-local clock. It verifies the workbook deadline is armed during the capacity check and disposed before recovery. The 200/422 expectations, production timeout and separate deadline tests remain unchanged. The OpenAPI fact now checks inherited year parameters. Exact follow-up and capacity theory both passed two cases with exit 0, and the isolated follow-up replacement lock verified. The remaining scoped successors are separate gates.

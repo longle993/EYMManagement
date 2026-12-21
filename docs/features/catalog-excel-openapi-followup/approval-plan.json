@@ -1,0 +1,21 @@
+{
+  "featureId": "catalog-excel-openapi-followup",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent /root/plan_approver exact capacity fixture re-scope approval",
+  "reviewedDigest": "E3FFAF308BDB0F4A1069C1EF8F4C74D169A19A7F67B89C7435FF82A16FF4F66E",
+  "inputs": [
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/spec.business.en.md",
+      "sha256": "1880FE552A1B0B8A450DC7EF90739942EAB066AFE562FC8AFD41ED859E3FD721"
+    },
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/spec.technical.en.md",
+      "sha256": "3FF845E87242AF311720BE1962AB56ACBA359853B1EBAFAAEF42B534A05D5772"
+    },
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/plan.en.md",
+      "sha256": "A2E0B3B5B294F2229F52FBBDC6DAD019DE31DCDB0540ADE31821527F19E7DCE7"
+    }
+  ]
+}

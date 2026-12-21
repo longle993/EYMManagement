@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exportTemplate schemaVersion="1" screen="classrooms" id="directory" label="Classrooms directory" isDefault="true">
+  <layout sheet="Classrooms" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
+    <title>Classrooms export</title>
+    <subtitle>Standard layout</subtitle>
+  </layout>
+  <columns>
+    <column index="1" field="academicYearName" header="Academic year"/>
+    <column index="2" field="classCode" header="Class code"/>
+    <column index="3" field="name" header="Classroom name"/>
+    <column index="4" field="divisionName" header="Division"/>
+  </columns>
+</exportTemplate>

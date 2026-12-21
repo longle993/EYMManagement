@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -28,4 +28,18 @@
     <EmbeddedResource Include="Catalog\Children\Export\Templates\export-template-v1.xsd" LogicalName="EYMManagement.ChildExport.schema.xsd" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Catalog/Catechists/Import/Templates/basic.xml" LogicalName="EYMManagement.Workbook.Catechists.import.basic.xml" />
+    <EmbeddedResource Include="Catalog/Catechists/Import/Templates/roster.xml" LogicalName="EYMManagement.Workbook.Catechists.import.roster.xml" />
+    <EmbeddedResource Include="Catalog/Catechists/Import/Templates/import-template-v1.xsd" LogicalName="EYMManagement.Workbook.Catechists.import.schema.xsd" />
+    <EmbeddedResource Include="Catalog/Catechists/Export/Templates/names.xml" LogicalName="EYMManagement.Workbook.Catechists.export.names.xml" />
+    <EmbeddedResource Include="Catalog/Catechists/Export/Templates/roster.xml" LogicalName="EYMManagement.Workbook.Catechists.export.roster.xml" />
+    <EmbeddedResource Include="Catalog/Catechists/Export/Templates/export-template-v1.xsd" LogicalName="EYMManagement.Workbook.Catechists.export.schema.xsd" />
+    <EmbeddedResource Include="Catalog/Classrooms/Import/Templates/basic.xml" LogicalName="EYMManagement.Workbook.Classrooms.import.basic.xml" />
+    <EmbeddedResource Include="Catalog/Classrooms/Import/Templates/roster.xml" LogicalName="EYMManagement.Workbook.Classrooms.import.roster.xml" />
+    <EmbeddedResource Include="Catalog/Classrooms/Import/Templates/import-template-v1.xsd" LogicalName="EYMManagement.Workbook.Classrooms.import.schema.xsd" />
+    <EmbeddedResource Include="Catalog/Classrooms/Export/Templates/directory.xml" LogicalName="EYMManagement.Workbook.Classrooms.export.directory.xml" />
+    <EmbeddedResource Include="Catalog/Classrooms/Export/Templates/roster.xml" LogicalName="EYMManagement.Workbook.Classrooms.export.roster.xml" />
+    <EmbeddedResource Include="Catalog/Classrooms/Export/Templates/export-template-v1.xsd" LogicalName="EYMManagement.Workbook.Classrooms.export.schema.xsd" />
+  </ItemGroup>
 </Project>

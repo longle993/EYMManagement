@@ -1,0 +1,13 @@
+{
+  "featureId": "catechist-classroom-excel",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Coordinator chat, user reply to the Hard Clarify candidate: Tôi duyệt bản đặc tả tiếng Anh với SHA-256 trên",
+  "reviewedDigest": "7B08FC8DA99C38394DC508A1463915DFA6EAE0BBD4567F3BF723CD4230FE0137",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-classroom-excel/spec.business.en.md",
+      "sha256": "3BCECB72BE3389E9DCA910D985C31C9DE0D1A52B9866CB058E913EBDFD569AA3"
+    }
+  ]
+}

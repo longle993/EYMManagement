@@ -45,7 +45,9 @@ Record each gate after its assigned approver explicitly approves the exact candi
 
 EYMManagement sets `businessApprovalLanguage` to `en`. The verifier fingerprints the canonical English business spec for approvals and locks. Vietnamese copies are human references.
 
-QA can approve a test lock replacement with a fresh approval reference, updated evidence, and `-Reason`. The previous lock is archived in `test-lock-history/`. `CheckTests` is a compatibility alias for `CheckTestLock`. Both verify lock integrity. Run `testCommand` separately and capture the command, exit code, and relevant output for the tested state.
+QA can approve a test lock replacement with a fresh approval reference, updated evidence, and `-Reason`. The previous lock is archived in `test-lock-history/`. `CheckTests` is a compatibility alias for `CheckTestLock`. Both verify lock integrity. Run the selected test command separately and capture the command, exit code, and relevant output for the tested state.
+
+Use the optional `testCommandsByFeature` object in `workflow.project.json` to set an exact test command for a feature. Keys match feature IDs case-sensitively. A feature without an entry uses `testCommand`. The selected command is captured by its QA lock and must match the reported closure run. Changing or removing the entry requires QA to replace any affected lock when the resulting command differs. All features use the configured `testPaths` and `testExclude`.
 
 `testPaths` accepts project-relative files and directories with forward slashes, including a trailing slash for directory paths. Directory entries capture file membership and contents, including hidden fixtures. Include runner configuration and test helpers wherever they live. When `testExclude` is omitted, recursive discovery skips `bin`, `obj`, `TestResults`, `node_modules`, `__pycache__`, and `.pytest_cache`. Set `testExclude` to a list of literal directory basenames or project-relative directories to replace the defaults, or `[]` to disable exclusions. An explicit path in `testPaths` stays in scope. Existing locks keep their recorded discovery behavior until QA approves a replacement.
 

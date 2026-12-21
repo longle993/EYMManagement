@@ -1,0 +1,21 @@
+{
+  "featureId": "catalog-excel-openapi-followup",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/plan_approver exact Stage 2 approval for the isolated OpenAPI follow-up",
+  "reviewedDigest": "0A337B327FA0C71C571617BA4BFA3B58D75F2BF6A4C95C61789FC460CF9125D1",
+  "inputs": [
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/spec.business.en.md",
+      "sha256": "1880FE552A1B0B8A450DC7EF90739942EAB066AFE562FC8AFD41ED859E3FD721"
+    },
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/spec.technical.en.md",
+      "sha256": "063FE03A24363A03330FAD78BFE4AB009960B120BA54C258D08E68529199C4D7"
+    },
+    {
+      "path": "docs/features/catalog-excel-openapi-followup/plan.en.md",
+      "sha256": "66834690CA674438239608AC869F2240971D09EA4B012197EC8625D9952B71C3"
+    }
+  ]
+}

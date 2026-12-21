@@ -1,0 +1,250 @@
+{
+  "featureId": "catechist-classroom-excel",
+  "baseRevision": "d17d2bea2b97c97ebeb03c07d05c10e688de2995",
+  "paths": [
+    {
+      "path": "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+      "sha256": "4746144E6DCA07551183A1A2FAEFC77C891EE8C3DD95D6982975A27AA2A9150B"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Children/Import/ImportEndpoints.cs",
+      "sha256": "8CF00AF422F2E47C3D3F2AB2FF7571EAD1988C3371E97AE9405979F6C66609D2"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Workbook/CatalogWorkbookExportEndpoints.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Workbook/CatalogWorkbookImportEndpoints.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Program.cs",
+      "sha256": "D8DB533F51981A4ED0E648EACDC50159732547D6EF30D83FCBE7444C0AC9DE7C"
+    },
+    {
+      "path": "src/EYMManagement.Api/README.md",
+      "sha256": "55613590A376FB15154F6BA053FD8B774CE2D1E384176E018231F1D0465405D2"
+    },
+    {
+      "path": "src/EYMManagement.Application/Access/CatalogPermissionKeys.cs",
+      "sha256": "24A33E3AD8904C4C031A4EBD5EC453AA47CD8C280B72E0AED4793D1CC281B95A"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Catechists/Import/CatechistWorkbookImportPlanner.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Children/Import/ChildImportPlanner.cs",
+      "sha256": "FA97FA8E669B8045551382217B0280EDE6EAE37736D5D1306FA40BB4BDC85F8F"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Classrooms/Import/ClassroomWorkbookImportPlanner.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Workbook/Export/WorkbookExportContracts.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Workbook/Import/CatalogWorkbookImport.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Workbook/Import/WorkbookCellDates.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Workbook/Import/WorkbookImportContracts.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Workbook/Import/WorkbookImportKeys.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Workbook/WorkbookTemplates.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/DependencyInjection.cs",
+      "sha256": "0B042D1F52391D6921D6BD2F2A6C5D95561E154DC8AA246F16CE8C84DD2B427A"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Export/CatechistWorkbookExportReader.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Export/Templates/export-template-v1.xsd",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Export/Templates/names.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Export/Templates/roster.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Import/CatechistWorkbookImportStore.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Import/Templates/basic.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Import/Templates/import-template-v1.xsd",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Catechists/Import/Templates/roster.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Children/Export/ChildExportWorkbookWriter.cs",
+      "sha256": "50AD6CA731BA0C1AAB0B6EDDBAE2AC7645A04EB87DA2688780803590725AF9EE"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Children/Import/ChildImportBlankWriter.cs",
+      "sha256": "5866F36AB510A0B93CA9FA658576BCA6E416E0F4621F62815F2CAA8775122FE9"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Children/Import/ChildImportWorkbookReader.cs",
+      "sha256": "5BB15A1C152987F06CF9C1F714ED325D92EA821917C9DF8F0DF6918461EDEA6B"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Export/ClassroomWorkbookExportReader.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Export/Templates/directory.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Export/Templates/export-template-v1.xsd",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Export/Templates/roster.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Import/ClassroomWorkbookImportStore.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Import/Templates/basic.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Import/Templates/import-template-v1.xsd",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Classrooms/Import/Templates/roster.xml",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Workbook/Import/CatalogImportPreviewProtector.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Workbook/Import/CatalogImportReceiptStore.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Workbook/PublishedWorkbookTemplates.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Workbook/WorkbookSheetReader.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/Workbook/WorkbookSheetWriter.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+      "sha256": "62C5F4D81BDEA0C2A63AF39AF44F88D010218BD8DD9B37F7E07B792F423DC804"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/EYMManagement.Infrastructure.csproj",
+      "sha256": "94558C61D59FD05D6569B22703479075578645F839D40796CCB4215D838CF141"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/CatalogModel.cs",
+      "sha256": "DBE7968EB070896C5DA9921BC9119FFA47FE82173CE297528F172BF708393658"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/20261220000000_AddCatalogExcelImportReceipts.Designer.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/20261220000000_AddCatalogExcelImportReceipts.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+      "sha256": "C5E49F396015A173185284182CE14D558A1D6D71E8F4798DD7494F69EAF30F40"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+      "sha256": "94567DC85D0A170A0312D3C5DD40B8705ECA9FEC897E2F96A124DC890F630892"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/CatechistImportTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ClassroomImportTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ExportTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ImportConcurrencyTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/MigrationTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelMigrationTests.cs",
+      "sha256": "0D1E64BB2F1E380F58378AB1D0D37DF7248601CCA8AA8F813F7D19E6401789F5"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+      "sha256": "B973E296BA8CE8C497B1296AD192D02D5C67B2E3C736D3DAD8D8AA1EACFEA390"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
+      "sha256": "2BE011C8776FBF4808C2DAA887BA2D6EBC66E31D1B8950E1967AFCC54FC3DFD4"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+      "sha256": "356A2B9EA1159C58F1945760F7C695603B1CBCD852171145787B0AAB7DB684A6"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/SqlServerConfigurationTests.cs",
+      "sha256": "2BC001894E790F9F284E76E05DE322C015E9139E88547649CED5725BEA6894E6"
+    }
+  ]
+}
