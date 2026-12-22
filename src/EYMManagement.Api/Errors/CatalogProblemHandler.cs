@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using EYMManagement.Application.Catalog;
+using EYMManagement.Domain.Catalog;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,7 +34,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
             if (status == 500)
                 logger.LogError("Catalog request failed. TraceId {TraceId}", TraceId(context));
             context.Response.Clear();
-            await WriteAsync(context, status, code, fields);
+            await WriteAsync(context, status, code, fields, (error as CatalogException)?.Conflict);
         }
     }
 
@@ -59,6 +60,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "resource_not_found" or "template_not_found" => 404,
         "forbidden" => 403,
         "import_preview_required" or "import_preview_stale" => 409,
+        "lesson_schedule_started" or "lesson_schedule_cancelled" or "lesson_schedule_overlap" => 409,
         "workbook_too_large" => 413,
         "unsupported_workbook_media_type" => 415,
         "export_capacity_exceeded" => 422,
@@ -70,7 +72,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         _ => 500
     };
 
-    private static Task WriteAsync(HttpContext context, int status, string code, IReadOnlyDictionary<string, string[]>? fields)
+    private static Task WriteAsync(HttpContext context, int status, string code,
+        IReadOnlyDictionary<string, string[]>? fields, LessonWindow? conflict = null)
     {
         var problem = new ProblemDetails
         {
@@ -90,6 +93,9 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "duplicate_assignment" => "The catechist is already assigned to that classroom.",
                 "overlapping_academic_year" => "The academic year overlaps an existing year.",
                 "resource_in_use" => "The resource is still in use.",
+                "lesson_schedule_started" => "The first lesson in this schedule has started.",
+                "lesson_schedule_cancelled" => "The lesson schedule is already cancelled.",
+                "lesson_schedule_overlap" => "A proposed lesson overlaps an active lesson.",
                 "unsupported_media_type" => "The request requires JSON.",
                 "unsupported_workbook_media_type" => "The workbook media type is not supported.",
                 "invalid_excel_request" => "The Excel request is not valid.",
@@ -107,6 +113,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         problem.Extensions["traceId"] = TraceId(context);
         if (fields is not null)
             problem.Extensions["errors"] = fields;
+        if (conflict is { } window)
+            problem.Extensions["conflict"] = window;
 
         context.Response.StatusCode = status;
         return context.Response.WriteAsJsonAsync(problem, options: null,

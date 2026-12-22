@@ -21,6 +21,7 @@ internal static class CatalogEndpoints
         services.AddScoped<ExportEndpoints>();
         services.AddScoped<CatechistEndpoints>();
         services.AddScoped<CatechistAssignmentEndpoints>();
+        services.AddScoped<LessonScheduleEndpoints>();
     }
 
     public static void MapCatalog(this WebApplication app)
@@ -36,6 +37,7 @@ internal static class CatalogEndpoints
         CatalogWorkbookImportEndpoints.Map(catalog);
         CatalogWorkbookExportEndpoints.Map(catalog);
         CatechistAssignmentEndpoints.Map(catalog);
+        LessonScheduleEndpoints.Map(catalog);
     }
 
     public static RouteHandlerBuilder CatalogProblems(this RouteHandlerBuilder builder, params int[] statuses)

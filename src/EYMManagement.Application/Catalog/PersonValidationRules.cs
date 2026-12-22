@@ -5,24 +5,9 @@ namespace EYMManagement.Application.Catalog;
 
 internal static class PersonValidationRules
 {
-    private const string BusinessTimeZone = "Asia/Ho_Chi_Minh";
-    private const string WindowsBusinessTimeZone = "SE Asia Standard Time";
-
-    private static readonly Lazy<TimeZoneInfo> VietnamZone = new(() =>
-    {
-        try
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById(BusinessTimeZone);
-        }
-        catch (TimeZoneNotFoundException)
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById(WindowsBusinessTimeZone);
-        }
-    });
-
     /// <summary>The current calendar date in the Vietnam business time zone, from the injected clock.</summary>
     public static DateOnly VietnamToday(TimeProvider clock) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), VietnamZone.Value).DateTime);
+        DateOnly.FromDateTime(CatalogVietnamTime.Now(clock));
 
     public static IRuleBuilderOptions<T, string?> RequiredName<T>(
         this IRuleBuilder<T, string?> rule, string message) => rule.NotEmpty().WithMessage(message);

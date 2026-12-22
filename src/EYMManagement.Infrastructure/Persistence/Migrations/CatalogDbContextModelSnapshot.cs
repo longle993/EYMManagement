@@ -443,6 +443,98 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("EYMManagement.Domain.Catalog.LessonSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("EarlyAttendanceMinutes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time(7)");
+
+                    b.Property<long>("LateAttendanceMinutes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time(7)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("WeekdayMask")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartDate", "StartTime", "Id");
+
+                    b.ToTable("LessonSchedules", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LessonSchedules_AttendanceMinutes", "[EarlyAttendanceMinutes] >= 0 AND [LateAttendanceMinutes] >= 0");
+
+                            t.HasCheckConstraint("CK_LessonSchedules_DateRange", "[EndDate] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_LessonSchedules_Status", "[Status] IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_LessonSchedules_TimeRange", "[EndTime] > [StartTime]");
+
+                            t.HasCheckConstraint("CK_LessonSchedules_WeekdayMask", "[WeekdayMask] BETWEEN 1 AND 127");
+                        });
+                });
+
+            modelBuilder.Entity("EYMManagement.Domain.Catalog.LessonScheduleLesson", b =>
+                {
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("LessonDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time(7)");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time(7)");
+
+                    b.HasKey("ScheduleId", "LessonDate");
+
+                    b.HasIndex("LessonDate", "StartTime", "EndTime", "ScheduleId");
+
+                    b.ToTable("LessonScheduleLessons", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LessonScheduleLessons_TimeRange", "[EndTime] > [StartTime]");
+                        });
+                });
+
             modelBuilder.Entity("EYMManagement.Infrastructure.Access.AccessSession", b =>
                 {
                     b.Property<byte[]>("Digest")
@@ -871,6 +963,15 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("DivisionId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EYMManagement.Domain.Catalog.LessonScheduleLesson", b =>
+                {
+                    b.HasOne("EYMManagement.Domain.Catalog.LessonSchedule", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

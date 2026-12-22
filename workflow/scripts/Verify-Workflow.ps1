@@ -237,8 +237,20 @@ function Get-TestCommand($Config) {
 function Get-TestInputs([switch]$LegacyLock) {
     $config = Read-Record 'workflow.project.json' 'Missing workflow.project.json.'
     $command = Get-TestCommand $config
-    if ($config.testPaths -isnot [array] -or $config.testPaths.Count -eq 0) {
-        throw 'Configure at least one testPaths entry in workflow.project.json.'
+    $testPaths = $config.testPaths
+    $testPathsSetting = 'testPaths'
+    if ($config.ContainsKey('testPathsByFeature')) {
+        $overrides = $config.testPathsByFeature
+        if ($overrides -isnot [System.Collections.IDictionary]) {
+            throw 'Configure testPathsByFeature as an object keyed by exact feature IDs.'
+        }
+        if ($overrides.Contains($FeatureId)) {
+            $testPaths = $overrides[$FeatureId]
+            $testPathsSetting = "testPathsByFeature['$FeatureId']"
+        }
+    }
+    if ($testPaths -isnot [array] -or $testPaths.Count -eq 0) {
+        throw "Configure at least one $testPathsSetting entry in workflow.project.json."
     }
 
     $excludedDirectories = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -253,8 +265,8 @@ function Get-TestInputs([switch]$LegacyLock) {
         }
     }
 
-    $configuredPaths = foreach ($scope in $config.testPaths) {
-        if ($scope -isnot [string]) { throw 'Configure testPaths as an array of project-relative paths.' }
+    $configuredPaths = foreach ($scope in $testPaths) {
+        if ($scope -isnot [string]) { throw "Configure $testPathsSetting as an array of project-relative paths." }
         $scope -replace '/\z', ''
     }
     $scopes = @(foreach ($scope in (Get-UniquePaths $configuredPaths)) {

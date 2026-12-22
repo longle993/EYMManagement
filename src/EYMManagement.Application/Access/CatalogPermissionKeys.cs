@@ -8,6 +8,7 @@ public static class CatalogFunctions
     public const string Child = "CHILD";
     public const string Catechist = "CATECHIST";
     public const string CatechistAssignment = "CATECHIST_ASSIGNMENT";
+    public const string LessonSchedule = "LESSON_SCHEDULE";
 }
 
 public static class CatalogActions
@@ -18,6 +19,7 @@ public static class CatalogActions
     public const string Delete = "DELETE";
     public const string Import = "IMPORT";
     public const string Export = "EXPORT";
+    public const string Cancel = "CANCEL";
 }
 
 public static class CatalogPermissionKeys
@@ -42,14 +44,16 @@ public static class CatalogPermissionKeys
     public static IReadOnlyList<string> Functions { get; } =
     [
         ..ResourceFunctions,
-        CatalogFunctions.CatechistAssignment
+        CatalogFunctions.CatechistAssignment,
+        CatalogFunctions.LessonSchedule
     ];
 
     public static IReadOnlyList<string> Actions { get; } =
     [
         ..ResourceActions,
         CatalogActions.Import,
-        CatalogActions.Export
+        CatalogActions.Export,
+        CatalogActions.Cancel
     ];
 
     public static IReadOnlyList<PermissionKey> BootstrapGrants { get; } = ResourceFunctions
@@ -70,7 +74,11 @@ public static class CatalogPermissionKeys
         new PermissionKey(CatalogFunctions.Catechist, CatalogActions.Import),
         new PermissionKey(CatalogFunctions.Catechist, CatalogActions.Export),
         new PermissionKey(CatalogFunctions.Class, CatalogActions.Import),
-        new PermissionKey(CatalogFunctions.Class, CatalogActions.Export)
+        new PermissionKey(CatalogFunctions.Class, CatalogActions.Export),
+        new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.View),
+        new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Create),
+        new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Update),
+        new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Cancel)
     ];
 
     public static bool Contains(string function, string action) =>

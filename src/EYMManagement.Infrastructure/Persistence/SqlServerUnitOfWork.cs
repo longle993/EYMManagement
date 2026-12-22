@@ -19,7 +19,14 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     private const string AssignmentCatechistKey = "FK_CatechistAssignments_Catechists_CatechistId";
     private const int DuplicateName = 51001;
     private const int DuplicateClassCode = 51002;
-    public async Task<IWriteTransaction> BeginWriteAsync(CancellationToken ct)
+    public Task<IWriteTransaction> BeginWriteAsync(CancellationToken ct) =>
+        BeginWriteAsync("EYMManagement.Catalog.Write", 5000, 30, ct);
+
+    internal Task<IWriteTransaction> BeginLessonScheduleWriteAsync(CancellationToken ct) =>
+        BeginWriteAsync("EYMManagement.Catalog.LessonSchedules.Write", -1, 0, ct);
+
+    private async Task<IWriteTransaction> BeginWriteAsync(
+        string resource, int lockTimeout, int commandTimeout, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         IDbContextTransaction? transaction = null;
@@ -27,7 +34,7 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         {
             transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
             // One database-scoped gate before any lookup that decides the write.
-            var result = await RequestWriterGateAsync(ct);
+            var result = await RequestWriterGateAsync(resource, lockTimeout, commandTimeout, ct);
             if (result < 0)
                 throw GateFailure(result, ct);
 
@@ -57,23 +64,24 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         }
     }
 
-    private async Task<int> RequestWriterGateAsync(CancellationToken ct)
+    private async Task<int> RequestWriterGateAsync(
+        string resource, int lockTimeout, int commandTimeout, CancellationToken ct)
     {
         var connection = db.Database.GetDbConnection();
         await using var command = connection.CreateCommand();
         command.Transaction = db.Database.CurrentTransaction!.GetDbTransaction();
-        command.CommandTimeout = 30;
-        // Parameter-free batch with a fixed literal: the catalog write session diagnostics are
+        command.CommandTimeout = commandTimeout;
+        // Parameter-free batch with fixed literals: the catalog write session diagnostics are
         // always English so constraint identity can be read from the native message grammar.
         // A parameterized batch would run in sp_executesql and restore SET LANGUAGE on return.
-        command.CommandText = """
+        command.CommandText = $"""
             SET LANGUAGE us_english;
             DECLARE @result int;
             EXEC @result = sys.sp_getapplock
-                @Resource = N'EYMManagement.Catalog.Write',
+                @Resource = N'{resource}',
                 @LockMode = N'Exclusive',
                 @LockOwner = N'Transaction',
-                @LockTimeout = 5000,
+                @LockTimeout = {lockTimeout},
                 @DbPrincipal = N'public';
             SELECT @result;
             """;
@@ -108,7 +116,7 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         if (ct.IsCancellationRequested)
             return new OperationCanceledException(ct);
 
-        if (result is -1 or -3)
+        if (result is -1 or -2 or -3)
             return new CatalogException("storage_busy");
 
         return new InvalidOperationException("The catalog writer gate could not be acquired.");
