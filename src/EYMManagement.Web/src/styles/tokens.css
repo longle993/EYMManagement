@@ -1,0 +1,24 @@
+@theme {
+  --font-sans: "Be Vietnam Pro", "Noto Sans", system-ui, sans-serif;
+  --color-background: #f8f9fa;
+  --color-surface: #fff;
+  --color-foreground: #1f2937;
+  --color-muted: #545d6a;
+  --color-border: #e5e7eb;
+  --color-primary: #790b13;
+  --color-primary-foreground: #fff;
+  --color-accent: #fff0dc;
+  --color-secondary: #f2f3f5;
+  --color-danger: #a41924;
+  --color-danger-surface: #fff1f2;
+  --color-success: #166534;
+  --color-success-surface: #f0fdf4;
+  --color-warning: #854d0e;
+  --color-warning-surface: #fffbeb;
+  --color-information: #1e40af;
+  --color-information-surface: #eff6ff;
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --ease-interaction: cubic-bezier(0.2, 0.7, 0.3, 1);
+}

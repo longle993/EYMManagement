@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+src/services/generated/
+openapi/v1.json
+pnpm-lock.yaml

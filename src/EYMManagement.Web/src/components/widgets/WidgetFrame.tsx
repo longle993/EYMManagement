@@ -1,0 +1,32 @@
+import { EyeOff } from "lucide-react";
+import { useId, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+
+export function WidgetFrame({
+  name,
+  hide,
+  children,
+}: {
+  name: string;
+  hide: () => void;
+  children: ReactNode;
+}) {
+  const heading = useId();
+  const label = `Ẩn ${name}`;
+  return (
+    <section aria-labelledby={heading} className="panel h-full p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id={heading} className="text-base font-semibold">
+          {name}
+        </h2>
+        <Tooltip label={label}>
+          <Button size="icon" variant="ghost" aria-label={label} onClick={hide}>
+            <EyeOff aria-hidden className="size-4 text-muted" />
+          </Button>
+        </Tooltip>
+      </div>
+      <div className="mt-1">{children}</div>
+    </section>
+  );
+}

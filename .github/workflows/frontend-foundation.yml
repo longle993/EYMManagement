@@ -1,0 +1,121 @@
+name: Frontend foundation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/EYMManagement.Web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: src/EYMManagement.Web/.nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify
+
+  api-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: src/EYMManagement.Web/.nvmrc
+      - working-directory: src/EYMManagement.Web
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Build the API
+        run: dotnet build src/EYMManagement.Api/EYMManagement.Api.csproj --output "$RUNNER_TEMP/eym-api"
+      - name: Verify the isolated Development contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql_password="EymSql!$(openssl rand -hex 24)"
+          export AccessBootstrap__Username="eym-contract"
+          export AccessBootstrap__Password="EymAccess!$(openssl rand -hex 24)"
+          export AccessJwt__Issuer="eym-contract"
+          export AccessJwt__Audience="eym-contract-tests"
+          export AccessJwt__SigningKey="$(openssl rand -base64 32)"
+          export ConnectionStrings__Catalog="Server=127.0.0.1,1433;Database=EYMFrontendContract;User ID=sa;Password=$sql_password;Encrypt=True;TrustServerCertificate=True"
+          export DataProtection__KeyPath="$RUNNER_TEMP/eym-contract-keys"
+          export ASPNETCORE_ENVIRONMENT=Development
+          export EYM_API_BASE_URL="http://127.0.0.1:53126"
+          export ASPNETCORE_URLS="$EYM_API_BASE_URL"
+          export MSSQL_SA_PASSWORD="$sql_password"
+
+          api_pid=""
+          cleanup() {
+            if [[ -n "$api_pid" ]]; then kill "$api_pid" 2>/dev/null || true; fi
+            docker rm --force eym-contract-sql >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          docker run --detach --name eym-contract-sql \
+            --publish 127.0.0.1:1433:1433 \
+            --env ACCEPT_EULA=Y --env MSSQL_PID=Developer --env MSSQL_SA_PASSWORD \
+            mcr.microsoft.com/mssql/server:2022-latest >/dev/null
+          sql_ready=false
+          for _ in {1..45}; do
+            if docker exec --env SQLCMDPASSWORD="$sql_password" eym-contract-sql \
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -l 2 -b -Q "SELECT 1" >/dev/null 2>&1; then
+              sql_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$sql_ready" != true ]]; then
+            echo "Disposable SQL Server did not become ready." >&2
+            exit 1
+          fi
+
+          (
+            cd "$RUNNER_TEMP/eym-api"
+            exec dotnet EYMManagement.Api.dll
+          ) >"$RUNNER_TEMP/eym-api.log" 2>&1 &
+          api_pid=$!
+          api_ready=false
+          for _ in {1..45}; do
+            if curl --fail --silent --max-time 2 "$EYM_API_BASE_URL/openapi/v1.json" >/dev/null; then
+              api_ready=true
+              break
+            fi
+            if ! kill -0 "$api_pid" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [[ "$api_ready" != true ]]; then
+            echo "The isolated Development API did not serve OpenAPI." >&2
+            exit 1
+          fi
+
+          cd src/EYMManagement.Web
+          pnpm api:check
+          EYM_API_BEARER_TOKEN="$(node --input-type=module - <<'NODE'
+          const response = await fetch(new URL("/api/access/login", process.env.EYM_API_BASE_URL), {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              username: process.env.AccessBootstrap__Username,
+              password: process.env.AccessBootstrap__Password,
+            }),
+          });
+          if (!response.ok) throw new Error(`Test account sign-in returned HTTP ${response.status}.`);
+          const { accessToken } = await response.json();
+          if (typeof accessToken !== "string" || !accessToken) throw new Error("Missing test bearer token.");
+          process.stdout.write(accessToken);
+          NODE
+          )"
+          EYM_API_BEARER_TOKEN="$EYM_API_BEARER_TOKEN" pnpm api:verify

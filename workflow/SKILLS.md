@@ -23,3 +23,17 @@ Use the [workflow contract](WORKFLOW.en.md) to determine stage outputs and gate 
 Use applicable installed methods within the selected stage. For Fast, consider `ponytail` for Inspect and Implement and `verification-before-completion` for Verify. For Standard, use `brainstorming` or `grilling` for Specify, `writing-plans` for Plan, `test-driven-development` for Build, and `verification-before-completion` for Verify. Use `requesting-code-review` when independent review applies, `systematic-debugging` for failure diagnosis, and domain skills when relevant. Graphify supports scoped discovery.
 
 The selected mode controls artifacts, approvals, stage transitions, ownership, and handoffs. Method skills supply techniques within those boundaries. Use one plan and one set of acceptance criteria for the feature.
+
+## Frontend bindings
+
+Use these task skills alongside the active mode and stage. The shared project entries under `.agents/skills/` are the reference for Codex, Claude Code and Cursor. When a client does not discover a shared entry, load its English file directly.
+
+| Task | Skills |
+|---|---|
+| Design a screen or interaction | [UI UX Pro Max](../.agents/skills/ui-ux-pro-max/SKILL.md) and [Frontend design system](../.agents/skills/frontend-design-system/SKILL.md) |
+| Plan architecture or add a feature | [Frontend architecture](../.agents/skills/frontend-architecture/SKILL.md) and [Frontend feature](../.agents/skills/frontend-feature/SKILL.md) |
+| Create or change a shared component | [Frontend component](../.agents/skills/frontend-component/SKILL.md) |
+| Design or implement a form | [Frontend form](../.agents/skills/frontend-form/SKILL.md) |
+| Design or implement a data table | [Frontend data table](../.agents/skills/frontend-data-table/SKILL.md) |
+| Export OpenAPI or integrate an endpoint | [Frontend API](../.agents/skills/frontend-api/SKILL.md) |
+| Review frontend behavior and code | [Frontend review](../.agents/skills/frontend-review/SKILL.md) |

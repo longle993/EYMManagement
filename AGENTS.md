@@ -10,5 +10,6 @@ For application changes, invoke the wrapper for the active [runtime profile](wor
 - Apply the [Converge review rules](workflow/WORKFLOW.en.md#converge-review-rules). Allow at most three rounds per feature, review only the new diff, and require verified fixes for security red flags.
 - Only QA approves or replaces a test lock. The implementation agent verifies the saved lock and reports changes that need QA review.
 - Use the user-supplied skill index and the relevant project context. Keep business requirements and technical contracts in their separate specs.
+- For frontend work, read the [web instructions](src/EYMManagement.Web/AGENTS.md) and select the [frontend skills](workflow/SKILLS.md#frontend-bindings) that match the task.
 
 [Vietnamese reference](AGENTS.vi.md)
