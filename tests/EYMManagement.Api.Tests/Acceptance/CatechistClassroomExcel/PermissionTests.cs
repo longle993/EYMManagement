@@ -14,7 +14,7 @@ public sealed class PermissionTests
         using var host = new CatalogApiFactory();
         using var client = host.CreateAuthorizedClient();
         using var db = OpenCatalogConnection(host);
-        Assert.Equal(29, FeatureSql.Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(33, FeatureSql.Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, FeatureSql.Count(db, "SELECT COUNT(*) FROM [Permission]"));
         Assert.Equal(new[] { "CATECHIST:EXPORT", "CATECHIST:IMPORT", "CHILD:EXPORT", "CHILD:IMPORT", "CLASS:EXPORT", "CLASS:IMPORT" },
             CatalogSql.ReadStrings(db, """

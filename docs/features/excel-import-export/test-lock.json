@@ -1,12 +1,12 @@
 {
   "featureId": "excel-import-export",
   "approver": "QA",
-  "reference": "Independent /root/predecessor_qa exact final capacity-disposal Excel approval",
-  "reviewedDigest": "C34DA388892E3180F4678E24B45AC2F84FC36A83C5A0ECCFDA28E5F54B988A28",
-  "reason": "Refresh scoped Child Excel evidence on the approved deterministic capacity fixture.",
+  "reference": "Independent QA /root/merge_qa approved the exact merge-baseline successor candidate for source tree 8a0d6c0055f7a0dd49275ddf9076b32dfd606935 and evidence 226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A.",
+  "reviewedDigest": "128C2B6AA8187527E2363C34238FF078572650D4573919331CE2AD2925E2D75B",
+  "reason": "Align legacy SQL migration and permission expectations with the approved Lesson Scheduling contract and start the Excel transport deadline at the request.",
   "evidence": {
-    "path": "docs/features/excel-import-export/test-evidence-capacity-disposal.md",
-    "sha256": "279837505058AC47C943146F5449ED6EB3A4DE1D9E0ADA27C9D2D7F0712F86DB"
+    "path": "docs/features/lesson-scheduling/test-evidence-merge-baseline.md",
+    "sha256": "226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A"
   },
   "documents": [
     {
@@ -49,7 +49,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
-        "sha256": "E9F74459FD8F27D0F51FCF0EF5CF2BC06C117734E838C33C94FFB72BE8A355EA"
+        "sha256": "835436CC3098EFEBDE383D8A1170E1B8FF7AFBB1D51F33F3978B7B10D6A56712"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
@@ -81,11 +81,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/MigrationTests.cs",
-        "sha256": "384F3219EB6AF3D6D6C1B2778DF3007780828D2807B26888586E7A5CF493E606"
+        "sha256": "39E7C1B010277C85A2D5D3B7E6BE02E40EC99011B202C54874F81165184C98D9"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
-        "sha256": "6A2A49CCED5ADCBFE5DB71036832AB4404B135F66D3EE93CAD18677C27A85C1B"
+        "sha256": "DD53B6246513C820425C1BCCF410AD19915760FA457FB354EF437082380F8275"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
@@ -113,11 +113,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
-        "sha256": "74B584D295841B095FCD38D5AE4A93482B0A83B836117B9575C0CA82CA0642CC"
+        "sha256": "337F32794375A54145194CE1CBD33FD6DF1913112419B2FA739FA0F3CCDD1C62"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
-        "sha256": "3A6C9A12484412F5291F1C9D88A149B8CB1766A4385F3BECDE87C5526C2212A4"
+        "sha256": "A4EE77216F09F6EFB8FA6854E3777B93B64CD7CD1B6F65672897622C6EF10169"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportConcurrencyTests.cs",
@@ -153,7 +153,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
-        "sha256": "C466FB2924B34D48F76A44ACCA7978DB9400C37158E2C5E0C4077EDA8E6A3FF7"
+        "sha256": "26D326F3353665720034912F3D69AA797219E8CEA2EB1C4DDCBC136E8344A3EE"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/ClassroomTests.cs",
@@ -177,7 +177,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "9CD985C404811E346E7003172CB7B2EFB46F86B1BAC88253E4486FD7CD6E2D19"
+        "sha256": "BC6FF7E4E30EF6AC7685CF2E577028DF0DA997375CAE8AA53CC20CEC2E3CD75A"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
@@ -185,7 +185,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/SqlServerConfigurationTests.cs",
-        "sha256": "894414DE893F7BB650CE19F4BFDE013B8267EB9F375B4F10A946409C7B3B13C8"
+        "sha256": "C2B5C5EC2BE97F8E3637C53B32AE4C5155B9BF911FBE230B170D3118F9870771"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/TestIssuer.cs",

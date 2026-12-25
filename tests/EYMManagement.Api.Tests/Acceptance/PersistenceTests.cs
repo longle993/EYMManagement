@@ -13,6 +13,16 @@ public sealed class PersistenceTests
     private const string Classrooms = "/api/catalog/classrooms";
     private const string Divisions = "/api/catalog/divisions";
 
+    internal static IReadOnlyList<string> CatalogMigrations { get; } =
+    [
+        "20261211000000_InitialSqlServerCatalog",
+        "20261213000000_AddChildrenAndCatechists",
+        CatalogApiFactory.AccessMigration,
+        ChildExcelMigrationTests.Migration,
+        CatechistClassroomExcel.MigrationTests.ReceiptMigration,
+        "20261221000000_AddLessonSchedules"
+    ];
+
     [Fact]
     public async Task StartupAppliesTheInitialMigrationWithRestrictiveForeignKeysAndUniqueKeys()
     {
@@ -22,7 +32,7 @@ public sealed class PersistenceTests
         using var db = OpenDatabase(factory);
 
         Assert.Equal(
-            ["20261211000000_InitialSqlServerCatalog", "20261213000000_AddChildrenAndCatechists", CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest],
+            CatalogMigrations,
             CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
         Assert.Equal(
             new[] { "Classrooms:AcademicYears:NO_ACTION", "Classrooms:Divisions:NO_ACTION" },

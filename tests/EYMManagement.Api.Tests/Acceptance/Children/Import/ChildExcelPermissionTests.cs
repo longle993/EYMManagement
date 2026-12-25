@@ -14,9 +14,9 @@ public sealed class ChildExcelPermissionTests
         using var fixture = new CatalogApiFactory();
         using var admin = fixture.CreateAuthorizedClient();
         using var db = OpenCatalogConnection(fixture);
-        Assert.Equal(6, Count(db, "SELECT COUNT(*) FROM [Function]"));
-        Assert.Equal(6, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
-        Assert.Equal(29, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [Function]"));
+        Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
+        Assert.Equal(33, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, Count(db, "SELECT COUNT(*) FROM [Permission]"));
         Assert.Equal(new[] { "CATECHIST:EXPORT", "CATECHIST:IMPORT", "CHILD:EXPORT", "CHILD:IMPORT", "CLASS:EXPORT", "CLASS:IMPORT" }, CatalogSql.ReadStrings(db, """
             SELECT CONCAT(f.Code, ':', a.Code) FROM [ActionInFunction] p
@@ -63,7 +63,7 @@ public sealed class ChildExcelPermissionTests
         using var repaired = new CatalogApiFactory(database: owner, extraConfiguration: NoCredentials());
         using var repairedClient = OpenClient(repaired);
         db.Open();
-        Assert.Equal(29, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(33, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(1, Execute(db, "UPDATE [SystemAction] SET Status = 'Inactive' WHERE Code = 'IMPORT'"));
         var actions = CatalogSql.ReadStrings(db, """
             SELECT CONCAT(Id, '|', Code COLLATE Latin1_General_BIN, '|', Status COLLATE Latin1_General_BIN,

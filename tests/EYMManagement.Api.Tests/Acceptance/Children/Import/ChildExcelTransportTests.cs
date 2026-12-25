@@ -645,7 +645,6 @@ public sealed class ChildExcelTransportTests
     {
         using var fixture = new CatalogApiFactory();
         using var stage = new WorkspaceProbe();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var probes = new RequestBodyProbes();
         var watched = probes.Add("unexecuted");
         var clock = new UploadClock();
@@ -684,6 +683,7 @@ public sealed class ChildExcelTransportTests
             request.Content = new ByteArrayContent(Basic(NewRow()));
             request.Content.Headers.ContentType = new(Media);
         }
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var response = await client.SendAsync(request, deadline.Token);
         await watched.ResponseCompleted.Task.WaitAsync(deadline.Token);
         if (suppressed == 0)

@@ -10,7 +10,7 @@ namespace EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel;
 
 public sealed class MigrationTests
 {
-    internal const string Latest = "20261220000000_AddCatalogExcelImportReceipts";
+    internal const string ReceiptMigration = "20261220000000_AddCatalogExcelImportReceipts";
 
     [Theory]
     [InlineData(false)]
@@ -39,7 +39,9 @@ public sealed class MigrationTests
         using var client = host.CreateAuthorizedClient();
         await db.OpenAsync();
         var history = CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId");
-        Assert.Equal(new[] { ChildExcelMigrationTests.Migration, Latest }, history.TakeLast(2));
+        Assert.Equal(
+            new[] { ChildExcelMigrationTests.Migration, ReceiptMigration },
+            history.SkipWhile(id => id != ChildExcelMigrationTests.Migration).Take(2));
         Assert.Equal(upgrade ? 1 : 0, (await FeatureTestApi.ListRowsAsync(client, FeatureTestApi.Collection(Catechists))).Length);
         Assert.Equal(1, FeatureSql.Count(db, "SELECT COUNT(*) FROM sys.tables WHERE name = 'ChildImportReceipts'"));
         var columns = CatalogSql.ReadStrings(db, """

@@ -131,8 +131,6 @@ internal sealed class RequestProbeFilter(RequestProbe probe) : IStartupFilter
 public sealed class ChildrenAndCatechistsPersistenceTests
 {
     private const string InitialMigration = "20261211000000_InitialSqlServerCatalog";
-    private const string FeatureMigration = "20261213000000_AddChildrenAndCatechists";
-    private static readonly string[] CurrentMigrations = [InitialMigration, FeatureMigration, CatalogApiFactory.AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest];
 
     private sealed record Seed(Guid Year, Guid Division, Guid Room, Guid Room2, Guid Catechist);
 
@@ -179,7 +177,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         Assert.Equal(HttpStatusCode.OK, started.StatusCode);
         using var db = CatalogApiFactory.OpenCatalogConnection(factory);
 
-        Assert.Equal(CurrentMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
+        Assert.Equal(PersistenceTests.CatalogMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
 
         var columns = FeatureSql.Rows(db, """
             SELECT t.name + '.' + c.name + ':' + ty.name + ':' + CASE WHEN c.is_nullable = 1 THEN 'null' ELSE 'not null' END
@@ -286,7 +284,7 @@ public sealed class ChildrenAndCatechistsPersistenceTests
         Assert.Equal(yearId, Assert.Single(years).GetProperty("id").GetGuid());
         using var db = new SqlConnection(owner.ConnectionString);
         db.Open();
-        Assert.Equal(CurrentMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
+        Assert.Equal(PersistenceTests.CatalogMigrations, FeatureSql.Rows(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId"));
         Assert.Equal(
             ["CatechistAssignments", "Catechists", "Children"],
             FeatureSql.Rows(db, "SELECT name FROM sys.tables WHERE name IN ('Children', 'Catechists', 'CatechistAssignments') ORDER BY name"));

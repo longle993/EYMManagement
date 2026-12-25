@@ -29,7 +29,7 @@ public sealed class AccessMigrationTests
         using var fixture = new CatalogApiFactory();
         using var anonymous = OpenClient(fixture);
         using var db = OpenCatalogConnection(fixture);
-        Assert.Equal([FirstMigration, CatalogMigration, AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest], CatalogSql.ReadStrings(db, History));
+        Assert.Equal(PersistenceTests.CatalogMigrations, CatalogSql.ReadStrings(db, History));
         AssertInitialAccess(db, fixture);
         await AuthenticateAsync(anonymous, BootstrapUsername);
         using var catalog = await anonymous.GetAsync(FeatureTestApi.Years);
@@ -57,7 +57,7 @@ public sealed class AccessMigrationTests
         using var fixture = new CatalogApiFactory(database: owner);
         using var client = OpenClient(fixture);
         db.Open();
-        Assert.Equal([FirstMigration, CatalogMigration, AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest], CatalogSql.ReadStrings(db, History));
+        Assert.Equal(PersistenceTests.CatalogMigrations, CatalogSql.ReadStrings(db, History));
         Assert.Equal(before, CatalogSql.ReadStrings(db, LegacyState));
         await AuthenticateAsync(client, BootstrapUsername);
         using var updated = await client.PutAsJsonAsync($"{FeatureTestApi.Years}/{yearId}",
@@ -194,7 +194,7 @@ public sealed class AccessMigrationTests
         using var fixture = new CatalogApiFactory();
         using var client = OpenClient(fixture);
         using var db = OpenCatalogConnection(fixture);
-        Assert.Equal([FirstMigration, CatalogMigration, AccessMigration, ChildExcelMigrationTests.Migration, CatechistClassroomExcel.MigrationTests.Latest], CatalogSql.ReadStrings(db, History));
+        Assert.Equal(PersistenceTests.CatalogMigrations, CatalogSql.ReadStrings(db, History));
         var before = AccessSnapshot(db);
         var uniqueKeys = CatalogSql.ReadStrings(db, """
             SELECT CONCAT(t.name, '.', c.name)
@@ -242,9 +242,9 @@ public sealed class AccessMigrationTests
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [AccessUserRole]"));
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [AccessUserRole] WHERE UserId = @target", user));
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [AccessUserRole] WHERE RoleId = @target", administrator));
-        Assert.Equal(6, Count(db, "SELECT COUNT(*) FROM [Function]"));
-        Assert.Equal(6, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
-        Assert.Equal(29, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [Function]"));
+        Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
+        Assert.Equal(33, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, Count(db, "SELECT COUNT(*) FROM [Permission] WHERE RoleId = @target", administrator));
         var pairs = CatalogSql.ReadStrings(db, """
             SELECT CONCAT(f.Code, ':', a.Code)
