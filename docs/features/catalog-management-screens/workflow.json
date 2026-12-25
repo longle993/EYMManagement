@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "featureId": "catalog-management-screens",
+  "profile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "Adds three frontend catalog workspaces (Catechists, Academic Years, Classrooms) following the established Children UI, URL query, validation, and in-memory demo architecture without changing backend APIs, authentication, or persistence.",
+    "scope": "Navigation routes and breadcrumbs, shared TablePagination component, optional Excel actions on TableActions, DemoDataContext multi-catalog store with Dashboard KPI projection, and full list/editor/delete/filter/sort/paging workflows for /catechists, /academic-years, and /classrooms.",
+    "risks": [
+      "Date overlap and unique-name validation edge cases for Academic Years across edits and locale/time zone changes",
+      "Cross-catalog referential consistency between Academic Years, Classrooms, and Dashboard KPI projections",
+      "Immutable Academic Year and Class Code enforcement on Classroom updates and normalized per-year uniqueness on creation",
+      "Desktop single-row toolbar fit, compact 32px pagination alignment at 375px, and zero outer page scroll on non-mobile viewports across all three new screens"
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": ["business-approval", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

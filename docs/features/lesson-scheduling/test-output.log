@@ -1,0 +1,7 @@
+Workflow-Snapshot-SHA256: B5C8D9DBB4732CFD1210B2DCF905D94993A5FC4D3FBA3F2C8CA84B911A2A9A37
+Command: dotnet test tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj --artifacts-path .artifacts
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+A total of 1 test files matched the specified pattern.
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 26 s - EYMManagement.Api.LessonScheduling.Tests.dll (net10.0)
+Exit code: 0

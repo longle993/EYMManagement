@@ -1,0 +1,40 @@
+import { z } from "zod";
+import { calendarIso, parseDisplayDate } from "@/lib/date-only";
+
+export const catechistDateOnlySchema = z.iso.date();
+
+function isNotFutureDate(isoDate: string) {
+  return isoDate <= calendarIso(new Date());
+}
+
+export const catechistDraftSchema = z.object({
+  saintName: z.string().trim().max(60, "Tên thánh tối đa 60 ký tự."),
+  surnameAndMiddleName: z
+    .string()
+    .trim()
+    .min(1, "Nhập họ và tên đệm.")
+    .max(80, "Họ và tên đệm tối đa 80 ký tự."),
+  givenName: z
+    .string()
+    .trim()
+    .min(1, "Nhập tên.")
+    .max(40, "Tên tối đa 40 ký tự."),
+  dateOfBirth: z.iso
+    .date("Nhập ngày sinh hợp lệ.")
+    .refine(isNotFutureDate, "Ngày sinh không được lớn hơn ngày hiện tại."),
+});
+
+export const catechistEditorSchema = catechistDraftSchema.extend({
+  dateOfBirth: z
+    .string()
+    .transform((text, context) => {
+      const parsed = parseDisplayDate(text);
+      if (parsed !== null) return parsed;
+      context.addIssue({
+        code: "custom",
+        message: "Nhập ngày sinh hợp lệ theo dd/MM/yyyy.",
+      });
+      return z.NEVER;
+    })
+    .refine(isNotFutureDate, "Ngày sinh không được lớn hơn ngày hiện tại."),
+});

@@ -1,22 +1,26 @@
-import type { ColumnDef } from "@tanstack/react-table";
-import { useRef, useState } from "react";
+import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
+import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
 import { AsyncState } from "@/components/feedback/AsyncState";
+import { FormField } from "@/components/forms/FormField";
+import { Breadcrumb } from "@/components/navigation/Breadcrumb";
+import { BirthDateFilters } from "@/components/tables/BirthDateFilters";
 import { DataTable, TableActions } from "@/components/tables/DataTable";
-
 import { TableFilters } from "@/components/tables/TableFilters";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { TablePagination } from "@/components/tables/TablePagination";
+import { formatDisplayDate } from "@/lib/date-only";
+import { useAccessState } from "@/features/access";
+import { SelectField } from "@/components/ui/select-field";
 import { ChildEditorDialog } from "./ChildEditorDialog";
 import { ChildImportDialog } from "./ChildImportDialog";
 import {
-  divisions,
-  pageSizes,
   type Child,
-  type ChildSort,
-  type PageSize,
+  childSortColumns,
+  childSortKey,
+  childSortKeys,
 } from "./childrenTypes";
 import { useChildrenController } from "./useChildrenController";
 
@@ -25,30 +29,63 @@ type ChildDialog =
   | { kind: "delete"; child: Child }
   | { kind: "import" };
 
-function displayDate(date: string) {
-  return date.split("-").reverse().join("/");
-}
-
 export function ChildrenWorkspace() {
+  const id = useId();
+  const access = useAccessState();
+  const canCreate = access.permissions.has("CHILD:CREATE");
+  const canUpdate = access.permissions.has("CHILD:UPDATE");
+  const canDelete = access.permissions.has("CHILD:DELETE");
+  const canImport = access.permissions.has("CHILD:IMPORT");
+  const canExport = access.permissions.has("CHILD:EXPORT");
   const controller = useChildrenController();
-  const { query, list, selection, selectedChildren, pages, changeQuery } =
-    controller;
+  const {
+    query,
+    divisions,
+    list,
+    selection,
+    selectedChildren,
+    pages,
+    changeQuery,
+  } = controller;
+  const divisionOptions = [
+    { value: "", label: "Tất cả các ngành" },
+    ...divisions.map((division) => ({
+      value: division.id,
+      label: division.name,
+    })),
+  ];
+  const selectedDivisionFilter = query.division
+    ? (divisions.find(
+        (division) =>
+          division.id === query.division || division.name === query.division,
+      )?.id ?? "")
+    : "";
   const [dialog, setDialog] = useState<ChildDialog | null>(null);
+  const [closing, setClosing] = useState(false);
+  const [visibility, setVisibility] = useState<VisibilityState>({});
   const title = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const deleting = useRef(false);
 
   function open(next: ChildDialog) {
+    if (next.kind === "editor" && next.child && !canUpdate) return;
+    if (next.kind === "editor" && !next.child && !canCreate) return;
+    if (next.kind === "delete" && !canDelete) return;
+    if (next.kind === "import" && !canImport) return;
     trigger.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
     controller.remove.reset();
+    setClosing(false);
     setDialog(next);
   }
 
   function close() {
-    setDialog(null);
+    setClosing(true);
+  }
+  function finishClose() {
+    if (closing) setDialog(null);
   }
   function restoreFocus() {
     const previous = trigger.current;
@@ -62,19 +99,16 @@ export function ChildrenWorkspace() {
       id: "selection",
       enableHiding: false,
       header: ({ table }) => (
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label="Chọn tất cả trên trang"
-          className="size-4 accent-primary"
           checked={table.getIsAllRowsSelected()}
+          mixed={table.getIsSomeRowsSelected()}
           onChange={table.getToggleAllRowsSelectedHandler()}
         />
       ),
       cell: ({ row }) => (
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={`Chọn ${row.original.name}`}
-          className="size-4 accent-primary"
           checked={row.getIsSelected()}
           onChange={row.getToggleSelectedHandler()}
         />
@@ -91,7 +125,7 @@ export function ChildrenWorkspace() {
     {
       accessorKey: "birthDate",
       header: "Ngày sinh",
-      cell: ({ row }) => displayDate(row.original.birthDate),
+      cell: ({ row }) => formatDisplayDate(row.original.birthDate),
     },
     {
       accessorKey: "division",
@@ -103,26 +137,6 @@ export function ChildrenWorkspace() {
       ),
     },
     { accessorKey: "classroom", header: "Lớp" },
-    {
-      id: "actions",
-      header: "Thao tác",
-      enableHiding: false,
-      cell: ({ row }) => (
-        <div className="flex gap-1">
-          <ActionButton
-            action="edit"
-            display="responsive"
-            onClick={() => open({ kind: "editor", child: row.original })}
-          />
-          <ActionButton
-            action="delete"
-            display="responsive"
-            variant="ghost"
-            onClick={() => open({ kind: "delete", child: row.original })}
-          />
-        </div>
-      ),
-    },
   ];
 
   function openSelected(kind: "editor" | "delete") {
@@ -146,103 +160,147 @@ export function ChildrenWorkspace() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 ref={title} tabIndex={-1}>
-            Thiếu nhi
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Danh sách và thông tin thiếu nhi.
-          </p>
-        </div>
-      </div>
-      <section className="panel">
-        <div className="space-y-4 border-b border-border p-4">
-          <TableFilters
-            label="Tìm kiếm thiếu nhi"
-            search={controller.search}
-            onSearch={controller.setSearch}
-            filters={
-              <>
-                <label className="grid gap-1 text-sm font-medium">
-                  Ngành
-                  <select
-                    className="field"
-                    value={query.division ?? ""}
-                    onChange={(event) =>
-                      changeQuery({ division: event.target.value || null })
-                    }
-                  >
-                    <option value="">Tất cả các ngành</option>
-                    {divisions.map((division) => (
-                      <option key={division}>{division}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="grid gap-1 text-sm font-medium">
-                  Sắp xếp
-                  <select
-                    className="field"
-                    value={query.sort}
-                    onChange={(event) =>
-                      changeQuery({ sort: event.target.value as ChildSort })
-                    }
-                  >
-                    <option value="name-asc">Tên A–Z</option>
-                    <option value="name-desc">Tên Z–A</option>
-                  </select>
-                </label>
-              </>
-            }
-            advanced={
-              <>
-                <label className="grid gap-1 text-sm font-medium">
-                  Sinh từ ngày
-                  <Input
-                    type="date"
-                    value={query.bornFrom ?? ""}
-                    onChange={(event) =>
-                      changeQuery({ bornFrom: event.target.value || null })
+    <div className="flex flex-col gap-3 md:h-full md:min-h-0">
+      <Breadcrumb
+        items={[
+          { label: "Tổng quan", to: "/" },
+          { label: "Quản lý" },
+          { label: "Thiếu nhi" },
+        ]}
+      />
+      <section className="panel md:flex md:min-h-0 md:flex-1 md:flex-col">
+        <div className="shrink-0 border-b border-border">
+          <div className="flex items-center gap-2 px-4 pt-3">
+            <h1
+              ref={title}
+              tabIndex={-1}
+              className="text-xl font-bold sm:text-2xl"
+            >
+              Thiếu nhi
+            </h1>
+            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
+              Dữ liệu mẫu
+            </span>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
+            {canCreate ? (
+              <TableActions
+                compact
+                count={selectedChildren.length}
+                bulkDelete={false}
+                onCreate={() => open({ kind: "editor" })}
+                onEdit={canUpdate ? () => openSelected("editor") : undefined}
+                onDelete={canDelete ? () => openSelected("delete") : undefined}
+                onImport={
+                  canImport ? () => open({ kind: "import" }) : undefined
+                }
+                onExport={
+                  canExport
+                    ? () =>
+                        toast.success(
+                          `Mô phỏng xuất Excel cho ${list.data?.totalCount ?? 0} thiếu nhi.`,
+                        )
+                    : undefined
+                }
+              />
+            ) : (
+              <div
+                role="toolbar"
+                aria-label="Thao tác danh sách"
+                className="flex flex-wrap items-center gap-1"
+                data-compact
+              >
+                {canUpdate && (
+                  <ActionButton
+                    action="edit"
+                    display="responsive"
+                    disabled={selectedChildren.length !== 1}
+                    onClick={() => openSelected("editor")}
+                  />
+                )}
+                {canDelete && (
+                  <ActionButton
+                    action="delete"
+                    display="responsive"
+                    variant="outline"
+                    disabled={selectedChildren.length !== 1}
+                    onClick={() => openSelected("delete")}
+                  />
+                )}
+                {canImport && (
+                  <ActionButton
+                    action="import"
+                    display="responsive"
+                    onClick={() => open({ kind: "import" })}
+                  />
+                )}
+                {canExport && (
+                  <ActionButton
+                    action="export"
+                    display="responsive"
+                    onClick={() =>
+                      toast.success(
+                        `Mô phỏng xuất Excel cho ${list.data?.totalCount ?? 0} thiếu nhi.`,
+                      )
                     }
                   />
-                </label>
-                <label className="grid gap-1 text-sm font-medium">
-                  Sinh đến ngày
-                  <Input
-                    type="date"
-                    value={query.bornTo ?? ""}
-                    onChange={(event) =>
-                      changeQuery({ bornTo: event.target.value || null })
-                    }
-                  />
-                </label>
-              </>
-            }
-          />
-          <TableActions
-            count={selectedChildren.length}
-            bulkDelete={false}
-            onCreate={() => open({ kind: "editor" })}
-            onEdit={() => openSelected("editor")}
-            onDelete={() => openSelected("delete")}
-            onImport={() => open({ kind: "import" })}
-            onExport={() =>
-              toast.success(
-                `Mô phỏng xuất Excel cho ${list.data?.totalCount ?? 0} thiếu nhi.`,
-              )
-            }
+                )}
+              </div>
+            )}
+            <TableFilters
+              compact
+              label="Tìm kiếm thiếu nhi"
+              search={controller.search}
+              onSearch={controller.setSearch}
+              filters={
+                <>
+                  <FormField id={`${id}-division`} label="Ngành">
+                    <SelectField
+                      id={`${id}-division`}
+                      options={divisionOptions}
+                      value={selectedDivisionFilter}
+                      onValueChange={(value) =>
+                        changeQuery({ division: value || null })
+                      }
+                      searchable
+                    />
+                  </FormField>
+                </>
+              }
+              advanced={
+                <BirthDateFilters
+                  bornFrom={query.bornFrom}
+                  bornTo={query.bornTo}
+                  onChange={changeQuery}
+                />
+              }
+            />
+          </div>
+          <TablePagination
+            label="Phân trang thiếu nhi"
+            page={query.page}
+            pages={pages}
+            pageSize={query.pageSize}
+            totalCount={list.data?.totalCount}
+            onPageChange={(page) => changeQuery({ page })}
+            onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
           />
         </div>
-        {list.isPending && <AsyncState state="loading" />}
+        {list.isPending && (
+          <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
+            <AsyncState state="loading" />
+          </div>
+        )}
         {list.isError && (
-          <AsyncState
-            state="error"
-            message="Không thể tải danh sách thiếu nhi."
-            retry={() => {
-              void list.refetch();
-            }}
-          />
+          <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
+            <AsyncState
+              state="error"
+              message="Không thể tải danh sách thiếu nhi."
+              retry={() => {
+                void list.refetch();
+              }}
+            />
+          </div>
         )}
         {list.isSuccess &&
           (list.data.items.length ? (
@@ -251,6 +309,7 @@ export function ChildrenWorkspace() {
               data={list.data.items}
               columns={columns}
               rowId={(child) => child.id}
+              fillHeight
               optionalColumns={{
                 birthDate: "Ngày sinh",
                 division: "Ngành",
@@ -260,55 +319,38 @@ export function ChildrenWorkspace() {
                 value: selection,
                 onChange: controller.setSelection,
               }}
-              pinnedColumn="actions"
+              rowClickSelection
+              columnVisibility={{ value: visibility, onChange: setVisibility }}
+              sort={{
+                columns: Object.values(childSortColumns),
+                column: childSortColumns[childSortKey(query.sort)],
+                direction: query.sort.endsWith("-desc")
+                  ? "descending"
+                  : "ascending",
+                onChange: (column) => {
+                  const key = childSortKeys.find(
+                    (item) => childSortColumns[item] === column,
+                  );
+                  if (key)
+                    changeQuery({
+                      sort: `${key}-${query.sort === `${key}-asc` ? "desc" : "asc"}`,
+                    });
+                },
+                onHideActive: () => changeQuery({ sort: "name-asc" }),
+              }}
             />
           ) : (
-            <AsyncState state="empty" />
+            <div className="md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:overflow-auto">
+              <AsyncState state="empty" />
+            </div>
           ))}
-        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border p-4">
-          <p className="self-center text-sm text-muted">
-            {list.data?.totalCount ?? 0} thiếu nhi
-          </p>
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="grid gap-1 text-sm font-medium">
-              Số dòng mỗi trang
-              <select
-                className="field"
-                value={query.pageSize}
-                onChange={(event) =>
-                  changeQuery({
-                    pageSize: Number(event.target.value) as PageSize,
-                  })
-                }
-              >
-                {pageSizes.map((size) => (
-                  <option key={size}>{size}</option>
-                ))}
-              </select>
-            </label>
-            <Button
-              variant="outline"
-              disabled={query.page <= 1}
-              onClick={() => changeQuery({ page: query.page - 1 })}
-            >
-              Trang trước
-            </Button>
-            <span className="self-center px-1 text-sm text-muted">
-              Trang {query.page}/{pages}
-            </span>
-            <Button
-              variant="outline"
-              disabled={query.page >= pages}
-              onClick={() => changeQuery({ page: query.page + 1 })}
-            >
-              Trang sau
-            </Button>
-          </div>
-        </div>
       </section>
       {dialog?.kind === "editor" && (
         <ChildEditorDialog
+          open={!closing}
+          onExited={finishClose}
           child={dialog.child}
+          divisions={divisions}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {
@@ -324,6 +366,8 @@ export function ChildrenWorkspace() {
       )}
       {dialog?.kind === "delete" && (
         <ConfirmationDialog
+          open={!closing}
+          onExited={finishClose}
           title="Xóa thiếu nhi?"
           text={
             <>
@@ -349,6 +393,8 @@ export function ChildrenWorkspace() {
       )}
       {dialog?.kind === "import" && (
         <ChildImportDialog
+          open={!closing}
+          onExited={finishClose}
           close={close}
           restoreFocus={restoreFocus}
           apply={async (preview) => {

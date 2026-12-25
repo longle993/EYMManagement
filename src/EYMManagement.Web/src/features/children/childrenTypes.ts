@@ -1,5 +1,30 @@
 export const pageSizes = [10, 25, 50, 100] as const;
-export const childSorts = ["name-asc", "name-desc"] as const;
+export const childSorts = [
+  "name-asc",
+  "name-desc",
+  "birth-date-asc",
+  "birth-date-desc",
+  "division-asc",
+  "division-desc",
+  "classroom-asc",
+  "classroom-desc",
+] as const;
+export const childSortColumns = {
+  name: "name",
+  "birth-date": "birthDate",
+  division: "division",
+  classroom: "classroom",
+} as const;
+export const childSortKeys = Object.keys(
+  childSortColumns,
+) as (keyof typeof childSortColumns)[];
+export function childSortKey(sort: ChildSort) {
+  return (
+    childSortKeys.find(
+      (key) => sort === `${key}-asc` || sort === `${key}-desc`,
+    ) ?? "name"
+  );
+}
 export const divisions = [
   "Ấu nhi",
   "Thiếu nhi",
@@ -15,6 +40,7 @@ export interface ChildDraft {
   name: string;
   birthDate: DateOnly;
   division: string;
+  divisionId?: string;
   classroom: string;
 }
 

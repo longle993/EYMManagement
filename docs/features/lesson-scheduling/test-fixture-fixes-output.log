@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+A total of 1 test files matched the specified pattern.
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 24 s - EYMManagement.Api.LessonScheduling.Tests.dll (net10.0)

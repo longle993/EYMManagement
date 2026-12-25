@@ -1,0 +1,305 @@
+{
+    "featureId":  "web-login-and-access",
+    "paths":  [
+                  {
+                      "path":  "workflow.project.json",
+                      "sha256":  "384368152D791257433E0CFBED8F2DF1914305A188DCFE34D88D80F4924A01A8"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Program.cs",
+                      "sha256":  "F6FB69DFEE5F636379A07A9AEC7A4F1231D532E76E0D89022A7B0CDDB4707252"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Security/AccessAuthorization.cs",
+                      "sha256":  "2ED38F9CBCEE99ECD3240D2CD2914CBF620A23260158AA32E4ADDAECF07371F8"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessEndpoints.cs",
+                      "sha256":  "435ED6A389A2D2A28C4518564440012F7C950A2068C080EB261CAA0137C1CDAF"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessRequests.cs",
+                      "sha256":  "55D7B43DCAE08F6A5CBA2494C03A915A1EEB1E4FDFA3C6A68DCA919B7B043CAB"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessContracts.cs",
+                      "sha256":  "EBA6895A41E6CC351399C28D0B88D44846092B61C6509581E698D1F99A959AE7"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessUseCases.cs",
+                      "sha256":  "3136C5C1D2AD0F8B8BC70DAAF575605108DEFF2ABE5500E6DF96E992309CB927"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessPolicyReader.cs",
+                      "sha256":  "C5F9D056DADCE0B65C7153333B99CFEFAC81D7D90C8AED8D9F7D76989BDD5E20"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessReadStore.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+                      "sha256":  "5AA43A90E21B663075BE8ABA0BF8D96533CC08A90C9E9396B3364EC626DADE1B"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/openapi/v1.json",
+                      "sha256":  "FA13D0319EEE20EC816884D66122BC06AD2AE1C0A52259493B2EDBF85AB9EA5F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/access/access.ts",
+                      "sha256":  "208E2A17903392ACA228ED92502177E1DF8DAFB78C8D254CF2B2EB71CF66A7EE"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/index.ts",
+                      "sha256":  "361E1123E68872B2826ED5F24B376ED22E3924828FC2BA9A5BFBA517788670D1"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/accessMeResponse.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/accessPermissionDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/accessRoleSummaryDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/accessRoleDetailDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/accessUserSummaryDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/pageFilteredOfAccessUserSummaryDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/pageFilteredOfAccessRoleSummaryDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getApiAccessUsersParams.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getApiAccessRolesParams.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/http.ts",
+                      "sha256":  "DCEE2D8964EC3DEB30C2C0544BBD97A57100841804746CE44F6394E6732DFCC2"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/vite.config.ts",
+                      "sha256":  "F5D3E5795DE5E09E6EDE34C906DD06789B32054F9A9FB923B1F2B6DDE3865EB6"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/App.tsx",
+                      "sha256":  "D12B3F3EEE9971D921B6C1E98440B6601830B4D478E40830093DD9E0EA5FB380"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/routes/index.tsx",
+                      "sha256":  "B5E0D61B0E3F68089535256C8F155752F01BE64FBC71FFC0552975B962DD6626"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/layouts/WorkspaceLayout.tsx",
+                      "sha256":  "A3063A16E76B621C7298A6BEC311403E1ED3FEFF3F70DCB21ED3F4336E0621FC"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/components/navigation/WorkspaceHeader.tsx",
+                      "sha256":  "FD8BF7E0C6C85400C569F179924C53AC641D8530B007443AD39A3089B2361A54"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/accessTypes.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/accessSchema.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/accessService.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/accessSession.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/permissions.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/AccessProvider.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/AccessBoundary.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/LoginPage.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/AccountsWorkspace.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/AccountCreateDialog.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/AssignRoleDialog.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/RolesWorkspace.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/RoleCreateDialog.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/RolePermissionsPanel.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/index.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/LoginPage.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/AdminAccountsPage.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/AdminRolesPage.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/DashboardWorkspace.tsx",
+                      "sha256":  "91D2E7A280FB61094FF5C63A9ADE9B4D11E3E47542C1D739153DDD91EC24F901"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/DashboardWidgets.tsx",
+                      "sha256":  "E33CC668FD939B4276F62E4E22BC7600D43CD42A6A1EBB195378CCC5EE73860A"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/data/mocks/dashboardFixtures.ts",
+                      "sha256":  "41B5D46658430FEF7BA69DEDCCB76E0C7D88C7B342A6335CFE080426C68CF981"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/children/ChildrenWorkspace.tsx",
+                      "sha256":  "E8973B7AAF1A2A7827659C83721F7297D5825E6534389B884C7F25C27107C96A"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechists/CatechistsWorkspace.tsx",
+                      "sha256":  "5532A0D760A7A110FA89E832B7F31C65517F81F8C1CB9BF4233AA536A5635F51"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/academic-years/AcademicYearsWorkspace.tsx",
+                      "sha256":  "D08222BEEA8D34A4D1CF4B4DCEDD75E4C78A174552A8E9B5DC1D284BEC1BF5F7"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/classrooms/ClassroomsWorkspace.tsx",
+                      "sha256":  "42DBCC0503D0B2E9AE7003458B8B741F0AC7AE945C36838D5445FBD84D3DED28"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/divisions/DivisionsWorkspace.tsx",
+                      "sha256":  "727680172984C6FC4BDCE5943B346D9B58C21061734922A7C37A9A1B0BBBB932"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-assignments/CatechistAssignmentsWorkspace.tsx",
+                      "sha256":  "46D841D8A13E1D8FF91D45817839103FEECCD38D2A2C2AC61595AA93A83997A0"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceSchedulesWorkspace.tsx",
+                      "sha256":  "E757202A63001021FB1DB88F46A70600F1811DE003CEDA0592C3B28AF88514A0"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/WebAccess/AccessMeTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/WebAccess/AccessAdminReadTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/fixtures/render.tsx",
+                      "sha256":  "ACC3406B847C75048E983B4B103C4006A9E83FA53CFFE2A06121E6393921590C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/fixtures/browser.ts",
+                      "sha256":  "46F444D5F7EC8B5637E7C6566085EB9B9CFC28893A4251E214D1A0EBD4556680"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/unit/access-service.test.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/unit/access-session.test.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/component/login-page.test.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/component/admin-accounts.test.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/component/admin-roles.test.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/component/dashboard.test.tsx",
+                      "sha256":  "204193A5C416B8439E9CE420768DF97EEF3309E95968FDC4F86749F9421F832E"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/children.spec.ts",
+                      "sha256":  "B4D3F08C4D0CD534D8FCEB0DE10BB53C43E6DF144836B360F7ED3284C61AA50C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/classrooms.spec.ts",
+                      "sha256":  "B6EEE5DC9A89B4953F8766B3DE86C386109A6E9E501F872C547112DACA37917B"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/catechist-assignments.spec.ts",
+                      "sha256":  "9C7791BE19161CAA911709DE98B25CB0F0EA0E8BF150D4BBB3C873A8600B1B87"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/navigation.spec.ts",
+                      "sha256":  "25BC0C42C1DA0DD12146F4DB8E983846EE4591B25A196E3F4E30B96D1A8DC188"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/showcase-production.spec.ts",
+                      "sha256":  "6443FEABB2DC92D87CDC17FDF38C3F36454AFC3661A4E96DCAB508B57FC76DC8"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/access-redirect.spec.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/access-auth.spec.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/access-admin.spec.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/access-permissions.spec.ts",
+                      "sha256":  null
+                  }
+              ]
+}

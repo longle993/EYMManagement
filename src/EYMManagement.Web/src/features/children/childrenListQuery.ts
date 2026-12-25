@@ -2,7 +2,6 @@ import { z } from "zod";
 import { dateOnlySchema } from "./childrenSchema";
 import {
   childSorts,
-  divisions,
   pageSizes,
   type ChildListQuery,
 } from "./childrenTypes";
@@ -19,7 +18,7 @@ export const defaultChildListQuery: ChildListQuery = {
 
 const schema = z.object({
   q: z.string().trim().max(100).catch(""),
-  division: z.enum(divisions).nullable().catch(null),
+  division: z.string().trim().min(1).nullable().catch(null),
   bornFrom: dateOnlySchema.nullable().catch(null),
   bornTo: dateOnlySchema.nullable().catch(null),
   sort: z.enum(childSorts).catch("name-asc"),

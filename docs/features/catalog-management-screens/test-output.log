@@ -1,0 +1,184 @@
+Workflow-Snapshot-SHA256: 77B66E8EAE8D940ED1C92EBD068CD445074D72ABC75EEA13BA13DA74537D7A67
+Command: pnpm verify (in src/EYMManagement.Web)
+
+
+> eymmanagement-web@0.0.0 verify D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> pnpm typecheck && pnpm lint && pnpm build && pnpm test:acceptance && pnpm test:production && pnpm api:check
+
+
+> eymmanagement-web@0.0.0 typecheck D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> tsc --noEmit
+
+
+> eymmanagement-web@0.0.0 lint D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> eslint .
+
+
+> eymmanagement-web@0.0.0 build D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> vite build
+
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 3495 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.47 kB │ gzip:   0.32 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff       6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff       6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff       6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff       6.89 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff        8.90 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-4Hjo2OtD.woff        9.18 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff        9.20 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff        9.22 kB
+dist/.vite/manifest.json                                            10.74 kB │ gzip:   0.82 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2     11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2     12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2     12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2     12.46 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2      13.05 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2      13.54 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2      13.60 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-C8_gqRu2.woff2      13.85 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff           16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff           16.90 kB
+dist/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff           16.99 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff           17.01 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2          21.16 kB
+dist/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2          21.89 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2          22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2          22.15 kB
+dist/assets/index-SsWyVO7C.css                                      34.72 kB │ gzip:   7.24 kB
+dist/assets/index-c3REvvW1.js                                    1,161.16 kB │ gzip: 346.96 kB
+
+pnpm.CMD : [33m[plugin builtin:vite-reporter] 
+At line:29 char:11
++ $output = & pnpm.cmd verify 2>&1 | Out-String
++           ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m[plugin builtin:vite-reporter] :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: 
+https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 560ms[39m
+
+> eymmanagement-web@0.0.0 test:acceptance D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> node -e "const {spawnSync}=require('node:child_process'); const run=(script)=>spawnSync(process.execPath,[process.env.npm_execpath,'run',script],{stdio:'inherit'}).status; const unit=run('test:unit'); const browser=run('test:e2e'); process.exitCode=unit===0 && browser===0 ? 0 : 1"
+
+
+> eymmanagement-web@0.0.0 test:unit D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/LongLe/Code/EYMManagement/src/EYMManagement.Web[39m
+
+ [32m✓[39m tests/component/action-button.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 488[2mms[22m[39m
+   [33m[2m✓[22m[39m names icon-only controls and shows keyboard and pointer tooltips (AC-03, AC-07)[33m 354[2mms[22m[39m
+ [32m✓[39m tests/component/table-pagination.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 543[2mms[22m[39m
+   [33m[2m✓[22m[39m renders cumulative record count, handles Enter page jump, and rejects out-of-range input[33m 541[2mms[22m[39m
+ [32m✓[39m tests/component/date-field.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1215[2mms[22m[39m
+   [33m[2m✓[22m[39m jumps to a year and month without committing until a day is chosen[33m 932[2mms[22m[39m
+ [32m✓[39m tests/component/select-field.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1734[2mms[22m[39m
+   [33m[2m✓[22m[39m searches Vietnamese labels and commits only an explicit choice[33m 1228[2mms[22m[39m
+   [33m[2m✓[22m[39m navigates the compact list independently of its committed value[33m 387[2mms[22m[39m
+ [32m✓[39m tests/component/dialogs.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1535[2mms[22m[39m
+   [33m[2m✓[22m[39m warns before discarding dirty edits and restores focus after confirmation (AC-17)[33m 1533[2mms[22m[39m
+ [32m✓[39m tests/component/catechists-workspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1572[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects future birth dates, allows blank saint names, and paginates cumulatively[33m 1570[2mms[22m[39m
+ [32m✓[39m tests/component/data-table.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1411[2mms[22m[39m
+   [33m[2m✓[22m[39m exposes configurable columns and selection-aware toolbar actions (AC-10, AC-16)[33m 1409[2mms[22m[39m
+ [32m✓[39m tests/component/academic-years-workspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1733[2mms[22m[39m
+   [33m[2m✓[22m[39m omits Excel buttons, enforces non-overlap and duplicate-name rules, and blocks deleting years with classrooms[33m 1730[2mms[22m[39m
+ [32m✓[39m tests/contract/children-client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 135[2mms[22m[39m
+ [32m✓[39m tests/unit/children-list-query.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/unit/children-demo-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m tests/unit/table-actions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/component/classrooms-workspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 2638[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a classroom, rejects duplicate normalized code in the same year, and locks year/code on edit[33m 2636[2mms[22m[39m
+ [32m✓[39m tests/unit/date-only.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/component/children-workspace.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2952[2mms[22m[39m
+   [33m[2m✓[22m[39m distinguishes loading, localized read errors and empty recovery (AC-11)[33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m renders breadcrumb above the panel, moves heading inside without subtitle, and counts cumulatively[33m 530[2mms[22m[39m
+   [33m[2m✓[22m[39m waits 300 ms before reading changed search (AC-04)[33m 364[2mms[22m[39m
+   [33m[2m✓[22m[39m blocks invalid writes and suppresses duplicate saves while keeping input after a failed write (AC-05, AC-17)[33m 1528[2mms[22m[39m
+ [32m✓[39m tests/component/breadcrumb.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 188[2mms[22m[39m
+ [32m✓[39m tests/unit/catechists-demo-service.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/academic-years-demo-service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/component/feedback.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m tests/unit/classrooms-demo-service.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/component/dashboard.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 992[2mms[22m[39m
+   [33m[2m✓[22m[39m projects fictional child mutations into the dashboard without another repository (AC-15, AC-18)[33m 991[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m21 passed[39m[22m[90m (21)[39m
+[2m      Tests [22m [1m[32m57 passed[39m[22m[90m (57)[39m
+[2m   Start at [22m 14:59:38
+[2m   Duration [22m 9.17s[2m (import 32%, environment 29%, tests 22%, setup 15%, transform 2%)[22m
+
+[2m    Isolate [22m [33m21 workers spawned[39m[2m · ~1.41s startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.28s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+> eymmanagement-web@0.0.0 test:e2e D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> playwright test
+
+
+Running 31 tests using 6 workers
+
+[1/31] tests\e2e\catechists.spec.ts:4:1 › searches, filters dates, creates, deletes, and fits viewports on /catechists
+[2/31] tests\e2e\dashboard.spec.ts:4:1 › dashboard exposes sample widgets and restores an independently hidden grid (AC-15)
+[3/31] tests\e2e\children.spec.ts:4:1 › paginates in one compact equal-height row under the actions and counts cumulative records
+[4/31] tests\e2e\classrooms.spec.ts:4:1 › filters, sorts, creates, edits, imports, and fits viewports on /classrooms
+[5/31] tests\e2e\academic-years.spec.ts:4:1 › manages academic years, protects years with classrooms, and fits desktop viewports
+[6/31] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 375px (AC-01, AC-02, AC-14, AC-20)
+[7/31] tests\e2e\showcase.spec.ts:4:1 › development showcase identifies shared controls and all approved button patterns (AC-03, AC-06, AC-07, AC-12)
+[8/31] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 768px (AC-01, AC-02, AC-14, AC-20)
+[9/31] tests\e2e\dashboard.spec.ts:56:1 › fits dashboard within non-mobile viewports without outer scroll and keeps mobile outer scroll
+[10/31] tests\e2e\children.spec.ts:106:1 › defaults invalid paging and restores search and size after reload (AC-04, AC-09)
+[11/31] tests\e2e\showcase.spec.ts:86:1 › showcase demonstrates searchable, compact and unavailable selections
+[12/31] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 1024px (AC-01, AC-02, AC-14, AC-20)
+[13/31] tests\e2e\children.spec.ts:128:1 › validates, creates, retains on navigation and resets after reload (AC-05, AC-17, AC-18)
+[14/31] tests\e2e\showcase.spec.ts:119:3 › date picker and dialog retain their behavior with no-preference
+[15/31] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 1440px (AC-01, AC-02, AC-14, AC-20)
+[16/31] tests\e2e\navigation.spec.ts:75:1 › desktop pointer can travel from the trigger into a submenu and switch groups
+[17/31] tests\e2e\showcase.spec.ts:119:3 › date picker and dialog retain their behavior with reduce
+[18/31] tests\e2e\children.spec.ts:165:1 › row deletion identifies its record and supports safe cancellation (AC-08, AC-16)
+[19/31] tests\e2e\navigation.spec.ts:103:1 › unknown route displays Vietnamese recovery navigation (AC-11)
+[20/31] tests\e2e\children.spec.ts:201:1 › inert file previews fictional rows and export performs no file or API transfer (AC-19)
+[21/31] tests\e2e\children.spec.ts:277:1 › browser history cancels an outstanding search and restores all canonical controls (AC-04, AC-09)
+[22/31] tests\e2e\children.spec.ts:317:1 › table keeps its column headings visible and switches action labels at 1024px (AC-10, AC-20)
+[23/31] tests\e2e\children.spec.ts:356:1 › validates and updates the intended existing child with a Vietnamese toast (AC-05)
+[24/31] tests\e2e\children.spec.ts:419:1 › long mobile form keeps the footer visible, traps Tab and submits with Enter (AC-17)
+[25/31] tests\e2e\children.spec.ts:504:1 › dropdown option search is transient and committed choices restore from the URL
+[26/31] tests\e2e\children.spec.ts:530:1 › editor dropdown stays in the viewport and Tab continues inside the form
+[27/31] tests\e2e\children.spec.ts:549:1 › row selection and toolbar geometry agree at desktop widths
+[28/31] tests\e2e\children.spec.ts:586:1 › each data header controls sort and history reveals an active hidden column
+[29/31] tests\e2e\children.spec.ts:617:3 › date filters preserve the canonical range in America/Los_Angeles
+[30/31] tests\e2e\children.spec.ts:617:3 › date filters preserve the canonical range in Asia/Ho_Chi_Minh
+[31/31] tests\e2e\children.spec.ts:653:1 › fits non-mobile viewports without outer page scroll while allowing internal table scroll and mobile outer scroll
+  31 passed (32.5s)
+
+> eymmanagement-web@0.0.0 test:production D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> playwright test --config playwright.production.config.ts
+
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: 
+https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+[1/1] tests\e2e\showcase-production.spec.ts:6:1 › production falls back and does not ship the development showcase (AC-12)
+  1 passed (4.4s)
+
+> eymmanagement-web@0.0.0 api:check D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> node scripts/openapi.mjs check
+
+🍻 orval v8.55.0 - A swagger client generator for typescript
+eym - 🎉 EYMManagement.Api | v1 - Your OpenAPI spec has been converted into ready to use orval!
+Verified 76 generated files.

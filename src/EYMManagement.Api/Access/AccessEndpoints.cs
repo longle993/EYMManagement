@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using EYMManagement.Api.Catalog;
 using EYMManagement.Api.Security;
 using EYMManagement.Application.Access;
+using EYMManagement.Application.Catalog;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.OpenApi;
 
@@ -28,7 +30,14 @@ internal static class AccessApi
                 return Task.CompletedTask;
             });
 
+        group.MapGet("/me", (AccessEndpoints handler, CancellationToken ct) => handler.Me(ct))
+            .RequireAuthorization(AccessAuthorization.AuthenticatedPolicy)
+            .CatalogProblems(503);
+
         var admin = group.MapGroup("").RequireAuthorization(AccessAuthorization.AdministratorPolicy);
+        admin.MapGet("/users", ([AsParameters] AccessListRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.ListUsers(request, ct))
+            .CatalogProblems(400, 503);
         admin.MapPost("/users", ([AsParameters] RegisterUserRequest request, AccessEndpoints handler, CancellationToken ct) =>
                 handler.Register(request, ct))
             .CatalogProblems(400, 409, 415, 503)
@@ -39,6 +48,12 @@ internal static class AccessApi
                     ("username", JsonSchemaType.String, null)));
                 return Task.CompletedTask;
             });
+        admin.MapGet("/roles", ([AsParameters] AccessListRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.ListRoles(request, ct))
+            .CatalogProblems(400, 503);
+        admin.MapGet("/roles/{roleId}", ([AsParameters] RoleIdRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                handler.GetRoleDetail(request, ct))
+            .CatalogProblems(400, 404, 503);
         admin.MapPost("/roles", ([AsParameters] CreateRoleRequest request, AccessEndpoints handler, CancellationToken ct) =>
                 handler.CreateRole(request, ct))
             .CatalogProblems(400, 409, 415, 503)
@@ -86,6 +101,33 @@ internal sealed class AccessEndpoints(AccessUseCases access, SessionTokenIssuer 
         return TypedResults.Ok(await issuer.LoginAsync(request.Body.Username, request.Body.Password, ct));
     }
 
+    public async Task<Ok<AccessMeResponse>> Me(CancellationToken ct)
+    {
+        NoStore();
+        var userIdValue = http.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdValue, out var accountId))
+            throw new CatalogException("unauthenticated");
+        return TypedResults.Ok(await access.GetMeAsync(accountId, ct));
+    }
+
+    public async Task<Ok<PageFiltered<AccessUserSummaryDto>>> ListUsers(AccessListRequest request, CancellationToken ct)
+    {
+        NoStore();
+        return TypedResults.Ok(await access.ListUsersAsync(request.Q, request.Page, request.PageSize, ct));
+    }
+
+    public async Task<Ok<PageFiltered<AccessRoleSummaryDto>>> ListRoles(AccessListRequest request, CancellationToken ct)
+    {
+        NoStore();
+        return TypedResults.Ok(await access.ListRolesAsync(request.Q, request.Page, request.PageSize, ct));
+    }
+
+    public async Task<Ok<AccessRoleDetailDto>> GetRoleDetail(RoleIdRequest request, CancellationToken ct)
+    {
+        NoStore();
+        return TypedResults.Ok(await access.GetRoleDetailAsync(request.RoleId, ct));
+    }
+
     public async Task<Created<UserResponse>> Register(RegisterUserRequest request, CancellationToken ct)
     {
         var account = await access.RegisterAsync(request.Body.Username, request.Body.Password, ct);
@@ -96,24 +138,28 @@ internal sealed class AccessEndpoints(AccessUseCases access, SessionTokenIssuer 
     public async Task<Created<RoleResponse>> CreateRole(CreateRoleRequest request, CancellationToken ct)
     {
         var role = await access.CreateRoleAsync(request.Body.Name, ct);
+        NoStore();
         return TypedResults.Created((string?)null, new RoleResponse(role.Id, role.Name));
     }
 
     public async Task<NoContent> Assign(AssignRoleRequest request, CancellationToken ct)
     {
         await access.AssignAsync(request.UserId, request.RoleId, ct);
+        NoStore();
         return TypedResults.NoContent();
     }
 
     public async Task<NoContent> Grant(GrantRequest request, CancellationToken ct)
     {
         await access.SetGrantAsync(request.RoleId, request.Function, request.Action, enabled: true, ct);
+        NoStore();
         return TypedResults.NoContent();
     }
 
     public async Task<NoContent> Revoke(GrantRequest request, CancellationToken ct)
     {
         await access.SetGrantAsync(request.RoleId, request.Function, request.Action, enabled: false, ct);
+        NoStore();
         return TypedResults.NoContent();
     }
 

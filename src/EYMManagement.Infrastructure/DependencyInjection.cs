@@ -90,6 +90,7 @@ public static class DependencyInjection
         services.AddScoped<IAccessAccountStore, AccessAccountStore>();
         services.AddScoped<IAccessRoleStore, AccessRoleStore>();
         services.AddScoped<IAccessPolicyReader, AccessPolicyReader>();
+        services.AddScoped<IAccessReadStore, AccessReadStore>();
         services.AddScoped<IAccessSessionStore, AccessSessionStore>();
         services.AddScoped<IAccessBootstrap, AccessBootstrap>();
         services.AddScoped<AccessUseCases>();

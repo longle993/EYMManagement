@@ -3,6 +3,7 @@ import axios, { type AxiosRequestConfig } from "axios";
 export type HttpOptions = Pick<AxiosRequestConfig, "signal"> & {
   baseUrl?: string;
   bearerToken?: string;
+  rejectRedirects?: boolean;
 };
 
 type ErrorKind =
@@ -36,6 +37,12 @@ export class HttpError extends Error {
   }
 }
 
+export const ACCESS_FETCH_REDIRECT_CONFIG = {
+  adapter: "fetch" as const,
+  fetchOptions: { redirect: "error" as const },
+  maxRedirects: 0,
+};
+
 const client = axios.create({ timeout: 10_000, maxRedirects: 0 });
 
 function classifyStatus(status: number): ErrorKind {
@@ -45,13 +52,20 @@ function classifyStatus(status: number): ErrorKind {
   return status >= 500 ? "server" : "request";
 }
 
+function isAccessUrl(url?: string): boolean {
+  if (!url) return false;
+  return url === "/api/access" || url.startsWith("/api/access/");
+}
+
 export async function request<T>(
   config: AxiosRequestConfig,
   options?: HttpOptions,
 ): Promise<T> {
+  const rejectRedirects = options?.rejectRedirects ?? isAccessUrl(config.url);
   try {
     const response = await client.request<T>({
       ...config,
+      ...(rejectRedirects ? ACCESS_FETCH_REDIRECT_CONFIG : {}),
       baseURL: options?.baseUrl,
       signal: options?.signal,
       headers: options?.bearerToken

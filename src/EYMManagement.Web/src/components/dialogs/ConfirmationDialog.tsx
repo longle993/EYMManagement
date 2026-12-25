@@ -13,6 +13,8 @@ export function ConfirmationDialog({
   onCancel,
   onConfirm,
   restoreFocus,
+  open = true,
+  onExited,
 }: {
   title: string;
   text: ReactNode;
@@ -24,17 +26,20 @@ export function ConfirmationDialog({
   onCancel: () => void;
   onConfirm: () => void;
   restoreFocus: () => void;
+  open?: boolean;
+  onExited?: () => void;
 }) {
   const safe = useRef<HTMLButtonElement>(null);
 
   return (
     <AlertDialog.Root
-      open
+      open={open}
       onOpenChange={(open) => {
         if (!open && !pending) onCancel();
       }}
     >
       <AlertDialogContent
+        inert={!open}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           safe.current?.focus();
@@ -42,6 +47,7 @@ export function ConfirmationDialog({
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           restoreFocus();
+          if (!open) onExited?.();
         }}
         onEscapeKeyDown={(event) => {
           event.preventDefault();

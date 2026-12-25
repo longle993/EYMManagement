@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "featureId": "custom-dropdown-list",
+  "profile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "The change adds a reusable frontend selection interaction with keyboard, focus and validation contracts and no Hard trigger.",
+    "scope": "Shared single-select, four Children workspace fields and the development design system showcase.",
+    "risks": [
+      "Popup focus, layering and Escape inside the existing editor dialog",
+      "Viewport clipping and keyboard scrolling",
+      "Regression in URL-backed list state or form selection and validation"
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": ["business-approval", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

@@ -14,6 +14,8 @@ export function FormDialog({
   onSubmit,
   restoreFocus,
   pending = false,
+  open = true,
+  onExited,
 }: {
   id: string;
   title: string;
@@ -24,20 +26,24 @@ export function FormDialog({
   onSubmit?: FormEventHandler<HTMLFormElement>;
   restoreFocus: () => void;
   pending?: boolean;
+  open?: boolean;
+  onExited?: () => void;
 }) {
   return (
     <Dialog.Root
-      open
+      open={open}
       onOpenChange={(open) => {
         if (!open && !pending) close();
       }}
     >
       <DialogContent
+        inert={!open}
         fullscreenMobile
         className="grid-rows-[auto_minmax(0,1fr)]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           restoreFocus();
+          if (!open) onExited?.();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {

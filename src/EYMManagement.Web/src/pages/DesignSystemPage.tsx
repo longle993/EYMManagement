@@ -9,10 +9,19 @@ import { FormDialog } from "@/components/dialogs/FormDialog";
 import { FormField } from "@/components/forms/FormField";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import { RouteFeedback } from "@/components/feedback/RouteFeedback";
+import { Breadcrumb } from "@/components/navigation/Breadcrumb";
 import { DataTable, TableActions } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
+import {
+  TablePagination,
+  type StandardPageSize,
+} from "@/components/tables/TablePagination";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { parseDisplayDate } from "@/lib/date-only";
+import { SelectField } from "@/components/ui/select-field";
 import { Tooltip } from "@/components/ui/tooltip";
 import { WidgetFrame } from "@/components/widgets/WidgetFrame";
 import { WidgetGrid } from "@/components/widgets/WidgetGrid";
@@ -21,6 +30,13 @@ const exampleRows = [
   { id: "a", name: "Nguyễn Hồng An", division: "Thiếu nhi" },
   { id: "b", name: "Trần Gia Bảo", division: "Ấu nhi" },
 ];
+const exampleDivisions = ["Ấu nhi", "Thiếu nhi", "Nghĩa sĩ", "Hiệp sĩ"].map(
+  (value) => ({ value, label: value }),
+);
+const exampleOrders = ["Tên A–Z", "Tên Z–A"].map((value) => ({
+  value,
+  label: value,
+}));
 const exampleColumns: ColumnDef<(typeof exampleRows)[number]>[] = [
   {
     id: "selection",
@@ -67,23 +83,43 @@ function Example({ name, children }: { name: string; children: ReactNode }) {
 export function DesignSystemPage() {
   const formId = useId();
   const [dialog, setDialog] = useState<"form" | "confirmation" | null>(null);
+  const [closing, setClosing] = useState(false);
+  const [sampleDate, setSampleDate] = useState("05/02/2026");
+  const [sampleChecked, setSampleChecked] = useState(false);
   const [search, setSearch] = useState("");
   const [selection, setSelection] = useState<RowSelectionState>({});
   const [widget, setWidget] = useState(true);
+  const [sampleDivision, setSampleDivision] = useState<string | null>(null);
+  const [sampleOrder, setSampleOrder] = useState("Tên A–Z");
+  const [samplePage, setSamplePage] = useState(1);
+  const [samplePageSize, setSamplePageSize] = useState<StandardPageSize>(25);
   const trigger = useRef<HTMLElement | null>(null);
   function showDialog(kind: "form" | "confirmation") {
     trigger.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    setClosing(false);
     setDialog(kind);
   }
   const restore = () => trigger.current?.focus();
-  const close = () => setDialog(null);
+  const close = () => setClosing(true);
+  const finishClose = () => {
+    if (closing) setDialog(null);
+  };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 md:h-full md:overflow-y-auto md:pr-1">
       <h1>Hệ thống thiết kế</h1>
+      <Example name="Đường dẫn">
+        <Breadcrumb
+          items={[
+            { label: "Tổng quan", to: "/" },
+            { label: "Quản lý" },
+            { label: "Thiếu nhi" },
+          ]}
+        />
+      </Example>
       <Example name="Biến thể nút">
         <div className="flex flex-wrap gap-2">
           {buttonVariants.map((variant) => (
@@ -145,6 +181,63 @@ export function DesignSystemPage() {
           <Button loading>Đang xử lý</Button>
         </div>
       </Example>
+      <Example name="Danh sách lựa chọn">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField id={`${formId}-division`} label="Ngành mẫu">
+            <SelectField
+              id={`${formId}-division`}
+              options={exampleDivisions}
+              value={sampleDivision}
+              onValueChange={setSampleDivision}
+              placeholder="Chọn ngành"
+              searchable
+            />
+          </FormField>
+          <FormField id={`${formId}-order`} label="Thứ tự mẫu">
+            <SelectField
+              id={`${formId}-order`}
+              options={exampleOrders}
+              value={sampleOrder}
+              onValueChange={setSampleOrder}
+            />
+          </FormField>
+          <FormField id={`${formId}-compact-order`} label="Lựa chọn gọn">
+            <SelectField
+              id={`${formId}-compact-order`}
+              size="sm"
+              options={exampleOrders}
+              value={sampleOrder}
+              onValueChange={setSampleOrder}
+            />
+          </FormField>
+          <FormField id={`${formId}-locked`} label="Ngành bị khóa">
+            <SelectField
+              id={`${formId}-locked`}
+              options={exampleDivisions}
+              value="Ấu nhi"
+              onValueChange={setSampleDivision}
+              disabled
+            />
+          </FormField>
+          <FormField
+            id={`${formId}-required`}
+            label="Ngành bắt buộc"
+            error={sampleDivision === null ? "Chọn ngành." : undefined}
+          >
+            <SelectField
+              id={`${formId}-required`}
+              options={exampleDivisions}
+              value={sampleDivision}
+              onValueChange={setSampleDivision}
+              placeholder="Chọn ngành"
+              aria-invalid={sampleDivision === null || undefined}
+              aria-describedby={
+                sampleDivision === null ? `${formId}-required-error` : undefined
+              }
+            />
+          </FormField>
+        </div>
+      </Example>
       <Example name="Bảng dữ liệu">
         <TableFilters
           label="Tìm kiếm mẫu"
@@ -163,6 +256,18 @@ export function DesignSystemPage() {
           onImport={() => showAction("import")}
           onExport={() => showAction("export")}
         />
+        <TablePagination
+          label="Phân trang mẫu"
+          page={samplePage}
+          pages={4}
+          pageSize={samplePageSize}
+          totalCount={100}
+          onPageChange={setSamplePage}
+          onPageSizeChange={(size) => {
+            setSamplePageSize(size);
+            setSamplePage(1);
+          }}
+        />
         <DataTable
           label="Danh sách mẫu"
           data={exampleRows.filter((row) =>
@@ -172,6 +277,40 @@ export function DesignSystemPage() {
           rowId={(row) => row.id}
           optionalColumns={{ division: "Ngành" }}
           selection={{ value: selection, onChange: setSelection }}
+        />
+      </Example>
+      <Example name="Ngày tháng và ô chọn">
+        <div className="max-w-xs">
+          <FormField
+            id={`${formId}-example-date`}
+            label="Ngày mẫu"
+            error={
+              sampleDate && !parseDisplayDate(sampleDate)
+                ? "Nhập ngày hợp lệ theo dd/MM/yyyy."
+                : undefined
+            }
+          >
+            <DateField
+              id={`${formId}-example-date`}
+              value={sampleDate}
+              onChange={setSampleDate}
+              aria-invalid={
+                Boolean(sampleDate && !parseDisplayDate(sampleDate)) ||
+                undefined
+              }
+            />
+          </FormField>
+        </div>
+        <Checkbox
+          aria-label="Chọn mục mẫu"
+          checked={sampleChecked}
+          onChange={(event) => setSampleChecked(event.currentTarget.checked)}
+        />
+        <Checkbox
+          aria-label="Đã chọn một phần"
+          mixed
+          checked={false}
+          readOnly
         />
       </Example>
       <Example name="Phản hồi định tuyến">
@@ -211,6 +350,8 @@ export function DesignSystemPage() {
       </Example>
       {dialog === "form" && (
         <FormDialog
+          open={!closing}
+          onExited={finishClose}
           id={formId}
           title="Biểu mẫu mẫu"
           description="Nhập thông tin để xem hành vi lưu."
@@ -235,6 +376,8 @@ export function DesignSystemPage() {
       )}
       {dialog === "confirmation" && (
         <ConfirmationDialog
+          open={!closing}
+          onExited={finishClose}
           title="Xác nhận thao tác"
           text="Bạn có muốn tiếp tục?"
           safeLabel="Hủy"

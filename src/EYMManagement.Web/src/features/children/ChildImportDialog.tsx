@@ -10,10 +10,14 @@ export function ChildImportDialog({
   close,
   restoreFocus,
   apply,
+  open,
+  onExited,
 }: {
   close: () => void;
   restoreFocus: () => void;
   apply: (preview: FictionalChildPreview) => Promise<void>;
+  open?: boolean;
+  onExited?: () => void;
 }) {
   const id = useId();
   const [preview, setPreview] = useState<FictionalChildPreview>([]);
@@ -39,6 +43,8 @@ export function ChildImportDialog({
 
   return (
     <FormDialog
+      open={open}
+      onExited={onExited}
       id={id}
       title="Nhập Excel"
       description="Chọn tệp để xem dữ liệu minh họa trước khi nhập."

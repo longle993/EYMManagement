@@ -1,0 +1,173 @@
+Workflow-Snapshot-SHA256: CE860B45525AC02C5D264D0961F3F7286A9EED575BC0382F2A91A25879F23B13
+Command: pnpm verify (in src/EYMManagement.Web)
+
+
+> eymmanagement-web@0.0.0 verify D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> pnpm typecheck && pnpm lint && pnpm build && pnpm test:acceptance && pnpm test:production && pnpm api:check
+
+
+> eymmanagement-web@0.0.0 typecheck D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> tsc --noEmit
+
+
+> eymmanagement-web@0.0.0 lint D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> eslint .
+
+
+> eymmanagement-web@0.0.0 build D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> vite build
+
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 3457 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.48 kB │ gzip:   0.33 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff       6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff       6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff       6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff       6.89 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff        8.90 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-4Hjo2OtD.woff        9.18 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff        9.20 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff        9.22 kB
+dist/.vite/manifest.json                                            10.74 kB │ gzip:   0.82 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2     11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2     12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2     12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2     12.46 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2      13.05 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2      13.54 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2      13.60 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-C8_gqRu2.woff2      13.85 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff           16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff           16.90 kB
+dist/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff           16.99 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff           17.01 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2          21.16 kB
+dist/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2          21.89 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2          22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2          22.15 kB
+dist/assets/index-DdY-9aiZ.css                                      34.70 kB │ gzip:   7.23 kB
+dist/assets/index-2k8Q6roI.js                                    1,119.04 kB │ gzip: 340.57 kB
+
+pnpm.CMD : [33m[plugin builtin:vite-reporter] 
+At line:54 char:11
++ $output = & pnpm.cmd verify 2>&1 | Out-String
++           ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m[plugin builtin:vite-reporter] :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: 
+https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.93s[39m
+
+> eymmanagement-web@0.0.0 test:acceptance D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> node -e "const {spawnSync}=require('node:child_process'); const run=(script)=>spawnSync(process.execPath,[process.env.npm_execpath,'run',script],{stdio:'inherit'}).status; const unit=run('test:unit'); const browser=run('test:e2e'); process.exitCode=unit===0 && browser===0 ? 0 : 1"
+
+
+> eymmanagement-web@0.0.0 test:unit D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/LongLe/Code/EYMManagement/src/EYMManagement.Web[39m
+
+ [32m✓[39m tests/unit/children-list-query.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m tests/contract/children-client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 514[2mms[22m[39m
+ [32m✓[39m tests/unit/children-demo-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m tests/unit/table-actions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m tests/unit/date-only.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m tests/component/feedback.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 897[2mms[22m[39m
+   [33m[2m✓[22m[39m offers localized recovery for status 403 (AC-11, TC-09)[33m 756[2mms[22m[39m
+ [32m✓[39m tests/component/breadcrumb.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 948[2mms[22m[39m
+   [33m[2m✓[22m[39m renders semantic breadcrumb links, non-link group labels, and current page[33m 937[2mms[22m[39m
+ [32m✓[39m tests/component/action-button.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1046[2mms[22m[39m
+   [33m[2m✓[22m[39m names icon-only controls and shows keyboard and pointer tooltips (AC-03, AC-07)[33m 920[2mms[22m[39m
+ [32m✓[39m tests/component/date-field.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 2041[2mms[22m[39m
+   [33m[2m✓[22m[39m jumps to a year and month without committing until a day is chosen[33m 1635[2mms[22m[39m
+   [33m[2m✓[22m[39m moves by day across a year boundary and commits from the keyboard[33m 403[2mms[22m[39m
+ [32m✓[39m tests/component/select-field.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2318[2mms[22m[39m
+   [33m[2m✓[22m[39m searches Vietnamese labels and commits only an explicit choice[33m 1722[2mms[22m[39m
+   [33m[2m✓[22m[39m navigates the compact list independently of its committed value[33m 442[2mms[22m[39m
+ [32m✓[39m tests/component/data-table.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 2121[2mms[22m[39m
+   [33m[2m✓[22m[39m exposes configurable columns and selection-aware toolbar actions (AC-10, AC-16)[33m 2118[2mms[22m[39m
+ [32m✓[39m tests/component/dialogs.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 2321[2mms[22m[39m
+   [33m[2m✓[22m[39m warns before discarding dirty edits and restores focus after confirmation (AC-17)[33m 2315[2mms[22m[39m
+ [32m✓[39m tests/component/children-workspace.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 3624[2mms[22m[39m
+   [33m[2m✓[22m[39m distinguishes loading, localized read errors and empty recovery (AC-11)[33m 970[2mms[22m[39m
+   [33m[2m✓[22m[39m renders breadcrumb above the panel, moves heading inside without subtitle, and counts cumulatively[33m 701[2mms[22m[39m
+   [33m[2m✓[22m[39m waits 300 ms before reading changed search (AC-04)[33m 556[2mms[22m[39m
+   [33m[2m✓[22m[39m blocks invalid writes and suppresses duplicate saves while keeping input after a failed write (AC-05, AC-17)[33m 1393[2mms[22m[39m
+ [32m✓[39m tests/component/dashboard.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 2221[2mms[22m[39m
+   [33m[2m✓[22m[39m projects fictional child mutations into the dashboard without another repository (AC-15, AC-18)[33m 2219[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m49 passed[39m[22m[90m (49)[39m
+[2m   Start at [22m 14:28:13
+[2m   Duration [22m 22.04s[2m (environment 42%, import 25%, setup 19%, tests 12%, transform 1%)[22m
+
+[2m    Isolate [22m [33m14 workers spawned[39m[2m · ~5.56s startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.52s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+> eymmanagement-web@0.0.0 test:e2e D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> playwright test
+
+
+Running 28 tests using 4 workers
+
+[1/28] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 375px (AC-01, AC-02, AC-14, AC-20)
+[2/28] tests\e2e\showcase.spec.ts:4:1 › development showcase identifies shared controls and all approved button patterns (AC-03, AC-06, AC-07, AC-12)
+[3/28] tests\e2e\dashboard.spec.ts:4:1 › dashboard exposes sample widgets and restores an independently hidden grid (AC-15)
+[4/28] tests\e2e\children.spec.ts:4:1 › paginates in one compact equal-height row under the actions and counts cumulative records
+[5/28] tests\e2e\showcase.spec.ts:82:1 › showcase demonstrates searchable, compact and unavailable selections
+[6/28] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 768px (AC-01, AC-02, AC-14, AC-20)
+[7/28] tests\e2e\dashboard.spec.ts:56:1 › fits dashboard within non-mobile viewports without outer scroll and keeps mobile outer scroll
+[8/28] tests\e2e\showcase.spec.ts:115:3 › date picker and dialog retain their behavior with no-preference
+[9/28] tests\e2e\children.spec.ts:106:1 › defaults invalid paging and restores search and size after reload (AC-04, AC-09)
+[10/28] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 1024px (AC-01, AC-02, AC-14, AC-20)
+[11/28] tests\e2e\showcase.spec.ts:115:3 › date picker and dialog retain their behavior with reduce
+[12/28] tests\e2e\children.spec.ts:128:1 › validates, creates, retains on navigation and resets after reload (AC-05, AC-17, AC-18)
+[13/28] tests\e2e\navigation.spec.ts:5:3 › workspace navigation and keyboard form at 1440px (AC-01, AC-02, AC-14, AC-20)
+[14/28] tests\e2e\navigation.spec.ts:75:1 › desktop pointer can travel from the trigger into a submenu
+[15/28] tests\e2e\children.spec.ts:165:1 › row deletion identifies its record and supports safe cancellation (AC-08, AC-16)
+[16/28] tests\e2e\navigation.spec.ts:90:1 › unknown route displays Vietnamese recovery navigation (AC-11)
+[17/28] tests\e2e\children.spec.ts:201:1 › inert file previews fictional rows and export performs no file or API transfer (AC-19)
+[18/28] tests\e2e\children.spec.ts:277:1 › browser history cancels an outstanding search and restores all canonical controls (AC-04, AC-09)
+[19/28] tests\e2e\children.spec.ts:317:1 › table keeps its column headings visible and switches action labels at 1024px (AC-10, AC-20)
+[20/28] tests\e2e\children.spec.ts:356:1 › validates and updates the intended existing child with a Vietnamese toast (AC-05)
+[21/28] tests\e2e\children.spec.ts:419:1 › long mobile form keeps the footer visible, traps Tab and submits with Enter (AC-17)
+[22/28] tests\e2e\children.spec.ts:504:1 › dropdown option search is transient and committed choices restore from the URL
+[23/28] tests\e2e\children.spec.ts:530:1 › editor dropdown stays in the viewport and Tab continues inside the form
+[24/28] tests\e2e\children.spec.ts:549:1 › row selection and toolbar geometry agree at desktop widths
+[25/28] tests\e2e\children.spec.ts:586:1 › each data header controls sort and history reveals an active hidden column
+[26/28] tests\e2e\children.spec.ts:617:3 › date filters preserve the canonical range in America/Los_Angeles
+[27/28] tests\e2e\children.spec.ts:617:3 › date filters preserve the canonical range in Asia/Ho_Chi_Minh
+[28/28] tests\e2e\children.spec.ts:653:1 › fits non-mobile viewports without outer page scroll while allowing internal table scroll and mobile outer scroll
+  28 passed (1.1m)
+
+> eymmanagement-web@0.0.0 test:production D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> playwright test --config playwright.production.config.ts
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: 
+https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 1 test using 1 worker
+
+[1/1] tests\e2e\showcase-production.spec.ts:6:1 › production falls back and does not ship the development showcase (AC-12)
+  1 passed (10.9s)
+
+> eymmanagement-web@0.0.0 api:check D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> node scripts/openapi.mjs check
+
+🍻 orval v8.55.0 - A swagger client generator for typescript
+eym - 🎉 EYMManagement.Api | v1 - Your OpenAPI spec has been converted into ready to use orval!
+Verified 76 generated files.

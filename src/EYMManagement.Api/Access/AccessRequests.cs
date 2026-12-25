@@ -54,3 +54,21 @@ internal sealed class GrantRequest
     [Microsoft.AspNetCore.Mvc.FromRoute(Name = "action")]
     public required string Action { get; init; }
 }
+
+internal sealed class AccessListRequest
+{
+    [Microsoft.AspNetCore.Mvc.FromQuery(Name = "q")]
+    public string? Q { get; init; }
+
+    [Microsoft.AspNetCore.Mvc.FromQuery(Name = "page")]
+    public int? Page { get; init; }
+
+    [Microsoft.AspNetCore.Mvc.FromQuery(Name = "pageSize")]
+    public int? PageSize { get; init; }
+}
+
+internal sealed class RoleIdRequest
+{
+    [Microsoft.AspNetCore.Mvc.FromRoute(Name = "roleId")]
+    public required string RoleId { get; init; }
+}

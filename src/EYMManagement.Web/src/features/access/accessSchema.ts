@@ -1,0 +1,97 @@
+import { z } from "zod";
+
+const usernameRegex = /^[A-Za-z0-9._-]+$/;
+const roleNameRegex = /^[A-Za-z0-9._ -]+$/;
+
+export const loginFormSchema = z.object({
+  username: z.string().trim().min(1, "Vui lòng nhập tên đăng nhập."),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu."),
+});
+
+export type LoginFormValues = z.infer<typeof loginFormSchema>;
+
+export const createAccountFormSchema = z.object({
+  username: z
+    .string()
+    .min(3, "Tên đăng nhập phải từ 3 đến 64 ký tự.")
+    .max(64, "Tên đăng nhập phải từ 3 đến 64 ký tự.")
+    .regex(
+      usernameRegex,
+      "Tên đăng nhập chỉ gồm chữ cái, chữ số, dấu chấm, gạch dưới hoặc gạch nối.",
+    ),
+  password: z
+    .string()
+    .min(15, "Mật khẩu phải từ 15 đến 128 ký tự.")
+    .max(128, "Mật khẩu phải từ 15 đến 128 ký tự."),
+});
+
+export type CreateAccountFormValues = z.infer<typeof createAccountFormSchema>;
+
+export const createRoleFormSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Vui lòng nhập tên vai trò.")
+    .max(64, "Tên vai trò không quá 64 ký tự.")
+    .refine(
+      (value) => value.trim() === value,
+      "Tên vai trò không được có khoảng trắng ở đầu hoặc cuối.",
+    )
+    .regex(
+      roleNameRegex,
+      "Tên vai trò chỉ gồm chữ cái, chữ số, khoảng trắng, dấu chấm, gạch dưới hoặc gạch nối.",
+    ),
+});
+
+export type CreateRoleFormValues = z.infer<typeof createRoleFormSchema>;
+
+export const permissionPairSchema = z.object({
+  function: z.string().min(1),
+  action: z.string().min(1),
+});
+
+export const loginResponseSchema = z.object({
+  tokenType: z.literal("Bearer"),
+  accessToken: z.string().min(1),
+  expiresIn: z.number().int().positive(),
+});
+
+export const accessMeSchema = z.object({
+  username: z.string().min(1),
+  isAdministrator: z.boolean(),
+  permissions: z.array(permissionPairSchema),
+});
+
+export const accessRoleSummarySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+});
+
+export const accessUserSummarySchema = z.object({
+  id: z.string().min(1),
+  username: z.string().min(1),
+  roles: z.array(accessRoleSummarySchema),
+});
+
+export const accessRoleDetailSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  supportedPermissions: z.array(permissionPairSchema),
+  grantedPermissions: z.array(permissionPairSchema),
+});
+
+export const createdUserSchema = z.object({
+  id: z.string().min(1),
+  username: z.string().min(1),
+});
+
+export function accessPageSchema<T extends z.ZodTypeAny>(itemSchema: T) {
+  return z.object({
+    items: z.array(itemSchema),
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive(),
+    totalCount: z.number().int().nonnegative(),
+  });
+}
+
+export const usersPageSchema = accessPageSchema(accessUserSummarySchema);
+export const rolesPageSchema = accessPageSchema(accessRoleSummarySchema);

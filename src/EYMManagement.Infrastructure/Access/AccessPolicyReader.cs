@@ -17,22 +17,26 @@ internal sealed class AccessPolicyReader(CatalogDbContext db) : IAccessPolicyRea
             ct);
 
     public Task<bool> HasGrantAsync(Guid accountId, string function, string action, CancellationToken ct) =>
-        (from grant in db.Set<Permission>().AsNoTracking()
-         join pair in db.Set<ActionInFunction>().AsNoTracking() on grant.ActionInFunctionId equals pair.Id
-         join functionRow in db.Set<Function>().AsNoTracking() on pair.FunctionId equals functionRow.Id
-         join actionRow in db.Set<SystemAction>().AsNoTracking() on pair.SystemActionId equals actionRow.Id
-         join membership in db.Set<AccessUserRole>().AsNoTracking() on grant.RoleId equals membership.RoleId
-         join role in db.Set<Roles>().AsNoTracking() on membership.RoleId equals role.Id
-         join user in db.Set<AccessUser>().AsNoTracking() on membership.UserId equals user.Id
-         where user.Id == accountId &&
-             functionRow.Code == function &&
-             actionRow.Code == action &&
-             user.Status == AccessStatus.Active &&
-             membership.Status == AccessStatus.Active &&
-             role.Status == AccessStatus.Active &&
-             grant.Status == Domain.Catalog.CatalogStatus.Active &&
-             pair.Status == Domain.Catalog.CatalogStatus.Active &&
-             functionRow.Status == Domain.Catalog.CatalogStatus.Active &&
-             actionRow.Status == Domain.Catalog.CatalogStatus.Active
-         select grant.RoleId).AnyAsync(ct);
+        EffectiveGrantPairs(db, accountId, function, action).AnyAsync(ct);
+
+    internal static IQueryable<PermissionKey> EffectiveGrantPairs(
+        CatalogDbContext db, Guid accountId, string? function = null, string? action = null) =>
+        from grant in db.Set<Permission>().AsNoTracking()
+        join pair in db.Set<ActionInFunction>().AsNoTracking() on grant.ActionInFunctionId equals pair.Id
+        join functionRow in db.Set<Function>().AsNoTracking() on pair.FunctionId equals functionRow.Id
+        join actionRow in db.Set<SystemAction>().AsNoTracking() on pair.SystemActionId equals actionRow.Id
+        join membership in db.Set<AccessUserRole>().AsNoTracking() on grant.RoleId equals membership.RoleId
+        join role in db.Set<Roles>().AsNoTracking() on membership.RoleId equals role.Id
+        join user in db.Set<AccessUser>().AsNoTracking() on membership.UserId equals user.Id
+        where user.Id == accountId &&
+            (function == null || functionRow.Code == function) &&
+            (action == null || actionRow.Code == action) &&
+            user.Status == AccessStatus.Active &&
+            membership.Status == AccessStatus.Active &&
+            role.Status == AccessStatus.Active &&
+            grant.Status == Domain.Catalog.CatalogStatus.Active &&
+            pair.Status == Domain.Catalog.CatalogStatus.Active &&
+            functionRow.Status == Domain.Catalog.CatalogStatus.Active &&
+            actionRow.Status == Domain.Catalog.CatalogStatus.Active
+        select new PermissionKey(functionRow.Code, actionRow.Code);
 }

@@ -1,0 +1,13 @@
+{
+  "featureId": "divisions-assignments-attendance-schedules",
+  "stage": "business",
+  "approver": "User",
+  "reference": "On 2026-12-25, the user replied duyệt in the continuation of this project conversation after the English business spec and its exact digest were presented.",
+  "reviewedDigest": "B46F176329C6DCB5F73804D5E9263431D725FC7739E6BAFF54FBA262FDFD6703",
+  "inputs": [
+    {
+      "path": "docs/features/divisions-assignments-attendance-schedules/spec.business.en.md",
+      "sha256": "43C189B345F891713490E0E9900C1250681D8E440F41979F3DBFB4C8F3C3B505"
+    }
+  ]
+}

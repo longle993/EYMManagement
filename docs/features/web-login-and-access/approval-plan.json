@@ -1,0 +1,21 @@
+{
+  "featureId": "web-login-and-access",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Codex Tech Lead agent /root/access_plan_approver explicitly approved the revised exact English artifacts after rechecking findings P1 and P2 and independently reproducing the candidate digest and both file fingerprints in this project chat on 2026-12-25.",
+  "reviewedDigest": "0C8F7F719D67ABB7F6AAFEB3FC0DADF23582341B6F81E1C4E19269372B8FBF40",
+  "inputs": [
+    {
+      "path": "docs/features/web-login-and-access/spec.business.en.md",
+      "sha256": "89DCF56C5980D2A69EE27B7ACDCD3CB602ADFD06AEE02AA988A7713F43470267"
+    },
+    {
+      "path": "docs/features/web-login-and-access/spec.technical.en.md",
+      "sha256": "3E0DF40A38418689DF78AC8970F0F99AFBDE7E47F209A95DE400BB28E13724BD"
+    },
+    {
+      "path": "docs/features/web-login-and-access/plan.en.md",
+      "sha256": "6CE72EBF242D421F44FCA68727F8600611E7DEDFE5AF4271510757FD1527D4B2"
+    }
+  ]
+}

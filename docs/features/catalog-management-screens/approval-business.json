@@ -1,0 +1,13 @@
+{
+  "featureId": "catalog-management-screens",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User replied ok duyet immediately after the canonical English business spec and its digest were presented in this project chat.",
+  "reviewedDigest": "085848BED43A9CA8833681C1DBF9DD4E9C4DF2DDC3E17303735F3A1117C3484C",
+  "inputs": [
+    {
+      "path": "docs/features/catalog-management-screens/spec.business.en.md",
+      "sha256": "2BF98246E77E4E5D944C151384408574A24EFB5AD42C27A5C7571DCF79559B0E"
+    }
+  ]
+}

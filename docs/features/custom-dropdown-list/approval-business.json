@@ -1,0 +1,13 @@
+{
+  "featureId": "custom-dropdown-list",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply in the project chat after the English business candidate and plan were presented: “duyệt nhé”",
+  "reviewedDigest": "E6D3C5DD774E3188BE817C2D9BB3525EA87784B88DDC0572C508C2AD8580CC5D",
+  "inputs": [
+    {
+      "path": "docs/features/custom-dropdown-list/spec.business.en.md",
+      "sha256": "F5502212967E08E2394B301FBD06EF18BDB70447BF7AAB8C999AB69800E5B2B8"
+    }
+  ]
+}

@@ -5,8 +5,14 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  AccessMeResponse,
+  AccessRoleDetailDto,
   CreateRoleBody,
+  GetApiAccessRolesParams,
+  GetApiAccessUsersParams,
   LoginBody,
+  PageFilteredOfAccessRoleSummaryDto,
+  PageFilteredOfAccessUserSummaryDto,
   PostApiAccessLogin200,
   PostApiAccessRoles201,
   PostApiAccessUsers201,
@@ -29,6 +35,23 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const getApiAccessMe = (
+
+ options?: SecondParameter<typeof request<AccessMeResponse>>,) => {
+      return request<AccessMeResponse>(
+      {url: `/api/access/me`, method: 'GET'
+    },
+      options);
+    }
+  export const getApiAccessRoles = (
+    params?: GetApiAccessRolesParams,
+ options?: SecondParameter<typeof request<PageFilteredOfAccessRoleSummaryDto>>,) => {
+      return request<PageFilteredOfAccessRoleSummaryDto>(
+      {url: `/api/access/roles`, method: 'GET',
+        params
+    },
+      options);
+    }
   export const postApiAccessRoles = (
     createRoleBody: CreateRoleBody,
  options?: SecondParameter<typeof request<PostApiAccessRoles201>>,) => {
@@ -36,6 +59,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       {url: `/api/access/roles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createRoleBody
+    },
+      options);
+    }
+  export const getApiAccessRolesByRoleId = (
+    roleId: string,
+ options?: SecondParameter<typeof request<AccessRoleDetailDto>>,) => {
+      return request<AccessRoleDetailDto>(
+      {url: `/api/access/roles/${roleId}`, method: 'GET'
     },
       options);
     }
@@ -59,6 +90,15 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const getApiAccessUsers = (
+    params?: GetApiAccessUsersParams,
+ options?: SecondParameter<typeof request<PageFilteredOfAccessUserSummaryDto>>,) => {
+      return request<PageFilteredOfAccessUserSummaryDto>(
+      {url: `/api/access/users`, method: 'GET',
+        params
+    },
+      options);
+    }
   export const postApiAccessUsers = (
     registerUserBody: RegisterUserBody,
  options?: SecondParameter<typeof request<PostApiAccessUsers201>>,) => {
@@ -79,8 +119,12 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       options);
     }
   export type PostApiAccessLoginResult = NonNullable<Awaited<ReturnType<typeof postApiAccessLogin>>>
+export type GetApiAccessMeResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMe>>>
+export type GetApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRoles>>>
 export type PostApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof postApiAccessRoles>>>
+export type GetApiAccessRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRolesByRoleId>>>
 export type DeleteApiAccessRolesByRoleIdPermissionsByFunctionByActionResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessRolesByRoleIdPermissionsByFunctionByAction>>>
 export type PutApiAccessRolesByRoleIdPermissionsByFunctionByActionResult = NonNullable<Awaited<ReturnType<typeof putApiAccessRolesByRoleIdPermissionsByFunctionByAction>>>
+export type GetApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof getApiAccessUsers>>>
 export type PostApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof postApiAccessUsers>>>
 export type PutApiAccessUsersByUserIdRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof putApiAccessUsersByUserIdRolesByRoleId>>>

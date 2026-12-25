@@ -1,0 +1,58 @@
+export interface PermissionPair {
+  function: string;
+  action: string;
+}
+
+export type PermissionKey = `${string}:${string}`;
+
+export interface AccessLoginResult {
+  tokenType: "Bearer";
+  accessToken: string;
+  expiresIn: number;
+}
+
+export interface AccessMe {
+  username: string;
+  isAdministrator: boolean;
+  permissions: readonly PermissionPair[];
+}
+
+export interface AccessRoleSummary {
+  id: string;
+  name: string;
+}
+
+export interface AccessUserSummary {
+  id: string;
+  username: string;
+  roles: readonly AccessRoleSummary[];
+}
+
+export interface AccessRoleDetail {
+  id: string;
+  name: string;
+  supportedPermissions: readonly PermissionPair[];
+  grantedPermissions: readonly PermissionPair[];
+}
+
+export interface AccessPage<T> {
+  items: readonly T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
+export type AccessErrorKind =
+  | "invalid_credentials"
+  | "validation"
+  | "duplicate"
+  | "not_found"
+  | "unauthenticated"
+  | "forbidden"
+  | "unavailable"
+  | "cancelled";
+
+export type AccessRequirement =
+  | { kind: "session" }
+  | { kind: "administrator" }
+  | { kind: "catalog"; permission: PermissionKey };

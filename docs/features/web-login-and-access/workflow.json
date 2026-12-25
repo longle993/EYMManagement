@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "featureId": "web-login-and-access",
+  "runtimeProfile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "routing": {
+    "reason": "Web sign-in, session handling, Administrator operations and catalog affordances depend on authenticated identity and current server authorization.",
+    "scope": "EYMManagement Web login and logout, protected navigation and actions, Administrator account and role administration, and the minimum authenticated read capabilities needed to support those screens. Existing catalog demo data is outside the live API migration scope of this candidate.",
+    "risks": [
+      "Credentials or protected account data can be exposed through browser persistence, errors or stale shared state.",
+      "Stale or incorrectly combined grants can expose restricted pages and controls or prevent valid work.",
+      "Frontend presentation must preserve exact operation grants and the distinct Administrator policy enforced by the API.",
+      "The current Access API has login and administrative writes but lacks the read capabilities needed to hydrate access state and administer existing users, roles and grants."
+    ],
+    "hardTriggers": [
+      "Authentication and session trust boundary",
+      "Authorization, Administrator membership and protected identity data"
+    ]
+  },
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "independent-review",
+    "test-lock",
+    "acceptance",
+    "tests",
+    "diff-review"
+  ],
+  "escalationHistory": []
+}

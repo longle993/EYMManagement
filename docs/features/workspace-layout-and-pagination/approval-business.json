@@ -1,0 +1,13 @@
+{
+  "featureId": "workspace-layout-and-pagination",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User replied duyet immediately after the canonical English business spec and its digest were presented in this project chat.",
+  "reviewedDigest": "A2F8CD101D80089EDCE27402761A3F56ADB2DB2EF758A51A6AFF7D8843A9B0BA",
+  "inputs": [
+    {
+      "path": "docs/features/workspace-layout-and-pagination/spec.business.en.md",
+      "sha256": "D4E6F6B9496CE3D7AB3EA7F6968817D206853D2542F6946308F9E16E71B01820"
+    }
+  ]
+}

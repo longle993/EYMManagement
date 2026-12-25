@@ -72,10 +72,55 @@ for (const width of [375, 768, 1024, 1440]) {
   });
 }
 
+test("desktop pointer can travel from the trigger into a submenu and switch groups", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await openApp(page, "/");
+  const catalog = page.getByRole("button", { name: "Danh mục" });
+  await catalog.hover();
+  await expect(catalog).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("link", { name: "Ngành", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Năm học", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Lớp học", exact: true }),
+  ).toBeVisible();
+
+  const teaching = page.getByRole("button", { name: "Giảng dạy" });
+  await teaching.hover();
+  await expect(teaching).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("link", { name: "Đăng ký lịch điểm danh", exact: true }),
+  ).toBeVisible();
+
+  const group = page.getByRole("button", { name: "Quản lý" });
+  await group.hover();
+  const link = page.getByRole("link", { name: "Thiếu nhi", exact: true });
+  await link.hover();
+  await expect(group).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("link", { name: "Giáo lý viên", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Phân công giáo lý viên", exact: true }),
+  ).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/children$/);
+  await expect(group).toHaveAttribute("aria-expanded", "false");
+});
+
 test("unknown route displays Vietnamese recovery navigation (AC-11)", async ({
   page,
 }) => {
-  await openApp(page, "/unknown-foundation-route");
+  await openApp(page, "/");
+  await page.evaluate(() => {
+    window.history.pushState({}, "", "/unknown-foundation-route");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
   await expect(
     page.getByRole("heading", { name: /Không tìm thấy/ }),
   ).toBeVisible();

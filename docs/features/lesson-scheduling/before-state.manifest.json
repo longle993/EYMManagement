@@ -1,0 +1,135 @@
+{
+  "featureId": "lesson-scheduling",
+  "baseRevision": "49b0117995018aa88fd7ccf42d583bd6f462d0c9",
+  "snapshot": ".artifacts/lesson-scheduling/before",
+  "paths": [
+    {
+      "path": "workflow.project.json",
+      "sha256": "62557501D22268B8524B980108642E155EBB5AF189DC0579D2E24C6A7C95F486"
+    },
+    {
+      "path": "workflow/scripts/Verify-Workflow.ps1",
+      "sha256": "5F316F6468EB6883BFD6263B71C94D8963169318CE71A3AACB880F37187F3001"
+    },
+    {
+      "path": "workflow/README.md",
+      "sha256": "A3038AE49F6614715B7BD11927C24866BA015A89C6C906313AA4C91250B3A78B"
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleContractTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleConcurrencyTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Catalog/LessonSchedules/LessonRecurrence.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Catalog/LessonSchedules/LessonSchedule.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Domain/Catalog/LessonSchedules/LessonScheduleLesson.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Access/CatalogPermissionKeys.cs",
+      "sha256": "514B963BAE80F09A58D50DE38F100E1DE9D4EA6F53529328772886E1C922D205"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/CatalogVietnamTime.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/PersonValidationRules.cs",
+      "sha256": "531103321A2CE33DEB7ABB9C46471C4FCD81F6365364CBFA53AFB6AC933FD850"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Contracts/CatalogErrors.cs",
+      "sha256": "4493BD4A251118147398AE3BAB824069A3723D5F9502273781032D288B690EB9"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleContracts.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleQueries.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleCommands.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleWriter.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+      "sha256": "941CF8E748AE449A2CFCECC476079A1E8224AD1D45DBF44B76E121C0FD3CD933"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleEndpoints.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleRequests.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+      "sha256": "90AA790F50A19F918503131BC9F3279C6B22785A3DC2BE0EA47E2D0613196C03"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+      "sha256": "BFCD1879DF526571E1372297831E232E2A92CFDB5734C1BE76670D80227C1711"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/LessonScheduleModel.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/SqlLessonScheduleStore.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/CatalogModel.cs",
+      "sha256": "B12AE2217AA026D872A5652B6AD9CF0942916E1F3058EAE1EEB517CD98EDFA41"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/SqlServerUnitOfWork.cs",
+      "sha256": "8E08B04F5C2C9488A041215FAFEE20E6623D21AF808EC6484D6A77D5B6EA584C"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/20261221000000_AddLessonSchedules.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/20261221000000_AddLessonSchedules.Designer.cs",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+      "sha256": "971186D5A6E2B22F18EC5752AC45FA49A190930424DB9C690AD9FDC370FC0D1A"
+    }
+  ]
+}

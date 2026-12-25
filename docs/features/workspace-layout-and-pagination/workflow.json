@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "featureId": "workspace-layout-and-pagination",
+  "profile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "Revises workspace-wide viewport layout behavior, introduces a shared breadcrumb control, and updates Children header hierarchy and pagination rules without changing authentication, persistence, or backend API contracts.",
+    "scope": "Shared workspace shell viewport fitting on non-mobile screens, shared Breadcrumb component, Children panel heading and compact equal-height cumulative pagination, and Dashboard viewport-fitted widget layout.",
+    "risks": [
+      "Clipping of dropdowns, column chooser, or restore-widgets popovers inside a viewport-locked shell",
+      "Dashboard widget readability and internal scrolling on shorter laptop or tablet viewports (720-768px tall)",
+      "Single-row pagination alignment, square page-jump sizing, and compact height without horizontal overflow at 375px",
+      "Superseding earlier Children pagination count assertions while preserving existing keyboard, focus, and URL contracts"
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": ["business-approval", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

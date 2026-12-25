@@ -8,6 +8,7 @@ namespace EYMManagement.Api.Security;
 
 internal static class AccessAuthorization
 {
+    public const string AuthenticatedPolicy = "Authenticated";
     public const string AdministratorPolicy = "Administrator";
     public const string CatalogPolicy = "CatalogPermission";
 
@@ -39,6 +40,9 @@ internal static class AccessAuthorization
         services.AddSingleton<IConfigureOptions<JwtBearerOptions>>(static provider => provider.GetRequiredService<AccessJwtPostConfigure>());
         services.AddSingleton<IPostConfigureOptions<JwtBearerOptions>>(static provider => provider.GetRequiredService<AccessJwtPostConfigure>());
         services.AddAuthorizationBuilder()
+            .AddPolicy(AuthenticatedPolicy, policy => policy
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+                .RequireAuthenticatedUser())
             .AddPolicy(AdministratorPolicy, policy => policy
                 .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
                 .RequireAuthenticatedUser()

@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-13T10:40:00Z	frame	Implemented U01-U05 in one checkout because the migration and Program.cs are one write target	The approved plan already fixed the design, and this stage forbids a new plan	docs/features/identity-role-permissions/tasks.md	open
+2026-12-13T10:55:00Z	model	Kept one CatalogDbContext and a 23-pair registry	Bootstrap, grants, and catalog writes share one SQL transaction and one code list	src/EYMManagement.Application/Access/CatalogPermissionKeys.cs	model check exit 0
+2026-12-13T11:20:00Z	verify	Fixed OpenAPI response types and the console level token, then ran the locked suite	The first filtered contract run failed those two production gaps	docs/features/identity-role-permissions/implementation-evidence.md	465 passed, exit 0

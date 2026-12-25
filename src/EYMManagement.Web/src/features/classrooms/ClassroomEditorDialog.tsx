@@ -1,0 +1,265 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { ActionButton } from "@/components/buttons/ActionButton";
+import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
+import { FormDialog } from "@/components/dialogs/FormDialog";
+import { FormField } from "@/components/forms/FormField";
+import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
+import type { AcademicYear } from "@/features/academic-years/academicYearsTypes";
+import type { Division } from "@/features/divisions/divisionTypes";
+import { classroomDraftSchema } from "./classroomsSchema";
+import {
+  ClassroomRuleError,
+  type Classroom,
+  type ClassroomDraft,
+} from "./classroomsTypes";
+
+export function ClassroomEditorDialog({
+  classroom,
+  academicYears,
+  divisions,
+  close,
+  restoreFocus,
+  save,
+  open,
+  onExited,
+}: {
+  classroom?: Classroom;
+  academicYears: readonly AcademicYear[];
+  divisions: readonly Division[];
+  close: () => void;
+  restoreFocus: () => void;
+  save: (values: ClassroomDraft) => Promise<void>;
+  open?: boolean;
+  onExited?: () => void;
+}) {
+  const id = useId();
+  const [discard, setDiscard] = useState(false);
+  const [discardClosing, setDiscardClosing] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const discardTrigger = useRef<HTMLElement | null>(null);
+  const submitting = useRef(false);
+  const yearOptions = academicYears.map((year) => ({
+    value: year.id,
+    label: year.name,
+  }));
+  const divisionOptions = divisions.map((division) => ({
+    value: division.id,
+    label: division.name,
+  }));
+  const initialDivision = classroom
+    ? (classroom.divisionId ??
+      divisions.find((division) => division.name === classroom.division)?.id ??
+      classroom.division)
+    : "";
+  const isEditing = Boolean(classroom);
+  const {
+    control,
+    register,
+    setError,
+    handleSubmit,
+    formState: { isDirty, isSubmitting, errors },
+  } = useForm<ClassroomDraft>({
+    resolver: zodResolver(classroomDraftSchema),
+    defaultValues: classroom
+      ? {
+          academicYearId: classroom.academicYearId,
+          classCode: classroom.classCode,
+          name: classroom.name,
+          division: initialDivision,
+        }
+      : {
+          academicYearId: "",
+          classCode: "",
+          name: "",
+          division: "",
+        },
+  });
+
+  function requestClose() {
+    if (submitting.current) return;
+    if (!isDirty) {
+      close();
+      return;
+    }
+    discardTrigger.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    setDiscardClosing(false);
+    setDiscard(true);
+  }
+
+  const submit = handleSubmit(async (values) => {
+    setServerError(null);
+    try {
+      await save(values);
+    } catch (error) {
+      if (error instanceof ClassroomRuleError && error.field) {
+        setError(error.field, { message: error.message });
+      } else if (error instanceof ClassroomRuleError) {
+        setServerError(error.message);
+      } else {
+        setServerError("Không thể lưu lớp học. Vui lòng thử lại.");
+      }
+    }
+  });
+
+  function attemptSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    void submit(event).finally(() => {
+      submitting.current = false;
+    });
+  }
+
+  const yearId = `${id}-academicYearId`;
+  const codeId = `${id}-classCode`;
+  const nameId = `${id}-name`;
+  const divisionId = `${id}-division`;
+  const busy = isSubmitting;
+
+  return (
+    <>
+      <FormDialog
+        open={open}
+        onExited={onExited}
+        id={id}
+        title={isEditing ? "Chỉnh sửa lớp học" : "Thêm lớp học"}
+        description={
+          isEditing
+            ? "Năm học và mã lớp giữ nguyên sau khi tạo; bạn có thể cập nhật tên lớp và ngành."
+            : "Nhập thông tin lớp học theo năm học và ngành."
+        }
+        close={requestClose}
+        restoreFocus={restoreFocus}
+        onSubmit={attemptSubmit}
+        pending={busy}
+        footer={
+          <>
+            {serverError && (
+              <p
+                role="alert"
+                className="w-full rounded-field bg-danger-surface p-2 text-sm text-danger"
+              >
+                {serverError}
+              </p>
+            )}
+            <ActionButton
+              action="cancel"
+              disabled={busy}
+              onClick={requestClose}
+            />
+            <ActionButton action="save" type="submit" loading={busy} />
+          </>
+        }
+      >
+        <FormField
+          id={yearId}
+          label="Năm học"
+          error={errors.academicYearId?.message}
+        >
+          <Controller
+            name="academicYearId"
+            control={control}
+            render={({ field, fieldState }) => (
+              <SelectField
+                ref={field.ref}
+                id={yearId}
+                options={yearOptions}
+                value={
+                  yearOptions.find((option) => option.value === field.value)
+                    ?.value ?? null
+                }
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Chọn năm học"
+                disabled={busy || isEditing}
+                searchable
+                aria-invalid={fieldState.invalid || undefined}
+                aria-describedby={
+                  fieldState.invalid ? `${yearId}-error` : undefined
+                }
+              />
+            )}
+          />
+        </FormField>
+        <FormField id={codeId} label="Mã lớp" error={errors.classCode?.message}>
+          <Input
+            {...register("classCode")}
+            id={codeId}
+            autoComplete="off"
+            maxLength={30}
+            required
+            disabled={busy || isEditing}
+            aria-invalid={errors.classCode ? true : undefined}
+            aria-describedby={errors.classCode ? `${codeId}-error` : undefined}
+          />
+        </FormField>
+        <FormField id={nameId} label="Tên lớp" error={errors.name?.message}>
+          <Input
+            {...register("name")}
+            id={nameId}
+            autoComplete="off"
+            maxLength={100}
+            required
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? `${nameId}-error` : undefined}
+          />
+        </FormField>
+        <FormField
+          id={divisionId}
+          label="Ngành"
+          error={errors.division?.message}
+        >
+          <Controller
+            name="division"
+            control={control}
+            render={({ field, fieldState }) => (
+              <SelectField
+                ref={field.ref}
+                id={divisionId}
+                options={divisionOptions}
+                value={
+                  divisionOptions.find((option) => option.value === field.value)
+                    ?.value ?? null
+                }
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Chọn ngành"
+                disabled={busy}
+                searchable
+                aria-invalid={fieldState.invalid || undefined}
+                aria-describedby={
+                  fieldState.invalid ? `${divisionId}-error` : undefined
+                }
+              />
+            )}
+          />
+        </FormField>
+      </FormDialog>
+      {discard && (
+        <ConfirmationDialog
+          open={!discardClosing && open !== false}
+          onExited={() => setDiscard(false)}
+          title="Bỏ thay đổi?"
+          text="Bạn có thay đổi chưa lưu. Bạn muốn bỏ các thay đổi này?"
+          safeLabel="Tiếp tục chỉnh sửa"
+          actionLabel="Bỏ thay đổi"
+          onCancel={() => setDiscardClosing(true)}
+          onConfirm={() => {
+            setDiscardClosing(true);
+            close();
+          }}
+          restoreFocus={() => {
+            if (open !== false && discardTrigger.current?.isConnected)
+              discardTrigger.current.focus();
+          }}
+        />
+      )}
+    </>
+  );
+}

@@ -15,8 +15,11 @@ export function WidgetFrame({
   const heading = useId();
   const label = `Ẩn ${name}`;
   return (
-    <section aria-labelledby={heading} className="panel h-full p-4">
-      <div className="flex items-center justify-between gap-2">
+    <section
+      aria-labelledby={heading}
+      className="panel flex h-full min-h-0 flex-col p-3 lg:p-4"
+    >
+      <div className="flex shrink-0 items-center justify-between gap-2">
         <h2 id={heading} className="text-base font-semibold">
           {name}
         </h2>
@@ -26,7 +29,7 @@ export function WidgetFrame({
           </Button>
         </Tooltip>
       </div>
-      <div className="mt-1">{children}</div>
+      <div className="mt-1 min-h-0 flex-1 md:overflow-y-auto">{children}</div>
     </section>
   );
 }

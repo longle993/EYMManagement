@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "featureId": "lesson-scheduling",
+  "runtimeProfile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "specificationContext": {
+    "reference": "/root/specification",
+    "role": "specification",
+    "model": "gpt-6.2-astra",
+    "reasoningEffort": "high"
+  },
+  "planAuthorContext": {
+    "reference": "/root/tech_lead_plan",
+    "role": "tech-lead",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "high"
+  },
+  "planApprovalContext": {
+    "reference": "/root/plan_approval",
+    "role": "tech-lead",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium"
+  },
+  "testScopeContext": {
+    "author": "/root/scope_implementation",
+    "independentDesignReviewer": "/root/plan_approval",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium"
+  },
+  "checklistChat": "01a2994d-1e4f-7ad3-80a0-3e14d902d6e7",
+  "convergeChat": "01a29963-447d-7260-b17a-f9e3a852a0e0",
+  "testAuthorContext": "/root/lesson_dev",
+  "testApprovalContext": "/root/lesson_test_qa",
+  "implementationContexts": ["/root/lesson_dev", "/root/lesson_domain_api", "/root/lesson_sql"],
+  "routing": {
+    "reason": "The feature introduces role-based access and conflict enforcement. Concurrent schedule writes must preserve the same time-overlap rule as sequential writes.",
+    "scope": "Deliver the API for independent lesson schedules, recurring occurrence generation, authorized changes before the schedule starts, overlap validation, and early and late allowances for future attendance. The user withdrew monthly schema partitioning and requested tests scoped to lesson scheduling.",
+    "risks": [
+      "An unauthorized user could access or modify the schedule.",
+      "Concurrent requests can introduce overlapping occurrences if conflict detection and saving diverge.",
+      "A partial write can leave a schedule with stale or missing occurrences."
+    ],
+    "hardTriggers": ["Authorization", "Concurrency and critical data consistency"]
+  },
+  "requiredGates": ["business-approval", "plan-approval", "independent-review", "test-lock", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

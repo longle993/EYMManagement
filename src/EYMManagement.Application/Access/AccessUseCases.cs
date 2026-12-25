@@ -2,9 +2,16 @@ using EYMManagement.Application.Catalog;
 
 namespace EYMManagement.Application.Access;
 
-public sealed class AccessUseCases(IAccessAccountStore accounts, IAccessRoleStore roles)
+public sealed class AccessUseCases(
+    IAccessAccountStore accounts,
+    IAccessRoleStore roles,
+    IAccessReadStore reads)
 {
     public const int SessionSeconds = 900;
+    private const int DefaultPage = 1;
+    private const int DefaultPageSize = 25;
+    private const int MaxPageSize = 100;
+    private const int MaxSearchLength = 64;
 
     public Task<RegisteredAccount> RegisterAsync(string username, string password, CancellationToken ct)
     {
@@ -31,6 +38,44 @@ public sealed class AccessUseCases(IAccessAccountStore accounts, IAccessRoleStor
 
     public Task SetGrantAsync(string roleId, string function, string action, bool enabled, CancellationToken ct) =>
         roles.SetGrantAsync(AccessRules.RequireId(roleId, "roleId"), function, action, enabled, ct);
+
+    public async Task<AccessMeResponse> GetMeAsync(Guid accountId, CancellationToken ct) =>
+        await reads.GetMeAsync(accountId, ct)
+        ?? throw new CatalogException("unauthenticated");
+
+    public Task<PageFiltered<AccessUserSummaryDto>> ListUsersAsync(
+        string? query, int? page, int? pageSize, CancellationToken ct)
+    {
+        var (resolvedQuery, resolvedPage, resolvedPageSize) = ValidateListArgs(query, page, pageSize);
+        return reads.ListUsersAsync(resolvedQuery, resolvedPage, resolvedPageSize, ct);
+    }
+
+    public Task<PageFiltered<AccessRoleSummaryDto>> ListRolesAsync(
+        string? query, int? page, int? pageSize, CancellationToken ct)
+    {
+        var (resolvedQuery, resolvedPage, resolvedPageSize) = ValidateListArgs(query, page, pageSize);
+        return reads.ListRolesAsync(resolvedQuery, resolvedPage, resolvedPageSize, ct);
+    }
+
+    public async Task<AccessRoleDetailDto> GetRoleDetailAsync(string roleId, CancellationToken ct) =>
+        await reads.GetRoleDetailAsync(AccessRules.RequireId(roleId, "roleId"), ct)
+        ?? throw new CatalogException("resource_not_found");
+
+    private static (string? Query, int Page, int PageSize) ValidateListArgs(string? query, int? page, int? pageSize)
+    {
+        var resolvedPage = page ?? DefaultPage;
+        var resolvedPageSize = pageSize ?? DefaultPageSize;
+        if (resolvedPage < 1)
+            throw CatalogException.Validation("page", "Page must be at least 1.");
+        if (resolvedPageSize is < 1 or > MaxPageSize)
+            throw CatalogException.Validation("pageSize", $"Page size must be between 1 and {MaxPageSize}.");
+
+        var trimmed = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
+        if (trimmed is { Length: > MaxSearchLength })
+            throw CatalogException.Validation("q", $"Search query cannot exceed {MaxSearchLength} characters.");
+
+        return (trimmed, resolvedPage, resolvedPageSize);
+    }
 }
 
 public static class AccessRules

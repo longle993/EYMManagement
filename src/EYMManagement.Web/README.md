@@ -17,12 +17,12 @@ Open the URL printed by Vite. The production bundle is built with `pnpm build` i
 
 ## Verification
 
-| Command | Scope |
-|---|---|
-| `pnpm typecheck` and `pnpm lint` | Type and source checks |
-| `pnpm test:acceptance` | Offline Vitest and Chromium acceptance suite |
-| `pnpm build` and `pnpm test:production` | Production build and route behavior |
-| `pnpm api:check` | Drift in generated output from the checked-in API document |
-| `pnpm verify` | Frontend checks from an installed checkout |
+| Command                                 | Scope                                                      |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `pnpm typecheck` and `pnpm lint`        | Type and source checks                                     |
+| `pnpm test:acceptance`                  | Offline Vitest and Chromium acceptance suite               |
+| `pnpm build` and `pnpm test:production` | Production build and route behavior                        |
+| `pnpm api:check`                        | Drift in generated output from the checked-in API document |
+| `pnpm verify`                           | Frontend checks from an installed checkout                 |
 
 The [OpenAPI runbook](openapi/README.md) describes the isolated .NET export and live generated-client verification. See the [frontend instructions](AGENTS.md) for code conventions and the [design system](../../design-system/eymmanagement/MASTER.md) for shared patterns.

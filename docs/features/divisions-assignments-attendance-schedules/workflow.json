@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "featureId": "divisions-assignments-attendance-schedules",
+  "profile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "Adds three client-side management workspaces (Divisions, Catechist Assignments, and Attendance Schedule Registration) using the established EYMManagement Web shell, shared controls, and in-memory DemoDataContext without changing backend APIs, authentication, or persistence.",
+    "scope": "Navigation routes and breadcrumbs for /divisions, /catechist-assignments, and /attendance-schedules; live cross-catalog integrity between Divisions, Classrooms, Catechists, Assignments, and Dashboard; recurring attendance schedule generation, future/cutoff locks, conflict detection, detail viewing, and cancellation.",
+    "risks": [
+      "Cross-catalog deletion guards (Division with Classrooms; Catechist or Classroom with Assignments) and live rename propagation across views",
+      "Year-scoped Classroom filtering when creating Catechist Assignments and duplicate-pair enforcement",
+      "Recurring session generation, Vietnam local-time first-session cutoff lock, and interval conflict detection (strict overlap vs. touching endpoints) for Attendance Schedules",
+      "Consistent viewport-fitted shell on non-mobile screens (>= 768px), compact 32px pagination alignment at 375px, and preserving existing Dashboard tests"
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": ["business-approval", "acceptance", "tests", "diff-review", "independent-review"],
+  "escalationHistory": []
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "featureId": "frontend-interaction-refinements",
+  "profile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "The follow-up changes user-facing interaction contracts across the existing frontend without changing architectural, persistence or public API boundaries.",
+    "scope": "Shared motion, header navigation, Children list and date filters, Children editor date field, and dashboard calendar and date labels.",
+    "risks": [
+      "Date parsing, time zone consistency and validation of incomplete or reversed ranges",
+      "URL sort compatibility and selection targeting after query changes",
+      "Desktop toolbar fit, overlay layering, keyboard focus and reduced motion"
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": ["business-approval", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

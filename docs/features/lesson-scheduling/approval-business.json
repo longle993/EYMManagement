@@ -1,0 +1,13 @@
+{
+  "featureId": "lesson-scheduling",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Coordinator chat, user approval immediately after presentation of the English candidate and its 1A7452C8 digest: Tôi duyệt bản spec tiếng Anh này.",
+  "reviewedDigest": "1A7452C814E38D08CA9B73913961F5649320D9694E8768B405D6E573F3179506",
+  "inputs": [
+    {
+      "path": "docs/features/lesson-scheduling/spec.business.en.md",
+      "sha256": "62A04C6924E4047FCB77F36A61B8477E7943D987F2077324BE047CA7664C7145"
+    }
+  ]
+}

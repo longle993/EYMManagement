@@ -42,5 +42,5 @@ export const labels = {
   birthDate: "Ngày sinh",
   search: "Tìm kiếm thiếu nhi",
   division: "Ngành",
-  pageSize: "Số dòng mỗi trang",
+  pageSize: "Số dòng",
 } as const;

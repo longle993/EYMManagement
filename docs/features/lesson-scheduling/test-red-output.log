@@ -1,0 +1,78 @@
+A total of 1 test files matched the specified pattern.
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.An_update_waits_for_a_competing_create_then_preserves_its_original_state [2 s]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleContractTests.Each_action_requires_its_own_grant_for_a_schedule_created_by_someone_else [2 s]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleLifecycleTests.Update_preserves_identity_and_metadata_only_leaves_detail_rows_untouched [2 s]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonSchedulePersistenceTests.Startup_applies_additive_schema_and_reconciles_four_pairs_without_granting_them(upgrade: False) [3 s]
+   Assert.Equal() Failure: Collections differ
+Expected: string[]    ["20261220000000_AddCatalogExcelImportReceipts", "20261221000000_AddLessonSchedules"]
+Actual:   <generated> ["20261216000000_AddChildExcelImportReceipts", "20261220000000_AddCatalogExcelImportReceipts"]
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleLifecycleTests.Existing_and_proposed_first_starts_use_strict_Vietnam_time_with_full_precision [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.An_update_queued_behind_cancellation_observes_the_cancelled_target [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleContractTests.Invalid_rules_and_allowances_leave_the_committed_schedule_unchanged [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonSchedulePersistenceTests.Startup_applies_additive_schema_and_reconciles_four_pairs_without_granting_them(upgrade: True) [1 s]
+   Assert.Equal() Failure: Collections differ
+Expected: string[]    ["20261220000000_AddCatalogExcelImportReceipts", "20261221000000_AddLessonSchedules"]
+Actual:   <generated> ["20261216000000_AddChildExcelImportReceipts", "20261220000000_AddCatalogExcelImportReceipts"]
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleLifecycleTests.Cancel_retains_both_versions_in_list_and_detail_and_frees_the_times [978 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleContractTests.Recurrence_accepts_the_last_SQL_date_and_more_than_2100_occurrences [874 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.A_paused_replacement_exposes_one_committed_version_and_respects_the_final_cutoff(outcome: "existing cutoff") [965 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonSchedulePersistenceTests.SQL_constraints_reject_invalid_parent_and_orphan_lesson_writes [922 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.A_paused_replacement_exposes_one_committed_version_and_respects_the_final_cutoff(outcome: "storage busy") [802 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleContractTests.Create_saves_the_December_example_and_inclusive_canonical_recurrence [844 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.A_paused_replacement_exposes_one_committed_version_and_respects_the_final_cutoff(outcome: "commit") [669 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.A_paused_replacement_exposes_one_committed_version_and_respects_the_final_cutoff(outcome: "proposed cutoff") [646 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.Conflicts_report_the_stored_interval_and_leave_create_and_update_atomic [739 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.A_waiter_resamples_after_the_gate_and_rejects_a_change_at_the_existing_cutoff [672 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+  Failed EYMManagement.Api.LessonScheduling.Tests.LessonScheduleConcurrencyTests.Independent_hosts_wait_on_the_same_writer_gate_and_only_one_overlap_commits [694 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   NotFound
+Failed!  - Failed:    19, Passed:     0, Skipped:     0, Total:    19, Duration: 9 s - EYMManagement.Api.LessonScheduling.Tests.dll (net10.0)

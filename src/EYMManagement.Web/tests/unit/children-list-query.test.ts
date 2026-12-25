@@ -6,6 +6,17 @@ import {
 import { childQuery } from "../fixtures/children";
 
 describe("Child list URL state (AC-04, AC-09)", () => {
+  it.each([
+    "birth-date-asc",
+    "birth-date-desc",
+    "division-asc",
+    "division-desc",
+    "classroom-asc",
+    "classroom-desc",
+  ] as const)("round trips header sort %s", (sort) => {
+    const query = { ...childQuery, sort, division: "Thiếu nhi" };
+    expect(parseChildListQuery(serializeChildListQuery(query))).toEqual(query);
+  });
   it("recovers defaults for invalid paging, sorting and impossible dates", () => {
     const invalid = new URLSearchParams(
       "q=++&page=-2&pageSize=20&sort=address&bornFrom=2025-02-29&bornTo=garbage",

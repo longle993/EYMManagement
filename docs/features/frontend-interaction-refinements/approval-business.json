@@ -1,0 +1,13 @@
+{
+  "featureId": "frontend-interaction-refinements",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User replied “duyệt” immediately after the canonical English business spec and its digest were presented in this project chat.",
+  "reviewedDigest": "302FCE6F27B031C2315AF48EEF71F201D5A78C9CC3475FF8A82F7AD788BEC2D3",
+  "inputs": [
+    {
+      "path": "docs/features/frontend-interaction-refinements/spec.business.en.md",
+      "sha256": "10562359EBB8BA0FFD5AB9F67793CFE92ABAB6E462BBC012BE379DDEE13399C0"
+    }
+  ]
+}

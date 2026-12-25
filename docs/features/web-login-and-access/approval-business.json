@@ -1,0 +1,13 @@
+{
+  "featureId": "web-login-and-access",
+  "stage": "business",
+  "approver": "User",
+  "reference": "The user replied duyet nhe to the English Web sign-in and access administration business spec and its exact candidate digest in this project chat on 2026-12-25, confirming the proposed tab-local session and the demo catalog boundary.",
+  "reviewedDigest": "615FF67A36EDAD130A3B6BDDE6330E61C80B2AF83CAB99AE9F46B301F278A619",
+  "inputs": [
+    {
+      "path": "docs/features/web-login-and-access/spec.business.en.md",
+      "sha256": "89DCF56C5980D2A69EE27B7ACDCD3CB602ADFD06AEE02AA988A7713F43470267"
+    }
+  ]
+}

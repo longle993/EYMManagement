@@ -1,17 +1,20 @@
+import { CalendarMonthNavigation } from "@/components/ui/calendar-month-navigation";
+import { formatDisplayDate } from "@/lib/date-only";
 import {
-  addMonths,
   eachDayOfInterval,
   endOfMonth,
   format,
   getDay,
   startOfMonth,
 } from "date-fns";
-import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
-import { lessonCalendar, recentActivity } from "@/data/mocks/dashboardFixtures";
+import {
+  lessonCalendar,
+  recentActivity,
+  type RecentActivityItem,
+} from "@/data/mocks/dashboardFixtures";
 
 export function Metric({
   count,
@@ -40,9 +43,9 @@ export function DivisionChart({
       <div aria-hidden="true" className="overflow-hidden">
         <BarChart
           width={460}
-          height={190}
+          height={155}
           data={data}
-          margin={{ top: 12, right: 10, bottom: 0, left: -12 }}
+          margin={{ top: 8, right: 10, bottom: 0, left: -12 }}
           accessibilityLayer={false}
           style={{ width: "100%", height: "auto" }}
         >
@@ -96,7 +99,17 @@ export function DivisionChart({
 
 const weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
-export function LessonCalendar() {
+export interface CalendarLessonItem {
+  id?: string;
+  date: string;
+  title: string;
+}
+
+export function LessonCalendar({
+  items,
+}: {
+  items?: readonly CalendarLessonItem[];
+} = {}) {
   const [month, setMonth] = useState(() => new Date(2026, 11, 1));
   const days = eachDayOfInterval({
     start: startOfMonth(month),
@@ -104,36 +117,11 @@ export function LessonCalendar() {
   });
   const leading = (getDay(days[0]) + 6) % 7;
   const calendarMonth = format(month, "yyyy-MM");
-  const lessons = lessonCalendar.filter((item) =>
-    item.date.startsWith(calendarMonth),
-  );
+  const source: readonly CalendarLessonItem[] = items ?? lessonCalendar;
+  const lessons = source.filter((item) => item.date.startsWith(calendarMonth));
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <Tooltip label="Tháng trước">
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Tháng trước"
-            onClick={() => setMonth(addMonths(month, -1))}
-          >
-            <ChevronLeft aria-hidden className="size-4" />
-          </Button>
-        </Tooltip>
-        <h3 aria-live="polite" className="text-sm">
-          Tháng {format(month, "M/yyyy")}
-        </h3>
-        <Tooltip label="Tháng sau">
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Tháng sau"
-            onClick={() => setMonth(addMonths(month, 1))}
-          >
-            <ChevronRight aria-hidden className="size-4" />
-          </Button>
-        </Tooltip>
-      </div>
+      <CalendarMonthNavigation month={month} onChange={setMonth} />
       <div className="grid grid-cols-7 gap-1 text-center text-xs">
         {weekdays.map((day) => (
           <span key={day} className="py-1 font-semibold text-muted">
@@ -149,6 +137,7 @@ export function LessonCalendar() {
           return (
             <span
               key={key}
+              aria-label={formatDisplayDate(key)}
               className={`grid min-h-8 place-items-center rounded-field tabular-nums ${lesson ? "bg-accent font-semibold text-primary" : ""}`}
             >
               {date.getDate()}
@@ -158,10 +147,13 @@ export function LessonCalendar() {
       </div>
       {lessons.length ? (
         <ul className="mt-3 divide-y divide-border text-sm">
-          {lessons.map((lesson) => (
-            <li key={lesson.date} className="flex gap-2 py-1.5">
+          {lessons.map((lesson, index) => (
+            <li
+              key={lesson.id ?? `${lesson.date}-${index}`}
+              className="flex gap-2 py-1.5"
+            >
               <time dateTime={lesson.date} className="font-medium text-primary">
-                {lesson.date.slice(8)}
+                {formatDisplayDate(lesson.date)}
               </time>
               {lesson.title}
             </li>
@@ -174,14 +166,21 @@ export function LessonCalendar() {
   );
 }
 
-export function ActivityList() {
+export function ActivityList({
+  items = recentActivity,
+}: {
+  items?: readonly RecentActivityItem[];
+} = {}) {
   return (
     <ul className="divide-y divide-border text-sm">
-      {recentActivity.map((activity) => (
-        <li key={activity.date} className="flex items-start gap-3 py-3">
-          <span className="whitespace-nowrap font-medium text-primary">
-            {activity.date}
-          </span>
+      {items.map((activity) => (
+        <li key={activity.date} className="flex items-start gap-3 py-2">
+          <time
+            dateTime={activity.date}
+            className="whitespace-nowrap font-medium text-primary"
+          >
+            {formatDisplayDate(activity.date)}
+          </time>
           <span>{activity.label}</span>
         </li>
       ))}

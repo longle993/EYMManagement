@@ -95,7 +95,7 @@ app.Use(async (context, next) =>
     var traceId = Guid.NewGuid().ToString("D");
     context.Items[CatalogProblemHandler.TraceItem] = traceId;
     var path = context.Request.Path.Value ?? "";
-    if (WorkbookRoute(path))
+    if (WorkbookRoute(path) || AccessRoute(path))
     {
         context.Response.OnStarting(() =>
         {
@@ -153,6 +153,10 @@ static string RouteTemplate(HttpContext context)
     var template = text.Length > 1 ? text.TrimEnd('/') : text;
     return template.Length == 0 ? "/" : template;
 }
+
+static bool AccessRoute(string path) =>
+    path.Equals("/api/access", StringComparison.OrdinalIgnoreCase) ||
+    path.StartsWith("/api/access/", StringComparison.OrdinalIgnoreCase);
 
 static bool WorkbookRoute(string path)
 {

@@ -1,14 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { RowSelectionState, Updater } from "@tanstack/react-table";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { useDemoChildren } from "@/context/DemoDataContext";
+import { useCallback } from "react";
+import { useDemoChildren, useDemoDivisions } from "@/context/DemoDataContext";
+import { divisionSummaryKey } from "@/features/divisions/divisionQueryKeys";
+import { useClampListPage, useListUrlState } from "@/hooks/useListUrlState";
 import {
   parseChildListQuery,
   serializeChildListQuery,
@@ -21,62 +15,38 @@ import {
 import type {
   ChildDraft,
   ChildId,
-  ChildListQuery,
   FictionalChildPreview,
 } from "./childrenTypes";
 
 export function useChildrenController() {
   const service = useDemoChildren();
+  const divisionsService = useDemoDivisions();
   const client = useQueryClient();
-  const { key: navigation } = useLocation();
-  const [params, setParams] = useSearchParams();
-  const query = useMemo(() => parseChildListQuery(params), [params]);
-  const [interaction, setInteraction] = useState<{
-    navigation: string;
-    search: string;
-    selection: RowSelectionState;
-  }>({ navigation, search: query.q, selection: {} });
-  if (interaction.navigation !== navigation) {
-    setInteraction({ navigation, search: query.q, selection: {} });
-  }
-  const { search, selection } = interaction;
+  const { query, changeQuery, search, setSearch, selection, setSelection } =
+    useListUrlState({
+      parse: parseChildListQuery,
+      serialize: serializeChildListQuery,
+    });
 
-  const changeQuery = useCallback(
-    (update: Partial<ChildListQuery>, replace = false) => {
-      const next = serializeChildListQuery({ ...query, page: 1, ...update });
-      const canonical = serializeChildListQuery(parseChildListQuery(next));
-      if (canonical.toString() !== params.toString())
-        setParams(canonical, { replace });
-    },
-    [params, query, setParams],
-  );
-
-  useLayoutEffect(() => {
-    if (search.trim() === query.q) return;
-    const timer = setTimeout(() => changeQuery({ q: search }), 300);
-    return () => clearTimeout(timer);
-  }, [search, query.q, changeQuery]);
+  const divisions = useQuery({
+    queryKey: divisionSummaryKey,
+    queryFn: () => divisionsService.snapshot(),
+  });
 
   const list = useQuery({
     queryKey: childrenListKey(query),
     queryFn: ({ signal }) => service.list(query, signal),
   });
-  const pages = Math.max(
-    1,
-    Math.ceil((list.data?.totalCount ?? 0) / query.pageSize),
+  const clamp = useCallback(
+    (page: number) => changeQuery({ page }, true),
+    [changeQuery],
   );
-  const maxPage = list.data ? pages : query.page;
-  useEffect(() => {
-    if (query.page > maxPage) changeQuery({ page: maxPage }, true);
-  }, [query.page, maxPage, changeQuery]);
-
-  function setSelection(update: Updater<RowSelectionState>) {
-    setInteraction((current) => ({
-      ...current,
-      selection:
-        typeof update === "function" ? update(current.selection) : update,
-    }));
-  }
+  const pages = useClampListPage(
+    query.page,
+    query.pageSize,
+    list.data?.totalCount,
+    clamp,
+  );
   const selectedChildren = (list.data?.items ?? []).filter(
     (child) => selection[child.id],
   );
@@ -113,8 +83,8 @@ export function useChildrenController() {
     query,
     changeQuery,
     search,
-    setSearch: (search: string) =>
-      setInteraction((current) => ({ ...current, search })),
+    setSearch,
+    divisions: divisions.data ?? [],
     list,
     pages,
     selection,
