@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "Independent QA /root/lesson_test_qa approved exact fixture-fix candidate 79400679 and its 19 passing dedicated tests.",
-  "reviewedDigest": "794006797496F22E1D1DAA1CFDF4488C9B2C39C143470E149C4A7089595FC199",
-  "reason": "Correct test-only transactions, SQL collation, status probe, and SQL wait-chain correlation while preserving coverage.",
+  "reference": "Independent QA Lock Replacement Reviewer subagent ce1d9d76-e62c-4fe7-b05c-9ec0dd0fc11d",
+  "reviewedDigest": "6BA0670BFF9FD936BEFF70557D18BB020042BAFE738FFE22ED42B73CCA73EAFB",
+  "reason": "QA-approved test-harness fixes in CurrentAcademicYear*Tests.cs (dynamic future Sunday, paged lesson-schedules items, SQL collation/GUID casing, writer-gate EF interceptor); zero assertions weakened.",
   "evidence": {
-    "path": "docs/features/lesson-scheduling/test-evidence-fixture-fixes.md",
-    "sha256": "1172D48DA370F1BE89E18C43C8D07E566369FA7DC32BBD4A7938C8F6F9DBC102"
+    "path": "docs/features/current-academic-year/test-evidence.md",
+    "sha256": "5BCCE7BF34574EA1D82605FDF12DD3852DD353F5C1A3C5C80E8F9CB1589E3963"
   },
   "documents": [
     {
@@ -69,7 +69,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "B1B52EE61470BC4787CEF512AB5B04483EEE40368FBC0E546C7F018D5D5242BE"
+        "sha256": "4C9D7FA38C7E62CFC935EB00CFB6A1A6262777BA987FBD31FC804D99C2FEBF47"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",

@@ -15,6 +15,7 @@ public sealed class AcademicYear : CatalogEntity
     public string NameKey { get; private set; } = null!;
     public DateOnly StartDate { get; private set; }
     public DateOnly EndDate { get; private set; }
+    public bool IsCurrent { get; private set; }
 
     public void Update(string name, DateOnly startDate, DateOnly endDate)
     {
@@ -26,4 +27,8 @@ public sealed class AcademicYear : CatalogEntity
         StartDate = startDate;
         EndDate = endDate;
     }
+
+    public void MarkCurrent() => IsCurrent = true;
+
+    public void ClearCurrent() => IsCurrent = false;
 }

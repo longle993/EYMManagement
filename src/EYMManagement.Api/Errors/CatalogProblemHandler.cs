@@ -57,7 +57,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
     private static int CatalogStatus(string code) => code switch
     {
         "binding_failed" or "validation_failed" or "invalid_excel_request" => 400,
-        "resource_not_found" or "template_not_found" => 404,
+        "resource_not_found" or "template_not_found" or "current_academic_year_not_selected" => 404,
         "forbidden" => 403,
         "import_preview_required" or "import_preview_stale" => 409,
         "lesson_schedule_started" or "lesson_schedule_cancelled" or "lesson_schedule_overlap" => 409,
@@ -66,7 +66,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "export_capacity_exceeded" => 422,
         "excel_busy" => 503,
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
-            or "resource_in_use" or "duplicate_username" or "duplicate_role_name" => 409,
+            or "resource_in_use" or "current_academic_year_requires_replacement" or "duplicate_username"
+            or "duplicate_role_name" => 409,
         "invalid_credentials" => 401,
         "storage_busy" => 503,
         _ => 500
@@ -89,10 +90,12 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "duplicate_username" => "That username is already registered.",
                 "duplicate_role_name" => "That role name is already registered.",
                 "route_not_found" or "resource_not_found" => "The requested resource was not found.",
+                "current_academic_year_not_selected" => "Select a current academic year first.",
                 "duplicate_name" or "duplicate_class_code" => "The catalog already contains that value.",
                 "duplicate_assignment" => "The catechist is already assigned to that classroom.",
                 "overlapping_academic_year" => "The academic year overlaps an existing year.",
                 "resource_in_use" => "The resource is still in use.",
+                "current_academic_year_requires_replacement" => "Select a replacement current academic year first.",
                 "lesson_schedule_started" => "The first lesson in this schedule has started.",
                 "lesson_schedule_cancelled" => "The lesson schedule is already cancelled.",
                 "lesson_schedule_overlap" => "A proposed lesson overlaps an active lesson.",

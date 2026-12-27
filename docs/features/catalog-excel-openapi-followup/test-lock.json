@@ -1,12 +1,12 @@
 {
   "featureId": "catalog-excel-openapi-followup",
   "approver": "QA",
-  "reference": "Independent QA /root/merge_qa approved the exact merge-baseline successor candidate for source tree 8a0d6c0055f7a0dd49275ddf9076b32dfd606935 and evidence 226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A.",
-  "reviewedDigest": "282C84002E8657A843E2FDDD7110407B0B906B5C0710C7428AEF4A56D4157537",
-  "reason": "Align legacy SQL migration and permission expectations with the approved Lesson Scheduling contract and start the Excel transport deadline at the request.",
+  "reference": "Independent QA Lock Replacement Reviewer subagent ce1d9d76-e62c-4fe7-b05c-9ec0dd0fc11d",
+  "reviewedDigest": "EEBAAA1D8C38E188709F675AD8D9D5D6F492E332F40B7557A3C5B376018203C4",
+  "reason": "QA-approved test-harness fixes in CurrentAcademicYear*Tests.cs (dynamic future Sunday, paged lesson-schedules items, SQL collation/GUID casing, writer-gate EF interceptor); zero assertions weakened.",
   "evidence": {
-    "path": "docs/features/lesson-scheduling/test-evidence-merge-baseline.md",
-    "sha256": "226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A"
+    "path": "docs/features/current-academic-year/test-evidence.md",
+    "sha256": "5BCCE7BF34574EA1D82605FDF12DD3852DD353F5C1A3C5C80E8F9CB1589E3963"
   },
   "documents": [
     {
@@ -160,6 +160,18 @@
         "sha256": "8741811C42FC42E3B024AE8B4425F94A421376E3634DCF834149632968F7CE48"
       },
       {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearConcurrencyTests.cs",
+        "sha256": "142F2AD1769F83AFA7A286B192F80E337E4A93320BF7FE0DCF50D364AD09C19C"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearMigrationTests.cs",
+        "sha256": "E69651224E6546308DDED9F47B352A8C6AD9D9750D5A2B219496F8C305573400"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearTests.cs",
+        "sha256": "1A4E6A3E61F5ECE738164BEE1D595AD2D99334F73CCB32D21CA70B82433DEA17"
+      },
+      {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/DivisionTests.cs",
         "sha256": "0BB7FFC521C9B403F23FDDBBA60DC970492AA20F25C67C0426B28B9800C46C1F"
       },
@@ -177,7 +189,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "BC6FF7E4E30EF6AC7685CF2E577028DF0DA997375CAE8AA53CC20CEC2E3CD75A"
+        "sha256": "DB21DDFDD7C14F4D18D52E55B4807F975FDDF98812755C111A43DACE2A771773"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
