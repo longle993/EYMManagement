@@ -1,0 +1,21 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Native Codex subagent /root/tech_lead, second independent Plan review in the coordinator session, explicitly APPROVE the exact Hard Plan pair at workflow digest 38AEBBCE02DE08ED9935EB24B77BAFB2B7A07ED9718BC1E735FE56FC6045FAE9 after verifying resolution of PL-01.",
+  "reviewedDigest": "38AEBBCE02DE08ED9935EB24B77BAFB2B7A07ED9718BC1E735FE56FC6045FAE9",
+  "inputs": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.technical.en.md",
+      "sha256": "977CC576E38F105426CB1C20EE30DCD37F864DA502D7EA6EE139BD19A0C26105"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/plan.en.md",
+      "sha256": "BBC4DD113976667CE98CE1F53E44FF82C0C7B09D884794A9B092D8357AB23586"
+    }
+  ]
+}

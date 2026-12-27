@@ -1,0 +1,226 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> .artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> .artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> .artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> .artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Tests -> .artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll
+Test run for .artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+dotnet : [xUnit.net 00:00:04.30]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests
+.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "catechist key", sqlError: 2627, 
+constraint: "AK_AccountCatechistLinks_CatechistId", responseCode: 409, code: "account_catechist_link_conflict") [FAIL]
+At line:2 char:1
++ dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csp ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([xUnit.net 00:0...nflict") [FAIL]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "catechist key", sqlError: 2627, constraint: "AK_AccountCatechistLinks_CatechistId", responseCode: 409, code: "account_catechist_link_conflict") [3 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(String scenario, Int32 sqlError, String constraint, Int32 responseCode, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 324
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.48]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Assignment_replay_c
+onflicts_inactivation_and_expected_unlink_preserve_the_intended_pair [FAIL]
+[xUnit.net 00:00:05.77]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.OpenApi_describes_t
+he_mutations_and_nullable_account_list_field [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Assignment_replay_conflicts_inactivation_and_expected_unlink_preserve_the_intended_pair [3 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Problem(HttpResponseMessage response, HttpStatusCode status, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 284
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Assignment_replay_conflicts_inactivation_and_expected_unlink_preserve_the_intended_pair() in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 105
+--- End of stack trace from previous location ---
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.OpenApi_describes_the_mutations_and_nullable_account_list_field [1 s]
+  Error Message:
+   Missing OpenAPI path /api/access/users/{userId}/catechists/{catechistId}.
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.OpenApi_describes_the_mutations_and_nullable_account_list_field() in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 202
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:05.85]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_
+save_returns_only_the_approved_named_constraint_failure(scenario: "account parent", sqlError: 547, constraint: 
+"FK_AccountCatechistLinks_AccessUser_AccountId", responseCode: 404, code: "resource_not_found") [FAIL]
+[xUnit.net 00:00:07.06]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Authorization_prece
+des_binding_and_unknown_ids_do_not_change_existing_state [FAIL]
+[xUnit.net 00:00:07.18]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_
+save_returns_only_the_approved_named_constraint_failure(scenario: "account key", sqlError: 2627, constraint: 
+"PK_AccountCatechistLinks", responseCode: 409, code: "account_catechist_link_conflict") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "account parent", sqlError: 547, constraint: "FK_AccountCatechistLinks_AccessUser_AccountId", responseCode: 404, code: "resource_not_found") [1 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(String scenario, Int32 sqlError, String constraint, Int32 responseCode, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 324
+--- End of stack trace from previous location ---
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Authorization_precedes_binding_and_unknown_ids_do_not_change_existing_state [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.NoContent(Task`1 pending) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 277
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Authorization_precedes_binding_and_unknown_ids_do_not_change_existing_state() in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 154
+--- End of stack trace from previous location ---
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "account key", sqlError: 2627, constraint: "PK_AccountCatechistLinks", responseCode: 409, code: "account_catechist_link_conflict") [1 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(String scenario, Int32 sqlError, String constraint, Int32 responseCode, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 324
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:08.52]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_
+save_returns_only_the_approved_named_constraint_failure(scenario: "catalog delete", sqlError: 547, constraint: 
+"FK_AccountCatechistLinks_Catechists_CatechistId", responseCode: 409, code: "resource_in_use") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "catalog delete", sqlError: 547, constraint: "FK_AccountCatechistLinks_Catechists_CatechistId", responseCode: 409, code: "resource_in_use") [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.NoContent(Task`1 pending) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 277
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(String scenario, Int32 sqlError, String constraint, Int32 responseCode, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 314
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:09.25]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Known_ids_work_with
+out_catalog_view_and_preserve_roles_and_existing_sessions [FAIL]
+[xUnit.net 00:00:09.71]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_
+save_returns_only_the_approved_named_constraint_failure(scenario: "unrelated check", sqlError: 547, constraint: 
+"CK_Fixture_Unrelated", responseCode: 500, code: "server_error") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Known_ids_work_without_catalog_view_and_preserve_roles_and_existing_sessions [2 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.NoContent(Task`1 pending) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 277
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Known_ids_work_without_catalog_view_and_preserve_roles_and_existing_sessions() in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 42
+--- End of stack trace from previous location ---
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "unrelated check", sqlError: 547, constraint: "CK_Fixture_Unrelated", responseCode: 500, code: "server_error") [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.NoContent(Task`1 pending) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 277
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(String scenario, Int32 sqlError, String constraint, Int32 responseCode, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 314
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.85]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_
+save_returns_only_the_approved_named_constraint_failure(scenario: "catechist parent", sqlError: 547, constraint: 
+"FK_AccountCatechistLinks_Catechists_CatechistId", responseCode: 404, code: "resource_not_found") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(scenario: "catechist parent", sqlError: 547, constraint: "FK_AccountCatechistLinks_Catechists_CatechistId", responseCode: 404, code: "resource_not_found") [1 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Tracked_save_returns_only_the_approved_named_constraint_failure(String scenario, Int32 sqlError, String constraint, Int32 responseCode, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 324
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:12.16]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_g
+ate_orders_conflicting_replayed_and_delete_requests(competitor: "catechist") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(competitor: "catechist") [1 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(String competitor) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 196
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:13.72]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_g
+ate_orders_conflicting_replayed_and_delete_requests(competitor: "catalog delete") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(competitor: "catalog delete") [1 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(String competitor) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 196
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:14.97]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_g
+ate_orders_conflicting_replayed_and_delete_requests(competitor: "account") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(competitor: "account") [1 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(String competitor) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 196
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:16.99]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_g
+ate_orders_conflicting_replayed_and_delete_requests(competitor: "same pair") [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(competitor: "same pair") [2 s]
+  Error Message:
+   Feature request completed with 404 before its tracked write. Response: [redacted diagnostic body]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.WaitForPause(Task`1 pending, PauseTrackedWrite pause) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 378
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_orders_conflicting_replayed_and_delete_requests(String competitor) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 196
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:18.94]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Linked_d
+elete_and_unlink_audit_survive_a_rollback_and_later_catechist_deletion [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Linked_delete_and_unlink_audit_survive_a_rollback_and_later_catechist_deletion [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.NoContent(Task`1 pending) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 277
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Linked_delete_and_unlink_audit_survive_a_rollback_and_later_catechist_deletion() in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 130
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:20.19]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_g
+ate_timeout_returns_storage_busy_without_writing [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_timeout_returns_storage_busy_without_writing [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: ServiceUnavailable
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Problem(HttpResponseMessage response, HttpStatusCode status, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 284
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Writer_gate_timeout_returns_storage_busy_without_writing() in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 286
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:21.39]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_
+applies_additive_schema_and_keeps_preexisting_ids(upgrade: True) [FAIL]
+[xUnit.net 00:00:22.26]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_
+applies_additive_schema_and_keeps_preexisting_ids(upgrade: False) [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_applies_additive_schema_and_keeps_preexisting_ids(upgrade: True) [1 s]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                                                                                                                                                             ↓ (pos 6)
+Expected: string[]     [···, "20261214000000_AddIdentityRolePermissions", "20261216000000_AddChildExcelImportReceipts", "20261220000000_AddCatalogExcelImportReceipts", "20261221000000_AddLessonSchedules", "20261227000000_AddAccountCatechistLinks"]
+Actual:   List<string> [···, "20261214000000_AddIdentityRolePermissions", "20261216000000_AddChildExcelImportReceipts", "20261220000000_AddCatalogExcelImportReceipts", "20261221000000_AddLessonSchedules"]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_applies_additive_schema_and_keeps_preexisting_ids(Boolean upgrade) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 70
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_applies_additive_schema_and_keeps_preexisting_ids(Boolean upgrade) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 118
+--- End of stack trace from previous location ---
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_applies_additive_schema_and_keeps_preexisting_ids(upgrade: False) [872 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                                                                                                                                                             ↓ (pos 6)
+Expected: string[]     [···, "20261214000000_AddIdentityRolePermissions", "20261216000000_AddChildExcelImportReceipts", "20261220000000_AddCatalogExcelImportReceipts", "20261221000000_AddLessonSchedules", "20261227000000_AddAccountCatechistLinks"]
+Actual:   List<string> [···, "20261214000000_AddIdentityRolePermissions", "20261216000000_AddChildExcelImportReceipts", "20261220000000_AddCatalogExcelImportReceipts", "20261221000000_AddLessonSchedules"]
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_applies_additive_schema_and_keeps_preexisting_ids(Boolean upgrade) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 70
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Startup_applies_additive_schema_and_keeps_preexisting_ids(Boolean upgrade) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 118
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:23.62]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Current_
+administrator_is_rechecked_after_a_writer_wait(assign: False) [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Current_administrator_is_rechecked_after_a_writer_wait(assign: False) [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: NoContent
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.NoContent(Task`1 pending) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 277
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Current_administrator_is_rechecked_after_a_writer_wait(Boolean assign) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 244
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:25.01]     EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Current_
+administrator_is_rechecked_after_a_writer_wait(assign: True) [FAIL]
+  Failed EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Current_administrator_is_rechecked_after_a_writer_wait(assign: True) [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Forbidden
+Actual:   NotFound
+  Stack Trace:
+     at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkTests.Problem(HttpResponseMessage response, HttpStatusCode status, String code) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkTests.cs:line 284
+   at EYMManagement.Api.Tests.AccountCatechistLinks.AccountCatechistLinkPersistenceTests.Current_administrator_is_rechecked_after_a_writer_wait(Boolean assign) in tests\EYMManagement.Api.Tests\AccountCatechistLinks\AccountCatechistLinkPersistenceTests.cs:line 261
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:    20, Passed:     0, Skipped:     0, Total:    20, Duration: 24 s - EYMManagement.Api.Tests.dll (net10.0)

@@ -2,6 +2,7 @@
   "businessApprovalLanguage": "en",
   "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
   "testCommandsByFeature": {
+    "assign-catechist-to-account": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
     "frontend-foundation": "pnpm --dir src/EYMManagement.Web test:acceptance",
     "catechist-classroom-excel": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.'",
     "jwt-identity": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.'",
@@ -16,6 +17,13 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "assign-catechist-to-account": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "tests/EYMManagement.Api.Tests/AccountCatechistLinks/"
+    ],
     "frontend-foundation": [
       "src/EYMManagement.Web/tests",
       "src/EYMManagement.Web/package.json",

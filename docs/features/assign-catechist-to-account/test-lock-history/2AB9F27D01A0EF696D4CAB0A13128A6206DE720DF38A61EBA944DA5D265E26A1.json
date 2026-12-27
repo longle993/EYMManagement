@@ -1,0 +1,84 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "approver": "QA",
+  "reference": "Independent QA /root/qa_test_engineer explicitly approved Stage 6 feature digest A64188816598B2F9534806DACC083F1880C8F4E70108216D0C09553B5F557038 after verifying scoped red evidence and evidence redaction.",
+  "reviewedDigest": "A64188816598B2F9534806DACC083F1880C8F4E70108216D0C09553B5F557038",
+  "reason": "",
+  "evidence": {
+    "path": "docs/features/assign-catechist-to-account/test-evidence.md",
+    "sha256": "E69077FB6083366A7FA0AEE79326D94A76B31FD3CF4F4E5636F53BD40FCC9A54"
+  },
+  "documents": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.technical.en.md",
+      "sha256": "977CC576E38F105426CB1C20EE30DCD37F864DA502D7EA6EE139BD19A0C26105"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/plan.en.md",
+      "sha256": "A5BE70C6DC56C6B5D348390A18B8218C91165341A2939F910BD425C25DFC348A"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkPersistenceTests.cs",
+        "sha256": "F92499372E3BDC4098744B4E743D5C043CC26447743118B61F4D937B179B2BBA"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
+        "sha256": "7E98A2412067055BDCB712527F6B64FF21171B56F0A32F8A6D08DF37397DD54E"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

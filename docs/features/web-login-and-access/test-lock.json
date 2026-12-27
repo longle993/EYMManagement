@@ -1,12 +1,12 @@
 {
   "featureId": "web-login-and-access",
   "approver": "QA",
-  "reference": "Independent QA Test Lock Approver agent a24d2f70-6e80-4934-9638-f1c0b4c32cdb explicitly approved the QA lock replacement after verifying only the 3 mechanical test fixes and reproducing the exact PreviewTests digest on 2026-12-25.",
-  "reviewedDigest": "B4769A8ADE7D8B4E7B3359F1C769F64DB0C9F4635714949BF797EE7EFBD7199E",
-  "reason": "Fix 3 mechanical test defects discovered in Stage 7 without weakening assertions: Testing Library ByRoleOptions regex in dashboard.test.tsx, Playwright double-star route globs in access-admin.spec.ts, and URL settle + exact region match in access-permissions.spec.ts.",
+  "reference": "Independent QA /root/qa_test_engineer explicitly approved the exact web-login-and-access compatibility replacement at digest 764ECB7253E71E9E9F92EECBA2DDA787B98BCB5832EA10EF57DF67F7F9B88D5F during the feature Test stage.",
+  "reviewedDigest": "764ECB7253E71E9E9F92EECBA2DDA787B98BCB5832EA10EF57DF67F7F9B88D5F",
+  "reason": "Refresh the exact affected account-list or migration-history assertion for account-catechist linking. Preserve the historical command and record focused new-feature red evidence.",
   "evidence": {
-    "path": "docs/features/web-login-and-access/test-evidence.md",
-    "sha256": "F9BC1455D46E6D8248C3CA66A97618A628038D690A3E117F2F4E11AD2499B9A3"
+    "path": "docs/features/assign-catechist-to-account/compatibility-test-evidence.md",
+    "sha256": "72E173D6862ABE52F65912E7F1405324B6E360CACA84966196509D8AEAF865C0"
   },
   "documents": [
     {
@@ -317,7 +317,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/WebAccess/AccessAdminReadTests.cs",
-        "sha256": "7A79EEB20AC08E75ED4F078BFDB37EDA3173062628617B8315E2575797918ACB"
+        "sha256": "7A58A6081816063D5B4E10E2153E3C692255C24BFD4960911B8B10BAA775A226"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/WebAccess/AccessMeTests.cs",

@@ -68,7 +68,7 @@ public sealed class LessonSchedulePersistenceTests
             await AuthenticateAsync(caller, BootstrapUsername);
             using var db = OpenCatalogConnection(host);
             var history = CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId");
-            Assert.Equal(new[] { Prior, Scheduling }, history.TakeLast(2));
+            Assert.Equal(new[] { Prior, Scheduling }, history.SkipWhile(id => id != Prior).Take(2));
             Assert.Equal(new[] { "LessonScheduleLessons", "LessonSchedules" }, CatalogSql.ReadStrings(db, """
                 SELECT name FROM sys.tables WHERE name IN ('LessonSchedules', 'LessonScheduleLessons') ORDER BY name
                 """));

@@ -20,7 +20,8 @@ public sealed class PersistenceTests
         CatalogApiFactory.AccessMigration,
         ChildExcelMigrationTests.Migration,
         CatechistClassroomExcel.MigrationTests.ReceiptMigration,
-        "20261221000000_AddLessonSchedules"
+        "20261221000000_AddLessonSchedules",
+        "20261227000000_AddAccountCatechistLinks"
     ];
 
     [Fact]

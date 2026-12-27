@@ -81,7 +81,7 @@ public sealed class AccessAdminReadTests
         foreach (var item in firstItems)
         {
             Assert.Equal(
-                new[] { "id", "roles", "username" },
+                new[] { "catechistId", "id", "roles", "username" },
                 item.EnumerateObject().Select(p => p.Name).Order().ToArray());
             foreach (var role in item.GetProperty("roles").EnumerateArray())
             {

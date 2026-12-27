@@ -9,6 +9,7 @@ public sealed record DeleteCatechistCommand(Guid Id) : IRequest;
 internal sealed class DeleteCatechistHandler(
     ICatalogRepository<Catechist> catechists,
     ICatalogRepository<CatechistAssignment> assignments,
+    ICatechistAccountLinkReader accountLinks,
     IUnitOfWork unitOfWork) : IRequestHandler<DeleteCatechistCommand>
 {
     public async Task Handle(DeleteCatechistCommand command, CancellationToken ct)
@@ -16,7 +17,8 @@ internal sealed class DeleteCatechistHandler(
         await using var transaction = await unitOfWork.BeginWriteAsync(ct);
         var catechist = await catechists.FirstOrDefaultForUpdateAsync(row => row.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
-        if (await assignments.AnyAsync(assignment => assignment.CatechistId == command.Id, ct))
+        if (await assignments.AnyAsync(assignment => assignment.CatechistId == command.Id, ct)
+            || await accountLinks.IsLinkedAsync(command.Id, ct))
             throw new CatalogException("resource_in_use");
 
         catechists.Remove(catechist);

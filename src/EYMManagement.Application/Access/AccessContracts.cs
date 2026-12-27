@@ -2,6 +2,14 @@ using EYMManagement.Application.Catalog;
 
 namespace EYMManagement.Application.Access;
 
+public readonly record struct AccountCatechistPair(Guid AccountId, Guid CatechistId);
+
+public interface IAccountCatechistLinkStore
+{
+    Task AssignAsync(AccountCatechistPair pair, CancellationToken ct);
+    Task UnlinkAsync(AccountCatechistPair expectedPair, CancellationToken ct);
+}
+
 public readonly record struct PermissionKey(string Function, string Action);
 
 public sealed record RegisteredAccount(Guid Id, string Username);
@@ -22,7 +30,8 @@ public sealed record AccessRoleSummaryDto(Guid Id, string Name);
 public sealed record AccessUserSummaryDto(
     Guid Id,
     string Username,
-    IReadOnlyList<AccessRoleSummaryDto> Roles);
+    IReadOnlyList<AccessRoleSummaryDto> Roles,
+    Guid? CatechistId);
 
 public sealed record AccessRoleDetailDto(
     Guid Id,

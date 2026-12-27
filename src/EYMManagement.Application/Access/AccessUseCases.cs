@@ -5,7 +5,8 @@ namespace EYMManagement.Application.Access;
 public sealed class AccessUseCases(
     IAccessAccountStore accounts,
     IAccessRoleStore roles,
-    IAccessReadStore reads)
+    IAccessReadStore reads,
+    IAccountCatechistLinkStore links)
 {
     public const int SessionSeconds = 900;
     private const int DefaultPage = 1;
@@ -35,6 +36,15 @@ public sealed class AccessUseCases(
 
     public Task AssignAsync(string userId, string roleId, CancellationToken ct) =>
         roles.AssignAsync(AccessRules.RequireId(userId, "userId"), AccessRules.RequireId(roleId, "roleId"), ct);
+
+    public Task AssignCatechistAsync(string userId, string catechistId, CancellationToken ct) =>
+        links.AssignAsync(ParseCatechistPair(userId, catechistId), ct);
+
+    public Task UnlinkCatechistAsync(string userId, string catechistId, CancellationToken ct) =>
+        links.UnlinkAsync(ParseCatechistPair(userId, catechistId), ct);
+
+    private static AccountCatechistPair ParseCatechistPair(string userId, string catechistId) =>
+        new(AccessRules.RequireId(userId, "userId"), AccessRules.RequireId(catechistId, "catechistId"));
 
     public Task SetGrantAsync(string roleId, string function, string action, bool enabled, CancellationToken ct) =>
         roles.SetGrantAsync(AccessRules.RequireId(roleId, "roleId"), function, action, enabled, ct);

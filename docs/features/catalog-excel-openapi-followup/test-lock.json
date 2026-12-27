@@ -1,12 +1,12 @@
 {
   "featureId": "catalog-excel-openapi-followup",
   "approver": "QA",
-  "reference": "Independent QA /root/merge_qa approved the exact merge-baseline successor candidate for source tree 8a0d6c0055f7a0dd49275ddf9076b32dfd606935 and evidence 226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A.",
-  "reviewedDigest": "282C84002E8657A843E2FDDD7110407B0B906B5C0710C7428AEF4A56D4157537",
-  "reason": "Align legacy SQL migration and permission expectations with the approved Lesson Scheduling contract and start the Excel transport deadline at the request.",
+  "reference": "Independent QA /root/qa_test_engineer explicitly approved the exact catalog-excel-openapi-followup compatibility replacement at digest F5844632C962FE354A29406DA8BF44CBA31C15B77553116B04FD5B317A142FC6 during the feature Test stage.",
+  "reviewedDigest": "F5844632C962FE354A29406DA8BF44CBA31C15B77553116B04FD5B317A142FC6",
+  "reason": "Refresh the exact affected account-list or migration-history assertion for account-catechist linking. Preserve the historical command and record focused new-feature red evidence.",
   "evidence": {
-    "path": "docs/features/lesson-scheduling/test-evidence-merge-baseline.md",
-    "sha256": "226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A"
+    "path": "docs/features/assign-catechist-to-account/compatibility-test-evidence.md",
+    "sha256": "72E173D6862ABE52F65912E7F1405324B6E360CACA84966196509D8AEAF865C0"
   },
   "documents": [
     {
@@ -177,7 +177,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "BC6FF7E4E30EF6AC7685CF2E577028DF0DA997375CAE8AA53CC20CEC2E3CD75A"
+        "sha256": "A60CBE91CD5178FDB4E798E46CA03E44415B4D3E19A3436DBEDB661915E86B59"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",

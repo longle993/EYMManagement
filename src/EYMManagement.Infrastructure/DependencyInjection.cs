@@ -91,6 +91,9 @@ public static class DependencyInjection
         services.AddScoped<IAccessRoleStore, AccessRoleStore>();
         services.AddScoped<IAccessPolicyReader, AccessPolicyReader>();
         services.AddScoped<IAccessReadStore, AccessReadStore>();
+        services.AddScoped<AccountCatechistLinkStore>();
+        services.AddScoped<IAccountCatechistLinkStore>(provider => provider.GetRequiredService<AccountCatechistLinkStore>());
+        services.AddScoped<ICatechistAccountLinkReader>(provider => provider.GetRequiredService<AccountCatechistLinkStore>());
         services.AddScoped<IAccessSessionStore, AccessSessionStore>();
         services.AddScoped<IAccessBootstrap, AccessBootstrap>();
         services.AddScoped<AccessUseCases>();

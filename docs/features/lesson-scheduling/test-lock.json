@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "Independent QA /root/lesson_test_qa approved exact fixture-fix candidate 79400679 and its 19 passing dedicated tests.",
-  "reviewedDigest": "794006797496F22E1D1DAA1CFDF4488C9B2C39C143470E149C4A7089595FC199",
-  "reason": "Correct test-only transactions, SQL collation, status probe, and SQL wait-chain correlation while preserving coverage.",
+  "reference": "Independent QA /root/qa_test_engineer explicitly approved the exact lesson-scheduling compatibility replacement at digest A1DA03F7ECC2E5F3EFF85F439D8DA0635CAF2F4E9D21B18EC9CE766871EF096D during the feature Test stage.",
+  "reviewedDigest": "A1DA03F7ECC2E5F3EFF85F439D8DA0635CAF2F4E9D21B18EC9CE766871EF096D",
+  "reason": "Refresh the exact affected account-list or migration-history assertion for account-catechist linking. Preserve the historical command and record focused new-feature red evidence.",
   "evidence": {
-    "path": "docs/features/lesson-scheduling/test-evidence-fixture-fixes.md",
-    "sha256": "1172D48DA370F1BE89E18C43C8D07E566369FA7DC32BBD4A7938C8F6F9DBC102"
+    "path": "docs/features/assign-catechist-to-account/compatibility-test-evidence.md",
+    "sha256": "72E173D6862ABE52F65912E7F1405324B6E360CACA84966196509D8AEAF865C0"
   },
   "documents": [
     {
@@ -69,7 +69,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "B1B52EE61470BC4787CEF512AB5B04483EEE40368FBC0E546C7F018D5D5242BE"
+        "sha256": "4C9D7FA38C7E62CFC935EB00CFB6A1A6262777BA987FBD31FC804D99C2FEBF47"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",

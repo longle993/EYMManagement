@@ -55,7 +55,15 @@ internal sealed class AccessReadStore(CatalogDbContext db, IAccessPolicyReader p
             .ThenBy(user => user.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(user => new { user.Id, Username = user.UserName! })
+            .Select(user => new
+            {
+                user.Id,
+                Username = user.UserName!,
+                CatechistId = db.Set<AccountCatechistLink>()
+                    .Where(link => link.AccountId == user.Id)
+                    .Select(link => (Guid?)link.CatechistId)
+                    .FirstOrDefault()
+            })
             .ToListAsync(ct);
 
         if (pageUsers.Count == 0)
@@ -85,7 +93,8 @@ internal sealed class AccessReadStore(CatalogDbContext db, IAccessPolicyReader p
             .Select(user => new AccessUserSummaryDto(
                 user.Id,
                 user.Username,
-                rolesByUser.TryGetValue(user.Id, out var roles) ? roles : []))
+                rolesByUser.TryGetValue(user.Id, out var roles) ? roles : [],
+                user.CatechistId))
             .ToArray();
 
         return new PageFiltered<AccessUserSummaryDto>(items, page, pageSize, totalCount);

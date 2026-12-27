@@ -1,12 +1,12 @@
 {
   "featureId": "catechist-classroom-excel",
   "approver": "QA",
-  "reference": "Independent QA /root/merge_qa approved the exact merge-baseline successor candidate for source tree 8a0d6c0055f7a0dd49275ddf9076b32dfd606935 and evidence 226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A.",
-  "reviewedDigest": "BB3E2B9A10A6BBF34D3EF241EB5ED3FCAE65D9DAB1D73F3365EA73919EB08767",
-  "reason": "Align legacy SQL migration and permission expectations with the approved Lesson Scheduling contract and start the Excel transport deadline at the request.",
+  "reference": "Independent QA /root/qa_test_engineer explicitly approved the exact catechist-classroom-excel compatibility replacement at digest A5F673C4F30EAFD2F0F161F451ADF9426C3A81746DA2C45E4713E8B896F3F080 during the feature Test stage.",
+  "reviewedDigest": "A5F673C4F30EAFD2F0F161F451ADF9426C3A81746DA2C45E4713E8B896F3F080",
+  "reason": "Refresh the exact affected account-list or migration-history assertion for account-catechist linking. Preserve the historical command and record focused new-feature red evidence.",
   "evidence": {
-    "path": "docs/features/lesson-scheduling/test-evidence-merge-baseline.md",
-    "sha256": "226A112C1AB7573AE841BE1530DCE60402C54979E39574D2883C4CDEF46BA41A"
+    "path": "docs/features/assign-catechist-to-account/compatibility-test-evidence.md",
+    "sha256": "72E173D6862ABE52F65912E7F1405324B6E360CACA84966196509D8AEAF865C0"
   },
   "documents": [
     {
@@ -177,7 +177,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "BC6FF7E4E30EF6AC7685CF2E577028DF0DA997375CAE8AA53CC20CEC2E3CD75A"
+        "sha256": "A60CBE91CD5178FDB4E798E46CA03E44415B4D3E19A3436DBEDB661915E86B59"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",
