@@ -62,8 +62,9 @@ public sealed class CurrentAcademicYearMigrationTests
         using var db = OpenCatalogConnection(factory);
         var history = CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId");
         Assert.Equal(
-            [Predecessor, "20261226000000_AddAccessSessionRenewal", "20261227000000_AddAccessLoginAttempts", Migration],
-            history.SkipWhile(id => id != Predecessor).Take(4));
+            [Predecessor, "20261226000000_AddAccessSessionRenewal", "20261227000000_AddAccessLoginAttempts",
+                "20261227000000_AddAccountCatechistLinks", Migration],
+            history.SkipWhile(id => id != Predecessor).Take(5));
 
         // Verify IsCurrent column: non-null bit with default 0.
         Assert.Equal(

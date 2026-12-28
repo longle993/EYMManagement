@@ -1,0 +1,84 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "approver": "QA",
+  "reference": "Independent Hard QA recovery decision in the test sub-agent assignment from coordinator T3 thread 4f71beda-d24b-458a-a9d2-c4246c01d7e3 explicitly approved FF4058F39812C61DB978707C4B69EDBD038DC91A7D343E54C4B523E3FF44D88D after exact-diff review and 20 passing scoped tests. Evidence: docs/features/assign-catechist-to-account/test-evidence-qa-recovery.md.",
+  "reviewedDigest": "FF4058F39812C61DB978707C4B69EDBD038DC91A7D343E54C4B523E3FF44D88D",
+  "reason": "Resolve SQL Server error 451 in the foreign-key metadata projection while preserving the locked assertions and feature-only test selection.",
+  "evidence": {
+    "path": "docs/features/assign-catechist-to-account/test-evidence-qa-recovery.md",
+    "sha256": "C2268A5CB67865978195F803320B92FCF16B63B5312E587062709E1947D17A45"
+  },
+  "documents": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.technical.en.md",
+      "sha256": "977CC576E38F105426CB1C20EE30DCD37F864DA502D7EA6EE139BD19A0C26105"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/plan.en.md",
+      "sha256": "A5BE70C6DC56C6B5D348390A18B8218C91165341A2939F910BD425C25DFC348A"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkPersistenceTests.cs",
+        "sha256": "D91C6883674D010EADF74EA477D3A0A846B17FF7CDC337060EF3A518CAC3C47B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
+        "sha256": "7E98A2412067055BDCB712527F6B64FF21171B56F0A32F8A6D08DF37397DD54E"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

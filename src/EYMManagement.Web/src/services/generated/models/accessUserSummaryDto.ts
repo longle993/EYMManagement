@@ -7,6 +7,8 @@
 import type { AccessRoleSummaryDto } from './accessRoleSummaryDto.ts';
 
 export interface AccessUserSummaryDto {
+  /** @nullable */
+  catechistId: string | null;
   id: string;
   roles: AccessRoleSummaryDto[];
   username: string;

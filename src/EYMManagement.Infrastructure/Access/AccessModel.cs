@@ -90,6 +90,22 @@ internal static class AccessModel
         refresh.HasOne<AccessSessionFamily>().WithMany().HasForeignKey(x => x.FamilyId).OnDelete(DeleteBehavior.Cascade);
         ConfigureIdentityAudit(refresh);
 
+        var link = modelBuilder.Entity<AccountCatechistLink>();
+        link.ToTable("AccountCatechistLinks");
+        link.HasKey(x => x.AccountId).HasName(AccountCatechistLink.PrimaryKey);
+        link.Property(x => x.AccountId).ValueGeneratedNever();
+        link.HasAlternateKey(x => x.CatechistId).HasName(AccountCatechistLink.CatechistKey);
+        link.HasOne<AccessUser>().WithMany().HasForeignKey(x => x.AccountId)
+            .OnDelete(DeleteBehavior.ClientNoAction).HasConstraintName(AccountCatechistLink.AccountForeignKey);
+        link.HasOne<Catechist>().WithMany().HasForeignKey(x => x.CatechistId)
+            .OnDelete(DeleteBehavior.ClientNoAction).HasConstraintName(AccountCatechistLink.CatechistForeignKey);
+        ConfigureCatalogAudit(link);
+
+        var unlink = modelBuilder.Entity<AccountCatechistUnlinkAudit>();
+        unlink.ToTable("AccountCatechistUnlinkAudit");
+        unlink.Property(x => x.Id).ValueGeneratedNever();
+        ConfigureCatalogAudit(unlink);
+
         var session = modelBuilder.Entity<AccessSession>();
         session.ToTable("AccessSession");
         session.HasKey(x => x.Digest);

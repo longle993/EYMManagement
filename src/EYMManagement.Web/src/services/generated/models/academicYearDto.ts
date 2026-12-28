@@ -8,6 +8,7 @@
 export interface AcademicYearDto {
   endDate: string;
   id: string;
+  isCurrent: boolean;
   name: string;
   startDate: string;
 }

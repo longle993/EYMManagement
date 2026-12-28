@@ -36,6 +36,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const getApiCatalogAcademicYearsCurrent = (
+
+ options?: SecondParameter<typeof request<AcademicYearDto>>,) => {
+      return request<AcademicYearDto>(
+      {url: `/api/catalog/academic-years/current`, method: 'GET'
+    },
+      options);
+    }
   export const getApiCatalogAcademicYearsPaged = (
     params?: GetApiCatalogAcademicYearsPagedParams,
  options?: SecondParameter<typeof request<PageFilteredOfAcademicYearDto>>,) => {
@@ -74,6 +82,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export type GetApiCatalogAcademicYearsResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogAcademicYears>>>
 export type PostApiCatalogAcademicYearsResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogAcademicYears>>>
+export type GetApiCatalogAcademicYearsCurrentResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogAcademicYearsCurrent>>>
 export type GetApiCatalogAcademicYearsPagedResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogAcademicYearsPaged>>>
 export type DeleteApiCatalogAcademicYearsByIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiCatalogAcademicYearsById>>>
 export type GetApiCatalogAcademicYearsByIdResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogAcademicYearsById>>>

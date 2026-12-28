@@ -43,6 +43,15 @@ internal sealed class AssignRoleRequest
     public required string RoleId { get; init; }
 }
 
+internal sealed class AccountCatechistLinkRequest
+{
+    [Microsoft.AspNetCore.Mvc.FromRoute(Name = "userId")]
+    public required string UserId { get; init; }
+
+    [Microsoft.AspNetCore.Mvc.FromRoute(Name = "catechistId")]
+    public required string CatechistId { get; init; }
+}
+
 internal sealed class GrantRequest
 {
     [Microsoft.AspNetCore.Mvc.FromRoute(Name = "roleId")]

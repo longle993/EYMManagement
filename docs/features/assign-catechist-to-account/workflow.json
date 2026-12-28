@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "featureId": "assign-catechist-to-account",
+  "runtimeProfile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "routing": {
+    "reason": "Linking an existing Identity account to a Catalog catechist changes how the application associates an account with a person.",
+    "scope": "API-only specification for an Administrator to assign and remove an optional one-to-one link between an existing catechist and an existing account, and to read the link through the administrator account list. The link grants no permissions.",
+    "risks": [
+      "An incorrect link could associate an account with the wrong person.",
+      "Duplicate or competing links could leave an ambiguous identity mapping.",
+      "Existing authentication, authorization, and catalog behavior must respect the defined link lifecycle and scope."
+    ],
+    "hardTriggers": [
+      "Identity and authorization boundary",
+      "Cross-module business invariants between Access and Catalog"
+    ]
+  },
+  "requiredGates": ["business-approval", "plan-approval", "independent-review", "test-lock", "acceptance", "tests", "diff-review"],
+  "escalationHistory": []
+}

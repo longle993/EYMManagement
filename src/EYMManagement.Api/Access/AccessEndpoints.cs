@@ -53,6 +53,14 @@ internal static class AccessApi
                     ("username", JsonSchemaType.String, null)));
                 return Task.CompletedTask;
             });
+        admin.MapPut("/users/{userId}/catechists/{catechistId}",
+                ([AsParameters] AccountCatechistLinkRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                    handler.AssignCatechist(request, ct))
+            .CatalogProblems(400, 404, 409, 503);
+        admin.MapDelete("/users/{userId}/catechists/{catechistId}",
+                ([AsParameters] AccountCatechistLinkRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                    handler.UnlinkCatechist(request, ct))
+            .CatalogProblems(400, 404, 409, 503);
         admin.MapGet("/roles", ([AsParameters] AccessListRequest request, AccessEndpoints handler, CancellationToken ct) =>
                 handler.ListRoles(request, ct))
             .CatalogProblems(400, 503);
@@ -150,6 +158,20 @@ internal sealed class AccessEndpoints(AccessUseCases access, SessionTokenIssuer 
     public async Task<NoContent> Assign(AssignRoleRequest request, CancellationToken ct)
     {
         await access.AssignAsync(request.UserId, request.RoleId, ct);
+        NoStore();
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> AssignCatechist(AccountCatechistLinkRequest request, CancellationToken ct)
+    {
+        await access.AssignCatechistAsync(request.UserId, request.CatechistId, ct);
+        NoStore();
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> UnlinkCatechist(AccountCatechistLinkRequest request, CancellationToken ct)
+    {
+        await access.UnlinkCatechistAsync(request.UserId, request.CatechistId, ct);
         NoStore();
         return TypedResults.NoContent();
     }

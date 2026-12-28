@@ -95,6 +95,9 @@ public static class DependencyInjection
         services.AddScoped<AccessSessionStore>();
         services.AddScoped<IAccessSessionStore>(provider => provider.GetRequiredService<AccessSessionStore>());
         services.AddScoped<IAccessSessionLifecycleStore>(provider => provider.GetRequiredService<AccessSessionStore>());
+        services.AddScoped<AccountCatechistLinkStore>();
+        services.AddScoped<IAccountCatechistLinkStore>(provider => provider.GetRequiredService<AccountCatechistLinkStore>());
+        services.AddScoped<ICatechistAccountLinkReader>(provider => provider.GetRequiredService<AccountCatechistLinkStore>());
         services.AddScoped<IAccessBootstrap, AccessBootstrap>();
         services.AddScoped<AccessUseCases>();
         services.AddSingleton(_ => ChildImportDeploymentBundle.Production());

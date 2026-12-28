@@ -1,0 +1,93 @@
+{
+    "featureId":  "assign-catechist-to-account",
+    "paths":  [
+                  {
+                      "path":  "workflow.project.json",
+                      "sha256":  "384368152D791257433E0CFBED8F2DF1914305A188DCFE34D88D80F4924A01A8"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessRequests.cs",
+                      "sha256":  "9A6BB1598DE7ED7BF89F0A31625909EA81EC7414E75F80F274FE1901DF779A11"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessEndpoints.cs",
+                      "sha256":  "E688EB92A35C358EF0AAB2E432CEB48060D3FFD539D8B0E9DB71CFDD11830BBA"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+                      "sha256":  "AAB8212EEF9916F24D689023FDC14BE6B0C9C088CF5F440CE53AE9FE3AF2C1BB"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessContracts.cs",
+                      "sha256":  "AD4F2CE2E16EF9D92B62F409626B7F7ECD075B1111C4A15B2870C9DD944F85C0"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessUseCases.cs",
+                      "sha256":  "99DB94113995F615EC3E8BBCA47EA94EAFF1496A37268040AC182982637A3114"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Contracts/ICatechistAccountLinkReader.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/DeleteCatechist.cs",
+                      "sha256":  "883E652EC5877B5666BDFCDD684DE1BCDDC4953A70A2F96F627D6F0B1E020853"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccountCatechistLink.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccountCatechistLinkStore.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessModel.cs",
+                      "sha256":  "E3D48D8849BCC9056742214AAA52118873BCEB46553227D57350499131EE88E5"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessReadStore.cs",
+                      "sha256":  "DF4C132541E885EE5D029120A5ACE1AC748B53EF8039A5593B3DF1A822AACDF4"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+                      "sha256":  "1B281012B0036F7EFB171ED5C218FD8F4EA21B6CD4E588C5931672A8CDD501C9"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/SqlServerUnitOfWork.cs",
+                      "sha256":  "355847A15A25DB6C9B29AAC0AE5BE446ACC703BF9988E3B6671FC27EB1222792"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261227000000_AddAccountCatechistLinks.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261227000000_AddAccountCatechistLinks.Designer.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+                      "sha256":  "4D95278D4F8332A16659DB12F14C56D0B0F732E2978032C0EA30D1903DF4C013"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkPersistenceTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/WebAccess/AccessAdminReadTests.cs",
+                      "sha256":  "9AB0E8398FC2DF88C254EF829F5D5724EA5AF69A994A31132B26BF0BE0D89AEB"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                      "sha256":  "F59A26CDA5996A31602EB0E0D0F3F37558CB835DD11C0009A1F7839E27BBF4AA"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                      "sha256":  "FDEBB6FC983789EFBA110286434A6DCAAD54222EE2D64673A9CDD95160E62E33"
+                  }
+              ]
+}

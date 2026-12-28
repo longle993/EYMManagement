@@ -840,6 +840,75 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("AccessUserRole", (string)null);
                 });
 
+            modelBuilder.Entity("EYMManagement.Infrastructure.Access.AccountCatechistLink", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CatechistId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AccountId")
+                        .HasName("PK_AccountCatechistLinks");
+
+                    b.HasAlternateKey("CatechistId")
+                        .HasName("AK_AccountCatechistLinks_CatechistId");
+
+                    b.ToTable("AccountCatechistLinks", (string)null);
+                });
+
+            modelBuilder.Entity("EYMManagement.Infrastructure.Access.AccountCatechistUnlinkAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CatechistId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AccountCatechistUnlinkAudit", (string)null);
+                });
+
             modelBuilder.Entity("EYMManagement.Infrastructure.Access.Roles", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1167,6 +1236,23 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("EYMManagement.Infrastructure.Access.AccountCatechistLink", b =>
+                {
+                    b.HasOne("EYMManagement.Infrastructure.Access.AccessUser", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AccountCatechistLinks_AccessUser_AccountId");
+
+                    b.HasOne("EYMManagement.Domain.Catalog.Catechist", null)
+                        .WithMany()
+                        .HasForeignKey("CatechistId")
+                        .OnDelete(DeleteBehavior.ClientNoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_AccountCatechistLinks_Catechists_CatechistId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

@@ -1,7 +1,8 @@
-﻿using System.Data;
+using System.Data;
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Catalog;
+using EYMManagement.Infrastructure.Access;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -156,10 +157,17 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
                 if (error.Number == DuplicateClassCode)
                     return new CatalogException("duplicate_class_code", exception);
 
-                if (error.Number == DuplicateKey
-                    && UniqueConstraintName(error.Message) == AssignmentKey
-                    && HasEntry(exception, EntityState.Added, entity => entity is CatechistAssignment))
-                    return new CatalogException("duplicate_assignment", exception);
+                if (error.Number == DuplicateKey)
+                {
+                    var key = UniqueConstraintName(error.Message);
+                    if (key == AssignmentKey
+                        && HasEntry(exception, EntityState.Added, entity => entity is CatechistAssignment))
+                        return new CatalogException("duplicate_assignment", exception);
+
+                    if (key is AccountCatechistLink.PrimaryKey or AccountCatechistLink.CatechistKey
+                        && HasEntry(exception, EntityState.Added, entity => entity is AccountCatechistLink))
+                        return new CatalogException("account_catechist_link_conflict", exception);
+                }
 
                 if (error.Number != ForeignKeyConflict)
                     continue;
@@ -167,7 +175,12 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
                 if (IsParentReference(exception, ForeignKeyName(error.Message, database, deleting: true)))
                     return new CatalogException("resource_in_use", exception);
 
-                if (AssignmentInsertField(exception, ForeignKeyName(error.Message, database, deleting: false)) is { } field)
+                var insertKey = ForeignKeyName(error.Message, database, deleting: false);
+                if (insertKey is AccountCatechistLink.AccountForeignKey or AccountCatechistLink.CatechistForeignKey
+                    && HasEntry(exception, EntityState.Added, entity => entity is AccountCatechistLink))
+                    return new CatalogException("resource_not_found", exception);
+
+                if (AssignmentInsertField(exception, insertKey) is { } field)
                     return CatalogException.Validation(field, field == "classroomId"
                         ? "The classroom does not exist."
                         : "The catechist does not exist.");
@@ -187,7 +200,7 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         name switch
         {
             AssignmentClassroomKey => HasEntry(exception, EntityState.Deleted, entity => entity is Classroom),
-            AssignmentCatechistKey => HasEntry(exception, EntityState.Deleted, entity => entity is Catechist),
+            AssignmentCatechistKey or AccountCatechistLink.CatechistForeignKey => HasEntry(exception, EntityState.Deleted, entity => entity is Catechist),
             "FK_Classrooms_AcademicYears_AcademicYearId" =>
                 HasEntry(exception, EntityState.Deleted, entity => entity is AcademicYear),
             "FK_Classrooms_Divisions_DivisionId" =>

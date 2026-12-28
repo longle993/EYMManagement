@@ -1,12 +1,12 @@
 {
   "featureId": "catalog-excel-openapi-followup",
   "approver": "QA",
-  "reference": "Independent QA /root/qa_current_year_lock, decision SHA-256 0B7BE1D6B5EC87FB984F31B63E9B9E450408C8E543CBC2CCE046DB141BD4F253",
-  "reviewedDigest": "93C99F1DDBA68ECB21B8F3207C8975A41C33ED50D508637EF601308C3111E866",
-  "reason": "Integrate the approved academic-year tests with the published session migration history.",
+  "reference": "Independent QA /root/qa_account_link_lock, decision SHA-256 2FE45E14346FD39525DFE1FA93098518F8AB6C5162ED94F3D74F693FCED1255D",
+  "reviewedDigest": "C871862008FB36EC70F39112B7852EC8270B0F903CED15B6B3E2D026C09D21DB",
+  "reason": "Integrate the approved account-link tests and preserve the complete combined migration ledger.",
   "evidence": {
-    "path": "docs/features/current-academic-year/integration-test-evidence.en.md",
-    "sha256": "502A76B9E0935F0E64503377B723F8281B993A6B1E5B6315B77312AF468D1C62"
+    "path": "docs/features/assign-catechist-to-account/integration-test-evidence.en.md",
+    "sha256": "B29270EF3A554B5E0805E29C0E617716EA6DBF50BBE0AFD52069466DAB057E28"
   },
   "documents": [
     {
@@ -165,7 +165,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearMigrationTests.cs",
-        "sha256": "5E39952881AFB88CDFDDF7E8B86CD1F66042ECAC2DB9B30947269A0E812332FB"
+        "sha256": "AD40B4AB0C33F6DF92087A163BCA42EE1934493E8A5571FF0A45399F222BCE8B"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearTests.cs",
@@ -189,7 +189,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "254BC8804610A0969598C6545557636AAD6A54C6C21CEDB38ECB28EA803BC708"
+        "sha256": "1E26FDAF7D5F7225C073D0504E9254650347D6944636394EDBCE8CC2754716C1"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",

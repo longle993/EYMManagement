@@ -9,6 +9,8 @@ export interface AcademicYearCreateBody {
   /** @nullable */
   endDate: string | null;
   /** @nullable */
+  isCurrent?: boolean | null;
+  /** @nullable */
   name: string | null;
   /** @nullable */
   startDate: string | null;

@@ -75,9 +75,10 @@ public sealed class LessonSchedulePersistenceTests
                     Scheduling,
                     "20261226000000_AddAccessSessionRenewal",
                     "20261227000000_AddAccessLoginAttempts",
+                    "20261227000000_AddAccountCatechistLinks",
                     "20261227000000_AddCurrentAcademicYear"
                 },
-                history.TakeLast(5));
+                history.TakeLast(6));
             Assert.Equal(new[] { "LessonScheduleLessons", "LessonSchedules" }, CatalogSql.ReadStrings(db, """
                 SELECT name FROM sys.tables WHERE name IN ('LessonSchedules', 'LessonScheduleLessons') ORDER BY name
                 """));

@@ -2,6 +2,7 @@
   "businessApprovalLanguage": "en",
   "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
   "testCommandsByFeature": {
+    "assign-catechist-to-account": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
     "catalog-bulk-delete": "dotnet test tests/EYMManagement.Api.CatalogBulkDelete.Tests/EYMManagement.Api.CatalogBulkDelete.Tests.csproj --artifacts-path .artifacts",
     "access-session-refresh-logout": "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
     "frontend-foundation": "pnpm --dir src/EYMManagement.Web test:acceptance",
@@ -20,6 +21,13 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "assign-catechist-to-account": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "tests/EYMManagement.Api.Tests/AccountCatechistLinks/"
+    ],
     "current-academic-year": [
       "global.json",
       "Directory.Build.props",

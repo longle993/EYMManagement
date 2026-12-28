@@ -168,6 +168,24 @@ export const postApiAccessSessionRefresh = (
     },
       options);
     }
+  export const deleteApiAccessUsersByUserIdCatechistsByCatechistId = (
+    userId: string,
+    catechistId: string,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/users/${userId}/catechists/${catechistId}`, method: 'DELETE'
+    },
+      options);
+    }
+  export const putApiAccessUsersByUserIdCatechistsByCatechistId = (
+    userId: string,
+    catechistId: string,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/users/${userId}/catechists/${catechistId}`, method: 'PUT'
+    },
+      options);
+    }
   export const putApiAccessUsersByUserIdRolesByRoleId = (
     userId: string,
     roleId: string,
@@ -191,4 +209,6 @@ export type PostApiAccessSessionLogoutResult = NonNullable<Awaited<ReturnType<ty
 export type PostApiAccessSessionRefreshResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionRefresh>>>
 export type GetApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof getApiAccessUsers>>>
 export type PostApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof postApiAccessUsers>>>
+export type DeleteApiAccessUsersByUserIdCatechistsByCatechistIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessUsersByUserIdCatechistsByCatechistId>>>
+export type PutApiAccessUsersByUserIdCatechistsByCatechistIdResult = NonNullable<Awaited<ReturnType<typeof putApiAccessUsersByUserIdCatechistsByCatechistId>>>
 export type PutApiAccessUsersByUserIdRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof putApiAccessUsersByUserIdRolesByRoleId>>>

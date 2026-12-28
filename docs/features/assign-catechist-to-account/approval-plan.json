@@ -1,0 +1,21 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Native Codex subagent /root/tech_lead explicitly APPROVE the user-directed feature-only testing revision at exact workflow digest 6AACC4C7405AECCB9758725C4C3439AEC159BC8F47A23A52845D44A08837433D in the coordinator session.",
+  "reviewedDigest": "6AACC4C7405AECCB9758725C4C3439AEC159BC8F47A23A52845D44A08837433D",
+  "inputs": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.technical.en.md",
+      "sha256": "977CC576E38F105426CB1C20EE30DCD37F864DA502D7EA6EE139BD19A0C26105"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/plan.en.md",
+      "sha256": "A5BE70C6DC56C6B5D348390A18B8218C91165341A2939F910BD425C25DFC348A"
+    }
+  ]
+}

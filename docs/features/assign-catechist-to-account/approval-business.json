@@ -1,0 +1,13 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Coordinator chat, user reply to the English business candidate and its preview digest: Duyệt, lên plan cho tôi",
+  "reviewedDigest": "E6297FB4D4C8C0F492A86A45FDC45E7FB02E64809738E88749BB40C8D73D0C03",
+  "inputs": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    }
+  ]
+}

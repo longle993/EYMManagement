@@ -1,0 +1,92 @@
+{
+  "featureId": "lesson-scheduling",
+  "approver": "QA",
+  "reference": "Independent QA /root/qa_current_year_lock, decision SHA-256 0B7BE1D6B5EC87FB984F31B63E9B9E450408C8E543CBC2CCE046DB141BD4F253",
+  "reviewedDigest": "7490907461CE3B8D1EEA262F580A056F656656686B70C3CD337F41437664B224",
+  "reason": "Integrate the approved academic-year tests with the published session migration history.",
+  "evidence": {
+    "path": "docs/features/current-academic-year/integration-test-evidence.en.md",
+    "sha256": "502A76B9E0935F0E64503377B723F8281B993A6B1E5B6315B77312AF468D1C62"
+  },
+  "documents": [
+    {
+      "path": "docs/features/lesson-scheduling/spec.business.en.md",
+      "sha256": "62A04C6924E4047FCB77F36A61B8477E7943D987F2077324BE047CA7664C7145"
+    },
+    {
+      "path": "docs/features/lesson-scheduling/spec.technical.en.md",
+      "sha256": "FBF31AC753DD7E9677514F1523CB80053F7023134E508A2F5DBD6045B2BE9765"
+    },
+    {
+      "path": "docs/features/lesson-scheduling/plan.en.md",
+      "sha256": "64975681A13071F8944AABA2F27A163DED944164DA832D51506F319ECC202E95"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj --artifacts-path .artifacts",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj",
+        "sha256": "E60216E7816022EC4CFCD9B43489E5EBDB4294B060396C8ED1833A9340AB8A2F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleConcurrencyTests.cs",
+        "sha256": "01D3F3D8F8243FC2B9D7726A05354E53502E2EB969D4D426702D171B1ABAC7FF"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleContractTests.cs",
+        "sha256": "25646F6E299C140396756E7A458C695D598FE5BD51F63925C27D70ADE82A52BA"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
+        "sha256": "A511302CF889E144872F84404866523E89123D445D70E921438D661869A18015"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+        "sha256": "A696AA3D3A5C6BB25BCA6A36DA1700F4F6C257254881A850192717E0DAA25528"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",
+        "sha256": "27839B22C3AC39FDD534D9F236A071379538F9C0B42D7AB450994B653CC6DF9C"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}
