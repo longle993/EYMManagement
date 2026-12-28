@@ -5,53 +5,27 @@ import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
 import { FormDialog } from "@/components/dialogs/FormDialog";
 import { FormField } from "@/components/forms/FormField";
-import { Input } from "@/components/ui/input";
 import { DateField } from "@/components/ui/date-field";
+import { Input } from "@/components/ui/input";
 import { formatDisplayDate } from "@/lib/date-only";
-import { SelectField } from "@/components/ui/select-field";
-import type { Division } from "@/features/divisions/divisionTypes";
-import { childEditorSchema } from "./childrenSchema";
-import type { Child, ChildDraft } from "./childrenTypes";
+import { liveChildEditorSchema } from "./childrenSchema";
+import type { LiveChild, LiveChildDraft } from "./childrenTypes";
 
 export function ChildEditorDialog({
   child,
-  divisions,
   close,
   restoreFocus,
   save,
   open,
   onExited,
 }: {
-  child?: Child;
-  divisions: readonly Division[];
+  child?: LiveChild;
   close: () => void;
   restoreFocus: () => void;
-  save: (values: ChildDraft) => Promise<void>;
+  save: (values: LiveChildDraft) => Promise<void>;
   open?: boolean;
   onExited?: () => void;
 }) {
-  const divisionOptions = divisions.map((division) => ({
-    value: division.id,
-    label: division.name,
-  }));
-  const activeDivision = child
-    ? child.divisionId
-      ? divisions.find((division) => division.id === child.divisionId)
-      : divisions.find((division) => division.name === child.division)
-    : undefined;
-  const orphanOptionValue =
-    child && !activeDivision && child.division
-      ? (child.divisionId ?? `__orphan__:${child.division}`)
-      : null;
-  if (orphanOptionValue && child?.division) {
-    divisionOptions.push({
-      value: orphanOptionValue,
-      label: `${child.division} (đã xóa)`,
-    });
-  }
-  const initialDivision = child
-    ? (activeDivision?.id ?? orphanOptionValue ?? child.division)
-    : "";
   const id = useId();
   const [discard, setDiscard] = useState(false);
   const [discardClosing, setDiscardClosing] = useState(false);
@@ -63,20 +37,22 @@ export function ChildEditorDialog({
     register,
     handleSubmit,
     formState: { isDirty, isSubmitting, errors },
-  } = useForm<ChildDraft>({
-    resolver: zodResolver(childEditorSchema),
+  } = useForm<LiveChildDraft>({
+    resolver: zodResolver(liveChildEditorSchema),
     defaultValues: child
       ? {
-          name: child.name,
-          birthDate: formatDisplayDate(child.birthDate),
-          division: initialDivision,
-          classroom: child.classroom,
+          saintName: child.saintName,
+          surnameAndMiddleName: child.surnameAndMiddleName,
+          givenName: child.givenName,
+          dateOfBirth: formatDisplayDate(child.dateOfBirth),
+          parentPhone: child.parentPhone,
         }
       : {
-          name: "",
-          birthDate: "",
-          division: "",
-          classroom: "",
+          saintName: "",
+          surnameAndMiddleName: "",
+          givenName: "",
+          dateOfBirth: "",
+          parentPhone: "",
         },
   });
 
@@ -112,25 +88,13 @@ export function ChildEditorDialog({
     });
   }
 
-  function field(name: keyof ChildDraft) {
-    const error = errors[name]?.message;
-    const fieldId = `${id}-${name}`;
-    return {
-      error,
-      props: {
-        ...register(name),
-        id: fieldId,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": error ? `${fieldId}-error` : undefined,
-      },
-    };
-  }
-
-  const name = field("name");
-  const dateId = `${id}-birthDate`;
-  const divisionId = `${id}-division`;
-  const classroom = field("classroom");
+  const saintId = `${id}-saintName`;
+  const surnameId = `${id}-surnameAndMiddleName`;
+  const givenId = `${id}-givenName`;
+  const birthId = `${id}-dateOfBirth`;
+  const phoneId = `${id}-parentPhone`;
   const busy = isSubmitting;
+
   return (
     <>
       <FormDialog
@@ -162,20 +126,59 @@ export function ChildEditorDialog({
           </>
         }
       >
-        <FormField id={name.props.id} label="Họ và tên" error={name.error}>
-          <Input {...name.props} autoComplete="off" maxLength={100} required />
+        <FormField
+          id={saintId}
+          label="Tên thánh"
+          error={errors.saintName?.message}
+        >
+          <Input
+            {...register("saintName")}
+            id={saintId}
+            autoComplete="off"
+            maxLength={60}
+            aria-invalid={errors.saintName ? true : undefined}
+            aria-describedby={errors.saintName ? `${saintId}-error` : undefined}
+          />
         </FormField>
         <FormField
-          id={dateId}
+          id={surnameId}
+          label="Họ và tên đệm"
+          error={errors.surnameAndMiddleName?.message}
+        >
+          <Input
+            {...register("surnameAndMiddleName")}
+            id={surnameId}
+            autoComplete="off"
+            maxLength={80}
+            required
+            aria-invalid={errors.surnameAndMiddleName ? true : undefined}
+            aria-describedby={
+              errors.surnameAndMiddleName ? `${surnameId}-error` : undefined
+            }
+          />
+        </FormField>
+        <FormField id={givenId} label="Tên" error={errors.givenName?.message}>
+          <Input
+            {...register("givenName")}
+            id={givenId}
+            autoComplete="off"
+            maxLength={40}
+            required
+            aria-invalid={errors.givenName ? true : undefined}
+            aria-describedby={errors.givenName ? `${givenId}-error` : undefined}
+          />
+        </FormField>
+        <FormField
+          id={birthId}
           label="Ngày sinh"
-          error={errors.birthDate?.message}
+          error={errors.dateOfBirth?.message}
         >
           <Controller
-            name="birthDate"
+            name="dateOfBirth"
             control={control}
             render={({ field, fieldState }) => (
               <DateField
-                id={dateId}
+                id={birthId}
                 ref={field.ref}
                 value={field.value}
                 onChange={field.onChange}
@@ -184,44 +187,27 @@ export function ChildEditorDialog({
                 required
                 aria-invalid={fieldState.invalid || undefined}
                 aria-describedby={
-                  fieldState.invalid ? `${dateId}-error` : undefined
+                  fieldState.invalid ? `${birthId}-error` : undefined
                 }
               />
             )}
           />
         </FormField>
         <FormField
-          id={divisionId}
-          label="Ngành"
-          error={errors.division?.message}
+          id={phoneId}
+          label="Số điện thoại phụ huynh"
+          error={errors.parentPhone?.message}
         >
-          <Controller
-            name="division"
-            control={control}
-            render={({ field, fieldState }) => (
-              <SelectField
-                ref={field.ref}
-                id={divisionId}
-                options={divisionOptions}
-                value={
-                  divisionOptions.find((option) => option.value === field.value)
-                    ?.value ?? null
-                }
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                placeholder="Chọn ngành"
-                disabled={busy}
-                searchable
-                aria-invalid={fieldState.invalid || undefined}
-                aria-describedby={
-                  fieldState.invalid ? `${divisionId}-error` : undefined
-                }
-              />
-            )}
+          <Input
+            {...register("parentPhone")}
+            id={phoneId}
+            autoComplete="off"
+            maxLength={20}
+            aria-invalid={errors.parentPhone ? true : undefined}
+            aria-describedby={
+              errors.parentPhone ? `${phoneId}-error` : undefined
+            }
           />
-        </FormField>
-        <FormField id={classroom.props.id} label="Lớp" error={classroom.error}>
-          <Input {...classroom.props} maxLength={80} />
         </FormField>
       </FormDialog>
       {discard && (

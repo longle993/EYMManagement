@@ -15,6 +15,8 @@ import type {
   PageFilteredOfAccessUserSummaryDto,
   PostApiAccessLogin200,
   PostApiAccessRoles201,
+  PostApiAccessSessionLogin200,
+  PostApiAccessSessionRefresh200,
   PostApiAccessUsers201,
   RegisterUserBody
 } from '../models';
@@ -90,6 +92,63 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  /**
+ * Opt-in browser sign-in. Requires HTTPS and an exact configured Origin header. Optional Eym-Login-Attempt-Id and prior Eym-Session-Id opt into prepared replacement with family-scoped __Host-EymRefresh-<family-id> cookies; omitting Eym-Login-Attempt-Id preserves the fixed __Host-EymRefresh cookie contract.
+ */
+export const postApiAccessSessionLogin = (
+    loginBody: LoginBody,
+ options?: SecondParameter<typeof request<PostApiAccessSessionLogin200>>,) => {
+      return request<PostApiAccessSessionLogin200>(
+      {url: `/api/access/session/login`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: loginBody
+    },
+      options);
+    }
+  /**
+ * Prepares a single-use browser login attempt. Requires HTTPS, an exact configured Origin header, no request body, and no Authorization header. Returns 201 with Eym-Login-Attempt-Id and a __Host-EymLoginAttempt-<attempt-id> proof cookie.
+ */
+export const postApiAccessSessionLoginAttempt = (
+
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/session/login-attempt`, method: 'POST'
+    },
+      options);
+    }
+  /**
+ * Cancels a pending prepared login attempt or revokes any family issued by that attempt. Requires HTTPS, exact configured Origin, canonical Eym-Login-Attempt-Id header, no body, and no Authorization header. Returns 204 with Eym-Login-Attempt-Id once terminal or 409 logout_unconfirmed if proof is insufficient.
+ */
+export const postApiAccessSessionLoginAttemptClose = (
+
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/session/login-attempt/close`, method: 'POST'
+    },
+      options);
+    }
+  /**
+ * Ends the current session immediately. Accepts either a refresh cookie with HTTPS and the configured Origin header, or one validated Bearer token with no refresh cookie. Optional Eym-Session-Id requests targeted browser logout confirmation (204 with Eym-Session-Id on confirmed termination, or 409 logout_unconfirmed if still active without matching cookie).
+ */
+export const postApiAccessSessionLogout = (
+
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/session/logout`, method: 'POST'
+    },
+      options);
+    }
+  /**
+ * Renews an active browser session. Requires HTTPS, an exact configured Origin header, no request body, and no Authorization header. Optional Eym-Session-Id selects the family-scoped __Host-EymRefresh-<family-id> cookie (falling back to fixed __Host-EymRefresh only when absent) and pins rotation to that family.
+ */
+export const postApiAccessSessionRefresh = (
+
+ options?: SecondParameter<typeof request<PostApiAccessSessionRefresh200>>,) => {
+      return request<PostApiAccessSessionRefresh200>(
+      {url: `/api/access/session/refresh`, method: 'POST'
+    },
+      options);
+    }
   export const getApiAccessUsers = (
     params?: GetApiAccessUsersParams,
  options?: SecondParameter<typeof request<PageFilteredOfAccessUserSummaryDto>>,) => {
@@ -125,6 +184,11 @@ export type PostApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof pos
 export type GetApiAccessRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRolesByRoleId>>>
 export type DeleteApiAccessRolesByRoleIdPermissionsByFunctionByActionResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessRolesByRoleIdPermissionsByFunctionByAction>>>
 export type PutApiAccessRolesByRoleIdPermissionsByFunctionByActionResult = NonNullable<Awaited<ReturnType<typeof putApiAccessRolesByRoleIdPermissionsByFunctionByAction>>>
+export type PostApiAccessSessionLoginResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionLogin>>>
+export type PostApiAccessSessionLoginAttemptResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionLoginAttempt>>>
+export type PostApiAccessSessionLoginAttemptCloseResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionLoginAttemptClose>>>
+export type PostApiAccessSessionLogoutResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionLogout>>>
+export type PostApiAccessSessionRefreshResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionRefresh>>>
 export type GetApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof getApiAccessUsers>>>
 export type PostApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof postApiAccessUsers>>>
 export type PutApiAccessUsersByUserIdRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof putApiAccessUsersByUserIdRolesByRoleId>>>

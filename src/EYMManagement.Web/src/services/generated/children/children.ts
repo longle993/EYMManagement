@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  CatalogBulkDeleteBody,
   ChildBody,
   ChildDto,
   GetApiCatalogChildrenPagedParams,
@@ -32,6 +33,16 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       {url: `/api/catalog/children`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: childBody
+    },
+      options);
+    }
+  export const postApiCatalogChildrenBulkDelete = (
+    catalogBulkDeleteBody: CatalogBulkDeleteBody,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/catalog/children/bulk-delete`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: catalogBulkDeleteBody
     },
       options);
     }
@@ -73,6 +84,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export type GetApiCatalogChildrenResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogChildren>>>
 export type PostApiCatalogChildrenResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogChildren>>>
+export type PostApiCatalogChildrenBulkDeleteResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogChildrenBulkDelete>>>
 export type GetApiCatalogChildrenPagedResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogChildrenPaged>>>
 export type DeleteApiCatalogChildrenByIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiCatalogChildrenById>>>
 export type GetApiCatalogChildrenByIdResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogChildrenById>>>

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -62,7 +63,39 @@ for (const redirectStatus of [307, 308] as const) {
 
     try {
       // 1) Synthetic login POST redirected with 307/308
-      await page.route("**/api/access/login", async (route) => {
+      const phase1AttemptId = randomUUID();
+      let loginRedirectHits = 0;
+      await page.route("**/api/access/session/refresh", async (route) => {
+        await route.fulfill({
+          status: 401,
+          contentType: "application/problem+json",
+          headers: {
+            "Cache-Control": "no-store",
+            "WWW-Authenticate": "Bearer",
+          },
+          body: JSON.stringify({
+            type: "about:blank",
+            title: "Unauthenticated",
+            status: 401,
+            code: "unauthenticated",
+          }),
+        });
+      });
+      await page.route("**/api/access/session/login-attempt", async (route) => {
+        await route.fulfill({
+          status: 201,
+          headers: {
+            "Cache-Control": "no-store",
+            "Eym-Login-Attempt-Id": phase1AttemptId,
+          },
+        });
+      });
+      await page.route("**/api/access/session/login", async (route) => {
+        expect(route.request().method()).toBe("POST");
+        expect(
+          route.request().headers()["eym-login-attempt-id"]?.trim().toLowerCase(),
+        ).toBe(phase1AttemptId.toLowerCase());
+        loginRedirectHits += 1;
         await route.fulfill({
           status: redirectStatus,
           headers: { Location: `${receiver.url}/steal-login` },
@@ -78,11 +111,15 @@ for (const redirectStatus of [307, 308] as const) {
       );
 
       await expect(page.getByRole("alert")).toBeVisible();
+      expect(loginRedirectHits).toBe(1);
       await expect(page).toHaveURL(/\/login/);
       expect(captured).toEqual([]);
 
       // 2) Synthetic account-creation POST redirected with 307/308
-      await page.unroute("**/api/access/login");
+      await page.unroute("**/api/access/session/login-attempt");
+      await page.unroute("**/api/access/session/login");
+      await page.unroute("**/api/access/session/refresh");
+      let createAccountRedirectHits = 0;
       await stubAccessApi(page, {
         username: "fixture-admin",
         isAdministrator: true,
@@ -103,6 +140,8 @@ for (const redirectStatus of [307, 308] as const) {
           });
           return;
         }
+        expect(route.request().method()).toBe("POST");
+        createAccountRedirectHits += 1;
         await route.fulfill({
           status: redirectStatus,
           headers: { Location: `${receiver.url}/steal-create` },
@@ -124,6 +163,7 @@ for (const redirectStatus of [307, 308] as const) {
         .click();
 
       await expect(dialog.getByRole("alert")).toBeVisible();
+      expect(createAccountRedirectHits).toBe(1);
       expect(captured).toEqual([]);
     } finally {
       await receiver.close();
@@ -174,7 +214,7 @@ test("Vite dev proxy rejects upstream 307 and 308 redirects without forwarding L
 
       // Synthetic login POST through Vite dev proxy
       const loginRes = await fetch(
-        `${proxyOrigin}/api/access/login`,
+        `${proxyOrigin}/api/access/session/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -20,17 +20,19 @@ it("exposes configurable columns and selection-aware toolbar actions (AC-10, AC-
   expect(remove).toBeEnabled();
   await user.click(within(rows[1]).getByRole("checkbox"));
   expect(edit).toBeDisabled();
-  expect(remove).toBeDisabled();
+  expect(remove).toBeEnabled();
   for (const name of [labels.create, labels.import, labels.export]) {
     expect(within(toolbar).getByRole("button", { name })).toBeEnabled();
   }
 
   await user.click(screen.getByRole("button", { name: "Hiển thị cột" }));
-  const classroom = screen.getByRole("checkbox", { name: "Lớp" });
-  await user.click(classroom);
-  expect(within(table).queryByRole("columnheader", { name: "Lớp" })).toBeNull();
-  await user.click(classroom);
+  const parentPhone = screen.getByRole("checkbox", { name: "SĐT phụ huynh" });
+  await user.click(parentPhone);
   expect(
-    within(table).getByRole("columnheader", { name: "Lớp" }),
+    within(table).queryByRole("columnheader", { name: "SĐT phụ huynh" }),
+  ).toBeNull();
+  await user.click(parentPhone);
+  expect(
+    within(table).getByRole("columnheader", { name: "SĐT phụ huynh" }),
   ).toBeVisible();
 });

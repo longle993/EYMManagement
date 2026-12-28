@@ -275,7 +275,12 @@ export function DashboardWorkspace() {
     <div className="flex flex-col gap-3 md:h-full md:min-h-0">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold sm:text-2xl">Tổng quan</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold sm:text-2xl">Tổng quan</h1>
+            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
+              Dữ liệu mẫu
+            </span>
+          </div>
           <p className="text-xs text-muted sm:text-sm">
             {hasAnyWidget
               ? "Tình hình sinh hoạt và dữ liệu mẫu theo quyền được cấp."
@@ -329,7 +334,7 @@ export function DashboardWorkspace() {
               type="button"
               variant="outline"
               onClick={() => {
-                session.signOut();
+                void session.signOut();
                 void navigate("/login", { replace: true });
               }}
             >

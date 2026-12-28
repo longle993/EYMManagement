@@ -1,9 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { labels, observeBrowser, openApp, reloadApp } from "../fixtures/browser";
+import {
+  labels,
+  observeBrowser,
+  openApp,
+  reloadApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
 test("paginates in one compact equal-height row under the actions and counts cumulative records", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await page.setViewportSize({ width: 375, height: 730 });
   await openApp(page, "/children");
 
@@ -90,22 +97,23 @@ test("paginates in one compact equal-height row under the actions and counts cum
 
   await openApp(
     page,
-    "/children?division=Thi%E1%BA%BFu+nhi&pageSize=10&page=3",
+    "/children?bornFrom=2010-01-01&bornTo=2012-12-31&pageSize=10&page=3",
   );
-  await expect(paging.getByText("25/25 Bản ghi")).toBeVisible();
+  await expect(paging.getByText("30/30 Bản ghi")).toBeVisible();
   await expect(nextButton).toBeDisabled();
   await prevButton.click();
-  await expect(paging.getByText("20/25 Bản ghi")).toBeVisible();
+  await expect(paging.getByText("20/30 Bản ghi")).toBeVisible();
   await jump.fill("1");
   await jump.press("Enter");
-  await expect(paging.getByText("10/25 Bản ghi")).toBeVisible();
+  await expect(paging.getByText("10/30 Bản ghi")).toBeVisible();
   await expect(prevButton).toBeDisabled();
-  await expect(page).toHaveURL(/division=.*&pageSize=10/);
+  await expect(page).toHaveURL(/bornFrom=2010-01-01.*pageSize=10/);
 });
 
 test("defaults invalid paging and restores search and size after reload (AC-04, AC-09)", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await openApp(page, "/children?page=-4&pageSize=30");
   const size = page.getByRole("button", { name: labels.pageSize });
   await expect(size).toHaveText("25");
@@ -125,21 +133,25 @@ test("defaults invalid paging and restores search and size after reload (AC-04, 
   await expect(search).toHaveValue("Không có người này");
 });
 
-test("validates, creates, retains on navigation and resets after reload (AC-05, AC-17, AC-18)", async ({
+test("validates, creates, retains on navigation and persists after reload (AC-05, AC-10, AC-11, AC-17, AC-18)", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  await stubCatalogApi(page);
   await openApp(page, "/children");
   await page.getByRole("button", { name: labels.create, exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: labels.save, exact: true }).click();
-  const name = dialog.getByRole("textbox", { name: labels.name });
-  await expect(name).toHaveAttribute("aria-invalid", "true");
-  await expect(dialog.getByText(/Nhập họ và tên/)).toBeVisible();
-  await name.fill("Tạ Thử Giữ Lại");
+  const surname = dialog.getByRole("textbox", { name: "Họ và tên đệm" });
+  const given = dialog.getByRole("textbox", { name: "Tên", exact: true });
+  await expect(surname).toHaveAttribute("aria-invalid", "true");
+  await expect(given).toHaveAttribute("aria-invalid", "true");
+  await expect(dialog.getByRole("button", { name: labels.division })).toHaveCount(
+    0,
+  );
+  await surname.fill("Tạ Thử");
+  await given.fill("Giữ Lại");
   await dialog.getByLabel(labels.birthDate).fill("21/05/2014");
-  await dialog.getByRole("button", { name: labels.division }).click();
-  await page.getByRole("option", { name: "Ấu nhi", exact: true }).click();
   await dialog.getByRole("button", { name: labels.save, exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Thêm thiếu nhi thành công/)).toBeVisible();
@@ -158,27 +170,38 @@ test("validates, creates, retains on navigation and resets after reload (AC-05, 
     1,
   );
   await reloadApp(page);
-  await expect(page.getByText(/Không có kết quả/)).toBeVisible();
+  await expect(page.getByRole("row", { name: /Tạ Thử Giữ Lại/ })).toHaveCount(
+    1,
+  );
   assertBrowser();
 });
 
-test("row deletion identifies its record and supports safe cancellation (AC-08, AC-16)", async ({
+test("row deletion identifies selected count, emits one batch, and supports safe cancellation (AC-08, AC-15, AC-16, AC-17)", async ({
   page,
 }) => {
+  const catalog = await stubCatalogApi(page);
   await openApp(page, "/children");
   const rows = page.getByRole("table").locator("tbody").getByRole("row");
-  const name = (await rows.first().getByRole("cell").nth(1).innerText()).trim();
+  const name = (await rows.first().getByRole("cell").nth(2).innerText()).trim();
   const target = rows.filter({ hasText: name });
   const otherName = (
-    await rows.nth(1).getByRole("cell").nth(1).innerText()
+    await rows.nth(1).getByRole("cell").nth(2).innerText()
   ).trim();
+  const targetChild = catalog.children.find(
+    (child) =>
+      [child.saintName, child.surnameAndMiddleName, child.givenName]
+        .filter(Boolean)
+        .join(" ") === name,
+  );
+  expect(targetChild).toBeDefined();
+
   await target.getByRole("cell", { name, exact: true }).click();
   await page
     .getByRole("toolbar")
     .getByRole("button", { name: labels.delete, exact: true })
     .click();
-  const prompt = page.getByRole("alertdialog");
-  await expect(prompt).toContainText(name);
+  const prompt = page.getByRole("dialog");
+  await expect(prompt).toContainText("1");
   const cancel = prompt.getByRole("button", {
     name: labels.cancel,
     exact: true,
@@ -186,50 +209,43 @@ test("row deletion identifies its record and supports safe cancellation (AC-08, 
   await expect(cancel).toBeFocused();
   await cancel.click();
   await expect(target).toHaveCount(1);
+  expect(
+    catalog.trace.filter((e) => e.pathname === "/api/catalog/children/bulk-delete"),
+  ).toHaveLength(0);
+
   await page
     .getByRole("toolbar")
     .getByRole("button", { name: labels.delete, exact: true })
     .click();
+  await expect(cancel).toBeFocused();
   await prompt
     .getByRole("button", { name: labels.delete, exact: true })
     .click();
   await expect(target).toHaveCount(0);
   await expect(rows.filter({ hasText: otherName })).toHaveCount(1);
   await expect(page.getByText(/Xóa thiếu nhi thành công/)).toBeVisible();
+  const bulkDeletes = catalog.trace.filter(
+    (e) =>
+      e.method === "POST" &&
+      e.pathname === "/api/catalog/children/bulk-delete" &&
+      e.status === 204,
+  );
+  expect(bulkDeletes).toHaveLength(1);
+  expect(bulkDeletes[0]?.body).toEqual({ ids: [targetChild!.id] });
+  expect(
+    catalog.children.some((child) => child.id === targetChild!.id),
+  ).toBe(false);
+
+  await reloadApp(page);
+  await expect(target).toHaveCount(0);
+  await expect(rows.filter({ hasText: otherName })).toHaveCount(1);
 });
 
-test("inert file previews fictional rows and export performs no file or API transfer (AC-19)", async ({
+test("workbook import previews, cancels without mutation, confirms into live list, and exports a real file (AC-13)", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    for (const method of [
-      "readAsArrayBuffer",
-      "readAsBinaryString",
-      "readAsDataURL",
-      "readAsText",
-    ] as const) {
-      FileReader.prototype[method] = () => {
-        throw new Error("Sample import read file contents");
-      };
-    }
-    File.prototype.arrayBuffer = async () => {
-      throw new Error("Sample import read file contents");
-    };
-    File.prototype.text = async () => {
-      throw new Error("Sample import read file contents");
-    };
-    File.prototype.stream = () => {
-      throw new Error("Sample import read file contents");
-    };
-    File.prototype.bytes = async () => {
-      throw new Error("Sample import read file contents");
-    };
-  });
-  const assertBrowser = observeBrowser(page);
-  const downloads: string[] = [];
-  page.on("download", (download) =>
-    downloads.push(download.suggestedFilename()),
-  );
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  const catalog = await stubCatalogApi(page);
   await openApp(page, "/children");
 
   const previewImport = async () => {
@@ -237,50 +253,59 @@ test("inert file previews fictional rows and export performs no file or API tran
       .getByRole("button", { name: labels.import, exact: true })
       .click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Chọn tệp Excel").setInputFiles({
-      name: "inert.xlsx",
+    await dialog.getByLabel("Chọn tệp Excel (.xlsx)").setInputFiles({
+      name: "children-import.xlsx",
       mimeType:
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      buffer: Buffer.from("not a workbook"),
+      buffer: Buffer.from("PK\x03\x04fixture-upload"),
     });
-    const names = await dialog
-      .getByRole("table")
-      .locator("tbody tr td:first-child")
-      .allTextContents();
-    expect(names.length).toBeGreaterThan(0);
-    return { dialog, names };
+    await expect(dialog.getByText(/Thêm mới:\s*1/)).toBeVisible();
+    return dialog;
   };
 
-  const first = await previewImport();
-  await first.dialog
+  const firstDialog = await previewImport();
+  await firstDialog
     .getByRole("button", { name: labels.cancel, exact: true })
     .click();
-  const search = page.getByRole("searchbox", { name: labels.search });
-  await search.fill(first.names[0]);
-  await expect(page.getByText(/Không có kết quả/)).toBeVisible();
-  const second = await previewImport();
-  await second.dialog.getByRole("button", { name: "Xác nhận nhập" }).click();
-  await expect(second.dialog).toBeHidden();
-  for (const name of second.names) {
-    await page.getByRole("searchbox", { name: labels.search }).fill(name);
-    await expect(page.getByRole("row", { name: new RegExp(name) })).toHaveCount(
-      1,
-    );
-  }
+  await expect(firstDialog).toBeHidden();
+  expect(
+    catalog.trace.filter((e) => e.pathname.endsWith("/confirm")),
+  ).toHaveLength(0);
 
+  const search = page.getByRole("searchbox", { name: labels.search });
+  await search.fill("Nhập Excel Thiếu Nhi Mới");
+  await expect(page.getByText(/Không có kết quả/)).toBeVisible();
+
+  const secondDialog = await previewImport();
+  await secondDialog.getByRole("button", { name: "Xác nhận nhập" }).click();
+  await expect(secondDialog).toBeHidden();
+  await expect(page.getByText(/Nhập Excel hoàn tất/)).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: /Nhập Excel Thiếu Nhi Mới/ }),
+  ).toHaveCount(1);
+  expect(
+    catalog.trace.filter(
+      (e) => e.pathname.endsWith("/confirm") && e.status === 200,
+    ),
+  ).toHaveLength(1);
+
+  const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: labels.export, exact: true }).click();
-  await expect(page.getByText(/Mô phỏng xuất Excel/)).toBeVisible();
-  expect(downloads).toEqual([]);
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("children-export.xlsx");
+  await expect(
+    page.getByText(/Xuất tệp Excel thiếu nhi thành công/),
+  ).toBeVisible();
   assertBrowser();
 });
 
-test("browser history cancels an outstanding search and restores all canonical controls (AC-04, AC-09)", async ({
+test("browser history cancels an outstanding search and restores all canonical controls (AC-04, AC-09, AC-12)", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await page.clock.install();
   const query = new URLSearchParams({
     q: "An",
-    division: "Thiếu nhi",
     bornFrom: "2010-01-01",
     bornTo: "2020-12-31",
     sort: "name-desc",
@@ -290,9 +315,6 @@ test("browser history cancels an outstanding search and restores all canonical c
   await openApp(page, "/children?" + query);
   const search = page.getByRole("searchbox", { name: labels.search });
   await expect(search).toHaveValue("An");
-  await expect(page.getByLabel(labels.division, { exact: true })).toHaveText(
-    "Thiếu nhi",
-  );
   await expect(page.getByRole("button", { name: labels.pageSize })).toHaveText(
     "10",
   );
@@ -317,6 +339,7 @@ test("browser history cancels an outstanding search and restores all canonical c
 test("table keeps its column headings visible and switches action labels at 1024px (AC-10, AC-20)", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await page.setViewportSize({ width: 1024, height: 700 });
   await openApp(page, "/children");
   const table = page.getByRole("table");
@@ -353,10 +376,11 @@ test("table keeps its column headings visible and switches action labels at 1024
   expect(await edit.innerText()).toBe("");
 });
 
-test("validates and updates the intended existing child with a Vietnamese toast (AC-05)", async ({
+test("validates and updates the intended existing child with a Vietnamese toast (AC-05, AC-10, AC-11)", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  const catalog = await stubCatalogApi(page);
   await openApp(page, "/children");
   const table = page.getByRole("table");
   const rows = table.locator("tbody").getByRole("row");
@@ -369,6 +393,15 @@ test("validates and updates the intended existing child with a Vietnamese toast 
   const neighboringName = (
     await rows.nth(1).locator("td, th").nth(nameColumn).innerText()
   ).trim();
+  const originalChild = catalog.children.find(
+    (child) =>
+      [child.saintName, child.surnameAndMiddleName, child.givenName]
+        .filter(Boolean)
+        .join(" ") === originalName,
+  );
+  expect(originalChild).toBeDefined();
+  const initialCount = catalog.children.length;
+
   await rows
     .first()
     .getByRole("cell", { name: originalName, exact: true })
@@ -378,19 +411,34 @@ test("validates and updates the intended existing child with a Vietnamese toast 
     .getByRole("button", { name: labels.edit, exact: true })
     .click();
   const dialog = page.getByRole("dialog");
-  const name = dialog.getByRole("textbox", { name: labels.name });
+  const saint = dialog.getByRole("textbox", { name: "Tên thánh" });
+  const surname = dialog.getByRole("textbox", { name: "Họ và tên đệm" });
+  const given = dialog.getByRole("textbox", { name: "Tên", exact: true });
+  const date = dialog.getByRole("textbox", { name: labels.birthDate });
+  const phone = dialog.getByRole("textbox", {
+    name: "Số điện thoại phụ huynh",
+  });
   const save = dialog.getByRole("button", { name: labels.save, exact: true });
-  await expect(name).toHaveValue(originalName);
-  await name.fill("");
+
+  const [birthYear, birthMonth, birthDay] =
+    originalChild!.dateOfBirth.split("-");
+  const expectedBirthDate = `${birthDay}/${birthMonth}/${birthYear}`;
+  await expect(saint).toHaveValue(originalChild!.saintName ?? "");
+  await expect(surname).toHaveValue(originalChild!.surnameAndMiddleName);
+  await expect(given).toHaveValue(originalChild!.givenName);
+  await expect(date).toHaveValue(expectedBirthDate);
+  await expect(phone).toHaveValue(originalChild!.parentPhone ?? "");
+
+  const originalGiven = await given.inputValue();
+  await surname.fill("");
   await save.click();
   await expect(dialog).toBeVisible();
-  await expect(name).toHaveAttribute("aria-invalid", "true");
-  await expect(dialog.getByText(/Nhập họ và tên/)).toBeVisible();
+  await expect(surname).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByText(/Cập nhật thiếu nhi thành công/)).toHaveCount(0);
 
-  const correctedName = `${originalName} Kiểm Thử`;
-  await name.fill(correctedName);
-  const date = dialog.getByRole("textbox", { name: labels.birthDate });
+  await surname.fill("Nguyễn Kiểm Thử");
+  const correctedGiven = `${originalGiven} Mới`;
+  await given.fill(correctedGiven);
   const savedDate = await date.inputValue();
   await date.fill("31/02/2026");
   await save.click();
@@ -401,11 +449,39 @@ test("validates and updates the intended existing child with a Vietnamese toast 
   await save.click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Cập nhật thiếu nhi thành công/)).toBeVisible();
+
+  expect(
+    catalog.trace.filter(
+      (e) => e.method === "POST" && e.pathname === "/api/catalog/children",
+    ),
+  ).toHaveLength(0);
+  const updates = catalog.trace.filter(
+    (e) =>
+      e.method === "PUT" &&
+      e.pathname === `/api/catalog/children/${originalChild!.id}` &&
+      e.status === 200,
+  );
+  expect(updates).toHaveLength(1);
+  expect(updates[0]?.body).toMatchObject({
+    surnameAndMiddleName: "Nguyễn Kiểm Thử",
+    givenName: correctedGiven,
+    dateOfBirth: originalChild!.dateOfBirth,
+  });
+  expect(catalog.children).toHaveLength(initialCount);
+  expect(
+    catalog.children.find((child) => child.id === originalChild!.id),
+  ).toMatchObject({
+    surnameAndMiddleName: "Nguyễn Kiểm Thử",
+    givenName: correctedGiven,
+    dateOfBirth: originalChild!.dateOfBirth,
+  });
+
   const search = page.getByRole("searchbox", { name: labels.search });
-  await search.fill(originalName);
+  await search.fill("Nguyễn Kiểm Thử");
   await expect(
-    rows.getByRole("cell", { name: correctedName, exact: true }),
+    rows.filter({ hasText: `Nguyễn Kiểm Thử ${correctedGiven}` }),
   ).toHaveCount(1);
+  await search.fill(originalName);
   await expect(
     rows.getByRole("cell", { name: originalName, exact: true }),
   ).toHaveCount(0);
@@ -419,36 +495,25 @@ test("validates and updates the intended existing child with a Vietnamese toast 
 test("long mobile form keeps the footer visible, traps Tab and submits with Enter (AC-17)", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await page.setViewportSize({ width: 375, height: 430 });
   await openApp(page, "/children");
   await page.getByRole("button", { name: labels.create, exact: true }).click();
   const dialog = page.getByRole("dialog");
-  const name = dialog.getByRole("textbox", { name: labels.name });
+  const surname = dialog.getByRole("textbox", { name: "Họ và tên đệm" });
+  const given = dialog.getByRole("textbox", { name: "Tên", exact: true });
   const save = dialog.getByRole("button", { name: labels.save, exact: true });
   const cancel = dialog.getByRole("button", {
     name: labels.cancel,
     exact: true,
   });
-  await name.fill("Tạ Thử Bàn Phím");
+  await surname.fill("Tạ Thử");
+  await given.fill("Bàn Phím");
   await dialog.getByLabel(labels.birthDate).fill("21/05/2014");
-  const division = dialog.getByRole("button", { name: labels.division });
-  await division.press("Enter");
-  const optionSearch = page.getByRole("combobox", { name: "Tìm lựa chọn" });
-  await expect(optionSearch).toBeFocused();
-  await optionSearch.fill("au");
-  await optionSearch.press("Escape");
-  await expect(division).toBeFocused();
-  await expect(dialog).toBeVisible();
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
-  await division.press("Enter");
-  await optionSearch.fill("au");
-  await optionSearch.press("Enter");
-  await expect(division).toHaveText("Ấu nhi");
-  await expect(division).toBeFocused();
 
   const beforeScroll = await save.boundingBox();
   expect(beforeScroll).not.toBeNull();
-  const scroll = await name.evaluate((field) => {
+  const scroll = await surname.evaluate((field) => {
     for (
       let body = field.parentElement;
       body && body.getAttribute("role") !== "dialog";
@@ -472,7 +537,7 @@ test("long mobile form keeps the footer visible, traps Tab and submits with Ente
   expect(afterScroll).not.toBeNull();
   expect(Math.abs(afterScroll!.y - beforeScroll!.y)).toBeLessThanOrEqual(1);
 
-  await name.focus();
+  await surname.focus();
   const steps = await dialog
     .locator(
       "button:visible, input:visible, select:visible, textarea:visible, a[href]:visible, [tabindex='0']:visible",
@@ -490,7 +555,7 @@ test("long mobile form keeps the footer visible, traps Tab and submits with Ente
     }
   }
 
-  await name.focus();
+  await surname.focus();
   await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Thêm thiếu nhi thành công/)).toBeVisible();
@@ -501,60 +566,65 @@ test("long mobile form keeps the footer visible, traps Tab and submits with Ente
     1,
   );
 });
-test("dropdown option search is transient and committed choices restore from the URL", async ({
+
+test("committed sort and page-size choices restore from the URL across reload and history (AC-12)", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await openApp(page, "/children?page=2&pageSize=10");
-  const division = page.getByLabel(labels.division, { exact: true });
-  await division.click();
-  await page.getByRole("combobox", { name: "Tìm lựa chọn" }).fill("nghia");
+  const size = page.getByRole("button", { name: labels.pageSize });
+  await expect(size).toHaveText("10");
   await expect(page).toHaveURL(/page=2/);
-  await page.getByRole("option", { name: "Nghĩa sĩ" }).click();
-  await expect(page).toHaveURL(/division=/);
-  expect(new URL(page.url()).searchParams.has("page")).toBe(false);
-  await expect(page).toHaveURL(/pageSize=10/);
+
   const sort = page.getByRole("columnheader", { name: labels.name });
   await sort.getByRole("button").click();
   await expect(page).toHaveURL(/sort=name-desc/);
+  expect(new URL(page.url()).searchParams.has("page")).toBe(false);
+  await expect(page).toHaveURL(/pageSize=10/);
+
   await reloadApp(page);
   await expect(sort).toHaveAttribute("aria-sort", "descending");
-  await expect(division).toHaveText("Nghĩa sĩ");
-  await division.click();
-  await page.getByRole("option", { name: "Tất cả các ngành" }).click();
-  await expect(division).toHaveText("Tất cả các ngành");
+  await expect(size).toHaveText("10");
+
+  await size.click();
+  await page.getByRole("option", { name: "50", exact: true }).click();
+  await expect(size).toHaveText("50");
   await expect(page).toHaveURL(/sort=name-desc/);
   await page.goBack();
-  await expect(division).toHaveText("Nghĩa sĩ");
+  await expect(size).toHaveText("10");
 });
 
-test("editor dropdown stays in the viewport and Tab continues inside the form", async ({
+test("editor dialog stays in the viewport and Tab continues inside the form", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 620 });
     await openApp(page, "/children");
     await page.getByRole("button", { name: labels.create }).click();
     const dialog = page.getByRole("dialog", { name: "Thêm thiếu nhi" });
-    await dialog.getByRole("button", { name: labels.division }).click();
-    const list = page.getByRole("listbox");
-    await expect(list).toBeInViewport({ ratio: 1 });
-    await page.getByRole("combobox", { name: "Tìm lựa chọn" }).press("Tab");
-    await expect(list).toBeHidden();
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    const saint = dialog.getByRole("textbox", { name: "Tên thánh" });
+    await saint.focus();
+    await page.keyboard.press("Tab");
     await expect(
-      dialog.getByRole("textbox", { name: "Lớp", exact: true }),
+      dialog.getByRole("textbox", { name: "Họ và tên đệm" }),
     ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
   }
 });
 
 test("row selection and toolbar geometry agree at desktop widths", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await openApp(page, "/children");
   const toolbar = page.getByRole("toolbar");
   const rows = page.getByRole("table").locator("tbody tr");
   const edit = toolbar.getByRole("button", { name: "Sửa" });
   await expect(edit).toBeDisabled();
-  await rows.nth(0).getByRole("cell").nth(1).click();
+  await rows.nth(0).getByRole("cell").nth(2).click();
   await expect(rows.nth(0).getByRole("checkbox")).toBeChecked();
   await expect(edit).toBeEnabled();
   await rows.nth(1).getByRole("checkbox").press("Space");
@@ -586,30 +656,30 @@ test("row selection and toolbar geometry agree at desktop widths", async ({
 test("each data header controls sort and history reveals an active hidden column", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   await openApp(page, "/children");
-  for (const [label, token] of [
-    ["Ngày sinh", "birth-date"],
-    ["Ngành", "division"],
-    ["Lớp", "classroom"],
-  ]) {
-    const header = page.getByRole("columnheader", { name: label, exact: true });
-    await header.getByRole("button").click();
-    await expect(header).toHaveAttribute("aria-sort", "ascending");
-    await expect(page).toHaveURL(new RegExp(`sort=${token}-asc`));
-    await header.getByRole("button").click();
-    await expect(header).toHaveAttribute("aria-sort", "descending");
-  }
+  const birthHeader = page.getByRole("columnheader", {
+    name: "Ngày sinh",
+    exact: true,
+  });
+  await birthHeader.getByRole("button").click();
+  await expect(birthHeader).toHaveAttribute("aria-sort", "ascending");
+  await expect(page).toHaveURL(/sort=birth-date-asc/);
+  await birthHeader.getByRole("button").click();
+  await expect(birthHeader).toHaveAttribute("aria-sort", "descending");
+  await expect(page).toHaveURL(/sort=birth-date-desc/);
+
   await page.getByRole("button", { name: "Hiển thị cột" }).click();
-  await page.getByRole("checkbox", { name: "Lớp", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Ngày sinh", exact: true }).click();
   await expect(
-    page.getByRole("columnheader", { name: "Lớp", exact: true }),
+    page.getByRole("columnheader", { name: "Ngày sinh", exact: true }),
   ).toHaveCount(0);
   await expect(
     page.getByRole("columnheader", { name: labels.name }),
   ).toHaveAttribute("aria-sort", "ascending");
   await page.goBack();
   await expect(
-    page.getByRole("columnheader", { name: "Lớp", exact: true }),
+    page.getByRole("columnheader", { name: "Ngày sinh", exact: true }),
   ).toHaveAttribute("aria-sort", "descending");
 });
 
@@ -625,6 +695,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Ho_Chi_Minh"]) {
     });
     try {
       const page = await context.newPage();
+      await stubCatalogApi(page);
       await openApp(page, "/children?bornFrom=2010-02-05&bornTo=2018-12-31");
       await page.getByRole("button", { name: "Bộ lọc nâng cao" }).click();
       const from = page.getByRole("textbox", { name: "Sinh từ ngày" });
@@ -653,6 +724,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Ho_Chi_Minh"]) {
 test("fits non-mobile viewports without outer page scroll while allowing internal table scroll and mobile outer scroll", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   for (const viewport of [
     { width: 768, height: 1024 },
     { width: 1024, height: 760 },
@@ -684,12 +756,12 @@ test("fits non-mobile viewports without outer page scroll while allowing interna
 
     const columnTrigger = page.getByRole("button", { name: "Hiển thị cột" });
     await columnTrigger.click();
-    const classroomOption = page.getByRole("checkbox", {
-      name: "Lớp",
+    const phoneOption = page.getByRole("checkbox", {
+      name: "SĐT phụ huynh",
       exact: true,
     });
-    await expect(classroomOption).toBeVisible();
-    const optionBox = (await classroomOption.boundingBox())!;
+    await expect(phoneOption).toBeVisible();
+    const optionBox = (await phoneOption.boundingBox())!;
     expect(optionBox.y + optionBox.height).toBeLessThanOrEqual(viewport.height);
     await page.keyboard.press("Escape");
   }

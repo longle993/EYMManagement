@@ -1,9 +1,71 @@
 import axios, { type AxiosRequestConfig } from "axios";
 
-export type HttpOptions = Pick<AxiosRequestConfig, "signal"> & {
+export const ALLOWED_PROBLEM_CODES = [
+  "binding_failed",
+  "validation_failed",
+  "unauthenticated",
+  "invalid_credentials",
+  "forbidden",
+  "duplicate_username",
+  "duplicate_role_name",
+  "route_not_found",
+  "resource_not_found",
+  "duplicate_name",
+  "duplicate_class_code",
+  "duplicate_assignment",
+  "overlapping_academic_year",
+  "resource_in_use",
+  "logout_unconfirmed",
+  "lesson_schedule_started",
+  "lesson_schedule_cancelled",
+  "lesson_schedule_overlap",
+  "unsupported_media_type",
+  "unsupported_workbook_media_type",
+  "invalid_excel_request",
+  "template_not_found",
+  "import_preview_required",
+  "import_preview_stale",
+  "workbook_too_large",
+  "export_capacity_exceeded",
+  "excel_busy",
+  "storage_busy",
+  "server_error",
+  "upstream_redirect_rejected",
+  "upstream_unavailable",
+  "service_unavailable",
+] as const;
+
+export type AllowedProblemCode = (typeof ALLOWED_PROBLEM_CODES)[number];
+
+const ALLOWED_PROBLEM_CODE_SET: ReadonlySet<string> = new Set(
+  ALLOWED_PROBLEM_CODES,
+);
+
+export interface SafeResponseHeaders {
+  readonly sessionId?: string;
+  readonly sessionExpiresAt?: string;
+  readonly loginAttemptId?: string;
+  readonly loginAttemptClosed?: string;
+  readonly bulkDeleteOutcome?: string;
+  readonly contentType?: string;
+  readonly contentDisposition?: string;
+}
+
+export interface HttpResponseMeta {
+  readonly status: number;
+  readonly headers: SafeResponseHeaders;
+}
+
+export type HttpOptions = Pick<
+  AxiosRequestConfig,
+  "signal" | "responseType"
+> & {
   baseUrl?: string;
   bearerToken?: string;
   rejectRedirects?: boolean;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+  onResponseMeta?: (meta: HttpResponseMeta) => void;
 };
 
 type ErrorKind =
@@ -31,6 +93,8 @@ export class HttpError extends Error {
   constructor(
     readonly kind: ErrorKind,
     readonly status?: number,
+    readonly problemCode?: AllowedProblemCode,
+    readonly headers?: SafeResponseHeaders,
   ) {
     super(messages[kind]);
     this.name = "HttpError";
@@ -39,9 +103,14 @@ export class HttpError extends Error {
 
 export const ACCESS_FETCH_REDIRECT_CONFIG = {
   adapter: "fetch" as const,
-  fetchOptions: { redirect: "error" as const },
+  fetchOptions: {
+    redirect: "error" as const,
+    credentials: "same-origin" as const,
+  },
   maxRedirects: 0,
 };
+
+export const WORKBOOK_TIMEOUT_MS = 60_000;
 
 const client = axios.create({ timeout: 10_000, maxRedirects: 0 });
 
@@ -57,29 +126,288 @@ function isAccessUrl(url?: string): boolean {
   return url === "/api/access" || url.startsWith("/api/access/");
 }
 
+function isWorkbookUrl(url?: string): boolean {
+  if (!url) return false;
+  return url.includes("/import/") || url.includes("/export/");
+}
+
+function readHeader(headers: unknown, name: string): string | undefined {
+  if (!headers || typeof headers !== "object") return undefined;
+  if (
+    "get" in headers &&
+    typeof (headers as { get: unknown }).get === "function"
+  ) {
+    const value = (headers as { get: (k: string) => unknown }).get(name);
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value.trim();
+    }
+    return undefined;
+  }
+  const lower = name.toLowerCase();
+  for (const [key, value] of Object.entries(
+    headers as Record<string, unknown>,
+  )) {
+    if (
+      key.toLowerCase() === lower &&
+      typeof value === "string" &&
+      value.trim().length > 0
+    ) {
+      return value.trim();
+    }
+  }
+  return undefined;
+}
+
+function extractSafeHeaders(headers: unknown): SafeResponseHeaders {
+  const sessionId = readHeader(headers, "eym-session-id");
+  const sessionExpiresAt = readHeader(headers, "eym-session-expires-at");
+  const loginAttemptId = readHeader(headers, "eym-login-attempt-id");
+  const loginAttemptClosed = readHeader(headers, "eym-login-attempt-closed");
+  const bulkDeleteOutcome = readHeader(headers, "eym-bulk-delete-outcome");
+  const contentType = readHeader(headers, "content-type");
+  const contentDisposition = readHeader(headers, "content-disposition");
+  return {
+    ...(sessionId ? { sessionId } : {}),
+    ...(sessionExpiresAt ? { sessionExpiresAt } : {}),
+    ...(loginAttemptId ? { loginAttemptId } : {}),
+    ...(loginAttemptClosed ? { loginAttemptClosed } : {}),
+    ...(bulkDeleteOutcome ? { bulkDeleteOutcome } : {}),
+    ...(contentType ? { contentType } : {}),
+    ...(contentDisposition ? { contentDisposition } : {}),
+  };
+}
+
+function extractAllowedProblemCode(
+  data: unknown,
+): AllowedProblemCode | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  const candidate = (data as Record<string, unknown>).code;
+  if (typeof candidate === "string" && ALLOWED_PROBLEM_CODE_SET.has(candidate)) {
+    return candidate as AllowedProblemCode;
+  }
+  return undefined;
+}
+
+function buildFetchUrl(
+  baseUrl: string | undefined,
+  url: string | undefined,
+  params: unknown,
+): string {
+  const path = url ?? "";
+  let fullUrl = baseUrl
+    ? `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`
+    : path;
+
+  if (params && typeof params === "object") {
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(
+      params as Record<string, unknown>,
+    )) {
+      if (value === undefined || value === null) continue;
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          if (item !== undefined && item !== null) {
+            search.append(key, String(item));
+          }
+        }
+      } else {
+        search.append(key, String(value));
+      }
+    }
+    const qs = search.toString();
+    if (qs) {
+      fullUrl += (fullUrl.includes("?") ? "&" : "?") + qs;
+    }
+  }
+  return fullUrl;
+}
+
+function isBinaryBody(value: unknown): value is BodyInit {
+  return (
+    typeof value === "string" ||
+    (typeof Blob !== "undefined" && value instanceof Blob) ||
+    value instanceof ArrayBuffer ||
+    ArrayBuffer.isView(value) ||
+    (typeof FormData !== "undefined" && value instanceof FormData) ||
+    value instanceof URLSearchParams
+  );
+}
+
+async function fetchWithRedirectError<T>(
+  config: AxiosRequestConfig,
+  mergedHeaders: Record<string, unknown>,
+  timeout: number | undefined,
+  options?: HttpOptions,
+): Promise<T> {
+  const url = buildFetchUrl(options?.baseUrl, config.url, config.params);
+  const method = (config.method ?? "GET").toUpperCase();
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(mergedHeaders)) {
+    if (value !== undefined && value !== null) {
+      headers.set(key, String(value));
+    }
+  }
+
+  let body: BodyInit | undefined;
+  if (config.data !== undefined && config.data !== null) {
+    if (isBinaryBody(config.data)) {
+      body = config.data;
+    } else {
+      body = JSON.stringify(config.data);
+      if (!headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+      }
+    }
+  }
+
+  const effectiveTimeout = timeout ?? 10_000;
+  const timeoutSignal =
+    typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+      ? AbortSignal.timeout(effectiveTimeout)
+      : undefined;
+
+  let combinedSignal: AbortSignal | undefined = options?.signal as
+    | AbortSignal
+    | undefined;
+  if (combinedSignal && timeoutSignal && typeof AbortSignal.any === "function") {
+    combinedSignal = AbortSignal.any([combinedSignal, timeoutSignal]);
+  } else if (!combinedSignal) {
+    combinedSignal = timeoutSignal;
+  }
+
+  let response: Response;
+  try {
+    response = await globalThis.fetch(url, {
+      method,
+      headers,
+      body,
+      redirect: "error",
+      credentials: "same-origin",
+      signal: combinedSignal,
+    });
+  } catch (error) {
+    if (options?.signal?.aborted) {
+      throw new HttpError("cancelled");
+    }
+    if (
+      error instanceof DOMException &&
+      error.name === "AbortError" &&
+      !timeoutSignal?.aborted
+    ) {
+      throw new HttpError("cancelled");
+    }
+    throw new HttpError("network");
+  }
+
+  const safeHeaders = extractSafeHeaders(response.headers);
+  if (!response.ok) {
+    let parsedErrorBody: unknown;
+    try {
+      const text = await response.text();
+      if (text) {
+        parsedErrorBody = JSON.parse(text);
+      }
+    } catch {
+      parsedErrorBody = undefined;
+    }
+    const problemCode = extractAllowedProblemCode(parsedErrorBody);
+    throw new HttpError(
+      classifyStatus(response.status),
+      response.status,
+      problemCode,
+      Object.keys(safeHeaders).length > 0 ? safeHeaders : undefined,
+    );
+  }
+
+  if (options?.onResponseMeta) {
+    options.onResponseMeta({
+      status: response.status,
+      headers: safeHeaders,
+    });
+  }
+
+  const responseType = options?.responseType ?? config.responseType;
+  if (response.status === 204 || response.status === 205) {
+    return undefined as T;
+  }
+  if (responseType === "blob") {
+    return (await response.blob()) as T;
+  }
+  if (responseType === "arraybuffer") {
+    return (await response.arrayBuffer()) as T;
+  }
+  if (responseType === "text") {
+    return (await response.text()) as T;
+  }
+  const text = await response.text();
+  if (!text) {
+    return undefined as T;
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new HttpError("invalid-response", response.status);
+  }
+}
+
 export async function request<T>(
   config: AxiosRequestConfig,
   options?: HttpOptions,
 ): Promise<T> {
-  const rejectRedirects = options?.rejectRedirects ?? isAccessUrl(config.url);
+  const rejectRedirects =
+    options?.rejectRedirects ??
+    (isAccessUrl(config.url) || Boolean(options?.bearerToken));
+
+  const mergedHeaders: Record<string, unknown> = {
+    ...(config.headers as Record<string, unknown> | undefined),
+    ...(options?.headers ?? {}),
+  };
+  if (options?.bearerToken) {
+    mergedHeaders.Authorization = `Bearer ${options.bearerToken}`;
+  }
+
+  const timeout =
+    options?.timeoutMs ??
+    (isWorkbookUrl(config.url) ||
+    options?.responseType === "blob" ||
+    options?.responseType === "arraybuffer"
+      ? WORKBOOK_TIMEOUT_MS
+      : config.timeout);
+
+  if (rejectRedirects) {
+    return fetchWithRedirectError<T>(config, mergedHeaders, timeout, options);
+  }
+
   try {
     const response = await client.request<T>({
       ...config,
-      ...(rejectRedirects ? ACCESS_FETCH_REDIRECT_CONFIG : {}),
       baseURL: options?.baseUrl,
       signal: options?.signal,
-      headers: options?.bearerToken
-        ? { ...config.headers, Authorization: `Bearer ${options.bearerToken}` }
-        : config.headers,
+      responseType: options?.responseType ?? config.responseType,
+      timeout,
+      headers: mergedHeaders as AxiosRequestConfig["headers"],
     });
+    if (options?.onResponseMeta) {
+      options.onResponseMeta({
+        status: response.status,
+        headers: extractSafeHeaders(response.headers),
+      });
+    }
     return response.data;
   } catch (error) {
     if (axios.isCancel(error)) throw new HttpError("cancelled");
-    const status = axios.isAxiosError(error)
-      ? error.response?.status
-      : undefined;
-    throw status === undefined
-      ? new HttpError("network")
-      : new HttpError(classifyStatus(status), status);
+    if (axios.isAxiosError(error) && error.response) {
+      const status = error.response.status;
+      const problemCode = extractAllowedProblemCode(error.response.data);
+      const safeHeaders = extractSafeHeaders(error.response.headers);
+      throw new HttpError(
+        classifyStatus(status),
+        status,
+        problemCode,
+        Object.keys(safeHeaders).length > 0 ? safeHeaders : undefined,
+      );
+    }
+    throw new HttpError("network");
   }
 }

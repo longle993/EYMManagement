@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp } from "../fixtures/browser";
+import {
+  observeBrowser,
+  openApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
-test("manages divisions, propagates renames to /classrooms, guards deletion, and fits viewports (AC-01, AC-02)", async ({
+test("manages divisions, keeps live /classrooms isolated from demo renames, guards deletion, and fits viewports (AC-01, AC-02, AC-14)", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  await stubCatalogApi(page);
   await page.setViewportSize({ width: 1024, height: 760 });
   await openApp(page, "/divisions");
 
@@ -140,11 +145,12 @@ test("manages divisions, propagates renames to /classrooms, guards deletion, and
   await expect(editDialog).toBeHidden();
   await expect(page.getByText(/Cập nhật ngành thành công/)).toBeVisible();
 
-  // Navigate to /classrooms via desktop menu and verify renamed label
+  // Navigate to /classrooms via desktop menu and verify live divisions stay isolated from demo rename (AC-14)
   await page.getByRole("button", { name: "Danh mục" }).hover();
   await page.getByRole("link", { name: "Lớp học", exact: true }).click();
   await expect(page).toHaveURL(/\/classrooms$/);
-  await expect(page.getByText("Ấu nhi E2E").first()).toBeVisible();
+  await expect(page.getByText("Ấu nhi", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Ấu nhi E2E", { exact: true })).toHaveCount(0);
 
   // Navigate back to /divisions: protected delete refused, empty delete succeeds
   await page.getByRole("button", { name: "Danh mục" }).hover();

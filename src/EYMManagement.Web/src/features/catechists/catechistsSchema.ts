@@ -3,6 +3,14 @@ import { calendarIso, parseDisplayDate } from "@/lib/date-only";
 
 export const catechistDateOnlySchema = z.iso.date();
 
+function parseEditorDate(text: string): string | null {
+  const trimmed = text.trim();
+  const display = parseDisplayDate(trimmed);
+  if (display !== null) return display;
+  const iso = catechistDateOnlySchema.safeParse(trimmed);
+  return iso.success ? iso.data : null;
+}
+
 function isNotFutureDate(isoDate: string) {
   return isoDate <= calendarIso(new Date());
 }
@@ -28,7 +36,7 @@ export const catechistEditorSchema = catechistDraftSchema.extend({
   dateOfBirth: z
     .string()
     .transform((text, context) => {
-      const parsed = parseDisplayDate(text);
+      const parsed = parseEditorDate(text);
       if (parsed !== null) return parsed;
       context.addIssue({
         code: "custom",

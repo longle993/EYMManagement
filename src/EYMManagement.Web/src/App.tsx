@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RouterProvider } from "react-router-dom";
 import { Toaster } from "sonner";
 import { DemoDataProvider } from "@/context/DemoDataContext";
@@ -8,6 +8,7 @@ import {
   createWebAccessSession,
   useAccessSession,
   useAccessState,
+  type WebAccessSession,
 } from "@/features/access";
 import { createWorkspaceRouter } from "@/routes";
 
@@ -16,6 +17,33 @@ const router = createWorkspaceRouter();
 function SessionScopedProviders() {
   const session = useAccessSession();
   const state = useAccessState();
+  const [pageCovered, setPageCovered] = useState(false);
+  const [boundary, setBoundary] = useState(() => ({
+    key: state.generation,
+    verifiedGeneration: state.status === "verified" ? state.generation : null,
+  }));
+
+  let nextBoundary = boundary;
+  if (
+    boundary.verifiedGeneration !== null &&
+    state.generation !== boundary.verifiedGeneration
+  ) {
+    nextBoundary = {
+      key: state.generation,
+      verifiedGeneration: state.status === "verified" ? state.generation : null,
+    };
+  } else if (
+    state.status === "verified" &&
+    boundary.verifiedGeneration !== state.generation
+  ) {
+    nextBoundary = {
+      key: boundary.key,
+      verifiedGeneration: state.generation,
+    };
+  }
+  if (nextBoundary !== boundary) {
+    setBoundary(nextBoundary);
+  }
 
   const queryClient = useMemo(
     () =>
@@ -36,26 +64,57 @@ function SessionScopedProviders() {
   }, [queryClient]);
 
   useEffect(() => {
-    function handleResume() {
-      if (document.visibilityState === "visible") {
-        const current = session.state();
-        if (current.status === "verified") {
-          void session.admit({ kind: "session" });
-        }
+    let active = true;
+
+    function handlePageHide() {
+      if (session.state().status === "verified") {
+        setPageCovered(true);
       }
     }
-    document.addEventListener("visibilitychange", handleResume);
-    window.addEventListener("pageshow", handleResume);
+
+    async function verifyBeforeReveal() {
+      await session.syncFromCoordinator();
+      if (!active) return;
+      const current = session.state();
+      if (current.status === "verified") {
+        await session.admit({ kind: "session" });
+      }
+      if (active) {
+        setPageCovered(false);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void verifyBeforeReveal();
+      }
+    }
+
+    function handlePageShow() {
+      void verifyBeforeReveal();
+    }
+
+    window.addEventListener("pagehide", handlePageHide);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pageshow", handlePageShow);
     return () => {
-      document.removeEventListener("visibilitychange", handleResume);
-      window.removeEventListener("pageshow", handleResume);
+      active = false;
+      window.removeEventListener("pagehide", handlePageHide);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pageshow", handlePageShow);
     };
   }, [session]);
 
   return (
-    <QueryClientProvider key={state.generation} client={queryClient}>
-      <DemoDataProvider key={state.generation}>
+    <QueryClientProvider key={nextBoundary.key} client={queryClient}>
+      <DemoDataProvider key={nextBoundary.key}>
         <RouterProvider router={router} />
+        {pageCovered && state.status === "verified" && (
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-50 bg-canvas"
+          />
+        )}
         <Toaster richColors position="bottom-right" closeButton />
       </DemoDataProvider>
     </QueryClientProvider>
@@ -63,7 +122,34 @@ function SessionScopedProviders() {
 }
 
 export function App() {
-  const [session] = useState(() => createWebAccessSession());
+  const [session, setSession] = useState(() =>
+    createWebAccessSession({ autoRestore: true }),
+  );
+  const cancelDisposeRef = useRef<(() => void) | null>(null);
+  const disposedSessionRef = useRef<WebAccessSession | null>(null);
+
+  useEffect(() => {
+    if (disposedSessionRef.current === session) {
+      disposedSessionRef.current = null;
+      setSession(createWebAccessSession({ autoRestore: true }));
+      return;
+    }
+    cancelDisposeRef.current?.();
+    cancelDisposeRef.current = null;
+    void session.restore();
+    return () => {
+      let cancelled = false;
+      cancelDisposeRef.current = () => {
+        cancelled = true;
+      };
+      queueMicrotask(() => {
+        if (!cancelled) {
+          disposedSessionRef.current = session;
+          session.dispose?.();
+        }
+      });
+    };
+  }, [session]);
 
   return (
     <AccessProvider session={session}>

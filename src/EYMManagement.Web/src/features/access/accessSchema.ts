@@ -55,6 +55,29 @@ export const loginResponseSchema = z.object({
   expiresIn: z.number().int().positive(),
 });
 
+const CANONICAL_UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseSessionIdHeader(value: string | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!CANONICAL_UUID_REGEX.test(trimmed)) return null;
+  return trimmed.toLowerCase();
+}
+
+export function parseSessionExpiresAtHeader(
+  value: string | undefined,
+): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed.endsWith("Z") && !/[+-]\d{2}:\d{2}$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Date.parse(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return parsed;
+}
+
 export const accessMeSchema = z.object({
   username: z.string().min(1),
   isAdministrator: z.boolean(),

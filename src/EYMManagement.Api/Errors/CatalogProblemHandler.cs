@@ -3,6 +3,7 @@ using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Catalog;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Primitives;
 
 namespace EYMManagement.Api.Errors;
 
@@ -33,7 +34,12 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
             };
             if (status == 500)
                 logger.LogError("Catalog request failed. TraceId {TraceId}", TraceId(context));
+            var cacheControl = context.Response.Headers.CacheControl;
             context.Response.Clear();
+            if (!StringValues.IsNullOrEmpty(cacheControl))
+                context.Response.Headers.CacheControl = cacheControl;
+            if (error is CatalogException { BulkDeleteOutcome: { } bulkDeleteOutcome })
+                context.Response.Headers["Eym-Bulk-Delete-Outcome"] = bulkDeleteOutcome;
             await WriteAsync(context, status, code, fields, (error as CatalogException)?.Conflict);
         }
     }
@@ -66,7 +72,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "export_capacity_exceeded" => 422,
         "excel_busy" => 503,
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
-            or "resource_in_use" or "duplicate_username" or "duplicate_role_name" => 409,
+            or "resource_in_use" or "duplicate_username" or "duplicate_role_name" or "logout_unconfirmed" => 409,
         "invalid_credentials" => 401,
         "storage_busy" => 503,
         _ => 500
@@ -93,6 +99,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "duplicate_assignment" => "The catechist is already assigned to that classroom.",
                 "overlapping_academic_year" => "The academic year overlaps an existing year.",
                 "resource_in_use" => "The resource is still in use.",
+                "logout_unconfirmed" => "The targeted session could not be confirmed as ended.",
                 "lesson_schedule_started" => "The first lesson in this schedule has started.",
                 "lesson_schedule_cancelled" => "The lesson schedule is already cancelled.",
                 "lesson_schedule_overlap" => "A proposed lesson overlaps an active lesson.",

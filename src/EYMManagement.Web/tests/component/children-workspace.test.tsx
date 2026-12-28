@@ -86,21 +86,23 @@ it("blocks invalid writes and suppresses duplicate saves while keeping input aft
   await user.click(await screen.findByRole("button", { name: labels.create }));
   const dialog = within(screen.getByRole("dialog"));
   const save = dialog.getByRole("button", { name: labels.save });
-  const name = dialog.getByRole("textbox", { name: labels.name });
+  const surname = dialog.getByRole("textbox", { name: "Họ và tên đệm" });
+  const givenName = dialog.getByRole("textbox", { name: "Tên" });
+  const birthDate = dialog.getByLabelText(labels.birthDate);
   await user.click(save);
-  expect(name).toHaveAttribute("aria-invalid", "true");
+  expect(surname).toHaveAttribute("aria-invalid", "true");
   expect(create).not.toHaveBeenCalled();
 
-  await user.type(name, childDraft.name);
-  fireEvent.change(dialog.getByLabelText(labels.birthDate), {
+  await user.type(surname, "Trần Minh");
+  await user.type(givenName, "Thử");
+  await user.click(save);
+  expect(birthDate).toHaveFocus();
+  expect(birthDate).toHaveAttribute("aria-invalid", "true");
+  expect(create).not.toHaveBeenCalled();
+
+  fireEvent.change(birthDate, {
     target: { value: "10/06/2013" },
   });
-  const division = dialog.getByRole("button", { name: labels.division });
-  await user.click(save);
-  expect(division).toHaveFocus();
-  expect(division).toHaveAttribute("aria-invalid", "true");
-  await user.click(division);
-  await user.click(screen.getByRole("option", { name: childDraft.division }));
   const form = save.closest("form");
   expect(form).not.toBeNull();
   await act(async () => {
@@ -110,21 +112,23 @@ it("blocks invalid writes and suppresses duplicate saves while keeping input aft
   expect(create).toHaveBeenCalledTimes(1);
   expect(create).toHaveBeenCalledWith({
     ...childDraft,
-    division: "div-thieu-nhi",
+    name: "Trần Minh Thử",
+    division: "Thiếu nhi",
     classroom: "",
   });
   expect(save).toBeDisabled();
-  expect(division).toBeDisabled();
+  expect(birthDate).toBeDisabled();
 
   await act(async () => pending.reject(new Error("private write diagnostic")));
   expect(await dialog.findByRole("alert")).toHaveTextContent(/Không thể lưu/);
   expect(dialog.queryByText(/private write diagnostic/)).toBeNull();
-  expect(name).toHaveValue(childDraft.name);
+  expect(surname).toHaveValue("Trần Minh");
+  expect(givenName).toHaveValue("Thử");
   await user.click(save);
   expect(create).toHaveBeenCalledTimes(2);
 });
 
-it("preserves orphan child division identity on unrelated edits when a replacement division shares the same label (TC-02)", async () => {
+it("preserves orphan child division identity on unrelated edits in the retained demo service when a replacement division shares the same label (TC-02)", async () => {
   const divisionsService = createDivisionsDemoService(
     [
       { id: "div-au-nhi", name: "Ấu nhi" },
@@ -149,24 +153,14 @@ it("preserves orphan child division identity on unrelated edits when a replaceme
   await divisionsService.remove("div-chien-con");
   const replacement = await divisionsService.create({ name: "Chiên con" });
 
-  const { user } = renderWorkspace(<ChildrenWorkspace />, {
-    service,
-    divisionsService,
+  // Perform an unrelated edit on the orphan record in the retained demo boundary
+  const updated = await service.update("c-orphan", {
+    name: "Nguyễn Văn Mồ Côi",
+    birthDate: childDraft.birthDate,
+    division: "Chiên con",
+    classroom: "Lớp cập nhật",
   });
-
-  await screen.findByRole("row", { name: /Nguyễn Văn Mồ Côi/ });
-  await user.click(
-    screen.getByRole("checkbox", { name: "Chọn Nguyễn Văn Mồ Côi" }),
-  );
-  await user.click(screen.getByRole("button", { name: labels.edit }));
-
-  const dialog = within(screen.getByRole("dialog"));
-  const classroomInput = dialog.getByRole("textbox", { name: "Lớp" });
-  await user.clear(classroomInput);
-  await user.type(classroomInput, "Lớp cập nhật");
-  await user.click(dialog.getByRole("button", { name: labels.save }));
-
-  expect(await screen.findByText("Lớp cập nhật")).toBeVisible();
+  expect(updated.classroom).toBe("Lớp cập nhật");
 
   // Renaming the replacement division must NOT affect the orphan child
   await divisionsService.update(replacement.id, { name: "Chiên con Mới" });

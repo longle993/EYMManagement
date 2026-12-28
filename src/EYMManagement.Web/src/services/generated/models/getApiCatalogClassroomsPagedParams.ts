@@ -11,4 +11,7 @@ export type GetApiCatalogClassroomsPagedParams = {
   page?: number | string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   pageSize?: number | string;
+  q?: string;
+  divisionId?: string;
+  sort?: string;
 };

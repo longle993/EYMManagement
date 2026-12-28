@@ -64,7 +64,7 @@ export function WorkspaceHeader({
 
   function handleSignOut() {
     close();
-    session.signOut();
+    void session.signOut();
     void navigate("/login", { replace: true });
   }
 

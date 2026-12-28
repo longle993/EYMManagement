@@ -1,5 +1,9 @@
-import { ChildrenWorkspace } from "@/features/children";
+import { useMemo } from "react";
+import { useAccessSession } from "@/features/access";
+import { ChildrenWorkspace, createChildrenLiveService } from "@/features/children";
 
 export function ChildrenPage() {
-  return <ChildrenWorkspace />;
+  const session = useAccessSession();
+  const service = useMemo(() => createChildrenLiveService(session), [session]);
+  return <ChildrenWorkspace service={service} />;
 }

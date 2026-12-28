@@ -1,4 +1,5 @@
 using EYMManagement.Api.Security;
+using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
@@ -19,8 +20,10 @@ internal sealed class ChildEndpoints(ISender sender)
             .CatalogProblems(503);
         group.MapGet("/paged",
             [Permission(CatalogFunctions.Child, CatalogActions.View)]
-            ([AsParameters] CatalogPageRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
-            .CatalogProblems(400, 503);
+            ([AsParameters] CatalogPageRequest request, [AsParameters] PersonPageFilterRequest filter, ChildEndpoints handler, CancellationToken ct) =>
+                handler.Page(request, filter, ct))
+            .CatalogProblems(400, 503)
+            .WithDateQueries("bornFrom", "bornTo");
         group.MapGet("/{id:guid}",
             [Permission(CatalogFunctions.Child, CatalogActions.View)]
             ([AsParameters] CatalogIdRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
@@ -34,6 +37,12 @@ internal sealed class ChildEndpoints(ISender sender)
             [Permission(CatalogFunctions.Child, CatalogActions.Update)]
             ([AsParameters] ChildUpdateRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
             .CatalogProblems(400, 404, 415, 503);
+        group.MapPost("/bulk-delete",
+            [Permission(CatalogFunctions.Child, CatalogActions.Delete)]
+            ([AsParameters] CatalogBulkDeleteRequest request, ChildEndpoints handler, CancellationToken ct) =>
+                handler.BulkDelete(request, ct))
+            .CatalogProblems(400, 404, 415, 503)
+            .WithBulkDeleteOutcomeHeader();
         group.MapDelete("/{id:guid}",
             [Permission(CatalogFunctions.Child, CatalogActions.Delete)]
             ([AsParameters] CatalogIdRequest request, ChildEndpoints handler, CancellationToken ct) => handler.Delete(request, ct))
@@ -43,8 +52,30 @@ internal sealed class ChildEndpoints(ISender sender)
     public async Task<Ok<IReadOnlyList<ChildDto>>> List(CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new ListChildrenQuery(), ct));
 
-    public async Task<Ok<PageFiltered<ChildDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
-        TypedResults.Ok(await sender.Send(new PageChildrenQuery(request.Page, request.PageSize), ct));
+    public async Task<Ok<PageFiltered<ChildDto>>> Page(
+        CatalogPageRequest request, PersonPageFilterRequest filter, CancellationToken ct)
+    {
+        var bornFrom = CatalogQueryParser.ParseOptionalIsoDate(filter.BornFrom, "bornFrom");
+        var bornTo = CatalogQueryParser.ParseOptionalIsoDate(filter.BornTo, "bornTo");
+        var sort = ParseSort(filter.Sort);
+        return TypedResults.Ok(await sender.Send(
+            new PageChildrenQuery(request.Page, request.PageSize, filter.Q, bornFrom, bornTo, sort), ct));
+    }
+
+    private static ChildSort? ParseSort(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        return value.Trim() switch
+        {
+            "name-asc" => ChildSort.NameAsc,
+            "name-desc" => ChildSort.NameDesc,
+            "birth-date-asc" => ChildSort.BirthDateAsc,
+            "birth-date-desc" => ChildSort.BirthDateDesc,
+            _ => throw CatalogException.Validation("sort", "The sort option is not supported.")
+        };
+    }
 
     public async Task<Ok<ChildDto>> Handler(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetChildQuery(request.Id), ct));
@@ -63,6 +94,12 @@ internal sealed class ChildEndpoints(ISender sender)
         return TypedResults.Ok(await sender.Send(new UpdateChildCommand(
             request.Id, body.SaintName, body.SurnameAndMiddleName, body.GivenName, body.DateOfBirth,
             body.ParentPhone), ct));
+    }
+
+    public async Task<NoContent> BulkDelete(CatalogBulkDeleteRequest request, CancellationToken ct)
+    {
+        await sender.Send(new BulkDeleteChildrenCommand(request.Body.Ids), ct);
+        return TypedResults.NoContent();
     }
 
     public async Task<NoContent> Delete(CatalogIdRequest request, CancellationToken ct)

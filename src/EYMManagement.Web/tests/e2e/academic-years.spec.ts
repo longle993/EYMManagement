@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp } from "../fixtures/browser";
+import {
+  observeBrowser,
+  openApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
 test("manages academic years, protects years with classrooms, and fits desktop viewports", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  await stubCatalogApi(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openApp(page, "/academic-years");
 
@@ -43,7 +48,7 @@ test("manages academic years, protects years with classrooms, and fits desktop v
   await expect(page.getByText(/Xóa năm học thành công/)).toBeVisible();
   await expect(page.getByRole("row", { name: /2028–2029/ })).toHaveCount(0);
 
-  // Rename 2026–2027 and verify propagation on /classrooms
+  // Rename 2026–2027 in demo store and verify live /classrooms stays isolated (AC-14)
   await page.getByRole("row", { name: /2026–2027/ }).click();
   await toolbar.getByRole("button", { name: "Sửa", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -52,11 +57,17 @@ test("manages academic years, protects years with classrooms, and fits desktop v
   await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Cập nhật năm học thành công/)).toBeVisible();
+  await expect(
+    page.getByRole("cell", { name: "2026–2027 (Cập nhật)", exact: true }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Danh mục" }).click();
   await page.getByRole("link", { name: "Lớp học", exact: true }).click();
   await expect(
-    page.getByRole("cell", { name: "2026–2027 (Cập nhật)" }).first(),
+    page.getByRole("cell", { name: "2026–2027", exact: true }).first(),
   ).toBeVisible();
+  await expect(
+    page.getByRole("cell", { name: "2026–2027 (Cập nhật)", exact: true }),
+  ).toHaveCount(0);
   assertBrowser();
 });

@@ -1,10 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp, reloadApp } from "../fixtures/browser";
+import {
+  observeBrowser,
+  openApp,
+  reloadApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
-test("filters, sorts, creates, edits, imports, and fits viewports on /classrooms", async ({
+test("filters, sorts, creates, edits, exports, and fits viewports on /classrooms", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  const catalog = await stubCatalogApi(page);
   await page.setViewportSize({ width: 1024, height: 760 });
   await openApp(page, "/classrooms");
 
@@ -25,18 +31,19 @@ test("filters, sorts, creates, edits, imports, and fits viewports on /classrooms
   await paging.getByRole("button", { name: "Trang sau" }).click();
   await expect(paging.getByText("32/32 Bản ghi")).toBeVisible();
 
-  // Filter by year + division and verify URL restoration
+  // Filter by live academic year + division UUIDs and verify URL restoration
+  const targetYearId = catalog.academicYears[1].id;
   await page.getByLabel("Năm học", { exact: true }).click();
   await page.getByRole("option", { name: "2026–2027", exact: true }).click();
   await page.getByLabel("Ngành", { exact: true }).click();
   await page.getByRole("option", { name: "Thiếu nhi", exact: true }).click();
   await expect(paging.getByText("2/2 Bản ghi")).toBeVisible();
-  await expect(page).toHaveURL(/academicYearId=ay-2026-2027/);
+  await expect(page).toHaveURL(new RegExp(`academicYearId=${targetYearId}`));
 
   await reloadApp(page);
   await expect(paging.getByText("2/2 Bản ghi")).toBeVisible();
 
-  // Edit keeps year and code immutable
+  // Edit keeps year and code immutable and persists through live PUT
   await page.getByRole("row", { name: /TN-01/ }).click();
   await page.getByRole("button", { name: "Sửa", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -50,10 +57,22 @@ test("filters, sorts, creates, edits, imports, and fits viewports on /classrooms
     page.getByRole("cell", { name: "Thiếu nhi 1A", exact: true }),
   ).toBeVisible();
 
-  // Export toast
+  // Real workbook export triggers download with scoped academicYearId (AC-13)
+  const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Xuất Excel", exact: true }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("classrooms-export.xlsx");
   await expect(
-    page.getByText(/Mô phỏng xuất Excel cho 2 lớp học/),
+    page.getByText(/Xuất tệp Excel lớp học thành công/),
   ).toBeVisible();
+  expect(
+    catalog.trace.some(
+      (entry) =>
+        entry.method === "GET" &&
+        entry.pathname.includes("/api/catalog/classrooms/export/templates/") &&
+        entry.pathname.endsWith("/workbook") &&
+        entry.search.includes(`academicYearId=${targetYearId}`),
+    ),
+  ).toBe(true);
   assertBrowser();
 });

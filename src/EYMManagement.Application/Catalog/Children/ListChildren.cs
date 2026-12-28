@@ -8,11 +8,23 @@ namespace EYMManagement.Application.Catalog;
 
 public sealed record ListChildrenQuery : IRequest<IReadOnlyList<ChildDto>>;
 
-public sealed record PageChildrenQuery(int? Page, int? PageSize) : IRequest<PageFiltered<ChildDto>>;
+public sealed record PageChildrenQuery(
+    int? Page,
+    int? PageSize,
+    string? Search = null,
+    DateOnly? BornFrom = null,
+    DateOnly? BornTo = null,
+    ChildSort? Sort = null) : IRequest<PageFiltered<ChildDto>>;
 
 internal sealed class PageChildrenValidator : AbstractValidator<PageChildrenQuery>
 {
-    public PageChildrenValidator() => this.CatalogPage(x => x.Page, x => x.PageSize);
+    public PageChildrenValidator()
+    {
+        this.CatalogPage(x => x.Page, x => x.PageSize);
+        RuleFor(x => x.BornFrom)
+            .Must((query, from) => from is null || query.BornTo is null || from <= query.BornTo)
+            .WithMessage("bornFrom must be on or before bornTo.");
+    }
 }
 
 internal sealed class ListChildrenHandler(ICatalogRepository<Child> children)
@@ -26,9 +38,23 @@ internal sealed class ListChildrenHandler(ICatalogRepository<Child> children)
 internal sealed class PageChildrenHandler(ICatalogRepository<Child> children)
     : IRequestHandler<PageChildrenQuery, PageFiltered<ChildDto>>
 {
-    public Task<PageFiltered<ChildDto>> Handle(PageChildrenQuery query, CancellationToken ct) =>
-        children.PageAsync(ChildListing.Predicate, ChildListing.Sort, ChildListing.Tie, ChildListing.Id,
-            ChildListing.Projection, CatalogPageValidation.Resolve(query.Page, query.PageSize), ct);
+    public Task<PageFiltered<ChildDto>> Handle(PageChildrenQuery query, CancellationToken ct)
+    {
+        var page = CatalogPageValidation.Resolve(query.Page, query.PageSize);
+        if (string.IsNullOrWhiteSpace(query.Search) &&
+            query.BornFrom is null &&
+            query.BornTo is null &&
+            query.Sort is null)
+        {
+            return children.PageAsync(ChildListing.Predicate, ChildListing.Sort, ChildListing.Tie, ChildListing.Id,
+                ChildListing.Projection, page, ct);
+        }
+
+        return children.PageFilteredAsync<ChildPageFilter, ChildDto>(
+            new ChildPageFilter(query.Search, query.BornFrom, query.BornTo, query.Sort),
+            page,
+            ct);
+    }
 }
 
 internal static class ChildListing

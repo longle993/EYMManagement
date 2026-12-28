@@ -1,10 +1,14 @@
 using EYMManagement.Application.Access;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Logging;
 
 namespace EYMManagement.Api.Security;
+
+internal sealed class AccessSessionEndpointMetadata;
 
 internal static class AccessAuthorization
 {
@@ -17,6 +21,9 @@ internal static class AccessAuthorization
         IdentityModelEventSource.ShowPII = false;
         IdentityModelEventSource.LogCompleteSecurityArtifact = false;
         services.AddSingleton(static provider => AccessJwtSettings.Create(provider.GetRequiredService<IConfiguration>()));
+        services.AddSingleton(static provider => AccessRenewalSettings.Create(provider.GetRequiredService<IConfiguration>()));
+        services.Replace(ServiceDescriptor.Singleton<IAccessRenewalEpoch>(
+            static provider => provider.GetRequiredService<AccessRenewalSettings>()));
         services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -55,9 +62,17 @@ internal static class AccessAuthorization
         services.AddScoped<IAuthorizationHandler, CatalogPermissionHandler>();
     }
 
+    private static readonly HashSet<string> AllowedSessionRoutes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "/api/access/session/login",
+        "/api/access/session/refresh",
+        "/api/access/session/logout"
+    };
+
     public static void ValidateEndpoints(IEnumerable<EndpointDataSource> sources)
     {
         var sawLogin = false;
+        var seenSessionRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var catalogRoutes = 0;
         var protectedAccessRoutes = 0;
         foreach (var endpoint in sources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>())
@@ -79,6 +94,18 @@ internal static class AccessAuthorization
                 continue;
             }
 
+            if (AllowedSessionRoutes.Contains(text))
+            {
+                var methods = endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods;
+                var isPostOnly = methods is { Count: 1 } &&
+                    string.Equals(methods[0], HttpMethods.Post, StringComparison.OrdinalIgnoreCase);
+                var hasMetadata = endpoint.Metadata.GetMetadata<AccessSessionEndpointMetadata>() is not null;
+                if (!anonymous || !isPostOnly || !hasMetadata)
+                    throw new InvalidOperationException("A session lifecycle route must declare POST, anonymous, and session endpoint metadata.");
+                seenSessionRoutes.Add(text);
+                continue;
+            }
+
             if (anonymous)
                 throw new InvalidOperationException("A protected route cannot allow anonymous access.");
             if (catalog && endpoint.Metadata.GetOrderedMetadata<PermissionAttribute>().Count != 1)
@@ -89,7 +116,7 @@ internal static class AccessAuthorization
                 protectedAccessRoutes++;
         }
 
-        if (!sawLogin || catalogRoutes == 0 || protectedAccessRoutes == 0)
+        if (!sawLogin || seenSessionRoutes.Count != AllowedSessionRoutes.Count || catalogRoutes == 0 || protectedAccessRoutes == 0)
             throw new InvalidOperationException("Access and catalog routes were not available for authorization validation.");
     }
 

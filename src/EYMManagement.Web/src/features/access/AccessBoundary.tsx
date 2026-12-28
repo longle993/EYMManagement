@@ -43,13 +43,35 @@ export function AccessBoundary({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentKey, session, state.status]);
 
-  if (state.status === "signed_out") {
+  if (state.status === "signed_out" || state.status === "logout_pending") {
     const returnTo = `${location.pathname}${location.search}`;
     const target =
-      returnTo && returnTo !== "/"
+      state.status === "signed_out" && returnTo && returnTo !== "/"
         ? `/login?returnTo=${encodeURIComponent(returnTo)}`
         : "/login";
     return <Navigate to={target} replace />;
+  }
+
+  if (state.status === "coordination_unavailable") {
+    return (
+      <section className="panel mx-auto max-w-xl p-8 text-center sm:mt-12">
+        <h1>Dịch vụ phiên tạm thời không khả dụng</h1>
+        <p className="mt-2 text-muted">
+          {state.errorMessage ??
+            "Trình duyệt không hỗ trợ cơ chế khóa phiên an toàn. Vui lòng thử lại."}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <Button
+            type="button"
+            onClick={() => {
+              void session.retryAccess();
+            }}
+          >
+            Thử lại
+          </Button>
+        </div>
+      </section>
+    );
   }
 
   if (state.status === "access_unavailable") {
@@ -72,7 +94,9 @@ export function AccessBoundary({
           <Button
             type="button"
             variant="outline"
-            onClick={() => session.signOut()}
+            onClick={() => {
+              void session.signOut();
+            }}
           >
             Đăng xuất
           </Button>

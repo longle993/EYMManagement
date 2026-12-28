@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  CatalogBulkDeleteBody,
   ClassroomCreateBody,
   ClassroomDto,
   ClassroomUpdateBody,
@@ -35,6 +36,16 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       {url: `/api/catalog/classrooms`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: classroomCreateBody
+    },
+      options);
+    }
+  export const postApiCatalogClassroomsBulkDelete = (
+    catalogBulkDeleteBody: CatalogBulkDeleteBody,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/catalog/classrooms/bulk-delete`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: catalogBulkDeleteBody
     },
       options);
     }
@@ -76,6 +87,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export type GetApiCatalogClassroomsResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogClassrooms>>>
 export type PostApiCatalogClassroomsResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogClassrooms>>>
+export type PostApiCatalogClassroomsBulkDeleteResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogClassroomsBulkDelete>>>
 export type GetApiCatalogClassroomsPagedResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogClassroomsPaged>>>
 export type DeleteApiCatalogClassroomsByIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiCatalogClassroomsById>>>
 export type GetApiCatalogClassroomsByIdResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogClassroomsById>>>

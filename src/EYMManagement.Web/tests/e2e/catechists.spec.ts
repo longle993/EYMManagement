@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp } from "../fixtures/browser";
+import {
+  observeBrowser,
+  openApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
 test("searches, filters dates, creates, deletes, and fits viewports on /catechists", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  const catalog = await stubCatalogApi(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openApp(page, "/catechists");
 
@@ -28,7 +33,7 @@ test("searches, filters dates, creates, deletes, and fits viewports on /catechis
   });
   await expect(paging.getByText("25/32 Bản ghi")).toBeVisible();
 
-  // Create new catechist and verify Dashboard KPI updates across navigation
+  // Create new live catechist -> persists in live API fixture
   await page.getByRole("button", { name: "Thêm mới", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Tên thánh" }).fill("Giuse");
@@ -39,11 +44,18 @@ test("searches, filters dates, creates, deletes, and fits viewports on /catechis
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Thêm giáo lý viên thành công/)).toBeVisible();
   await expect(paging.getByText("25/33 Bản ghi")).toBeVisible();
+  expect(
+    catalog.catechists.some(
+      (c) => c.surnameAndMiddleName === "Lê Quang" && c.givenName === "Vinh",
+    ),
+  ).toBe(true);
 
+  // Dashboard stays demo-isolated from live catalog writes (AC-14)
   await breadcrumb
     .getByRole("link", { name: "Tổng quan", exact: true })
     .click();
   const kpi = page.getByRole("region", { name: "Giáo lý viên", exact: true });
-  await expect(kpi).toContainText("33");
+  await expect(kpi).toContainText("32");
+  await expect(page.getByText(/Dữ liệu mẫu/i).first()).toBeVisible();
   assertBrowser();
 });

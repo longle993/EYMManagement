@@ -8,11 +8,23 @@ namespace EYMManagement.Application.Catalog;
 
 public sealed record ListCatechistsQuery : IRequest<IReadOnlyList<CatechistDto>>;
 
-public sealed record PageCatechistsQuery(int? Page, int? PageSize) : IRequest<PageFiltered<CatechistDto>>;
+public sealed record PageCatechistsQuery(
+    int? Page,
+    int? PageSize,
+    string? Search = null,
+    DateOnly? BornFrom = null,
+    DateOnly? BornTo = null,
+    CatechistSort? Sort = null) : IRequest<PageFiltered<CatechistDto>>;
 
 internal sealed class PageCatechistsValidator : AbstractValidator<PageCatechistsQuery>
 {
-    public PageCatechistsValidator() => this.CatalogPage(x => x.Page, x => x.PageSize);
+    public PageCatechistsValidator()
+    {
+        this.CatalogPage(x => x.Page, x => x.PageSize);
+        RuleFor(x => x.BornFrom)
+            .Must((query, from) => from is null || query.BornTo is null || from <= query.BornTo)
+            .WithMessage("bornFrom must be on or before bornTo.");
+    }
 }
 
 internal sealed class ListCatechistsHandler(ICatalogRepository<Catechist> catechists)
@@ -26,9 +38,23 @@ internal sealed class ListCatechistsHandler(ICatalogRepository<Catechist> catech
 internal sealed class PageCatechistsHandler(ICatalogRepository<Catechist> catechists)
     : IRequestHandler<PageCatechistsQuery, PageFiltered<CatechistDto>>
 {
-    public Task<PageFiltered<CatechistDto>> Handle(PageCatechistsQuery query, CancellationToken ct) =>
-        catechists.PageAsync(CatechistListing.Predicate, CatechistListing.Sort, CatechistListing.Tie,
-            CatechistListing.Id, CatechistListing.Projection, CatalogPageValidation.Resolve(query.Page, query.PageSize), ct);
+    public Task<PageFiltered<CatechistDto>> Handle(PageCatechistsQuery query, CancellationToken ct)
+    {
+        var page = CatalogPageValidation.Resolve(query.Page, query.PageSize);
+        if (string.IsNullOrWhiteSpace(query.Search) &&
+            query.BornFrom is null &&
+            query.BornTo is null &&
+            query.Sort is null)
+        {
+            return catechists.PageAsync(CatechistListing.Predicate, CatechistListing.Sort, CatechistListing.Tie,
+                CatechistListing.Id, CatechistListing.Projection, page, ct);
+        }
+
+        return catechists.PageFilteredAsync<CatechistPageFilter, CatechistDto>(
+            new CatechistPageFilter(query.Search, query.BornFrom, query.BornTo, query.Sort),
+            page,
+            ct);
+    }
 }
 
 internal static class CatechistListing

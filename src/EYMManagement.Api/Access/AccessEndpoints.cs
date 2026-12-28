@@ -10,8 +10,11 @@ namespace EYMManagement.Api.Access;
 
 internal static class AccessApi
 {
-    public static void AddAccessEndpoints(this IServiceCollection services) =>
+    public static void AddAccessEndpoints(this IServiceCollection services)
+    {
         services.AddScoped<AccessEndpoints>();
+        services.AddScoped<AccessSessionEndpoints>();
+    }
 
     public static void MapAccess(this WebApplication app)
     {
@@ -33,6 +36,8 @@ internal static class AccessApi
         group.MapGet("/me", (AccessEndpoints handler, CancellationToken ct) => handler.Me(ct))
             .RequireAuthorization(AccessAuthorization.AuthenticatedPolicy)
             .CatalogProblems(503);
+
+        group.MapAccessSession();
 
         var admin = group.MapGroup("").RequireAuthorization(AccessAuthorization.AdministratorPolicy);
         admin.MapGet("/users", ([AsParameters] AccessListRequest request, AccessEndpoints handler, CancellationToken ct) =>
@@ -75,7 +80,7 @@ internal static class AccessApi
             .CatalogProblems(400, 404, 503);
     }
 
-    private static void SetJsonSchema(OpenApiOperation operation, string status, OpenApiSchema schema)
+    internal static void SetJsonSchema(OpenApiOperation operation, string status, OpenApiSchema schema)
     {
         if (operation.Responses?.TryGetValue(status, out var existing) != true || existing is not OpenApiResponse response)
             return;
@@ -83,7 +88,7 @@ internal static class AccessApi
         response.Content["application/json"] = new OpenApiMediaType { Schema = schema };
     }
 
-    private static OpenApiSchema ObjectSchema(params (string Name, JsonSchemaType Type, string? Format)[] fields) => new()
+    internal static OpenApiSchema ObjectSchema(params (string Name, JsonSchemaType Type, string? Format)[] fields) => new()
     {
         Type = JsonSchemaType.Object,
         Properties = fields.ToDictionary(

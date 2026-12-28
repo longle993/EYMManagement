@@ -2,8 +2,11 @@ import {
   standardPageSizes,
   type StandardPageSize,
 } from "@/components/tables/TablePagination";
-import type { AcademicYearId } from "@/features/academic-years/academicYearsTypes";
-import type { DivisionId } from "@/features/divisions/divisionTypes";
+import type {
+  AcademicYear,
+  AcademicYearId,
+} from "@/features/academic-years/academicYearsTypes";
+import type { Division, DivisionId } from "@/features/divisions/divisionTypes";
 
 export const classroomPageSizes = standardPageSizes;
 export type ClassroomPageSize = StandardPageSize;
@@ -41,6 +44,7 @@ export function classroomSortKey(sort: ClassroomSort) {
 }
 
 export type ClassroomId = string;
+export type SelectedClassroomIds = readonly [ClassroomId, ...ClassroomId[]];
 
 export interface ClassroomDraft {
   academicYearId: AcademicYearId;
@@ -61,7 +65,8 @@ export interface ClassroomRow extends Classroom {
 export interface ClassroomListQuery {
   readonly q: string;
   readonly academicYearId: AcademicYearId | null;
-  readonly division: string | null;
+  readonly divisionId: DivisionId | null;
+  readonly division?: string | null;
   readonly sort: ClassroomSort;
   readonly page: number;
   readonly pageSize: ClassroomPageSize;
@@ -72,6 +77,82 @@ export interface ClassroomPage {
   page: number;
   pageSize: ClassroomPageSize;
   totalCount: number;
+}
+
+export interface LiveClassroomRecord {
+  readonly id: ClassroomId;
+  readonly academicYearId: AcademicYearId;
+  readonly classCode: string;
+  readonly name: string;
+  readonly divisionId: DivisionId;
+}
+
+export interface LiveClassroomPage {
+  items: LiveClassroomRecord[];
+  page: number;
+  pageSize: ClassroomPageSize;
+  totalCount: number;
+}
+
+export type BulkDeleteFailureKind =
+  | "rolled-back"
+  | "uncertain"
+  | "in-use"
+  | "not-found"
+  | "forbidden"
+  | "validation";
+
+export class ClassroomBulkDeleteError extends Error {
+  constructor(
+    readonly kind: BulkDeleteFailureKind,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ClassroomBulkDeleteError";
+  }
+}
+
+export interface ClassroomWorkbookTemplate {
+  readonly id: string;
+  readonly label: string;
+  readonly revision: string;
+  readonly isDefault: boolean;
+  readonly defaultMode: string;
+  readonly allowedModes: readonly string[];
+}
+
+export interface ClassroomImportIssueItem {
+  readonly row: number | null;
+  readonly column: string | null;
+  readonly code: string;
+  readonly message: string;
+}
+
+export interface ClassroomImportPreviewResult {
+  readonly valid: boolean;
+  readonly mode: string;
+  readonly templateRevision: string;
+  readonly previewToken: string | null;
+  readonly expiresAtUtc: string | null;
+  readonly summary: {
+    readonly creates: number;
+    readonly updates: number;
+    readonly skips: number;
+    readonly errors: number;
+    readonly countsComplete: boolean;
+  };
+  readonly errors: readonly ClassroomImportIssueItem[];
+}
+
+export interface ClassroomImportConfirmResult {
+  readonly created: number;
+  readonly updated: number;
+  readonly skipped: number;
+}
+
+export interface DownloadedClassroomWorkbook {
+  readonly blob: Blob;
+  readonly filename: string;
 }
 
 export type FictionalClassroomPreview = readonly ClassroomDraft[];
@@ -94,4 +175,40 @@ export interface ClassroomsDemoService {
   countByAcademicYear(academicYearId: AcademicYearId): number;
   countByDivision(divisionId: DivisionId): number;
   snapshot(): readonly Classroom[];
+}
+
+export interface ClassroomsLiveService {
+  list(
+    query: ClassroomListQuery,
+    signal: AbortSignal,
+  ): Promise<LiveClassroomPage>;
+  listAcademicYears(signal?: AbortSignal): Promise<readonly AcademicYear[]>;
+  listDivisions(signal?: AbortSignal): Promise<readonly Division[]>;
+  create(input: ClassroomDraft): Promise<LiveClassroomRecord>;
+  update(id: ClassroomId, input: ClassroomDraft): Promise<LiveClassroomRecord>;
+  deleteSelected(ids: SelectedClassroomIds): Promise<void>;
+  listImportTemplates(
+    signal?: AbortSignal,
+  ): Promise<readonly ClassroomWorkbookTemplate[]>;
+  downloadBlankTemplate(
+    templateId: string,
+    signal?: AbortSignal,
+  ): Promise<DownloadedClassroomWorkbook>;
+  previewImport(
+    templateId: string,
+    file: Blob,
+    mode?: string,
+    signal?: AbortSignal,
+  ): Promise<ClassroomImportPreviewResult>;
+  confirmImport(
+    templateId: string,
+    file: Blob,
+    previewToken: string,
+    mode?: string,
+    signal?: AbortSignal,
+  ): Promise<ClassroomImportConfirmResult>;
+  exportWorkbook(
+    academicYearId?: AcademicYearId | null,
+    signal?: AbortSignal,
+  ): Promise<DownloadedClassroomWorkbook>;
 }

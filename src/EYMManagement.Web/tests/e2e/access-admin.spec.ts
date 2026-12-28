@@ -1,13 +1,28 @@
 import { expect, test } from "@playwright/test";
 import {
   ALL_TEST_PERMISSIONS,
-  TEST_CREDENTIALS,
   openApp,
 } from "../fixtures/browser";
 
 test("denies non-administrator with catalog grants from Quản trị menu and direct admin URLs (AC-04)", async ({
   page,
 }) => {
+  const protectedMutations: string[] = [];
+  page.on("request", (request) => {
+    const method = request.method().toUpperCase();
+    if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+      return;
+    }
+    const { pathname } = new URL(request.url());
+    if (
+      pathname.startsWith("/api/catalog/") ||
+      pathname.startsWith("/api/access/users") ||
+      pathname.startsWith("/api/access/roles")
+    ) {
+      protectedMutations.push(`${method} ${pathname}`);
+    }
+  });
+
   await openApp(page, "/", {
     username: "catalog.operator",
     isAdministrator: false,
@@ -18,10 +33,7 @@ test("denies non-administrator with catalog grants from Quản trị menu and di
   await expect(header.getByRole("button", { name: "Quản trị" })).toHaveCount(0);
 
   await page.goto("/admin/accounts");
-  await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Tên đăng nhập").fill("catalog.operator");
-  await page.getByLabel("Mật khẩu").fill(TEST_CREDENTIALS.password);
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/login/);
 
   await expect(
     page.getByText("Bạn không có quyền truy cập chức năng này."),
@@ -29,6 +41,7 @@ test("denies non-administrator with catalog grants from Quản trị menu and di
   await expect(
     page.getByRole("heading", { name: "Tài khoản", exact: true }),
   ).toHaveCount(0);
+  expect(protectedMutations).toEqual([]);
 });
 
 test("administrator creates account, assigns role idempotently, manages role matrix, and enforces unresolved-write read-only lock across role changes (AC-04, AC-05, AC-06)", async ({

@@ -1,71 +1,131 @@
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
-import { useId, useRef, useState } from "react";
+import { Check, Minus } from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+} from "react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
+import { FormDialog } from "@/components/dialogs/FormDialog";
 import { AsyncState } from "@/components/feedback/AsyncState";
-import { FormField } from "@/components/forms/FormField";
 import { Breadcrumb } from "@/components/navigation/Breadcrumb";
 import { BirthDateFilters } from "@/components/tables/BirthDateFilters";
 import { DataTable, TableActions } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { formatDisplayDate } from "@/lib/date-only";
+import { Button } from "@/components/ui/button";
 import { useAccessState } from "@/features/access";
-import { SelectField } from "@/components/ui/select-field";
+import { formatDisplayDate } from "@/lib/date-only";
 import { ChildEditorDialog } from "./ChildEditorDialog";
 import { ChildImportDialog } from "./ChildImportDialog";
+import { mapChildWorkbookError } from "./childrenLiveService";
 import {
-  type Child,
-  childSortColumns,
-  childSortKey,
-  childSortKeys,
+  ChildBulkDeleteError,
+  liveChildSortColumns,
+  liveChildSortKey,
+  liveChildSortKeys,
+  type ChildrenLiveService,
+  type LiveChild,
+  type SelectedChildIds,
 } from "./childrenTypes";
 import { useChildrenController } from "./useChildrenController";
 
 type ChildDialog =
-  | { kind: "editor"; child?: Child }
-  | { kind: "delete"; child: Child }
+  | { kind: "editor"; child?: LiveChild }
+  | {
+      kind: "delete";
+      ids: SelectedChildIds;
+      count: number;
+      singleName?: string;
+      listIdentity: string;
+      sessionGeneration: number;
+    }
   | { kind: "import" };
 
-export function ChildrenWorkspace() {
-  const id = useId();
+function SelectionCheckbox({
+  mixed = false,
+  checked,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { mixed?: boolean }) {
+  const Mark = mixed ? Minus : Check;
+  return (
+    <label className="relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-field hover:bg-accent">
+      <input
+        {...props}
+        type="checkbox"
+        checked={checked}
+        ref={(node) => {
+          if (node) node.indeterminate = mixed;
+        }}
+        className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
+      />
+      <span className="pointer-events-none grid size-5 place-items-center rounded border border-muted bg-surface text-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-checked:border-primary peer-checked:bg-primary peer-indeterminate:border-primary peer-indeterminate:bg-primary">
+        {(checked || mixed) && <Mark aria-hidden className="size-3.5" />}
+      </span>
+    </label>
+  );
+}
+
+export function ChildrenWorkspace({
+  service,
+}: {
+  service?: ChildrenLiveService;
+} = {}) {
   const access = useAccessState();
   const canCreate = access.permissions.has("CHILD:CREATE");
   const canUpdate = access.permissions.has("CHILD:UPDATE");
   const canDelete = access.permissions.has("CHILD:DELETE");
   const canImport = access.permissions.has("CHILD:IMPORT");
   const canExport = access.permissions.has("CHILD:EXPORT");
-  const controller = useChildrenController();
+  const controller = useChildrenController(service);
   const {
     query,
-    divisions,
+    listIdentity,
     list,
     selection,
     selectedChildren,
     pages,
     changeQuery,
   } = controller;
-  const divisionOptions = [
-    { value: "", label: "Tất cả các ngành" },
-    ...divisions.map((division) => ({
-      value: division.id,
-      label: division.name,
-    })),
-  ];
-  const selectedDivisionFilter = query.division
-    ? (divisions.find(
-        (division) =>
-          division.id === query.division || division.name === query.division,
-      )?.id ?? "")
-    : "";
   const [dialog, setDialog] = useState<ChildDialog | null>(null);
   const [closing, setClosing] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const title = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const deleteCancelContainer = useRef<HTMLSpanElement>(null);
   const deleting = useRef(false);
+
+  // Invalidate delete confirmation if list navigation, URL query, or session changes.
+  useEffect(() => {
+    if (
+      dialog?.kind === "delete" &&
+      (dialog.listIdentity !== listIdentity ||
+        dialog.sessionGeneration !== access.generation)
+    ) {
+      setDialog(null);
+      setClosing(false);
+      controller.remove.reset();
+    }
+  }, [dialog, listIdentity, access.generation, controller.remove]);
+
+  useEffect(() => {
+    if (dialog?.kind !== "delete" || closing) return;
+    const focusCancel = () => {
+      const button =
+        deleteCancelContainer.current?.querySelector<HTMLButtonElement>(
+          "button",
+        );
+      if (button && !button.disabled) {
+        button.focus();
+      }
+    };
+    focusCancel();
+    const frame = requestAnimationFrame(focusCancel);
+    return () => cancelAnimationFrame(frame);
+  }, [dialog, closing]);
 
   function open(next: ChildDialog) {
     if (next.kind === "editor" && next.child && !canUpdate) return;
@@ -94,68 +154,129 @@ export function ChildrenWorkspace() {
     else title.current?.focus();
   }
 
-  const columns: ColumnDef<Child>[] = [
-    {
-      id: "selection",
-      enableHiding: false,
-      header: ({ table }) => (
-        <Checkbox
-          aria-label="Chọn tất cả trên trang"
-          checked={table.getIsAllRowsSelected()}
-          mixed={table.getIsSomeRowsSelected()}
-          onChange={table.getToggleAllRowsSelectedHandler()}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          aria-label={`Chọn ${row.original.name}`}
-          checked={row.getIsSelected()}
-          onChange={row.getToggleSelectedHandler()}
-        />
-      ),
-    },
-    {
-      accessorKey: "name",
-      header: "Họ và tên",
-      enableHiding: false,
-      cell: ({ row }) => (
-        <span className="font-medium">{row.original.name}</span>
-      ),
-    },
-    {
-      accessorKey: "birthDate",
-      header: "Ngày sinh",
-      cell: ({ row }) => formatDisplayDate(row.original.birthDate),
-    },
-    {
-      accessorKey: "division",
-      header: "Ngành",
-      cell: ({ row }) => (
-        <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary">
-          {row.original.division}
-        </span>
-      ),
-    },
-    { accessorKey: "classroom", header: "Lớp" },
-  ];
+  const columns = useMemo<ColumnDef<LiveChild>[]>(
+    () => [
+      {
+        id: "selection",
+        enableHiding: false,
+        header: ({ table }) => (
+          <SelectionCheckbox
+            aria-label="Chọn tất cả trên trang"
+            checked={table.getIsAllRowsSelected()}
+            mixed={table.getIsSomeRowsSelected()}
+            onChange={table.getToggleAllRowsSelectedHandler()}
+          />
+        ),
+        cell: ({ row }) => (
+          <SelectionCheckbox
+            aria-label={`Chọn ${row.original.fullName}`}
+            checked={row.getIsSelected()}
+            onChange={row.getToggleSelectedHandler()}
+          />
+        ),
+      },
+      {
+        accessorKey: "saintName",
+        header: "Tên thánh",
+        cell: ({ row }) =>
+          row.original.saintName || <span className="text-muted">—</span>,
+      },
+      {
+        accessorKey: "fullName",
+        header: "Họ và tên",
+        enableHiding: false,
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.fullName}</span>
+        ),
+      },
+      {
+        accessorKey: "dateOfBirth",
+        header: "Ngày sinh",
+        cell: ({ row }) => formatDisplayDate(row.original.dateOfBirth),
+      },
+      {
+        accessorKey: "parentPhone",
+        header: "SĐT phụ huynh",
+        cell: ({ row }) =>
+          row.original.parentPhone || <span className="text-muted">—</span>,
+      },
+    ],
+    [],
+  );
 
-  function openSelected(kind: "editor" | "delete") {
+  function openEditSelected() {
     if (selectedChildren.length !== 1) return;
-    const [child] = selectedChildren;
-    open({ kind, child });
+    open({ kind: "editor", child: selectedChildren[0] });
   }
 
-  async function confirmDelete(child: Child) {
+  function openDeleteSelected() {
+    if (selectedChildren.length < 1) return;
+    const ids = selectedChildren.map((item) => item.id) as [
+      string,
+      ...string[],
+    ];
+    open({
+      kind: "delete",
+      ids,
+      count: ids.length,
+      singleName:
+        selectedChildren.length === 1
+          ? selectedChildren[0].fullName
+          : undefined,
+      listIdentity,
+      sessionGeneration: access.generation,
+    });
+  }
+
+  async function confirmDelete(
+    target: Extract<ChildDialog, { kind: "delete" }>,
+  ) {
     if (deleting.current) return;
+    if (
+      !canDelete ||
+      target.listIdentity !== listIdentity ||
+      target.sessionGeneration !== access.generation
+    ) {
+      setDialog(null);
+      setClosing(false);
+      return;
+    }
+    const visibleIds = new Set((list.data?.items ?? []).map((item) => item.id));
+    if (!target.ids.every((id) => visibleIds.has(id))) {
+      setDialog(null);
+      setClosing(false);
+      return;
+    }
     deleting.current = true;
     try {
-      await controller.remove.mutateAsync(child.id);
+      await controller.remove.mutateAsync(target.ids);
       close();
-      toast.success("Xóa thiếu nhi thành công.");
-    } catch {
-      // The confirmation remains open so the user can retry.
+      toast.success(
+        target.count === 1
+          ? "Xóa thiếu nhi thành công."
+          : `Đã xóa ${target.count} thiếu nhi thành công.`,
+      );
+    } catch (error) {
+      if (
+        error instanceof ChildBulkDeleteError &&
+        (error.kind === "uncertain" || error.kind === "not-found")
+      ) {
+        close();
+        toast.error(error.message);
+      }
+      // For confirmed rolled-back or in-use/validation errors, keep dialog open with alert so user can retry or cancel.
     } finally {
       deleting.current = false;
+    }
+  }
+
+  async function handleExport() {
+    if (controller.exportWorkbook.isPending) return;
+    try {
+      await controller.exportWorkbook.mutateAsync();
+      toast.success("Xuất tệp Excel thiếu nhi thành công.");
+    } catch (error) {
+      toast.error(mapChildWorkbookError(error));
     }
   }
 
@@ -178,28 +299,24 @@ export function ChildrenWorkspace() {
             >
               Thiếu nhi
             </h1>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
-              Dữ liệu mẫu
-            </span>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
               <TableActions
                 compact
                 count={selectedChildren.length}
-                bulkDelete={false}
+                bulkDelete
                 onCreate={() => open({ kind: "editor" })}
-                onEdit={canUpdate ? () => openSelected("editor") : undefined}
-                onDelete={canDelete ? () => openSelected("delete") : undefined}
+                onEdit={canUpdate ? openEditSelected : undefined}
+                onDelete={canDelete ? openDeleteSelected : undefined}
                 onImport={
                   canImport ? () => open({ kind: "import" }) : undefined
                 }
                 onExport={
                   canExport
-                    ? () =>
-                        toast.success(
-                          `Mô phỏng xuất Excel cho ${list.data?.totalCount ?? 0} thiếu nhi.`,
-                        )
+                    ? () => {
+                        void handleExport();
+                      }
                     : undefined
                 }
               />
@@ -215,7 +332,7 @@ export function ChildrenWorkspace() {
                     action="edit"
                     display="responsive"
                     disabled={selectedChildren.length !== 1}
-                    onClick={() => openSelected("editor")}
+                    onClick={openEditSelected}
                   />
                 )}
                 {canDelete && (
@@ -223,8 +340,8 @@ export function ChildrenWorkspace() {
                     action="delete"
                     display="responsive"
                     variant="outline"
-                    disabled={selectedChildren.length !== 1}
-                    onClick={() => openSelected("delete")}
+                    disabled={selectedChildren.length < 1}
+                    onClick={openDeleteSelected}
                   />
                 )}
                 {canImport && (
@@ -238,11 +355,10 @@ export function ChildrenWorkspace() {
                   <ActionButton
                     action="export"
                     display="responsive"
-                    onClick={() =>
-                      toast.success(
-                        `Mô phỏng xuất Excel cho ${list.data?.totalCount ?? 0} thiếu nhi.`,
-                      )
-                    }
+                    loading={controller.exportWorkbook.isPending}
+                    onClick={() => {
+                      void handleExport();
+                    }}
                   />
                 )}
               </div>
@@ -252,21 +368,6 @@ export function ChildrenWorkspace() {
               label="Tìm kiếm thiếu nhi"
               search={controller.search}
               onSearch={controller.setSearch}
-              filters={
-                <>
-                  <FormField id={`${id}-division`} label="Ngành">
-                    <SelectField
-                      id={`${id}-division`}
-                      options={divisionOptions}
-                      value={selectedDivisionFilter}
-                      onValueChange={(value) =>
-                        changeQuery({ division: value || null })
-                      }
-                      searchable
-                    />
-                  </FormField>
-                </>
-              }
               advanced={
                 <BirthDateFilters
                   bornFrom={query.bornFrom}
@@ -311,9 +412,9 @@ export function ChildrenWorkspace() {
               rowId={(child) => child.id}
               fillHeight
               optionalColumns={{
-                birthDate: "Ngày sinh",
-                division: "Ngành",
-                classroom: "Lớp",
+                saintName: "Tên thánh",
+                dateOfBirth: "Ngày sinh",
+                parentPhone: "SĐT phụ huynh",
               }}
               selection={{
                 value: selection,
@@ -322,14 +423,14 @@ export function ChildrenWorkspace() {
               rowClickSelection
               columnVisibility={{ value: visibility, onChange: setVisibility }}
               sort={{
-                columns: Object.values(childSortColumns),
-                column: childSortColumns[childSortKey(query.sort)],
+                columns: Object.values(liveChildSortColumns),
+                column: liveChildSortColumns[liveChildSortKey(query.sort)],
                 direction: query.sort.endsWith("-desc")
                   ? "descending"
                   : "ascending",
                 onChange: (column) => {
-                  const key = childSortKeys.find(
-                    (item) => childSortColumns[item] === column,
+                  const key = liveChildSortKeys.find(
+                    (item) => liveChildSortColumns[item] === column,
                   );
                   if (key)
                     changeQuery({
@@ -350,7 +451,6 @@ export function ChildrenWorkspace() {
           open={!closing}
           onExited={finishClose}
           child={dialog.child}
-          divisions={divisions}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {
@@ -365,42 +465,75 @@ export function ChildrenWorkspace() {
         />
       )}
       {dialog?.kind === "delete" && (
-        <ConfirmationDialog
+        <FormDialog
           open={!closing}
           onExited={finishClose}
+          id="children-delete-confirm"
           title="Xóa thiếu nhi?"
-          text={
+          description={
+            dialog.count === 1
+              ? "Bạn có muốn xóa 1 thiếu nhi đã chọn khỏi danh sách?"
+              : `Bạn có muốn xóa ${dialog.count} thiếu nhi đã chọn khỏi danh sách?`
+          }
+          close={close}
+          restoreFocus={restoreFocus}
+          pending={controller.remove.isPending}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void confirmDelete(dialog);
+          }}
+          footer={
             <>
-              Bạn có muốn xóa <strong>{dialog.child.name}</strong> khỏi danh
-              sách?
+              <span ref={deleteCancelContainer} className="contents">
+                <ActionButton
+                  action="cancel"
+                  label="Hủy"
+                  disabled={controller.remove.isPending}
+                  onClick={close}
+                />
+              </span>
+              <Button
+                type="submit"
+                variant="destructive"
+                loading={controller.remove.isPending}
+              >
+                Xóa
+              </Button>
             </>
           }
-          safeLabel="Hủy"
-          actionLabel="Xóa"
-          destructive
-          pending={controller.remove.isPending}
-          error={
-            controller.remove.isError
-              ? "Không thể xóa thiếu nhi. Vui lòng thử lại."
-              : undefined
-          }
-          onCancel={close}
-          onConfirm={() => {
-            void confirmDelete(dialog.child);
-          }}
-          restoreFocus={restoreFocus}
-        />
+        >
+          <p className="text-sm text-muted">
+            Xác nhận xóa <strong>{dialog.count}</strong> thiếu nhi đã chọn. Thao
+            tác này không thể hoàn tác.
+          </p>
+          {controller.remove.isError && (
+            <p
+              role="alert"
+              className="rounded-field bg-danger-surface p-3 text-sm text-danger"
+            >
+              {controller.remove.error instanceof ChildBulkDeleteError
+                ? controller.remove.error.message
+                : "Không thể xóa thiếu nhi. Vui lòng thử lại."}
+            </p>
+          )}
+        </FormDialog>
       )}
       {dialog?.kind === "import" && (
         <ChildImportDialog
           open={!closing}
           onExited={finishClose}
+          templatesQueryKey={controller.importTemplatesQueryKey}
+          listTemplates={controller.listImportTemplates}
+          downloadBlank={controller.downloadBlankTemplate}
+          previewFile={controller.previewImport}
+          confirmImport={controller.confirmImport}
           close={close}
           restoreFocus={restoreFocus}
-          apply={async (preview) => {
-            const { added } = await controller.applyImport.mutateAsync(preview);
+          onImported={(outcome) => {
             close();
-            toast.success(`Nhập thành công ${added} thiếu nhi.`);
+            toast.success(
+              `Nhập Excel hoàn tất: thêm ${outcome.created}, cập nhật ${outcome.updated}, bỏ qua ${outcome.skipped}.`,
+            );
           }}
         />
       )}

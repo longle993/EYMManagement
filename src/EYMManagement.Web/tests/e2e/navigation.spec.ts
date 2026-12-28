@@ -1,12 +1,18 @@
 import { expect, test } from "@playwright/test";
-import { labels, observeBrowser, openApp } from "../fixtures/browser";
+import {
+  labels,
+  observeBrowser,
+  openApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
 for (const width of [375, 768, 1024, 1440]) {
   test(`workspace navigation and keyboard form at ${width}px (AC-01, AC-02, AC-14, AC-20)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 760 });
-    const assertBrowser = observeBrowser(page);
+    const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+    await stubCatalogApi(page);
     await openApp(page, "/");
     const header = page.getByRole("banner");
     await expect(header.getByRole("img", { name: /EYM/i })).toBeVisible();
@@ -63,7 +69,7 @@ for (const width of [375, 768, 1024, 1440]) {
     await page.keyboard.press("Enter");
     const form = page.getByRole("dialog");
     await expect(
-      form.getByRole("textbox", { name: labels.name }),
+      form.getByRole("textbox", { name: "Họ và tên đệm" }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(form).toBeHidden();

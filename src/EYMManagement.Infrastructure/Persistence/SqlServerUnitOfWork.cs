@@ -309,6 +309,9 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
             }
         }
 
+        public Task RollbackAsync(CancellationToken ct) =>
+            transaction.RollbackAsync(ct);
+
         public async ValueTask DisposeAsync()
         {
             try

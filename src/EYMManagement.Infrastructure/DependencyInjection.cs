@@ -91,7 +91,10 @@ public static class DependencyInjection
         services.AddScoped<IAccessRoleStore, AccessRoleStore>();
         services.AddScoped<IAccessPolicyReader, AccessPolicyReader>();
         services.AddScoped<IAccessReadStore, AccessReadStore>();
-        services.AddScoped<IAccessSessionStore, AccessSessionStore>();
+        services.TryAddSingleton<IAccessRenewalEpoch>(DisabledAccessRenewalEpoch.Instance);
+        services.AddScoped<AccessSessionStore>();
+        services.AddScoped<IAccessSessionStore>(provider => provider.GetRequiredService<AccessSessionStore>());
+        services.AddScoped<IAccessSessionLifecycleStore>(provider => provider.GetRequiredService<AccessSessionStore>());
         services.AddScoped<IAccessBootstrap, AccessBootstrap>();
         services.AddScoped<AccessUseCases>();
         services.AddSingleton(_ => ChildImportDeploymentBundle.Production());

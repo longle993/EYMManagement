@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useDemoCatechists } from "@/context/DemoDataContext";
 import { useClampListPage, useListUrlState } from "@/hooks/useListUrlState";
 import {
@@ -7,24 +7,77 @@ import {
   serializeCatechistListQuery,
 } from "./catechistsListQuery";
 import {
+  catechistImportTemplatesKey,
   catechistListKey,
   catechistsListKey,
-  catechistSummaryKey,
 } from "./catechistsQueryKeys";
-import type {
-  CatechistDraft,
-  CatechistId,
-  FictionalCatechistPreview,
+import {
+  CatechistBulkDeleteError,
+  type CatechistDraft,
+  type CatechistId,
+  type CatechistsDemoService,
+  type CatechistsLiveService,
+  type SelectedCatechistIds,
 } from "./catechistsTypes";
 
-export function useCatechistsController() {
-  const service = useDemoCatechists();
+function triggerWorkbookDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function createDemoAdapter(demo: CatechistsDemoService): CatechistsLiveService {
+  return {
+    list: (query, signal) => demo.list(query, signal),
+    create: (input) => demo.create(input),
+    update: (id, input) => demo.update(id, input),
+    async deleteSelected(ids) {
+      for (const id of ids) {
+        await demo.remove(id);
+      }
+    },
+    async listImportTemplates() {
+      return [];
+    },
+    async downloadBlankTemplate() {
+      throw new Error("Không khả dụng ở chế độ thử nghiệm.");
+    },
+    async previewImport() {
+      throw new Error("Không khả dụng ở chế độ thử nghiệm.");
+    },
+    async confirmImport() {
+      throw new Error("Không khả dụng ở chế độ thử nghiệm.");
+    },
+    async exportWorkbook() {
+      throw new Error("Không khả dụng ở chế độ thử nghiệm.");
+    },
+  };
+}
+
+export function useCatechistsController(
+  injectedService?: CatechistsLiveService,
+) {
+  const demoService = useDemoCatechists();
+  const service = useMemo(
+    () => injectedService ?? createDemoAdapter(demoService),
+    [injectedService, demoService],
+  );
   const client = useQueryClient();
   const { query, changeQuery, search, setSearch, selection, setSelection } =
     useListUrlState({
       parse: parseCatechistListQuery,
       serialize: serializeCatechistListQuery,
     });
+
+  const listIdentity = useMemo(
+    () => serializeCatechistListQuery(query).toString(),
+    [query],
+  );
 
   const list = useQuery({
     queryKey: catechistsListKey(query),
@@ -44,13 +97,9 @@ export function useCatechistsController() {
     (catechist) => selection[catechist.id],
   );
 
-  async function refresh() {
-    await Promise.all([
-      client.invalidateQueries({ queryKey: catechistListKey }),
-      client.invalidateQueries({ queryKey: catechistSummaryKey }),
-      client.invalidateQueries({ queryKey: ["catechist-assignments"] }),
-    ]);
-  }
+  const refresh = useCallback(async () => {
+    await client.invalidateQueries({ queryKey: catechistListKey });
+  }, [client]);
 
   const write = useMutation({
     mutationFn: ({ id, draft }: { id?: CatechistId; draft: CatechistDraft }) =>
@@ -59,25 +108,79 @@ export function useCatechistsController() {
   });
 
   const remove = useMutation({
-    mutationFn: (id: CatechistId) => service.remove(id),
-    onSuccess: async (_result, id) => {
+    mutationFn: (ids: SelectedCatechistIds) => service.deleteSelected(ids),
+    onSuccess: async (_result, ids) => {
+      const deletedSet = new Set<string>(ids);
       setSelection((current) => {
-        const remaining = { ...current };
-        delete remaining[id];
+        const remaining: Record<string, boolean> = {};
+        for (const [key, value] of Object.entries(current)) {
+          if (value && !deletedSet.has(key)) {
+            remaining[key] = true;
+          }
+        }
         return remaining;
       });
       await refresh();
     },
+    onError: async (error) => {
+      if (
+        error instanceof CatechistBulkDeleteError &&
+        (error.kind === "uncertain" || error.kind === "not-found")
+      ) {
+        setSelection({});
+        await refresh();
+      }
+    },
   });
 
-  const applyImport = useMutation({
-    mutationFn: (preview: FictionalCatechistPreview) =>
-      service.applyImport(preview),
-    onSuccess: refresh,
+  const exportWorkbook = useMutation({
+    mutationFn: () => service.exportWorkbook(),
+    onSuccess: ({ blob, filename }) => {
+      triggerWorkbookDownload(blob, filename);
+    },
   });
+
+  const listImportTemplates = useCallback(
+    (signal?: AbortSignal) => service.listImportTemplates(signal),
+    [service],
+  );
+
+  const downloadBlankTemplate = useCallback(
+    async (templateId: string) => {
+      const { blob, filename } = await service.downloadBlankTemplate(templateId);
+      triggerWorkbookDownload(blob, filename);
+    },
+    [service],
+  );
+
+  const previewImport = useCallback(
+    (templateId: string, file: Blob, mode?: string, signal?: AbortSignal) =>
+      service.previewImport(templateId, file, mode, signal),
+    [service],
+  );
+
+  const confirmImport = useCallback(
+    async (
+      templateId: string,
+      file: Blob,
+      previewToken: string,
+      mode?: string,
+    ) => {
+      const outcome = await service.confirmImport(
+        templateId,
+        file,
+        previewToken,
+        mode,
+      );
+      await refresh();
+      return outcome;
+    },
+    [service, refresh],
+  );
 
   return {
     query,
+    listIdentity,
     changeQuery,
     search,
     setSearch,
@@ -88,6 +191,11 @@ export function useCatechistsController() {
     selectedCatechists,
     write,
     remove,
-    applyImport,
+    exportWorkbook,
+    importTemplatesQueryKey: catechistImportTemplatesKey,
+    listImportTemplates,
+    downloadBlankTemplate,
+    previewImport,
+    confirmImport,
   };
 }

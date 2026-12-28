@@ -20,6 +20,10 @@ export function ClassroomEditorDialog({
   classroom,
   academicYears,
   divisions,
+  academicYearLookupUnavailable = false,
+  divisionLookupUnavailable = false,
+  academicYearLookupMessage,
+  divisionLookupMessage,
   close,
   restoreFocus,
   save,
@@ -29,6 +33,10 @@ export function ClassroomEditorDialog({
   classroom?: Classroom;
   academicYears: readonly AcademicYear[];
   divisions: readonly Division[];
+  academicYearLookupUnavailable?: boolean;
+  divisionLookupUnavailable?: boolean;
+  academicYearLookupMessage?: string | null;
+  divisionLookupMessage?: string | null;
   close: () => void;
   restoreFocus: () => void;
   save: (values: ClassroomDraft) => Promise<void>;
@@ -52,7 +60,7 @@ export function ClassroomEditorDialog({
   const initialDivision = classroom
     ? (classroom.divisionId ??
       divisions.find((division) => division.name === classroom.division)?.id ??
-      classroom.division)
+      "")
     : "";
   const isEditing = Boolean(classroom);
   const {
@@ -121,6 +129,8 @@ export function ClassroomEditorDialog({
   const nameId = `${id}-name`;
   const divisionId = `${id}-division`;
   const busy = isSubmitting;
+  const saveBlockedByLookup =
+    (!isEditing && academicYearLookupUnavailable) || divisionLookupUnavailable;
 
   return (
     <>
@@ -153,14 +163,24 @@ export function ClassroomEditorDialog({
               disabled={busy}
               onClick={requestClose}
             />
-            <ActionButton action="save" type="submit" loading={busy} />
+            <ActionButton
+              action="save"
+              type="submit"
+              disabled={saveBlockedByLookup}
+              loading={busy}
+            />
           </>
         }
       >
         <FormField
           id={yearId}
           label="Năm học"
-          error={errors.academicYearId?.message}
+          error={
+            errors.academicYearId?.message ??
+            (!isEditing && academicYearLookupUnavailable
+              ? (academicYearLookupMessage ?? undefined)
+              : undefined)
+          }
         >
           <Controller
             name="academicYearId"
@@ -176,8 +196,12 @@ export function ClassroomEditorDialog({
                 }
                 onValueChange={field.onChange}
                 onBlur={field.onBlur}
-                placeholder="Chọn năm học"
-                disabled={busy || isEditing}
+                placeholder={
+                  academicYearLookupUnavailable
+                    ? (academicYearLookupMessage ?? "Không có dữ liệu năm học")
+                    : "Chọn năm học"
+                }
+                disabled={busy || isEditing || academicYearLookupUnavailable}
                 searchable
                 aria-invalid={fieldState.invalid || undefined}
                 aria-describedby={
@@ -213,7 +237,12 @@ export function ClassroomEditorDialog({
         <FormField
           id={divisionId}
           label="Ngành"
-          error={errors.division?.message}
+          error={
+            errors.division?.message ??
+            (divisionLookupUnavailable
+              ? (divisionLookupMessage ?? undefined)
+              : undefined)
+          }
         >
           <Controller
             name="division"
@@ -229,8 +258,12 @@ export function ClassroomEditorDialog({
                 }
                 onValueChange={field.onChange}
                 onBlur={field.onBlur}
-                placeholder="Chọn ngành"
-                disabled={busy}
+                placeholder={
+                  divisionLookupUnavailable
+                    ? (divisionLookupMessage ?? "Không có dữ liệu ngành")
+                    : "Chọn ngành"
+                }
+                disabled={busy || divisionLookupUnavailable}
                 searchable
                 aria-invalid={fieldState.invalid || undefined}
                 aria-describedby={

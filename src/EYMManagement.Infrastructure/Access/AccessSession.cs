@@ -10,6 +10,7 @@ public sealed class AccessSession : IAuditedRecord
     public string AccountStamp { get; set; } = null!;
     public DateTime ExpiresAt { get; set; }
     public AccessStatus Status { get; set; } = AccessStatus.Active;
+    public Guid? FamilyId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public string CreatedBy { get; set; } = "";

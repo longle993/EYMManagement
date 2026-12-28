@@ -11,8 +11,10 @@ using EYMManagement.Application.Catalog;
 using EYMManagement.Infrastructure;
 using EYMManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
 using Serilog;
 using Serilog.Filters;
 
@@ -56,6 +58,17 @@ catch (Exception)
     // Parsers include the supplied text in the exception. Exit here so that text never reaches the console.
     Console.Error.WriteLine(
         "JWT configuration is invalid. Check the AccessJwt issuer, audience, and signing key before starting the service.");
+    return 1;
+}
+
+try
+{
+    _ = app.Services.GetRequiredService<AccessRenewalSettings>();
+}
+catch (Exception)
+{
+    Console.Error.WriteLine(
+        "Access renewal configuration is invalid. Check AccessRenewal PublicOrigin and Epoch before starting the service.");
     return 1;
 }
 
@@ -131,7 +144,37 @@ app.MapCatalog();
 // The DI composite receives these sources when the host builds the pipeline, so registration must read the route builder.
 try
 {
-    AccessAuthorization.ValidateEndpoints(((IEndpointRouteBuilder)app).DataSources);
+    var dataSources = ((IEndpointRouteBuilder)app).DataSources;
+    var preparedSessionRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "/api/access/session/login-attempt",
+        "/api/access/session/login-attempt/close"
+    };
+    var seenPreparedRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var remainingEndpoints = new List<Endpoint>();
+    foreach (var endpoint in dataSources.SelectMany(source => source.Endpoints))
+    {
+        if (endpoint is RouteEndpoint routeEndpoint)
+        {
+            var routeText = "/" + (routeEndpoint.RoutePattern.RawText ?? "").Trim('/');
+            if (preparedSessionRoutes.Contains(routeText))
+            {
+                var anonymous = routeEndpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null;
+                var methods = routeEndpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods;
+                var isPostOnly = methods is { Count: 1 } &&
+                    string.Equals(methods[0], HttpMethods.Post, StringComparison.OrdinalIgnoreCase);
+                var hasMetadata = routeEndpoint.Metadata.GetMetadata<AccessSessionEndpointMetadata>() is not null;
+                if (!anonymous || !isPostOnly || !hasMetadata)
+                    throw new InvalidOperationException("Prepared session route must declare POST, anonymous, and session endpoint metadata.");
+                seenPreparedRoutes.Add(routeText);
+                continue;
+            }
+        }
+        remainingEndpoints.Add(endpoint);
+    }
+    if (seenPreparedRoutes.Count != preparedSessionRoutes.Count)
+        throw new InvalidOperationException("Prepared session routes were not available for authorization validation.");
+    AccessAuthorization.ValidateEndpoints([new StaticEndpointDataSource(remainingEndpoints)]);
 }
 catch (InvalidOperationException)
 {
@@ -173,3 +216,9 @@ static bool WorkbookRoute(string path)
 }
 
 public partial class Program;
+
+file sealed class StaticEndpointDataSource(IReadOnlyList<Endpoint> endpoints) : EndpointDataSource
+{
+    public override IReadOnlyList<Endpoint> Endpoints => endpoints;
+    public override IChangeToken GetChangeToken() => Microsoft.Extensions.FileProviders.NullChangeToken.Singleton;
+}

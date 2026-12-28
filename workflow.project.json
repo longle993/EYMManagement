@@ -2,13 +2,17 @@
   "businessApprovalLanguage": "en",
   "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
   "testCommandsByFeature": {
+    "catalog-bulk-delete": "dotnet test tests/EYMManagement.Api.CatalogBulkDelete.Tests/EYMManagement.Api.CatalogBulkDelete.Tests.csproj --artifacts-path .artifacts",
+    "access-session-refresh-logout": "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
     "frontend-foundation": "pnpm --dir src/EYMManagement.Web test:acceptance",
     "catechist-classroom-excel": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.'",
     "jwt-identity": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.'",
     "excel-import-export": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConcurrencyTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConfirmationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportPreviewTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportWorkbookTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.'",
     "catalog-excel-openapi-followup": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.OpenAPI_lists_only_approved_directional_methods_and_advertises_binary_media|FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.TemplateTransportTests.OpenAPI_documents_catechist_and_classroom_workbook_paths_and_classroom_year_filter'",
     "lesson-scheduling": "dotnet test tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj --artifacts-path .artifacts",
-    "web-login-and-access": "node -e \"const {spawnSync}=require('node:child_process'); const r=(c,a)=>spawnSync(c,a,{stdio:'inherit',shell:process.platform==='win32'}).status; const api=r('dotnet',['test','tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj','--artifacts-path','.artifacts','--filter','FullyQualifiedName~EYMManagement.Api.Tests.WebAccess.']); const web=api===0?r('pnpm',['--dir','src/EYMManagement.Web','test:acceptance']):1; process.exitCode=api===0&&web===0?0:1\""
+    "web-login-and-access": "node -e \"const {spawnSync}=require('node:child_process'); const r=(c,a)=>spawnSync(c,a,{stdio:'inherit',shell:process.platform==='win32'}).status; const api=r('dotnet',['test','tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj','--artifacts-path','.artifacts','--filter','FullyQualifiedName~EYMManagement.Api.Tests.WebAccess.']); const web=api===0?r('pnpm',['--dir','src/EYMManagement.Web','test:acceptance']):1; process.exitCode=api===0&&web===0?0:1\"",
+    "web-session-catalog-api-cutover": "node scripts/verify-web-session-catalog-cutover.mjs",
+    "web-session-safe-replacement": "node scripts/verify-web-session-safe-replacement.mjs"
   },
   "testPaths": [
     "global.json",
@@ -16,6 +20,18 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "catalog-bulk-delete": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.CatalogBulkDelete.Tests",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs"
+    ],
+    "access-session-refresh-logout": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.SessionLifecycle.Tests",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs"
+    ],
     "frontend-foundation": [
       "src/EYMManagement.Web/tests",
       "src/EYMManagement.Web/package.json",
@@ -45,6 +61,35 @@
       "src/EYMManagement.Web/vitest.config.ts",
       "src/EYMManagement.Web/playwright.config.ts",
       "src/EYMManagement.Web/playwright.production.config.ts"
+    ],
+    "web-session-catalog-api-cutover": [
+      "global.json",
+      "Directory.Build.props",
+      "scripts/verify-web-session-catalog-cutover.mjs",
+      "tests/EYMManagement.Api.Cutover.Tests",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "src/EYMManagement.Web/tests-cutover",
+      "src/EYMManagement.Web/tests/setup.ts",
+      "src/EYMManagement.Web/package.json",
+      "src/EYMManagement.Web/pnpm-lock.yaml",
+      "src/EYMManagement.Web/.nvmrc",
+      "src/EYMManagement.Web/tsconfig.json"
+    ],
+    "web-session-safe-replacement": [
+      "global.json",
+      "Directory.Build.props",
+      "scripts/verify-web-session-safe-replacement.mjs",
+      "docs/features/web-session-safe-replacement/v1-bundle-evidence.json",
+      "tests/EYMManagement.Api.SessionReplacement.Tests",
+      "tests/EYMManagement.Api.SessionLifecycle.Tests",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "src/EYMManagement.Web/tests-session-replacement",
+      "src/EYMManagement.Web/tests/setup.ts",
+      "src/EYMManagement.Web/package.json",
+      "src/EYMManagement.Web/pnpm-lock.yaml",
+      "src/EYMManagement.Web/.nvmrc",
+      "src/EYMManagement.Web/tsconfig.json",
+      "src/EYMManagement.Web/vite.config.ts"
     ]
   },
   "workflow": {

@@ -86,6 +86,70 @@ export function LoginPage() {
     }
   }
 
+  if (state.status === "logout_pending") {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-8">
+        <section className="panel w-full max-w-md p-6 text-center sm:p-8">
+          <img
+            src={logo}
+            alt="EYM"
+            width="54"
+            height="49"
+            className="mx-auto mb-3"
+          />
+          <h1 className="text-xl font-bold">Đang hoàn tất đăng xuất</h1>
+          <p role="alert" className="mt-2 text-sm text-muted">
+            {state.errorMessage ??
+              "Chưa thể xác nhận kết thúc phiên trên máy chủ. Vui lòng thử lại để hoàn tất đăng xuất."}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button
+              type="button"
+              onClick={() => {
+                void session.retryLogout();
+              }}
+            >
+              Thử lại đăng xuất
+            </Button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (state.status === "coordination_unavailable") {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-8">
+        <section className="panel w-full max-w-md p-6 text-center sm:p-8">
+          <img
+            src={logo}
+            alt="EYM"
+            width="54"
+            height="49"
+            className="mx-auto mb-3"
+          />
+          <h1 className="text-xl font-bold">
+            Dịch vụ phiên tạm thời không khả dụng
+          </h1>
+          <p role="alert" className="mt-2 text-sm text-muted">
+            {state.errorMessage ??
+              "Trình duyệt không hỗ trợ cơ chế khóa phiên an toàn. Vui lòng thử lại."}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button
+              type="button"
+              onClick={() => {
+                void session.retryAccess();
+              }}
+            >
+              Thử lại
+            </Button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   if (state.status === "access_unavailable") {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-8">
@@ -116,7 +180,9 @@ export function LoginPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => session.signOut()}
+              onClick={() => {
+                void session.signOut();
+              }}
             >
               Đăng xuất
             </Button>

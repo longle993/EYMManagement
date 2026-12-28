@@ -13,6 +13,16 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace EYMManagement.Api.Security;
 
+internal interface IVerifiedAccessSessionFeature
+{
+    byte[] Digest { get; }
+}
+
+internal sealed class VerifiedAccessSessionFeature(byte[] digest) : IVerifiedAccessSessionFeature
+{
+    public byte[] Digest { get; } = digest;
+}
+
 internal sealed class AccessJwtSettings
 {
     private AccessJwtSettings(string issuer, string audience, byte[] signingKey)
@@ -188,8 +198,9 @@ internal sealed class AccessJwtPostConfigure(AccessJwtSettings settings, TimePro
 
         var sessions = context.HttpContext.RequestServices.GetRequiredService<IAccessSessionStore>();
         var now = context.HttpContext.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
+        var digest = SHA256.HashData(Encoding.UTF8.GetBytes(jwt.EncodedToken));
         var accountId = await sessions.FindCurrentAccountAsync(
-            SHA256.HashData(Encoding.UTF8.GetBytes(jwt.EncodedToken)),
+            digest,
             now,
             context.HttpContext.RequestAborted);
         if (accountId != subject)
@@ -198,6 +209,7 @@ internal sealed class AccessJwtPostConfigure(AccessJwtSettings settings, TimePro
             return;
         }
 
+        context.HttpContext.Features.Set<IVerifiedAccessSessionFeature>(new VerifiedAccessSessionFeature(digest));
         var identity = new ClaimsIdentity(
             [new Claim(ClaimTypes.NameIdentifier, subject.ToString("D"))],
             context.Scheme.Name);

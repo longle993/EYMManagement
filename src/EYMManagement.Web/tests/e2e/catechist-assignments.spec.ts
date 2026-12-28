@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp, reloadApp } from "../fixtures/browser";
+import {
+  observeBrowser,
+  openApp,
+  reloadApp,
+  stubCatalogApi,
+} from "../fixtures/browser";
 
 test("fits approved viewports, uses 32px cumulative pagination, and scrolls on mobile (AC-01)", async ({
   page,
@@ -106,10 +111,36 @@ test("fits approved viewports, uses 32px cumulative pagination, and scrolls on m
   assertBrowser();
 });
 
-test("filters, restores URL, adds/removes assignments, and enforces cross-catalog delete guards (AC-01, AC-03, AC-04)", async ({
+test("filters, restores URL, adds/removes demo assignments, and enforces live assignment delete guards with isolation (AC-01, AC-03, AC-04, AC-14)", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, {
+    allowCatalogApi: true,
+    expectedHttpErrors: [
+      {
+        method: "POST",
+        pathname: "/api/catalog/catechists/bulk-delete",
+        status: 409,
+        count: 1,
+      },
+      {
+        method: "POST",
+        pathname: "/api/catalog/classrooms/bulk-delete",
+        status: 409,
+        count: 1,
+      },
+    ],
+  });
+  const catalog = await stubCatalogApi(page);
+  const lockedCatechist = catalog.catechists.find(
+    (c) => c.surnameAndMiddleName === "Bùi Thu" && c.givenName === "Lan 01",
+  )!;
+  const lockedClassroom = catalog.classrooms.find(
+    (c) => c.classCode === "HS-02" && c.academicYearId === catalog.academicYears[1].id,
+  )!;
+  catalog.inUseCatechistIds.add(lockedCatechist.id);
+  catalog.inUseClassroomIds.add(lockedClassroom.id);
+
   await page.setViewportSize({ width: 1280, height: 800 });
   await openApp(page, "/catechist-assignments");
 
@@ -159,43 +190,61 @@ test("filters, restores URL, adds/removes assignments, and enforces cross-catalo
     page.getByText(/Phân công giáo lý viên thành công/),
   ).toBeVisible();
 
-  // Cross-catalog delete guard: cat-008 (Gioan Bùi Thu Lan 01) has asg-011 on cls-26-hs-2 (HS-02)
+  // Live delete guard on /catechists: assigned live catechist returns 409 resource_in_use with safe recovery guidance (AC-14, AC-18)
   await page.getByRole("button", { name: "Quản lý" }).hover();
   await page.getByRole("link", { name: "Giáo lý viên", exact: true }).click();
   await expect(page).toHaveURL(/\/catechists$/);
+  const firstFilteredCatechists = page.waitForResponse((response) => {
+    if (response.request().method() !== "GET" || response.status() !== 200) {
+      return false;
+    }
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/catalog/catechists/paged" &&
+      url.searchParams.get("q") === "Bùi Thu"
+    );
+  });
   await page
     .getByRole("searchbox", { name: "Tìm kiếm giáo lý viên" })
     .fill("Bùi Thu");
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("q"))
+    .toBe("Bùi Thu");
+  await firstFilteredCatechists;
   await page.getByRole("row", { name: /Bùi Thu.*Lan 01/ }).click();
   await page.getByRole("button", { name: "Xóa", exact: true }).click();
-  const catDelete = page.getByRole("alertdialog");
+  const catDelete = page.getByRole("dialog");
   await catDelete.getByRole("button", { name: "Xóa", exact: true }).click();
   await expect(
-    catDelete.getByText(
-      /Không thể xóa giáo lý viên đang có phân công lớp học/,
-    ),
+    catDelete.getByText(/đang được phân công lớp học.*Vui lòng gỡ các phân công liên quan/i),
   ).toBeVisible();
+  expect(catalog.catechists.some((c) => c.id === lockedCatechist.id)).toBe(
+    true,
+  );
   await catDelete.getByRole("button", { name: "Hủy", exact: true }).click();
 
-  // Classroom delete guard: HS-02 in 2026-2027
+  // Live delete guard on /classrooms: HS-02 in live 2026-2027 returns 409 resource_in_use
   await page.getByRole("button", { name: "Danh mục" }).hover();
   await page.getByRole("link", { name: "Lớp học", exact: true }).click();
   await expect(page).toHaveURL(/\/classrooms$/);
   await page.getByLabel("Năm học", { exact: true }).click();
   await page.getByRole("option", { name: "2026–2027", exact: true }).click();
-  await expect(page).toHaveURL(/academicYearId=ay-2026-2027/);
+  await expect(page).toHaveURL(
+    new RegExp(`academicYearId=${catalog.academicYears[1].id}`),
+  );
   await page.getByRole("row", { name: /HS-02.*2026–2027/ }).click();
   await page.getByRole("button", { name: "Xóa", exact: true }).click();
-  const clsDelete = page.getByRole("alertdialog");
+  const clsDelete = page.getByRole("dialog");
   await clsDelete.getByRole("button", { name: "Xóa", exact: true }).click();
   await expect(
-    clsDelete.getByText(
-      /Không thể xóa lớp học đang có giáo lý viên được phân công/,
-    ),
+    clsDelete.getByText(/đang được phân công giáo lý viên.*Vui lòng gỡ các phân công liên quan/i),
   ).toBeVisible();
+  expect(catalog.classrooms.some((c) => c.id === lockedClassroom.id)).toBe(
+    true,
+  );
   await clsDelete.getByRole("button", { name: "Hủy", exact: true }).click();
 
-  // Unassign asg-011 on /catechist-assignments
+  // Unassign demo assignment on /catechist-assignments (demo screen stays isolated from live locks)
   await page.getByRole("button", { name: "Quản lý" }).hover();
   await page
     .getByRole("link", { name: "Phân công giáo lý viên", exact: true })
@@ -215,30 +264,49 @@ test("filters, restores URL, adds/removes assignments, and enforces cross-catalo
     page.getByText(/Gỡ phân công giáo lý viên thành công/),
   ).toBeVisible();
 
-  // Retry delete on /catechists -> succeeds
+  // Release live assignment conflicts in the backend fixture, then retry live deletes -> succeed
+  catalog.inUseCatechistIds.delete(lockedCatechist.id);
+  catalog.inUseClassroomIds.delete(lockedClassroom.id);
+
   await page.getByRole("button", { name: "Quản lý" }).hover();
   await page.getByRole("link", { name: "Giáo lý viên", exact: true }).click();
+  await expect(page).toHaveURL(/\/catechists$/);
+  const secondFilteredCatechists = page.waitForResponse((response) => {
+    if (response.request().method() !== "GET" || response.status() !== 200) {
+      return false;
+    }
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/catalog/catechists/paged" &&
+      url.searchParams.get("q") === "Bùi Thu"
+    );
+  });
   await page
     .getByRole("searchbox", { name: "Tìm kiếm giáo lý viên" })
     .fill("Bùi Thu");
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("q"))
+    .toBe("Bùi Thu");
+  await secondFilteredCatechists;
   await page.getByRole("row", { name: /Bùi Thu.*Lan 01/ }).click();
   await page.getByRole("button", { name: "Xóa", exact: true }).click();
   await page
-    .getByRole("alertdialog")
+    .getByRole("dialog")
     .getByRole("button", { name: "Xóa", exact: true })
     .click();
   await expect(page.getByText(/Xóa giáo lý viên thành công/)).toBeVisible();
 
-  // Retry delete on /classrooms -> succeeds
   await page.getByRole("button", { name: "Danh mục" }).hover();
   await page.getByRole("link", { name: "Lớp học", exact: true }).click();
   await page.getByLabel("Năm học", { exact: true }).click();
   await page.getByRole("option", { name: "2026–2027", exact: true }).click();
-  await expect(page).toHaveURL(/academicYearId=ay-2026-2027/);
+  await expect(page).toHaveURL(
+    new RegExp(`academicYearId=${catalog.academicYears[1].id}`),
+  );
   await page.getByRole("row", { name: /HS-02.*2026–2027/ }).click();
   await page.getByRole("button", { name: "Xóa", exact: true }).click();
   await page
-    .getByRole("alertdialog")
+    .getByRole("dialog")
     .getByRole("button", { name: "Xóa", exact: true })
     .click();
   await expect(page.getByText(/Xóa lớp học thành công/)).toBeVisible();

@@ -10,4 +10,8 @@ export type GetApiCatalogChildrenPagedParams = {
   page?: number | string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   pageSize?: number | string;
+  q?: string;
+  bornFrom?: string;
+  bornTo?: string;
+  sort?: string;
 };

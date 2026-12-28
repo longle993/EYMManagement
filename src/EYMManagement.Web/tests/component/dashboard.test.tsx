@@ -1,40 +1,80 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { DashboardWorkspace } from "@/features/dashboard";
-import { ChildrenWorkspace } from "@/features/children";
+import { ChildrenWorkspace, childSummaryKey } from "@/features/children";
 import { createAttendanceSchedulesDemoService } from "@/features/attendance-schedules/attendanceSchedulesDemoService";
 import { createCatechistsDemoService } from "@/features/catechists/catechistsDemoService";
 import { createChildrenDemoService } from "@/features/children/childrenDemoService";
+import type { ChildrenLiveService } from "@/features/children/childrenTypes";
 import { createClassroomsDemoService } from "@/features/classrooms/classroomsDemoService";
 import { createDivisionsDemoService } from "@/features/divisions/divisionsDemoService";
 import { childDraft, labels } from "../fixtures/children";
 import { renderWorkspace } from "../fixtures/render";
 
-it("projects fictional child mutations into the dashboard without another repository (AC-15, AC-18)", async () => {
-  const service = createChildrenDemoService();
-  const { user } = renderWorkspace(
+it("projects fictional child mutations from the demo service with demo labeling and isolates live workspace mutations (AC-15, AC-18, cutover AC-14)", async () => {
+  const demoService = createChildrenDemoService();
+  const liveCreate = vi.fn().mockResolvedValue({
+    id: "live-child-1",
+    saintName: "Giuse",
+    surnameAndMiddleName: "Lê Văn",
+    givenName: "Thực",
+    fullName: "Lê Văn Thực",
+    dateOfBirth: "2014-05-10",
+    parentPhone: "0901234567",
+  });
+  const liveService: ChildrenLiveService = {
+    list: vi.fn().mockResolvedValue({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalCount: 0,
+    }),
+    create: liveCreate,
+    update: vi.fn(),
+    deleteSelected: vi.fn(),
+    listImportTemplates: vi.fn().mockResolvedValue([]),
+    downloadBlankTemplate: vi.fn(),
+    previewImport: vi.fn(),
+    confirmImport: vi.fn(),
+    exportWorkbook: vi.fn(),
+  };
+
+  const { user, queryClient } = renderWorkspace(
     <>
       <DashboardWorkspace />
-      <ChildrenWorkspace />
+      <ChildrenWorkspace service={liveService} />
     </>,
-    { service },
+    { service: demoService },
   );
+
+  // Dashboard clearly labels retained demo data.
+  expect(await screen.findByText("Dữ liệu mẫu")).toBeVisible();
+
   const count = await screen.findByRole("region", { name: "Thiếu nhi" });
   expect(within(count).getByText("100", { exact: true })).toBeVisible();
+
+  // Live workspace creation must remain isolated from Dashboard's demo records.
   await user.click(await screen.findByRole("button", { name: labels.create }));
   const dialog = within(screen.getByRole("dialog"));
   await user.type(
-    dialog.getByRole("textbox", { name: labels.name }),
-    childDraft.name,
+    dialog.getByRole("textbox", { name: "Họ và tên đệm" }),
+    "Lê Văn",
   );
-
+  await user.type(dialog.getByRole("textbox", { name: "Tên" }), "Thực");
   fireEvent.change(dialog.getByLabelText(labels.birthDate), {
-    target: { value: "10/06/2013" },
+    target: { value: "10/05/2014" },
   });
-  await user.click(dialog.getByRole("button", { name: labels.division }));
-  await user.click(screen.getByRole("option", { name: childDraft.division }));
   await user.click(dialog.getByRole("button", { name: labels.save }));
+  expect(liveCreate).toHaveBeenCalledTimes(1);
+  expect(demoService.snapshot()).toHaveLength(100);
+  expect(within(count).getByText("100", { exact: true })).toBeVisible();
+
+  // Fictional demo mutation projects into Dashboard count and recent list without another repository.
+  await act(async () => {
+    await demoService.create(childDraft);
+    await queryClient.invalidateQueries({ queryKey: childSummaryKey });
+  });
   expect(await within(count).findByText("101", { exact: true })).toBeVisible();
   const recent = screen.getByRole("region", { name: "Thiếu nhi mới" });
   expect(await within(recent).findByText(childDraft.name)).toBeVisible();

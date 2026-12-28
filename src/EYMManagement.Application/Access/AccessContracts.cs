@@ -63,6 +63,104 @@ public interface IAccessSessionStore
     Task<Guid?> FindCurrentAccountAsync(byte[] tokenDigest, DateTime utcNow, CancellationToken ct);
 }
 
+public interface IAccessRenewalEpoch
+{
+    Guid? Current { get; }
+}
+
+public sealed record PreparedAccessToken<TResult>(byte[] AccessDigest, TResult Result);
+
+public enum SessionRevocationOutcome
+{
+    Revoked,
+    AlreadyEnded,
+    NotFound
+}
+
+public enum TargetedSessionRevocationOutcome
+{
+    Confirmed,
+    Unconfirmed
+}
+
+public sealed record TargetedSessionRevocationResult(
+    TargetedSessionRevocationOutcome Outcome,
+    bool ClearCookie);
+
+public enum OpenRenewableOutcome
+{
+    Issued,
+    AttemptUnavailable,
+    InvalidAccount
+}
+
+public sealed record OpenRenewableResult(
+    OpenRenewableOutcome Outcome,
+    Guid? FamilyId,
+    bool PriorFamilyRevoked);
+
+public sealed record AttemptCloseResult(
+    TargetedSessionRevocationOutcome Outcome,
+    bool ClearAttemptCookie,
+    Guid? IssuedFamilyIdToClear);
+
+public interface IAccessSessionLifecycleStore
+{
+    Task<Guid> PrepareLoginAttemptAsync(
+        byte[] secretDigest,
+        DateTime issuanceExpiresAt,
+        CancellationToken ct);
+
+    Task<Guid> OpenRenewableAsync(
+        Guid accountId,
+        string securityStamp,
+        DateTime accessExpiresAt,
+        DateTime familyExpiresAt,
+        byte[] accessDigest,
+        byte[] refreshDigest,
+        CancellationToken ct);
+
+    Task<OpenRenewableResult> OpenRenewablePreparedAsync(
+        Guid accountId,
+        string securityStamp,
+        DateTime accessExpiresAt,
+        DateTime familyExpiresAt,
+        byte[] accessDigest,
+        byte[] refreshDigest,
+        Guid? attemptId,
+        byte[]? attemptSecretDigest,
+        Guid? priorFamilyId,
+        byte[]? priorRefreshDigest,
+        CancellationToken ct);
+
+    Task<bool> TryCloseUnusedAttemptOnRejectionAsync(
+        Guid attemptId,
+        byte[] attemptSecretDigest,
+        CancellationToken ct);
+
+    Task<AttemptCloseResult> CloseLoginAttemptAsync(
+        Guid attemptId,
+        byte[]? attemptSecretDigest,
+        IReadOnlyList<byte[]> candidateRefreshDigests,
+        CancellationToken ct);
+
+    Task<TResult?> RotateAsync<TResult>(
+        byte[] presentedRefreshDigest,
+        byte[] replacementRefreshDigest,
+        Func<Guid, Guid, DateTime, DateTime, int, DateTime, PreparedAccessToken<TResult>> prepareGrant,
+        Guid? expectedFamilyId,
+        CancellationToken ct) where TResult : class;
+
+    Task<SessionRevocationOutcome> RevokeByRefreshDigestAsync(byte[] refreshDigest, CancellationToken ct);
+
+    Task<TargetedSessionRevocationResult> RevokeTargetedAsync(
+        Guid targetFamilyId,
+        byte[]? presentedRefreshDigest,
+        CancellationToken ct);
+
+    Task<SessionRevocationOutcome> RevokeByAccessDigestAsync(byte[] verifiedAccessDigest, CancellationToken ct);
+}
+
 public interface IAccessBootstrap
 {
     Task EnsureAsync(CancellationToken ct);

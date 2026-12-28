@@ -2,8 +2,14 @@
 import { screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ChildrenWorkspace } from "@/features/children";
+import { createChildrenDemoService } from "@/features/children/childrenDemoService";
 import { ClassroomsWorkspace } from "@/features/classrooms";
 import { DivisionsWorkspace } from "@/features/divisions";
+import { createDivisionsDemoService } from "@/features/divisions/divisionsDemoService";
+import { seedChildren } from "@/data/mocks/seedChildren";
+import { seedClassrooms } from "@/data/mocks/seedClassrooms";
+import { seedDivisions } from "@/data/mocks/seedDivisions";
+import { childDraft } from "../fixtures/children";
 import { renderWorkspace } from "../fixtures/render";
 
 it("manages divisions, rejects duplicates, guards classroom deletion, and omits Excel actions", async () => {
@@ -71,14 +77,37 @@ it("manages divisions, rejects duplicates, guards classroom deletion, and omits 
   expect(screen.queryByRole("cell", { name: "Chiên con" })).toBeNull();
 });
 
-it("propagates division rename to classrooms and children while preserving deleted empty division label on child", async () => {
+it("propagates division rename to classrooms and retained fictional child data while omitting division and classroom from the live child view", async () => {
+  const divisionsService = createDivisionsDemoService(
+    seedDivisions,
+    (divisionId) =>
+      seedClassrooms.filter((classroom) => classroom.divisionId === divisionId)
+        .length,
+  );
+  const childrenService = createChildrenDemoService(
+    [
+      ...seedChildren,
+      {
+        ...childDraft,
+        id: "c-chien-con-demo",
+        name: "Nguyễn Văn Chiên Con",
+        division: "Chiên con",
+      },
+    ],
+    () => divisionsService.snapshot(),
+  );
+
   const { user } = renderWorkspace(
     <>
       <DivisionsWorkspace />
       <ClassroomsWorkspace />
       <ChildrenWorkspace />
     </>,
-    { path: "/divisions" },
+    {
+      path: "/divisions",
+      divisionsService,
+      service: childrenService,
+    },
   );
 
   const divisionsRegion = await screen.findByRole("region", {
@@ -105,10 +134,28 @@ it("propagates division rename to classrooms and children while preserving delet
     await within(classroomsRegion).findAllByText("Ấu nhi Mới"),
   ).not.toHaveLength(0);
 
+  // Retained fictional child demo data reflects the renamed division and preserves deleted empty division labels.
+  expect(
+    childrenService
+      .snapshot()
+      .some((child) => child.division === "Ấu nhi Mới"),
+  ).toBe(true);
+
+  await divisionsService.remove("div-chien-con");
+  const preservedDemoChild = childrenService
+    .snapshot()
+    .find((child) => child.id === "c-chien-con-demo");
+  expect(preservedDemoChild?.division).toBe("Chiên con");
+  expect(preservedDemoChild?.divisionId).toBe("div-chien-con");
+
+  // Live Child view omits Division and Classroom columns.
   const childrenRegion = await screen.findByRole("region", {
     name: "Danh sách thiếu nhi",
   });
   expect(
-    await within(childrenRegion).findAllByText("Ấu nhi Mới"),
-  ).not.toHaveLength(0);
+    within(childrenRegion).queryByRole("columnheader", { name: "Ngành" }),
+  ).toBeNull();
+  expect(
+    within(childrenRegion).queryByRole("columnheader", { name: "Lớp" }),
+  ).toBeNull();
 });

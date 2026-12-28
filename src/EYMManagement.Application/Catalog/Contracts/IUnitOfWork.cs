@@ -9,4 +9,5 @@ public interface IUnitOfWork
 public interface IWriteTransaction : IAsyncDisposable
 {
     Task CommitAsync(CancellationToken ct);
+    Task RollbackAsync(CancellationToken ct);
 }

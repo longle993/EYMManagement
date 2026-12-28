@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  CatalogBulkDeleteBody,
   CatechistBody,
   CatechistDto,
   GetApiCatalogCatechistsPagedParams,
@@ -32,6 +33,16 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       {url: `/api/catalog/catechists`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: catechistBody
+    },
+      options);
+    }
+  export const postApiCatalogCatechistsBulkDelete = (
+    catalogBulkDeleteBody: CatalogBulkDeleteBody,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/catalog/catechists/bulk-delete`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: catalogBulkDeleteBody
     },
       options);
     }
@@ -73,6 +84,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export type GetApiCatalogCatechistsResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogCatechists>>>
 export type PostApiCatalogCatechistsResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogCatechists>>>
+export type PostApiCatalogCatechistsBulkDeleteResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogCatechistsBulkDelete>>>
 export type GetApiCatalogCatechistsPagedResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogCatechistsPaged>>>
 export type DeleteApiCatalogCatechistsByIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiCatalogCatechistsById>>>
 export type GetApiCatalogCatechistsByIdResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogCatechistsById>>>

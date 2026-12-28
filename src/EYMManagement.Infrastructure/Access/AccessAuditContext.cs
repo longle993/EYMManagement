@@ -4,6 +4,9 @@ internal sealed class AccessAuditContext
 {
     internal const string Bootstrap = "system:access-bootstrap";
     internal const string Login = "system:access-login";
+    internal const string SessionOpen = "system:access-session-open";
+    internal const string SessionRefresh = "system:access-session-refresh";
+    internal const string SessionLogout = "system:access-session-logout";
 
     private readonly AsyncLocal<string?> _actor = new();
 

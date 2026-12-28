@@ -5,10 +5,24 @@ export interface PermissionPair {
 
 export type PermissionKey = `${string}:${string}`;
 
+export interface FamilyRef {
+  readonly id: string;
+  readonly expiresAtMs: number;
+}
+
 export interface AccessLoginResult {
   tokenType: "Bearer";
   accessToken: string;
   expiresIn: number;
+  family?: FamilyRef;
+}
+
+export type AccessLogoutResult =
+  | { readonly kind: "confirmed"; readonly sessionId?: string }
+  | { readonly kind: "unconfirmed" };
+
+export interface AccessPrepareAttemptResult {
+  readonly attemptId: string;
 }
 
 export interface AccessMe {
@@ -50,7 +64,8 @@ export type AccessErrorKind =
   | "unauthenticated"
   | "forbidden"
   | "unavailable"
-  | "cancelled";
+  | "cancelled"
+  | "logout_unconfirmed";
 
 export type AccessRequirement =
   | { kind: "session" }

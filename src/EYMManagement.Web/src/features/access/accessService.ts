@@ -4,33 +4,93 @@ import {
   getApiAccessRoles,
   getApiAccessRolesByRoleId,
   getApiAccessUsers,
-  postApiAccessLogin,
   postApiAccessRoles,
+  postApiAccessSessionLogin,
+  postApiAccessSessionLoginAttempt,
+  postApiAccessSessionLoginAttemptClose,
+  postApiAccessSessionLogout,
+  postApiAccessSessionRefresh,
   postApiAccessUsers,
   putApiAccessRolesByRoleIdPermissionsByFunctionByAction,
   putApiAccessUsersByUserIdRolesByRoleId,
 } from "@/services/generated/access/access";
-import { ACCESS_FETCH_REDIRECT_CONFIG, HttpError } from "@/services/http";
+import {
+  ACCESS_FETCH_REDIRECT_CONFIG,
+  HttpError,
+  type HttpResponseMeta,
+} from "@/services/http";
 import {
   accessMeSchema,
   accessRoleDetailSchema,
   accessRoleSummarySchema,
   createdUserSchema,
   loginResponseSchema,
+  parseSessionExpiresAtHeader,
+  parseSessionIdHeader,
   rolesPageSchema,
   usersPageSchema,
 } from "./accessSchema";
 import type {
   AccessErrorKind,
   AccessLoginResult,
+  AccessLogoutResult,
   AccessMe,
   AccessPage,
+  AccessPrepareAttemptResult,
   AccessRoleDetail,
   AccessRoleSummary,
   AccessUserSummary,
 } from "./accessTypes";
 
 export const ACCESS_TRANSPORT_CONFIG = ACCESS_FETCH_REDIRECT_CONFIG;
+
+const SESSION_GRANT_ENVELOPE = Symbol("sessionGrantEnvelope");
+const SESSION_LOGOUT_ENVELOPE = Symbol("sessionLogoutEnvelope");
+const SESSION_ATTEMPT_ENVELOPE = Symbol("sessionAttemptEnvelope");
+
+interface SessionGrantEnvelope {
+  readonly [SESSION_GRANT_ENVELOPE]: true;
+  readonly data: unknown;
+  readonly meta?: HttpResponseMeta;
+}
+
+interface SessionLogoutEnvelope {
+  readonly [SESSION_LOGOUT_ENVELOPE]: true;
+  readonly meta?: HttpResponseMeta;
+}
+
+interface SessionAttemptEnvelope {
+  readonly [SESSION_ATTEMPT_ENVELOPE]: true;
+  readonly meta?: HttpResponseMeta;
+}
+
+function isSessionGrantEnvelope(value: unknown): value is SessionGrantEnvelope {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    SESSION_GRANT_ENVELOPE in value
+  );
+}
+
+function isSessionLogoutEnvelope(
+  value: unknown,
+): value is SessionLogoutEnvelope {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    SESSION_LOGOUT_ENVELOPE in value
+  );
+}
+
+function isSessionAttemptEnvelope(
+  value: unknown,
+): value is SessionAttemptEnvelope {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    SESSION_ATTEMPT_ENVELOPE in value
+  );
+}
 
 const ERROR_MESSAGES: Record<AccessErrorKind, string> = {
   invalid_credentials: "Tên đăng nhập hoặc mật khẩu không đúng.",
@@ -41,6 +101,8 @@ const ERROR_MESSAGES: Record<AccessErrorKind, string> = {
   forbidden: "Bạn không có quyền truy cập chức năng này.",
   unavailable: "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau ít phút.",
   cancelled: "Yêu cầu đã được hủy.",
+  logout_unconfirmed:
+    "Chưa thể xác nhận kết thúc phiên trên máy chủ. Vui lòng thử lại.",
 };
 
 export class AccessServiceError extends Error {
@@ -48,15 +110,35 @@ export class AccessServiceError extends Error {
     readonly kind: AccessErrorKind,
     readonly status?: number,
     message?: string,
+    readonly attemptClosedId?: string,
   ) {
     super(message ?? ERROR_MESSAGES[kind]);
     this.name = "AccessServiceError";
   }
 }
 
+export interface AccessLoginOptions {
+  signal?: AbortSignal;
+  attemptId?: string;
+  priorSessionId?: string;
+}
+
 export interface AccessTransport {
+  prepareLoginAttempt?(options?: { signal?: AbortSignal }): Promise<unknown>;
+  closeLoginAttempt?(
+    attemptId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<unknown>;
   login(
     input: { username: string; password: string },
+    options?: AccessLoginOptions,
+  ): Promise<unknown>;
+  refreshSession?(
+    sessionId?: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<unknown>;
+  logoutSession?(
+    sessionId?: string,
     options?: { signal?: AbortSignal },
   ): Promise<unknown>;
   getMe(token: string, options?: { signal?: AbortSignal }): Promise<unknown>;
@@ -108,10 +190,25 @@ export interface AccessTransport {
 }
 
 export interface AccessService {
+  prepareLoginAttempt?(options?: {
+    signal?: AbortSignal;
+  }): Promise<AccessPrepareAttemptResult>;
+  closeLoginAttempt?(
+    attemptId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<AccessLogoutResult>;
   login(
     input: { username: string; password: string },
+    options?: AccessLoginOptions,
+  ): Promise<AccessLoginResult>;
+  refreshSession?(
+    sessionId?: string,
     options?: { signal?: AbortSignal },
   ): Promise<AccessLoginResult>;
+  logoutSession?(
+    sessionId?: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<AccessLogoutResult>;
   getMe(token: string, options?: { signal?: AbortSignal }): Promise<AccessMe>;
   listUsers(
     token: string,
@@ -161,11 +258,94 @@ export interface AccessService {
 }
 
 const defaultTransport: AccessTransport = {
-  login: (input, options) =>
-    postApiAccessLogin(input, {
+  prepareLoginAttempt: async (options) => {
+    let meta: HttpResponseMeta | undefined;
+    await postApiAccessSessionLoginAttempt({
       signal: options?.signal,
       rejectRedirects: true,
-    }),
+      onResponseMeta: (m) => {
+        meta = m;
+      },
+    });
+    const envelope: SessionAttemptEnvelope = {
+      [SESSION_ATTEMPT_ENVELOPE]: true,
+      meta,
+    };
+    return envelope;
+  },
+  closeLoginAttempt: async (attemptId, options) => {
+    let meta: HttpResponseMeta | undefined;
+    await postApiAccessSessionLoginAttemptClose({
+      signal: options?.signal,
+      rejectRedirects: true,
+      headers: { "Eym-Login-Attempt-Id": attemptId },
+      onResponseMeta: (m) => {
+        meta = m;
+      },
+    });
+    const envelope: SessionLogoutEnvelope = {
+      [SESSION_LOGOUT_ENVELOPE]: true,
+      meta,
+    };
+    return envelope;
+  },
+  login: async (input, options) => {
+    let meta: HttpResponseMeta | undefined;
+    const headers: Record<string, string> = {};
+    if (options?.attemptId) {
+      headers["Eym-Login-Attempt-Id"] = options.attemptId;
+    }
+    if (options?.priorSessionId) {
+      headers["Eym-Session-Id"] = options.priorSessionId;
+    }
+    const data = await postApiAccessSessionLogin(input, {
+      signal: options?.signal,
+      rejectRedirects: true,
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
+      onResponseMeta: (m) => {
+        meta = m;
+      },
+    });
+    const envelope: SessionGrantEnvelope = {
+      [SESSION_GRANT_ENVELOPE]: true,
+      data,
+      meta,
+    };
+    return envelope;
+  },
+  refreshSession: async (sessionId, options) => {
+    let meta: HttpResponseMeta | undefined;
+    const data = await postApiAccessSessionRefresh({
+      signal: options?.signal,
+      rejectRedirects: true,
+      headers: sessionId ? { "Eym-Session-Id": sessionId } : undefined,
+      onResponseMeta: (m) => {
+        meta = m;
+      },
+    });
+    const envelope: SessionGrantEnvelope = {
+      [SESSION_GRANT_ENVELOPE]: true,
+      data,
+      meta,
+    };
+    return envelope;
+  },
+  logoutSession: async (sessionId, options) => {
+    let meta: HttpResponseMeta | undefined;
+    await postApiAccessSessionLogout({
+      signal: options?.signal,
+      rejectRedirects: true,
+      headers: sessionId ? { "Eym-Session-Id": sessionId } : undefined,
+      onResponseMeta: (m) => {
+        meta = m;
+      },
+    });
+    const envelope: SessionLogoutEnvelope = {
+      [SESSION_LOGOUT_ENVELOPE]: true,
+      meta,
+    };
+    return envelope;
+  },
   getMe: (token, options) =>
     getApiAccessMe({
       bearerToken: token,
@@ -241,9 +421,13 @@ function mapError(
       return new AccessServiceError("cancelled");
     }
     if (error.status === 401 || error.kind === "unauthorized") {
+      const attemptClosedId =
+        parseSessionIdHeader(error.headers?.loginAttemptClosed) ?? undefined;
       return new AccessServiceError(
         mode === "login" ? "invalid_credentials" : "unauthenticated",
         401,
+        undefined,
+        attemptClosedId,
       );
     }
     if (error.status === 403 || error.kind === "forbidden") {
@@ -253,6 +437,9 @@ function mapError(
       return new AccessServiceError("not_found", 404);
     }
     if (error.status === 409) {
+      if (error.problemCode === "logout_unconfirmed") {
+        return new AccessServiceError("logout_unconfirmed", 409);
+      }
       return new AccessServiceError("duplicate", 409);
     }
     if (error.status === 400) {
@@ -272,18 +459,150 @@ function parseOrThrow<T>(
   return parseResult.data;
 }
 
+function parseSessionGrant(raw: unknown): AccessLoginResult {
+  if (isSessionGrantEnvelope(raw)) {
+    const parsed = parseOrThrow(loginResponseSchema.safeParse(raw.data));
+    const sessionId = parseSessionIdHeader(raw.meta?.headers.sessionId);
+    const expiresAtMs = parseSessionExpiresAtHeader(
+      raw.meta?.headers.sessionExpiresAt,
+    );
+    if (!sessionId || expiresAtMs === null) {
+      throw new AccessServiceError("unavailable");
+    }
+    return {
+      ...parsed,
+      family: {
+        id: sessionId,
+        expiresAtMs,
+      },
+    };
+  }
+  return parseOrThrow(loginResponseSchema.safeParse(raw));
+}
+
 export function createAccessService(
   transport: AccessTransport = defaultTransport,
 ): AccessService {
-  return {
+  const service: AccessService = {
+    ...(transport.prepareLoginAttempt
+      ? {
+          async prepareLoginAttempt(options?: {
+            signal?: AbortSignal;
+          }): Promise<AccessPrepareAttemptResult> {
+            try {
+              const raw = await transport.prepareLoginAttempt!(options);
+              if (isSessionAttemptEnvelope(raw)) {
+                const status = raw.meta?.status ?? 0;
+                const attemptId = parseSessionIdHeader(
+                  raw.meta?.headers.loginAttemptId,
+                );
+                if (status !== 201 || !attemptId) {
+                  throw new AccessServiceError("unavailable");
+                }
+                return { attemptId };
+              }
+              throw new AccessServiceError("unavailable");
+            } catch (error) {
+              throw mapError(error, "authenticated");
+            }
+          },
+        }
+      : {}),
+    ...(transport.closeLoginAttempt
+      ? {
+          async closeLoginAttempt(
+            attemptId: string,
+            options?: { signal?: AbortSignal },
+          ): Promise<AccessLogoutResult> {
+            try {
+              const raw = await transport.closeLoginAttempt!(
+                attemptId,
+                options,
+              );
+              if (isSessionLogoutEnvelope(raw)) {
+                const status = raw.meta?.status ?? 0;
+                const returnedId = parseSessionIdHeader(
+                  raw.meta?.headers.loginAttemptId,
+                );
+                if (status === 204 && returnedId === attemptId.toLowerCase()) {
+                  return { kind: "confirmed", sessionId: returnedId };
+                }
+                return { kind: "unconfirmed" };
+              }
+              return { kind: "confirmed", sessionId: attemptId };
+            } catch (error) {
+              if (
+                error instanceof HttpError &&
+                error.status === 409 &&
+                error.problemCode === "logout_unconfirmed"
+              ) {
+                return { kind: "unconfirmed" };
+              }
+              throw mapError(error, "authenticated");
+            }
+          },
+        }
+      : {}),
     async login(input, options) {
       try {
         const raw = await transport.login(input, options);
-        return parseOrThrow(loginResponseSchema.safeParse(raw));
+        return parseSessionGrant(raw);
       } catch (error) {
         throw mapError(error, "login");
       }
     },
+    ...(transport.refreshSession
+      ? {
+          async refreshSession(sessionId?: string, options?: { signal?: AbortSignal }) {
+            try {
+              const raw = await transport.refreshSession!(sessionId, options);
+              return parseSessionGrant(raw);
+            } catch (error) {
+              throw mapError(error, "authenticated");
+            }
+          },
+        }
+      : {}),
+    ...(transport.logoutSession
+      ? {
+          async logoutSession(
+            sessionId?: string,
+            options?: { signal?: AbortSignal },
+          ): Promise<AccessLogoutResult> {
+            try {
+              const raw = await transport.logoutSession!(sessionId, options);
+              if (isSessionLogoutEnvelope(raw)) {
+                const status = raw.meta?.status ?? 0;
+                const returnedId = parseSessionIdHeader(
+                  raw.meta?.headers.sessionId,
+                );
+                if (sessionId) {
+                  if (
+                    status === 204 &&
+                    returnedId === sessionId.toLowerCase()
+                  ) {
+                    return { kind: "confirmed", sessionId: returnedId };
+                  }
+                  return { kind: "unconfirmed" };
+                }
+                return status === 204
+                  ? { kind: "confirmed" }
+                  : { kind: "unconfirmed" };
+              }
+              return { kind: "confirmed", sessionId };
+            } catch (error) {
+              if (
+                error instanceof HttpError &&
+                error.status === 409 &&
+                error.problemCode === "logout_unconfirmed"
+              ) {
+                return { kind: "unconfirmed" };
+              }
+              throw mapError(error, "authenticated");
+            }
+          },
+        }
+      : {}),
     async getMe(token, options) {
       try {
         const raw = await transport.getMe(token, options);
@@ -354,6 +673,7 @@ export function createAccessService(
       }
     },
   };
+  return service;
 }
 
 export const defaultAccessService = createAccessService();
