@@ -1,0 +1,97 @@
+{
+    "schemaVersion":  2,
+    "featureId":  "current-academic-year",
+    "runtimeProfile":  "codex",
+    "mode":  "hard",
+    "phase":  "converge",
+    "status":  "pass",
+    "specificationContext":  {
+                                 "reference":  "/root/academic_year_spec",
+                                 "role":  "specification",
+                                 "model":  "gpt-6.2-sol",
+                                 "reasoningEffort":  "medium"
+                             },
+    "planAuthorContext":  {
+                              "reference":  "/root/plan_flag_design",
+                              "role":  "tech-lead",
+                              "model":  "gpt-6.2-sol",
+                              "reasoningEffort":  "high"
+                          },
+    "planApprovalContext":  {
+                                "reference":  "/root/academic_year_plan_review",
+                                "role":  "tech-lead",
+                                "model":  "gpt-6.2-sol",
+                                "reasoningEffort":  "high"
+                            },
+    "userPlanReview":  {
+                           "status":  "approved",
+                           "reference":  "User message 1df035fb-9fae-4f53-80be-a43facc6a128 in the coordinator conversation, approving the candidate and requesting continued execution.",
+                           "candidateDigest":  "11D24F312DF1BCB70646AAB14A9C741E2D01C9B7DD2461196D081F1CABB38976"
+                       },
+    "routing":  {
+                    "reason":  "The feature introduces one system-wide academic year selection shared by separate catalog workflows. Concurrent changes must preserve the single selection.",
+                    "scope":  "Backend academic year configuration, a dedicated current academic year lookup, and explicit academic year reads for classrooms, classroom workbook export, and catechist assignments. The English business specification is approved. The current deliverables are the English technical specification and implementation plan for review.",
+                    "risks":  [
+                                  "Concurrent switches could leave multiple years selected or lose the selection.",
+                                  "Year-dependent reads could return rows from a different year if they resolve the current designation independently of the supplied ID.",
+                                  "Failed saves, stale edits, and deployment over existing data could change the selection unintentionally."
+                              ],
+                    "hardTriggers":  [
+                                         "Cross-module business invariant",
+                                         "Concurrency and critical consistency"
+                                     ]
+                },
+    "requiredGates":  [
+                          "business-approval",
+                          "plan-approval",
+                          "independent-review",
+                          "test-lock",
+                          "acceptance",
+                          "tests",
+                          "diff-review"
+                      ],
+    "escalationHistory":  [
+
+                          ],
+    "executionAssignment":  {
+                                "coordinator":  "Codex gpt-6.2-sol medium",
+                                "testAndImplementation":  "Antigravity gemini-4-neon medium",
+                                "mode":  "Hard",
+                                "reference":  "User-approved plan execution request in this conversation."
+                            },
+    "checklistHistory":  [
+                             {
+                                 "round":  1,
+                                 "status":  "fail",
+                                 "reference":  "mcp:launch:9ddb5272d23fa0c660970722cd92129530081c56a96dea7e26652cb321b34fb7",
+                                 "report":  "docs/features/current-academic-year/checklist-round-1/checklist-report.md",
+                                 "findings":  [
+                                                  "QA-01",
+                                                  "QA-02"
+                                              ]
+                             },
+                             {
+                                 "round":  2,
+                                 "status":  "fail",
+                                 "reference":  "mcp:launch:a2377e660e10c364a3064f804f3f21a904f18564fdbb0f7a54aaefa7f73428cb",
+                                 "report":  "docs/features/current-academic-year/checklist-round-2/checklist-report.md",
+                                 "findings":  [
+                                                  "QA-03"
+                                              ]
+                             }
+                         ],
+    "checklistChat":  "mcp:launch:273802ec3a33cfae75659498e60034473e1b89cc3d15e209f650087a18d317b7",
+    "testPreparationQaContext":  "/root/historical_test_lock_intake",
+    "testAuthorContext":  "thread:delegated-task:command%3Amcp%3Abfbe5224-1222-47de-aea5-26fa85578a21%3Adelegate-task%3Aeym-current-academic-year-gemini-test-v1",
+    "testAuthorAssignment":  {
+                                 "reference":  "thread:delegated-task:command%3Amcp%3Abfbe5224-1222-47de-aea5-26fa85578a21%3Adelegate-task%3Aeym-current-academic-year-gemini-test-v1",
+                                 "role":  "test author",
+                                 "provider":  "Antigravity",
+                                 "model":  "gemini-4-neon",
+                                 "thoughtLevel":  "medium"
+                             },
+    "testLockQaContext":  "4a2237ab-b5c6-4cce-960f-05ae7fc5abd8",
+    "testLockReplacementQaContext":  "ce1d9d76-e62c-4fe7-b05c-9ec0dd0fc11d",
+    "implementationAuthorContext":  "a00f701c-a686-475a-8325-8d345adb0549",
+    "convergeChat":  "mcp:launch:f917d4545aa79444a40862d449ceb2cb15d8403c3e83d8206108dab00c45a0a5"
+}

@@ -22,7 +22,8 @@ public sealed class PersistenceTests
         CatechistClassroomExcel.MigrationTests.ReceiptMigration,
         "20261221000000_AddLessonSchedules",
         "20261226000000_AddAccessSessionRenewal",
-        "20261227000000_AddAccessLoginAttempts"
+        "20261227000000_AddAccessLoginAttempts",
+        CurrentAcademicYearMigrationTests.Migration
     ];
 
     [Fact]

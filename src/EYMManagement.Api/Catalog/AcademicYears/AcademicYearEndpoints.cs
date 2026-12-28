@@ -21,6 +21,10 @@ internal sealed class AcademicYearEndpoints(ISender sender)
             [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
             ([AsParameters] CatalogPageRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
             .CatalogProblems(400, 503);
+        group.MapGet("/current",
+            [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
+            (AcademicYearEndpoints handler, CancellationToken ct) => handler.Current(ct))
+            .CatalogProblems(404, 503);
         group.MapGet("/{id:guid}",
             [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
             ([AsParameters] CatalogIdRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
@@ -45,17 +49,41 @@ internal sealed class AcademicYearEndpoints(ISender sender)
     public async Task<Ok<PageFiltered<AcademicYearDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new PageAcademicYearsQuery(request.Page, request.PageSize), ct));
 
+    public async Task<Ok<AcademicYearDto>> Current(CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new GetCurrentAcademicYearQuery(), ct));
+
     public async Task<Ok<AcademicYearDto>> Handler(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetAcademicYearQuery(request.Id), ct));
 
     public async Task<Created<AcademicYearDto>> Handler(AcademicYearCreateRequest request, CancellationToken ct)
     {
-        var result = await sender.Send(new CreateAcademicYearCommand(request.Body.Name, request.Body.StartDate, request.Body.EndDate), ct);
+        var result = await sender.Send(
+            new CreateAcademicYearCommand(
+                request.Body.Name,
+                request.Body.StartDate,
+                request.Body.EndDate,
+                request.Body.IsCurrent == true),
+            ct);
         return TypedResults.Created($"/api/catalog{Collection}/{result.Id:D}", result);
     }
 
-    public async Task<Ok<AcademicYearDto>> Handler(AcademicYearUpdateRequest request, CancellationToken ct) =>
-        TypedResults.Ok(await sender.Send(new UpdateAcademicYearCommand(request.Id, request.Body.Name, request.Body.StartDate, request.Body.EndDate), ct));
+    public async Task<Ok<AcademicYearDto>> Handler(AcademicYearUpdateRequest request, CancellationToken ct)
+    {
+        var mode = request.Body.IsCurrent switch
+        {
+            true => CurrentAcademicYearUpdateMode.Select,
+            false => CurrentAcademicYearUpdateMode.RequireNonCurrent,
+            null => CurrentAcademicYearUpdateMode.Keep
+        };
+        return TypedResults.Ok(await sender.Send(
+            new UpdateAcademicYearCommand(
+                request.Id,
+                request.Body.Name,
+                request.Body.StartDate,
+                request.Body.EndDate,
+                mode),
+            ct));
+    }
 
     public async Task<NoContent> Delete(CatalogIdRequest request, CancellationToken ct)
     {

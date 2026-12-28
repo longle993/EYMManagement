@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EYMManagement.Api.Catalog;
 
-internal sealed record AcademicYearCreateBody(string? Name, DateOnly? StartDate, DateOnly? EndDate);
-internal sealed record AcademicYearUpdateBody(string? Name, DateOnly? StartDate, DateOnly? EndDate);
+internal sealed record AcademicYearCreateBody(
+    string? Name, DateOnly? StartDate, DateOnly? EndDate, bool? IsCurrent = null);
+internal sealed record AcademicYearUpdateBody(
+    string? Name, DateOnly? StartDate, DateOnly? EndDate, bool? IsCurrent = null);
 
 internal sealed class AcademicYearCreateRequest
 {

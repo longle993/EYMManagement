@@ -20,7 +20,7 @@ internal sealed class ListAcademicYearsHandler(ICatalogRepository<AcademicYear> 
 {
     public Task<IReadOnlyList<AcademicYearDto>> Handle(ListAcademicYearsQuery query, CancellationToken ct) =>
         years.ListAsync(AcademicYearListing.Predicate, AcademicYearListing.Sort, AcademicYearListing.Tie,
-            AcademicYearListing.Id, AcademicYearListing.Projection, ct);
+            AcademicYearListing.Id, AcademicYearDto.Projection, ct);
 }
 
 internal sealed class PageAcademicYearsHandler(ICatalogRepository<AcademicYear> years)
@@ -28,7 +28,7 @@ internal sealed class PageAcademicYearsHandler(ICatalogRepository<AcademicYear> 
 {
     public Task<PageFiltered<AcademicYearDto>> Handle(PageAcademicYearsQuery query, CancellationToken ct) =>
         years.PageAsync(AcademicYearListing.Predicate, AcademicYearListing.Sort, AcademicYearListing.Tie,
-            AcademicYearListing.Id, AcademicYearListing.Projection, CatalogPageValidation.Resolve(query.Page, query.PageSize), ct);
+            AcademicYearListing.Id, AcademicYearDto.Projection, CatalogPageValidation.Resolve(query.Page, query.PageSize), ct);
 }
 
 internal static class AcademicYearListing
@@ -37,6 +37,4 @@ internal static class AcademicYearListing
     public static readonly Expression<Func<AcademicYear, string>> Sort = year => year.NameKey;
     public static readonly Expression<Func<AcademicYear, Guid>> Tie = year => year.Id;
     public static readonly Expression<Func<AcademicYear, Guid>> Id = year => year.Id;
-    public static readonly Expression<Func<AcademicYear, AcademicYearDto>> Projection =
-        year => new AcademicYearDto(year.Id, year.Name, year.StartDate, year.EndDate);
 }

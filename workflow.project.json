@@ -20,6 +20,13 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "current-academic-year": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.Tests",
+      "tests/EYMManagement.Api.Pagination.Tests",
+      "tests/EYMManagement.Api.LessonScheduling.Tests"
+    ],
     "catalog-bulk-delete": [
       "global.json",
       "Directory.Build.props",

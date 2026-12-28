@@ -1,0 +1,14 @@
+Workflow-Snapshot-SHA256: 13288938168F1775C82077BF2184635D1018940D928ACC14CC933BF2F4E5164D
+Command: dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement-current-academic-year\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement-current-academic-year\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement-current-academic-year\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement-current-academic-year\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Tests -> D:\LongLe\Code\EYMManagement-current-academic-year\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement-current-academic-year\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   762, Skipped:     0, Total:   762, Duration: 6 m 40 s - EYMManagement.Api.Tests.dll (net10.0)

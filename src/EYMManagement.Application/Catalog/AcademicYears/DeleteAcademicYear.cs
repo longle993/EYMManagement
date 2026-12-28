@@ -15,6 +15,8 @@ internal sealed class DeleteAcademicYearHandler(
         await using var transaction = await unitOfWork.BeginWriteAsync(ct);
         var year = await years.FirstOrDefaultForUpdateAsync(candidate => candidate.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
+        if (year.IsCurrent)
+            throw new CatalogException("current_academic_year_requires_replacement");
         if (await classrooms.AnyAsync(room => room.AcademicYearId == year.Id, ct))
             throw new CatalogException("resource_in_use");
 

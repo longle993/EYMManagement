@@ -1,0 +1,21 @@
+{
+  "featureId": "current-academic-year",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/academic_year_plan_review, final approval in the current conversation for the exact English technical spec and implementation plan with the reviewed digest.",
+  "reviewedDigest": "11D24F312DF1BCB70646AAB14A9C741E2D01C9B7DD2461196D081F1CABB38976",
+  "inputs": [
+    {
+      "path": "docs/features/current-academic-year/spec.business.en.md",
+      "sha256": "FE00747B3CD4A867FC43E388FC2AC9CF6FDC3D2C9A0FD96C5CD346C68E93BF70"
+    },
+    {
+      "path": "docs/features/current-academic-year/spec.technical.en.md",
+      "sha256": "9193D14BEC4F284232F4A8B75618D80D1BE4F573C7051BB0BF42B1BE936561BC"
+    },
+    {
+      "path": "docs/features/current-academic-year/plan.en.md",
+      "sha256": "01836D8117FFEFCE90B303B4BA691F4A80C729519AB512A02D75CABDD2FE6A08"
+    }
+  ]
+}

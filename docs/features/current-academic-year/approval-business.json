@@ -1,0 +1,13 @@
+{
+  "featureId": "current-academic-year",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply in the current conversation immediately after the English candidate with the reviewed digest, explicitly approving the business spec and requesting a plan for user review.",
+  "reviewedDigest": "2FFA308F09636D047E3CB13D437BEFC8EA260504268C7F2ACB889CBCAD66D37A",
+  "inputs": [
+    {
+      "path": "docs/features/current-academic-year/spec.business.en.md",
+      "sha256": "FE00747B3CD4A867FC43E388FC2AC9CF6FDC3D2C9A0FD96C5CD346C68E93BF70"
+    }
+  ]
+}

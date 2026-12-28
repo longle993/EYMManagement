@@ -35,6 +35,11 @@ internal static class CatalogModel
         year.Property(x => x.Id).ValueGeneratedNever();
         year.Property(x => x.StartDate).HasColumnType("date");
         year.Property(x => x.EndDate).HasColumnType("date");
+        year.Property(x => x.IsCurrent).HasColumnType("bit").HasDefaultValueSql("0");
+        year.HasIndex(x => x.IsCurrent)
+            .HasDatabaseName("UX_AcademicYears_IsCurrent")
+            .IsUnique()
+            .HasFilter("[IsCurrent] = 1");
         ConfigureKey(year.Property(x => x.NameKey));
         ConfigureAudit(year);
 

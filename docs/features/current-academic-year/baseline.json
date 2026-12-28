@@ -1,0 +1,97 @@
+{
+    "revision":  "a6de67cedb2175291df9cd06d2c9d40e0928b12f",
+    "snapshot":  [
+                     {
+                         "path":  "src/EYMManagement.Api/Catalog/AcademicYears/AcademicYearEndpoints.cs",
+                         "sha256":  "A4F1697F7DDC7DB9B7E39C79B886974704ABED4510031100F0E4A1B2F01738B7"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Api/Catalog/AcademicYears/AcademicYearRequests.cs",
+                         "sha256":  "EB8B06487E5FBDBAF9E8A20A171582CBFDE8E3F1E00C241F2CCC149C96E2A409"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+                         "sha256":  "AAB8212EEF9916F24D689023FDC14BE6B0C9C088CF5F440CE53AE9FE3AF2C1BB"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/AcademicYearDto.cs",
+                         "sha256":  "22E7620854F841B3EBC8C96AA976A8C98DFE0D93925822CD931DEE7BAF823939"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/AcademicYearRules.cs",
+                         "sha256":  "5B852AD8FC86F4A46B774415F597FFA550DD0A937E7A05B2926C8277CD629F10"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/CreateAcademicYear.cs",
+                         "sha256":  "E3A5AF5AFCE82B7FB0DD924C0E38703E9B7DA4C389EAD935C8E1377743A14217"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/DeleteAcademicYear.cs",
+                         "sha256":  "6973BDADFA476E1F2E12A1D51A04AF57BE30D0D7721BD301D19ABD268E72620B"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/GetAcademicYear.cs",
+                         "sha256":  "059674C47741E9CACC860BE477E509ED7337E409BC8C1FE731703C50628A3BE2"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/GetCurrentAcademicYear.cs",
+                         "sha256":  null
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/ListAcademicYears.cs",
+                         "sha256":  "D5E394AD078FB75720F06C346A24B86CD9CB6E2A1413AAC2AC585B7A4DC30136"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Application/Catalog/AcademicYears/UpdateAcademicYear.cs",
+                         "sha256":  "60ABE29302CE974828121AC0CD0C42D0CD052DEFF4C72B483DDD48B4E3262EEE"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Domain/Catalog/AcademicYears/AcademicYear.cs",
+                         "sha256":  "65CECD532D3D3538E07C9C7E1F9BF7A82C63BF3C05D5F65BA5803F8F9BCA3A4D"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Infrastructure/Persistence/CatalogModel.cs",
+                         "sha256":  "9B8384CA0C98CAA6ED80FFEDAF2EECD0465491A4167FFC62C68A916E94AC9C7A"
+                     },
+                     {
+                         "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261227000000_AddCurrentAcademicYear.cs",
+                         "sha256":  null
+                     },
+                     {
+                         "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261227000000_AddCurrentAcademicYear.Designer.cs",
+                         "sha256":  null
+                     },
+                     {
+                         "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+                         "sha256":  "4D95278D4F8332A16659DB12F14C56D0B0F732E2978032C0EA30D1903DF4C013"
+                     },
+                     {
+                         "path":  "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearTests.cs",
+                         "sha256":  null
+                     },
+                     {
+                         "path":  "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearConcurrencyTests.cs",
+                         "sha256":  null
+                     },
+                     {
+                         "path":  "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearMigrationTests.cs",
+                         "sha256":  null
+                     },
+                     {
+                         "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                         "sha256":  "F59A26CDA5996A31602EB0E0D0F3F37558CB835DD11C0009A1F7839E27BBF4AA"
+                     },
+                     {
+                         "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                         "sha256":  "FDEBB6FC983789EFBA110286434A6DCAAD54222EE2D64673A9CDD95160E62E33"
+                     },
+                     {
+                         "path":  "workflow.project.json",
+                         "sha256":  "51F181F523AFF2B8E58B5385A7D361E737197835D2A46DD3F9EB1A6C5A02514E"
+                     }
+                 ],
+    "configurationBeforeChecklist":  {
+                                         "path":  "docs/features/current-academic-year/checklist-round-1/workflow.project.json",
+                                         "sha256":  "384368152D791257433E0CFBED8F2DF1914305A188DCFE34D88D80F4924A01A8"
+                                     }
+}
