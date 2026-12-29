@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "Independent QA /root/qa_account_link_lock, decision SHA-256 2FE45E14346FD39525DFE1FA93098518F8AB6C5162ED94F3D74F693FCED1255D",
-  "reviewedDigest": "368906435C9B3401C59B4D0BE3276F3C01C4C71F701919ADF09E7A93277B634B",
-  "reason": "Integrate the approved account-link tests and preserve the complete combined migration ledger.",
+  "reference": "Independent QA /root/attendance_merge_qa on 2026-12-29 approved lesson-scheduling integration PreviewTests 62BF6EB053C1DDE2DB676AD09860B9B4341BFE32CD586BAF1E57C3AADF0BA3B3.",
+  "reviewedDigest": "62BF6EB053C1DDE2DB676AD09860B9B4341BFE32CD586BAF1E57C3AADF0BA3B3",
+  "reason": "The catechist attendance merge changes protected test inputs. Independent QA reviewed the selected command, the local SQL Server test results, and the exact updated candidate.",
   "evidence": {
-    "path": "docs/features/assign-catechist-to-account/integration-test-evidence.en.md",
-    "sha256": "B29270EF3A554B5E0805E29C0E617716EA6DBF50BBE0AFD52069466DAB057E28"
+    "path": "docs/features/catechist-attendance/integration-test-evidence.en.md",
+    "sha256": "E48FE4C12E6666ED8F3B70E60BC4C279B8973E771A396A441BC83D73F72E701B"
   },
   "documents": [
     {
@@ -69,7 +69,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "948A1C6F394BB6E630011BFB9FC53C39A9845A80036C4A40BEE4373EBD9759D9"
+        "sha256": "4C48DA578F7D0DEABFECF9E5D1240398B86C000A3CC116B99522B225E6E5FFD0"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",

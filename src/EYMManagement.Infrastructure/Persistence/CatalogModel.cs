@@ -1,5 +1,6 @@
 using System.Reflection;
 using EYMManagement.Domain.Catalog;
+using EYMManagement.Infrastructure.Catalog.CatechistAttendance;
 using EYMManagement.Infrastructure.Catalog.Children.Import;
 using EYMManagement.Infrastructure.Catalog.LessonSchedules;
 using EYMManagement.Infrastructure.Catalog.Workbook.Import;
@@ -14,6 +15,7 @@ internal static class CatalogModel
     internal static void Configure(ModelBuilder modelBuilder)
     {
         LessonScheduleModel.Configure(modelBuilder);
+        AttendanceModel.Configure(modelBuilder);
 
         modelBuilder.HasDbFunction(CanonicalGuidMethod()).HasTranslation(arguments =>
             new CollateExpression(

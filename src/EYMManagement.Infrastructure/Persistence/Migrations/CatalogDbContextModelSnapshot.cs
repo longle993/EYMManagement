@@ -955,6 +955,51 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("Roles", (string)null);
                 });
 
+            modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.CatechistAttendance.AttendanceMonthRegistration", b =>
+                {
+                    b.Property<string>("Month")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<int>("DdlVersion")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SchemaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TableObjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Month");
+
+                    b.ToTable("AttendanceMonths", "dbo");
+                });
+
+            modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.CatechistAttendance.AttendanceReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CatechistId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("LessonDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "CatechistId", "ScheduleId", "LessonDate");
+
+                    b.HasIndex("CatechistId");
+
+                    b.HasIndex("ScheduleId", "LessonDate");
+
+                    b.ToTable("AttendanceReferences", "dbo");
+                });
+
             modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.Children.Import.ChildImportReceipt", b =>
                 {
                     b.Property<byte[]>("NonceHash")
@@ -1253,6 +1298,21 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired()
                         .HasConstraintName("FK_AccountCatechistLinks_Catechists_CatechistId");
+                });
+
+            modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.CatechistAttendance.AttendanceReference", b =>
+                {
+                    b.HasOne("EYMManagement.Domain.Catalog.Catechist", null)
+                        .WithMany()
+                        .HasForeignKey("CatechistId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("EYMManagement.Domain.Catalog.LessonScheduleLesson", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduleId", "LessonDate")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

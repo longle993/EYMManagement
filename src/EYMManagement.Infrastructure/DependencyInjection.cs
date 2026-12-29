@@ -11,6 +11,7 @@ using EYMManagement.Infrastructure.Access;
 using EYMManagement.Infrastructure.Catalog.Children.Export;
 using EYMManagement.Infrastructure.Catalog.Children.Import;
 using EYMManagement.Infrastructure.Catalog.Children.Workbook;
+using EYMManagement.Infrastructure.Catalog.CatechistAttendance;
 using EYMManagement.Infrastructure.Catalog.LessonSchedules;
 using EYMManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -87,6 +88,9 @@ public static class DependencyInjection
         services.AddScoped<SqlServerUnitOfWork>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<SqlServerUnitOfWork>());
         services.AddScoped<ILessonScheduleStore, SqlLessonScheduleStore>();
+        services.AddScoped<SqlCatechistAttendanceStore>();
+        services.AddScoped<ICatechistAttendanceStore>(provider => provider.GetRequiredService<SqlCatechistAttendanceStore>());
+        services.AddScoped<ICatechistAttendanceReferences>(provider => provider.GetRequiredService<SqlCatechistAttendanceStore>());
         services.AddScoped<IAccessAccountStore, AccessAccountStore>();
         services.AddScoped<IAccessRoleStore, AccessRoleStore>();
         services.AddScoped<IAccessPolicyReader, AccessPolicyReader>();

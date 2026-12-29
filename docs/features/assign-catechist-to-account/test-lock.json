@@ -1,12 +1,12 @@
 {
   "featureId": "assign-catechist-to-account",
   "approver": "QA",
-  "reference": "Independent QA /root/qa_account_link_lock, decision SHA-256 2FE45E14346FD39525DFE1FA93098518F8AB6C5162ED94F3D74F693FCED1255D",
-  "reviewedDigest": "40DF467A8A2A1E7BF38678F7EC1594E4DD032BF227D62333B837D912CF6996A6",
-  "reason": "Integrate the approved account-link tests and preserve the complete combined migration ledger.",
+  "reference": "Independent QA /root/attendance_merge_qa on 2026-12-29 approved assign-catechist-to-account integration PreviewTests F34E85F78318474AAE2DC93CF5C840A962A908F5FDA18A1E8DB6498551D7ACB6.",
+  "reviewedDigest": "F34E85F78318474AAE2DC93CF5C840A962A908F5FDA18A1E8DB6498551D7ACB6",
+  "reason": "The catechist attendance merge changes protected test inputs. Independent QA reviewed the selected command, the local SQL Server test results, and the exact updated candidate.",
   "evidence": {
-    "path": "docs/features/assign-catechist-to-account/integration-test-evidence.en.md",
-    "sha256": "B29270EF3A554B5E0805E29C0E617716EA6DBF50BBE0AFD52069466DAB057E28"
+    "path": "docs/features/catechist-attendance/integration-test-evidence.en.md",
+    "sha256": "E48FE4C12E6666ED8F3B70E60BC4C279B8973E771A396A441BC83D73F72E701B"
   },
   "documents": [
     {
@@ -61,7 +61,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkPersistenceTests.cs",
-        "sha256": "E15CCC7F428FA33DD83221FCD2F184BA307E22CA0993BB4116E44DAAA2329925"
+        "sha256": "15095AF1266BA6A8E7AC9BD4F8115B55717E314B481A0ECE3F85F49AA87044AB"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",

@@ -54,7 +54,7 @@ internal sealed class SaveHookInterceptor : SaveChangesInterceptor
     }
 }
 
-/// <summary>Pauses the armed save after the SQL write and before commit until released.</summary>
+/// <summary>Pauses the armed save until released.</summary>
 internal sealed class PauseGate
 {
     public TaskCompletionSource<short> Reached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -577,7 +577,6 @@ public sealed class ChildrenAndCatechistsPersistenceTests
     [InlineData("child-update")]
     [InlineData("child-delete")]
     [InlineData("catechist-update")]
-    [InlineData("catechist-delete")]
     [InlineData("assignment-delete")]
     [InlineData("classroom-delete")]
     public async Task Row_removed_by_another_session_after_the_check_is_reported_as_not_found(string target)
@@ -598,8 +597,6 @@ public sealed class ChildrenAndCatechistsPersistenceTests
                 $"{FeatureTestApi.Children}/{childId}")),
             "catechist-update" => ("DELETE FROM Catechists WHERE Id = @id", spareCatechist, new HttpRequestMessage(HttpMethod.Put,
                 $"{FeatureTestApi.Catechists}/{spareCatechist}") { Content = JsonContent.Create(FeatureTestApi.PersonBody("catechists")) }),
-            "catechist-delete" => ("DELETE FROM Catechists WHERE Id = @id", spareCatechist, new HttpRequestMessage(HttpMethod.Delete,
-                $"{FeatureTestApi.Catechists}/{spareCatechist}")),
             "assignment-delete" => ("DELETE FROM CatechistAssignments WHERE CatechistId = @id", seed.Catechist, new HttpRequestMessage(HttpMethod.Delete,
                 FeatureTestApi.AssignmentPair(seed.Year, seed.Room, seed.Catechist))),
             "classroom-delete" => ("DELETE FROM Classrooms WHERE Id = @id", seed.Room2, new HttpRequestMessage(HttpMethod.Delete,
@@ -616,6 +613,74 @@ public sealed class ChildrenAndCatechistsPersistenceTests
 
         using var db = CatalogApiFactory.OpenCatalogConnection(fixture);
         Assert.Equal(target == "assignment-delete" ? 0 : 1, FeatureSql.Count(db, "SELECT COUNT(*) FROM CatechistAssignments"));
+    }
+
+    [Fact]
+    public async Task Catechist_delete_waits_for_an_external_delete_then_reports_not_found()
+    {
+        using var fixture = new CatalogApiFactory();
+        using var client = fixture.CreateAuthorizedClient();
+        var seed = await SeedAsync(client);
+        var catechist = await FeatureTestApi.CreatePersonIdAsync(client, "catechists", "Spare");
+        await FeatureTestApi.AddAssignmentAsync(client, seed.Year, seed.Room, seed.Catechist);
+        using var db = CatalogApiFactory.OpenCatalogConnection(fixture);
+        var externalSession = CatalogSql.GetSessionId(db);
+        await using var transaction = (SqlTransaction)await db.BeginTransactionAsync();
+        await using var delete = db.CreateCommand();
+        delete.Transaction = transaction;
+        delete.CommandText = "DELETE FROM Catechists WHERE Id = @id";
+        delete.Parameters.AddWithValue("@id", catechist);
+        Assert.Equal(1, await delete.ExecuteNonQueryAsync());
+
+        var request = client.DeleteAsync($"{FeatureTestApi.Catechists}/{catechist}");
+        using var observer = CatalogApiFactory.OpenMasterConnection();
+        await CatalogSql.WaitUntilBlockedBySessionAsync(observer, externalSession,
+            fixture.CatalogDatabaseName, TimeSpan.FromSeconds(10));
+        await transaction.CommitAsync();
+
+        using var response = await request.WaitAsync(TimeSpan.FromSeconds(30));
+        await FeatureTestApi.AssertProblemAsync(response, HttpStatusCode.NotFound, "resource_not_found");
+        Assert.Equal(0, RowCount(fixture, "Catechists", catechist));
+        Assert.Equal(1, PairCount(fixture));
+    }
+
+    [Fact]
+    public async Task Catechist_delete_blocks_an_external_delete_before_saving()
+    {
+        using var fixture = new CatalogApiFactory();
+        var hook = new SaveHookInterceptor();
+        using var host = HostWith(fixture, hook);
+        using var client = fixture.CreateAuthorizedClient(host);
+        var seed = await SeedAsync(client);
+        var catechist = await FeatureTestApi.CreatePersonIdAsync(client, "catechists", "Spare");
+        await FeatureTestApi.AddAssignmentAsync(client, seed.Year, seed.Room, seed.Catechist);
+        using var db = CatalogApiFactory.OpenCatalogConnection(fixture);
+        using var observer = CatalogApiFactory.OpenMasterConnection();
+        await using var delete = db.CreateCommand();
+        delete.CommandText = "DELETE FROM Catechists WHERE Id = @id";
+        delete.Parameters.AddWithValue("@id", catechist);
+
+        var gate = new PauseGate();
+        hook.ArmBefore((context, _) => gate.Hook(context));
+        var request = client.DeleteAsync($"{FeatureTestApi.Catechists}/{catechist}");
+        Task<int> externalDelete;
+        try
+        {
+            var apiSession = await gate.Reached.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            externalDelete = delete.ExecuteNonQueryAsync();
+            await CatalogSql.WaitUntilBlockedBySessionAsync(observer, apiSession, fixture.CatalogDatabaseName,
+                TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            gate.Release.TrySetResult();
+        }
+
+        using var response = await request.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(0, await externalDelete.WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.Equal(0, RowCount(fixture, "Catechists", catechist));
+        Assert.Equal(1, PairCount(fixture));
     }
 
     // ---- CL-02 -----------------------------------------------------------------------------------------------

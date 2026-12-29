@@ -138,3 +138,11 @@
 /tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj -text
 /tests/EYMManagement.Api.Tests/WebAccess/AccessAdminReadTests.cs -text
 /tests/EYMManagement.Api.Tests/WebAccess/AccessMeTests.cs -text
+/docs/features/catechist-attendance/plan.en.md -text
+/docs/features/catechist-attendance/spec.business.en.md -text
+/docs/features/catechist-attendance/spec.technical.en.md -text
+/docs/features/catechist-attendance/integration-test-evidence.en.md -text
+/docs/features/catechist-attendance/test-evidence.md -text
+/tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceConcurrencyTests.cs -text
+/tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceContractTests.cs -text
+/tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs -text

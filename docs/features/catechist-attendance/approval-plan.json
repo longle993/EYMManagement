@@ -1,0 +1,21 @@
+{
+  "featureId": "catechist-attendance",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/standard_attendance_plan_fix_gate approved exact Standard Plan with the catechist deletion regression fixture.",
+  "reviewedDigest": "BFAE8549EFA5843998B6B479B49981301EF0EA471253D7225DA5BF43316FE739",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-attendance/spec.business.en.md",
+      "sha256": "26F0479785150DAEB701F08D863092DE46F0451343CAAE877583FFE53D2BF9AA"
+    },
+    {
+      "path": "docs/features/catechist-attendance/spec.technical.en.md",
+      "sha256": "008B620D69327585F9AC242DDBA538DB4F9CAED636E12B32F3AA84DE8AF769F4"
+    },
+    {
+      "path": "docs/features/catechist-attendance/plan.en.md",
+      "sha256": "C0F2F5994F33043D0B625DA8B56AF4E8D9387012DEF0437609B9DFC17FA120B7"
+    }
+  ]
+}

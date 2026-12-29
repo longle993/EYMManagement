@@ -9,6 +9,7 @@ public static class CatalogFunctions
     public const string Catechist = "CATECHIST";
     public const string CatechistAssignment = "CATECHIST_ASSIGNMENT";
     public const string LessonSchedule = "LESSON_SCHEDULE";
+    public const string CatechistAttendance = "CATECHIST_ATTENDANCE";
 }
 
 public static class CatalogActions
@@ -45,7 +46,8 @@ public static class CatalogPermissionKeys
     [
         ..ResourceFunctions,
         CatalogFunctions.CatechistAssignment,
-        CatalogFunctions.LessonSchedule
+        CatalogFunctions.LessonSchedule,
+        CatalogFunctions.CatechistAttendance
     ];
 
     public static IReadOnlyList<string> Actions { get; } =
@@ -78,7 +80,8 @@ public static class CatalogPermissionKeys
         new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.View),
         new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Create),
         new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Update),
-        new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Cancel)
+        new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Cancel),
+        ..ResourceActions.Select(action => new PermissionKey(CatalogFunctions.CatechistAttendance, action))
     ];
 
     public static bool Contains(string function, string action) =>

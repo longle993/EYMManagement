@@ -72,7 +72,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "export_capacity_exceeded" => 422,
         "excel_busy" => 503,
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
-            or "resource_in_use" or "duplicate_username" or "duplicate_role_name" or "logout_unconfirmed" or "current_academic_year_requires_replacement" or "account_catechist_link_conflict" or "account_inactive" => 409,
+            or "resource_in_use" or "duplicate_username" or "duplicate_role_name" or "duplicate_attendance" or "logout_unconfirmed" or "current_academic_year_requires_replacement" or "account_catechist_link_conflict" or "account_inactive" => 409,
         "invalid_credentials" => 401,
         "storage_busy" => 503,
         _ => 500
@@ -98,6 +98,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "current_academic_year_not_selected" => "Select a current academic year first.",
                 "duplicate_name" or "duplicate_class_code" => "The catalog already contains that value.",
                 "duplicate_assignment" => "The catechist is already assigned to that classroom.",
+                "duplicate_attendance" => "This catechist already has a check-in for that lesson and second.",
                 "overlapping_academic_year" => "The academic year overlaps an existing year.",
                 "resource_in_use" => "The resource is still in use.",
                 "logout_unconfirmed" => "The targeted session could not be confirmed as ended.",

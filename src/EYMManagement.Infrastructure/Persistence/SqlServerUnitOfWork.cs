@@ -18,16 +18,20 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     private const string AssignmentKey = "PK_CatechistAssignments";
     private const string AssignmentClassroomKey = "FK_CatechistAssignments_Classrooms_ClassroomId";
     private const string AssignmentCatechistKey = "FK_CatechistAssignments_Catechists_CatechistId";
+    private const string LessonScheduleGate = "EYMManagement.Catalog.LessonSchedules.Write";
     private const int DuplicateName = 51001;
     private const int DuplicateClassCode = 51002;
     public Task<IWriteTransaction> BeginWriteAsync(CancellationToken ct) =>
         BeginWriteAsync("EYMManagement.Catalog.Write", 5000, 30, ct);
 
     internal Task<IWriteTransaction> BeginLessonScheduleWriteAsync(CancellationToken ct) =>
-        BeginWriteAsync("EYMManagement.Catalog.LessonSchedules.Write", -1, 0, ct);
+        BeginWriteAsync(LessonScheduleGate, -1, 0, ct);
+
+    internal Task<IWriteTransaction> BeginAttendanceScheduleWriteAsync(CancellationToken ct) =>
+        BeginWriteAsync(LessonScheduleGate, -1, 0, ct, shared: true);
 
     private async Task<IWriteTransaction> BeginWriteAsync(
-        string resource, int lockTimeout, int commandTimeout, CancellationToken ct)
+        string resource, int lockTimeout, int commandTimeout, CancellationToken ct, bool shared = false)
     {
         ct.ThrowIfCancellationRequested();
         IDbContextTransaction? transaction = null;
@@ -35,7 +39,7 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         {
             transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
             // One database-scoped gate before any lookup that decides the write.
-            var result = await RequestWriterGateAsync(resource, lockTimeout, commandTimeout, ct);
+            var result = await RequestWriterGateAsync(resource, lockTimeout, commandTimeout, shared, ct);
             if (result < 0)
                 throw GateFailure(result, ct);
 
@@ -66,7 +70,7 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     }
 
     private async Task<int> RequestWriterGateAsync(
-        string resource, int lockTimeout, int commandTimeout, CancellationToken ct)
+        string resource, int lockTimeout, int commandTimeout, bool shared, CancellationToken ct)
     {
         var connection = db.Database.GetDbConnection();
         await using var command = connection.CreateCommand();
@@ -75,12 +79,13 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         // Parameter-free batch with fixed literals: the catalog write session diagnostics are
         // always English so constraint identity can be read from the native message grammar.
         // A parameterized batch would run in sp_executesql and restore SET LANGUAGE on return.
+        var lockMode = shared ? "Shared" : "Exclusive";
         command.CommandText = $"""
             SET LANGUAGE us_english;
             DECLARE @result int;
             EXEC @result = sys.sp_getapplock
                 @Resource = N'{resource}',
-                @LockMode = N'Exclusive',
+                @LockMode = N'{lockMode}',
                 @LockOwner = N'Transaction',
                 @LockTimeout = {lockTimeout},
                 @DbPrincipal = N'public';
@@ -200,7 +205,8 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         name switch
         {
             AssignmentClassroomKey => HasEntry(exception, EntityState.Deleted, entity => entity is Classroom),
-            AssignmentCatechistKey or AccountCatechistLink.CatechistForeignKey => HasEntry(exception, EntityState.Deleted, entity => entity is Catechist),
+            AssignmentCatechistKey or AccountCatechistLink.CatechistForeignKey or "FK_AttendanceReferences_Catechists_CatechistId" =>
+                HasEntry(exception, EntityState.Deleted, entity => entity is Catechist),
             "FK_Classrooms_AcademicYears_AcademicYearId" =>
                 HasEntry(exception, EntityState.Deleted, entity => entity is AcademicYear),
             "FK_Classrooms_Divisions_DivisionId" =>
@@ -234,14 +240,14 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     // within the first 128 characters after the fixed prefix; anything else is treated as unknown.
     private const int MaxIdentifierLength = 128;
 
-    private static string? UniqueConstraintName(string message)
+    internal static string? UniqueConstraintName(string message)
     {
         const string boundary = "'. Cannot insert duplicate key in object '";
         return NameBefore(message, "Violation of PRIMARY KEY constraint '", boundary)
             ?? NameBefore(message, "Violation of UNIQUE KEY constraint '", boundary);
     }
 
-    private static string? ForeignKeyName(string message, string? database, bool deleting)
+    internal static string? ForeignKeyName(string message, string? database, bool deleting)
     {
         if (string.IsNullOrEmpty(database))
             return null;

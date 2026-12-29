@@ -10,15 +10,19 @@ internal sealed class DeleteCatechistHandler(
     ICatalogRepository<Catechist> catechists,
     ICatalogRepository<CatechistAssignment> assignments,
     ICatechistAccountLinkReader accountLinks,
-    IUnitOfWork unitOfWork) : IRequestHandler<DeleteCatechistCommand>
+    IUnitOfWork unitOfWork,
+    ICatechistAttendanceReferences attendance) : IRequestHandler<DeleteCatechistCommand>
 {
     public async Task Handle(DeleteCatechistCommand command, CancellationToken ct)
     {
         await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        if (!await attendance.LockCatechistAsync(command.Id, ct))
+            throw new CatalogException("resource_not_found");
         var catechist = await catechists.FirstOrDefaultForUpdateAsync(row => row.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
         if (await assignments.AnyAsync(assignment => assignment.CatechistId == command.Id, ct)
-            || await accountLinks.IsLinkedAsync(command.Id, ct))
+            || await accountLinks.IsLinkedAsync(command.Id, ct)
+            || await attendance.HasCatechistAttendanceAsync(command.Id, ct))
             throw new CatalogException("resource_in_use");
 
         catechists.Remove(catechist);

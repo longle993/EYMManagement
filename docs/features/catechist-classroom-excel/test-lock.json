@@ -1,12 +1,12 @@
 {
   "featureId": "catechist-classroom-excel",
   "approver": "QA",
-  "reference": "Independent QA /root/qa_account_link_lock, decision SHA-256 2FE45E14346FD39525DFE1FA93098518F8AB6C5162ED94F3D74F693FCED1255D",
-  "reviewedDigest": "084A4CE39A85FF0477038E9AA00EF990003525EB8A507FCAE0149E85505384FC",
-  "reason": "Integrate the approved account-link tests and preserve the complete combined migration ledger.",
+  "reference": "Independent QA /root/attendance_merge_qa on 2026-12-29 approved catechist-classroom-excel integration PreviewTests 8737C2A51B54F9B8F7977CB958DA3B8020A5D7799B948B0CD91A002F6C861FD7.",
+  "reviewedDigest": "8737C2A51B54F9B8F7977CB958DA3B8020A5D7799B948B0CD91A002F6C861FD7",
+  "reason": "The catechist attendance merge changes protected test inputs. Independent QA reviewed the selected command, the local SQL Server test results, and the exact updated candidate.",
   "evidence": {
-    "path": "docs/features/assign-catechist-to-account/integration-test-evidence.en.md",
-    "sha256": "B29270EF3A554B5E0805E29C0E617716EA6DBF50BBE0AFD52069466DAB057E28"
+    "path": "docs/features/catechist-attendance/integration-test-evidence.en.md",
+    "sha256": "E48FE4C12E6666ED8F3B70E60BC4C279B8973E771A396A441BC83D73F72E701B"
   },
   "documents": [
     {
@@ -49,7 +49,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
-        "sha256": "835436CC3098EFEBDE383D8A1170E1B8FF7AFBB1D51F33F3978B7B10D6A56712"
+        "sha256": "36EDD2DB865434AE85E6F4B5B6818D50CCA35C634466ADAEACD29C637E11E295"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
@@ -62,6 +62,18 @@
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAssignmentTests.cs",
         "sha256": "2F128472028C93BD21B6EE01486F9B808FD2A6202FCBB0A705CCA5FFC7D508C8"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceConcurrencyTests.cs",
+        "sha256": "0952949D07347564F2E9587C7C26B5540D18D566FC9D355231A67BF950A858C9"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceContractTests.cs",
+        "sha256": "8F77931D0698C3DFC25AEE9D60BEF4CE6A6BEC2D227910D230B521CAB6FDF446"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+        "sha256": "895A0DF4AF4D07E49F2A80853E6491F9DC4D2A8257915146F354723B346B9D35"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/CatechistImportTests.cs",
@@ -85,7 +97,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
-        "sha256": "DD53B6246513C820425C1BCCF410AD19915760FA457FB354EF437082380F8275"
+        "sha256": "699A83B845562DCDB7E2ECD404218C41E0FDFBC6B5B121D3E11F5D26AE089902"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
@@ -113,7 +125,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
-        "sha256": "337F32794375A54145194CE1CBD33FD6DF1913112419B2FA739FA0F3CCDD1C62"
+        "sha256": "D32E2AA675E2F2942E3CDD47C55F4B25F41E2F85904E5EC6E4ABEBB0F424A355"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
@@ -153,7 +165,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/ChildrenAndCatechistsPersistenceTests.cs",
-        "sha256": "26D326F3353665720034912F3D69AA797219E8CEA2EB1C4DDCBC136E8344A3EE"
+        "sha256": "C18A8B39BFAE80999A40F40FF644946129D641D4E387BABAFC9F9B70BB3A7191"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/ClassroomTests.cs",
@@ -189,7 +201,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "1E26FDAF7D5F7225C073D0504E9254650347D6944636394EDBCE8CC2754716C1"
+        "sha256": "84457337C5FCEDEF5944B4FE688B63433532287358836E658A7EBD77C6CC5602"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",

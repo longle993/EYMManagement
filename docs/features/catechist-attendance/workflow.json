@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "featureId": "catechist-attendance",
+  "runtimeProfile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "baseRevision": "a6de67cedb2175291df9cd06d2c9d40e0928b12f",
+  "branch": "codex/catechist-attendance",
+  "modeChangeRequest": {
+    "previousMode": "hard",
+    "requestedMode": "standard",
+    "decision": "approved-feature-exception",
+    "authorization": "The project operator reiterated the mandatory Standard mode after being informed that preserving the plan requires a workflow exception.",
+    "reviewContext": "/root/attendance_routing_review",
+    "assessedHardTriggers": [
+      "Architectural change",
+      "Authorization",
+      "Cross-module business invariants",
+      "Concurrency and critical data consistency"
+    ],
+    "priorDecision": "The independent technical review determined that the unchanged plan qualifies for Hard under normal routing. The explicit exception is limited to this feature."
+  },
+  "checkpoint": {
+    "completed": "verify",
+    "reason": "Standard closure passed with the exact reviewed and tested snapshot.",
+    "testEvidence": "docs/features/catechist-attendance/test-evidence.md",
+    "reviewEvidence": "docs/features/catechist-attendance/independent-review.md",
+    "snapshotDigest": "036C15DAF56244CC9B84ECA818659B68BF158FDFBAC7925A7EDEB504C3F39E94"
+  },
+  "planApprovalContext": {
+    "reference": "/root/standard_attendance_plan_fix_gate",
+    "role": "tech-lead",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "high"
+  },
+  "planAuthorContext": {
+    "reference": "/root/tech_lead_plan",
+    "role": "tech-lead",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "high"
+  },
+  "designContexts": {
+    "runners": [
+      "/root/design_index",
+      "/root/design_months"
+    ],
+    "blindJudge": "/root/design_judge"
+  },
+  "specificationContext": {
+    "reference": "/root/specification",
+    "role": "specification",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium"
+  },
+  "routing": {
+    "reason": "The project operator explicitly requires Standard for this feature as a feature-specific exception following independent routing review. The approved scope and existing evidence gates are retained.",
+    "scope": "API and database CRUD for staff recording multiple check-ins for any catalog catechist. Use separate view, create, update and delete permissions. Identify a generated lesson by schedule ID and lesson date. Store and query by lesson month, including late entries. Record actual check-in time even outside the schedule allowances and stamp creation and modification times and actors. Protect referenced catechists and schedules. Exclude web UI and self-service.",
+    "risks": [
+      "Backdated entries could be routed to the month of data entry instead of the lesson month.",
+      "A schedule change could replace lessons referenced by existing check-ins.",
+      "A caller could gain unintended access to attendance history.",
+      "Concurrent writes could admit duplicate check-ins for the same catechist, lesson and second."
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "independent-review",
+    "test-lock",
+    "acceptance",
+    "tests",
+    "diff-review"
+  ],
+  "escalationHistory": []
+}

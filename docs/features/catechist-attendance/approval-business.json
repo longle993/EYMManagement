@@ -1,0 +1,13 @@
+{
+  "featureId": "catechist-attendance",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply in this catechist-attendance conversation on 2026-12-28 to PreviewBusiness 041E564B9A7302F0065E00F33E95E05083A21308288A063E3CE92DA27465DBEB: Approve this English version",
+  "reviewedDigest": "041E564B9A7302F0065E00F33E95E05083A21308288A063E3CE92DA27465DBEB",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-attendance/spec.business.en.md",
+      "sha256": "26F0479785150DAEB701F08D863092DE46F0451343CAAE877583FFE53D2BF9AA"
+    }
+  ]
+}

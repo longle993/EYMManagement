@@ -16,9 +16,7 @@ namespace EYMManagement.Api.Tests.AccountCatechistLinks;
 
 public sealed class AccountCatechistLinkPersistenceTests
 {
-    private const string Migration = "20261227000000_AddAccountCatechistLinks";
     private const string Predecessor = "20261221000000_AddLessonSchedules";
-    private const string BeforePredecessor = "20261220000000_AddCatalogExcelImportReceipts";
     private const string InsertLink = """
         INSERT INTO dbo.AccountCatechistLinks (AccountId, CatechistId, Status, CreatedAt, UpdatedAt, CreatedBy, UpdatedBy)
         VALUES (@first, @second, N'Active', SYSUTCDATETIME(), SYSUTCDATETIME(), N'fixture-sql', N'fixture-sql')
@@ -67,19 +65,7 @@ public sealed class AccountCatechistLinkPersistenceTests
         using var admin = factory.CreateAuthorizedClient();
         using var db = CatalogApiFactory.OpenCatalogConnection(factory);
         var history = CatalogSql.ReadStrings(db, "SELECT MigrationId FROM dbo.__EFMigrationsHistory ORDER BY MigrationId");
-        Assert.Equal(new[]
-        {
-            "20261211000000_InitialSqlServerCatalog",
-            "20261213000000_AddChildrenAndCatechists",
-            "20261214000000_AddIdentityRolePermissions",
-            "20261216000000_AddChildExcelImportReceipts",
-            BeforePredecessor,
-            Predecessor,
-            "20261226000000_AddAccessSessionRenewal",
-            "20261227000000_AddAccessLoginAttempts",
-            Migration,
-            CurrentAcademicYearMigrationTests.Migration
-        }, history);
+        Assert.Equal(PersistenceTests.CatalogMigrations, history);
         Assert.Empty(ReadEvidence(db, CurrentLinks));
         Assert.Empty(ReadEvidence(db, UnlinkHistory));
         Assert.Equal(new[]

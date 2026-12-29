@@ -24,7 +24,8 @@ public sealed class PersistenceTests
         "20261226000000_AddAccessSessionRenewal",
         "20261227000000_AddAccessLoginAttempts",
         "20261227000000_AddAccountCatechistLinks",
-        CurrentAcademicYearMigrationTests.Migration
+        CurrentAcademicYearMigrationTests.Migration,
+        "20261228000000_AddCatechistAttendance"
     ];
 
     [Fact]

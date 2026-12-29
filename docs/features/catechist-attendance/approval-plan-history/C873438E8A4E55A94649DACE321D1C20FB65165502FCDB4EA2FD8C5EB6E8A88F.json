@@ -1,0 +1,21 @@
+{
+  "featureId": "catechist-attendance",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/plan_approval explicitly approved the exact English pair at 7423E3566160B6559587D90318A5EAB807194C4CD8B0AB932FF94DCC2738D0E6 after reviewing AC-01 through AC-12.",
+  "reviewedDigest": "7423E3566160B6559587D90318A5EAB807194C4CD8B0AB932FF94DCC2738D0E6",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-attendance/spec.business.en.md",
+      "sha256": "26F0479785150DAEB701F08D863092DE46F0451343CAAE877583FFE53D2BF9AA"
+    },
+    {
+      "path": "docs/features/catechist-attendance/spec.technical.en.md",
+      "sha256": "008B620D69327585F9AC242DDBA538DB4F9CAED636E12B32F3AA84DE8AF769F4"
+    },
+    {
+      "path": "docs/features/catechist-attendance/plan.en.md",
+      "sha256": "58F9401CE76AC539686F3027685A10FD91CC05E45D12C4C94F444DA907231D0F"
+    }
+  ]
+}
