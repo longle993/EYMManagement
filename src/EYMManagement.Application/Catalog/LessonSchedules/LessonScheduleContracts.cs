@@ -45,6 +45,7 @@ public interface ILessonScheduleStore
 public interface ILessonScheduleWrite : IAsyncDisposable
 {
     Task<ScheduleAndFirstLesson?> LoadAsync(Guid id, CancellationToken ct);
+    Task<bool> HasAttendanceAsync(Guid scheduleId, CancellationToken ct);
     Task<LessonWindow?> FindOverlapAsync(LessonRecurrence proposed, Guid? excludedId, CancellationToken ct);
     Task SaveAsync(LessonSchedule schedule, IEnumerable<LessonWindow>? replacement, CancellationToken ct);
     Task<LessonScheduleDetail?> GetAsync(Guid id, CancellationToken ct);

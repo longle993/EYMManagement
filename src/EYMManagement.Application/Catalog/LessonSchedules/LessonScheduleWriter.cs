@@ -18,6 +18,7 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
     {
         await using var write = await store.BeginWriteAsync(ct);
         var current = await LoadActiveAsync(write, command.Id, ct);
+        await RequireNoAttendanceAsync(write, command.Id, ct);
         RequireFuture(current, null, CatalogVietnamTime.Now(clock));
 
         current.Schedule.Cancel();
@@ -36,13 +37,15 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
 
         await using var write = await store.BeginWriteAsync(ct);
         var current = id is { } key ? await LoadActiveAsync(write, key, ct) : null;
+        var schedule = current?.Schedule;
+        var replaceLessons = schedule is null || schedule.GetRecurrence() != recurrence;
+        if (schedule is not null && replaceLessons)
+            await RequireNoAttendanceAsync(write, schedule.Id, ct);
         RequireFuture(current, proposedFirst, CatalogVietnamTime.Now(clock));
 
         if (await write.FindOverlapAsync(recurrence, id, ct) is { } conflict)
             throw CatalogException.LessonOverlap(conflict);
 
-        var schedule = current?.Schedule;
-        var replaceLessons = schedule is null || schedule.GetRecurrence() != recurrence;
         var earlyMinutes = input.EarlyAttendanceMinutes.Minutes ?? schedule?.EarlyAttendanceMinutes ?? 0;
         var lateMinutes = input.LateAttendanceMinutes.Minutes ?? schedule?.LateAttendanceMinutes ?? 0;
         if (schedule is null)
@@ -67,6 +70,12 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
             throw new CatalogException("lesson_schedule_cancelled");
 
         return current;
+    }
+
+    private static async Task RequireNoAttendanceAsync(ILessonScheduleWrite write, Guid scheduleId, CancellationToken ct)
+    {
+        if (await write.HasAttendanceAsync(scheduleId, ct))
+            throw new CatalogException("resource_in_use");
     }
 
     private static void RequireFuture(ScheduleAndFirstLesson? current, LessonWindow? proposed, DateTime now)

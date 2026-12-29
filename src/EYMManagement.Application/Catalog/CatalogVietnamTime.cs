@@ -14,5 +14,7 @@ internal static class CatalogVietnamTime
         }
     });
 
-    public static DateTime Now(TimeProvider clock) => TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Zone.Value).DateTime;
+    public static DateTime Now(TimeProvider clock) => FromUtc(clock.GetUtcNow());
+
+    internal static DateTime FromUtc(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Zone.Value).DateTime;
 }

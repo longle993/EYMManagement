@@ -107,6 +107,16 @@ The additive migration 20261220000000_AddCatalogExcelImportReceipts creates a re
 
 Startup logs the static route template and a trace id. It does not log workbook names, cell values, catalog IDs, tokens, or SQL text.
 
+## Catechist attendance
+
+Staff use `/api/catalog/catechist-attendance` to record check-ins for generated lessons. Grant the needed `CATECHIST_ATTENDANCE` operations individually through Access. The available operations are `VIEW`, `CREATE`, `UPDATE`, and `DELETE`. Startup reconciles these permission definitions without granting them automatically.
+
+Supply `checkedInAt` as Vietnam local date and time with seconds and no offset. The lesson date determines the `yyyyMM` in the record's Location and list route. A month without records can be read before its storage exists. The first valid check-in provisions its schema and table in the same transaction as the check-in.
+
+The additive migration `20261228000000_AddCatechistAttendance` creates the central month registry and reference table. Back up and drain old writers, then apply the migration and start one upgraded instance to reconcile the permission definitions. Verify a first-month write under the actual service principal in a target-like database before enabling traffic. The principal needs database-level metadata visibility, permission to create a schema with `dbo` ownership, and permissions to create the monthly table, reference the central key and read and write the required rows. Existing deployments can grant these capabilities to the service identity through database administration. The attendance API issues no database grants.
+
+Keep the committed attendance data and schemas during rollback. Once attendance exists, keep older writers offline because their schedule and catechist write paths predate the new protection rules. The down migration refuses to remove the central tables after a month is provisioned or a reference exists.
+
 ## Tests and migrations
 
 Acceptance tests create isolated LocalDB databases named `EYMCatalogTest_` plus a GUID. They do not use the `EYMManagementCatalog` database, and they do not change `master`. The tests need the LocalDB instance above. They provision a fixture Administrator through the application and do not need an external issuer.

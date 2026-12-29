@@ -1,0 +1,21 @@
+{
+  "featureId": "catechist-attendance",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/standard_attendance_plan_gate approved the exact Standard plan, frozen paths and unchanged technical and business contract.",
+  "reviewedDigest": "E30B4BBD958609389B4ACAF55E1878C659B39ADFC61BB8E439E101D7EDB4DFF9",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-attendance/spec.business.en.md",
+      "sha256": "26F0479785150DAEB701F08D863092DE46F0451343CAAE877583FFE53D2BF9AA"
+    },
+    {
+      "path": "docs/features/catechist-attendance/spec.technical.en.md",
+      "sha256": "008B620D69327585F9AC242DDBA538DB4F9CAED636E12B32F3AA84DE8AF769F4"
+    },
+    {
+      "path": "docs/features/catechist-attendance/plan.en.md",
+      "sha256": "3E8577A8FE6F4F662F853940C91009369310D87567119C72FC14D857576FABC7"
+    }
+  ]
+}

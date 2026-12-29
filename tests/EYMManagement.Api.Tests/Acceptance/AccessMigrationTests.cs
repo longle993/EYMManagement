@@ -242,9 +242,9 @@ public sealed class AccessMigrationTests
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [AccessUserRole]"));
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [AccessUserRole] WHERE UserId = @target", user));
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [AccessUserRole] WHERE RoleId = @target", administrator));
-        Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [Function]"));
+        Assert.Equal(8, Count(db, "SELECT COUNT(*) FROM [Function]"));
         Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
-        Assert.Equal(33, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(37, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, Count(db, "SELECT COUNT(*) FROM [Permission] WHERE RoleId = @target", administrator));
         var pairs = CatalogSql.ReadStrings(db, """
             SELECT CONCAT(f.Code, ':', a.Code)

@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "Independent QA /root/lesson_test_qa approved exact fixture-fix candidate 79400679 and its 19 passing dedicated tests.",
-  "reviewedDigest": "794006797496F22E1D1DAA1CFDF4488C9B2C39C143470E149C4A7089595FC199",
-  "reason": "Correct test-only transactions, SQL collation, status probe, and SQL wait-chain correlation while preserving coverage.",
+  "reference": "/root/attendance_qa_resume independent QA approval of lesson-scheduling replacement CE2DB89A21012C4B535BAC7976FCC036BC7074A194E8B8A8B5C277700D73492D",
+  "reviewedDigest": "CE2DB89A21012C4B535BAC7976FCC036BC7074A194E8B8A8B5C277700D73492D",
+  "reason": "The approved attendance migration extends the exact lesson scheduling migration history suffix. The configured lesson scheduling suite passed the frozen attendance candidate.",
   "evidence": {
-    "path": "docs/features/lesson-scheduling/test-evidence-fixture-fixes.md",
-    "sha256": "1172D48DA370F1BE89E18C43C8D07E566369FA7DC32BBD4A7938C8F6F9DBC102"
+    "path": "docs/features/catechist-attendance/regression-test-evidence.md",
+    "sha256": "3AB83DBCFE40800E01210DB04AD2BD18274FBEF2E14C9C1B2F54359FCE469D31"
   },
   "documents": [
     {
@@ -69,7 +69,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "B1B52EE61470BC4787CEF512AB5B04483EEE40368FBC0E546C7F018D5D5242BE"
+        "sha256": "1168484965A7772A27AF61F5D36A15B253638807713AF19EA6BFB687A7711D59"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",

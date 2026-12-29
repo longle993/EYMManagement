@@ -13,6 +13,7 @@ public sealed class LessonSchedulePersistenceTests
 {
     private const string Prior = "20261220000000_AddCatalogExcelImportReceipts";
     private const string Scheduling = "20261221000000_AddLessonSchedules";
+    private const string Attendance = "20261228000000_AddCatechistAttendance";
 
     [Fact]
     public async Task SQL_constraints_reject_invalid_parent_and_orphan_lesson_writes()
@@ -68,7 +69,7 @@ public sealed class LessonSchedulePersistenceTests
             await AuthenticateAsync(caller, BootstrapUsername);
             using var db = OpenCatalogConnection(host);
             var history = CatalogSql.ReadStrings(db, "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId");
-            Assert.Equal(new[] { Prior, Scheduling }, history.TakeLast(2));
+            Assert.Equal(new[] { Prior, Scheduling, Attendance }, history.TakeLast(3));
             Assert.Equal(new[] { "LessonScheduleLessons", "LessonSchedules" }, CatalogSql.ReadStrings(db, """
                 SELECT name FROM sys.tables WHERE name IN ('LessonSchedules', 'LessonScheduleLessons') ORDER BY name
                 """));

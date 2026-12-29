@@ -2,6 +2,7 @@ using System.Data;
 using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Catalog;
+using EYMManagement.Infrastructure.Catalog.CatechistAttendance;
 using EYMManagement.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -92,6 +93,10 @@ internal sealed class SqlLessonScheduleStore(CatalogDbContext db, SqlServerUnitO
                 return new ScheduleAndFirstLesson(schedule, first);
             }, ct);
 
+        public Task<bool> HasAttendanceAsync(Guid scheduleId, CancellationToken ct) =>
+            SqlServerUnitOfWork.MapAsync(() => db.Set<AttendanceReference>()
+                .AnyAsync(reference => reference.ScheduleId == scheduleId, ct), ct);
+
         public Task<LessonWindow?> FindOverlapAsync(LessonRecurrence proposed, Guid? excludedId, CancellationToken ct) =>
             SqlServerUnitOfWork.MapAsync<LessonWindow?>(async () =>
             {
@@ -128,8 +133,20 @@ internal sealed class SqlLessonScheduleStore(CatalogDbContext db, SqlServerUnitO
 
             var lessons = db.Set<LessonScheduleLesson>();
             if (!creating)
-                await SqlServerUnitOfWork.MapAsync(
-                    () => lessons.Where(lesson => lesson.ScheduleId == schedule.Id).ExecuteDeleteAsync(ct), ct);
+            {
+                try
+                {
+                    await SqlServerUnitOfWork.MapAsync(
+                        () => lessons.Where(lesson => lesson.ScheduleId == schedule.Id).ExecuteDeleteAsync(ct), ct);
+                }
+                catch (SqlException exception) when (exception.Errors.Cast<SqlError>().Any(error =>
+                    error.Number == 547 && SqlServerUnitOfWork.ForeignKeyName(error.Message,
+                        db.Database.GetDbConnection().Database, deleting: true) ==
+                        "FK_AttendanceReferences_LessonScheduleLessons_ScheduleId_LessonDate"))
+                {
+                    throw new CatalogException("resource_in_use", exception);
+                }
+            }
 
             foreach (var batch in replacement.Chunk(DetailBatchSize))
             {
