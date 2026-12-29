@@ -14,12 +14,17 @@ import { FormDialog } from "@/components/dialogs/FormDialog";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import { FormField } from "@/components/forms/FormField";
 import { Breadcrumb } from "@/components/navigation/Breadcrumb";
-import { DataTable, TableActions } from "@/components/tables/DataTable";
+import { DataTable } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
-import { useAccessState } from "@/features/access";
+import {
+  MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE,
+  useAccessState,
+  YEAR_SCOPE_MISMATCH_MESSAGE,
+  type YearScopeMarker,
+} from "@/features/access";
 import { ClassroomEditorDialog } from "./ClassroomEditorDialog";
 import { ClassroomImportDialog } from "./ClassroomImportDialog";
 import { mapClassroomWorkbookError } from "./classroomsLiveService";
@@ -36,7 +41,14 @@ import {
 import { useClassroomsController } from "./useClassroomsController";
 
 type ClassroomDialog =
-  | { kind: "editor"; classroom?: ClassroomRow }
+  | {
+      kind: "editor";
+      classroom?: ClassroomRow;
+      listIdentity: string;
+      scopeKey: string;
+      scopeMarker: YearScopeMarker | null;
+      currentAcademicYearId: string | null;
+    }
   | {
       kind: "delete";
       ids: SelectedClassroomIds;
@@ -44,6 +56,9 @@ type ClassroomDialog =
       singleLabel?: string;
       listIdentity: string;
       sessionGeneration: number;
+      scopeKey: string;
+      scopeMarker: YearScopeMarker | null;
+      currentAcademicYearId: string | null;
     }
   | { kind: "import" };
 
@@ -87,10 +102,26 @@ export function ClassroomsWorkspace({
   const {
     query,
     listIdentity,
+    dialogScopeKey,
+    activeScopeMarker,
     academicYears,
+    currentAcademicYear,
     divisions,
+    canViewClassrooms,
     canViewAcademicYears,
     canViewDivisions,
+    isRestrictedYearScope,
+    canSelectYearFilter,
+    scopeInconsistent,
+    isRecoveringScope,
+    isWaitingForScopedGroup,
+    hasScopedDependencyError,
+    hasReliableListScope,
+    displayedTotalCount,
+    canExportWorkbook,
+    isMissingCurrentYear,
+    retryScopeRecovery,
+    retryScopedList,
     academicYearLookupUnavailable,
     divisionLookupUnavailable,
     academicYearLookupMessage,
@@ -110,16 +141,88 @@ export function ClassroomsWorkspace({
   const deleting = useRef(false);
 
   useEffect(() => {
-    if (
-      dialog?.kind === "delete" &&
-      (dialog.listIdentity !== listIdentity ||
-        dialog.sessionGeneration !== access.generation)
-    ) {
+    if (!dialog) return;
+    const currentYearId = currentAcademicYear?.id ?? null;
+    if (dialog.kind === "delete") {
+      const markerChanged =
+        dialog.scopeMarker !== null &&
+        activeScopeMarker !== null &&
+        dialog.scopeMarker !== activeScopeMarker;
+      const yearChanged =
+        dialog.currentAcademicYearId !== null &&
+        currentYearId !== null &&
+        dialog.currentAcademicYearId !== currentYearId;
+      if (
+        !canDelete ||
+        scopeInconsistent ||
+        isMissingCurrentYear ||
+        isRecoveringScope ||
+        dialog.listIdentity !== listIdentity ||
+        dialog.sessionGeneration !== access.generation ||
+        dialog.scopeKey !== dialogScopeKey ||
+        markerChanged ||
+        yearChanged
+      ) {
+        setDialog(null);
+        setClosing(false);
+        controller.remove.reset();
+      }
+      return;
+    }
+    if (dialog.kind === "editor") {
+      const markerChanged =
+        dialog.scopeMarker !== null &&
+        activeScopeMarker !== null &&
+        dialog.scopeMarker !== activeScopeMarker;
+      const yearChanged =
+        dialog.currentAcademicYearId !== null &&
+        currentYearId !== null &&
+        dialog.currentAcademicYearId !== currentYearId;
+      const editTargetVanished =
+        Boolean(dialog.classroom) &&
+        canViewClassrooms &&
+        hasReliableListScope &&
+        dialog.listIdentity === listIdentity &&
+        !rows.some((item) => item.id === dialog.classroom!.id);
+      if (
+        (dialog.classroom && !canUpdate) ||
+        (!dialog.classroom && !canCreate) ||
+        scopeInconsistent ||
+        isMissingCurrentYear ||
+        isRecoveringScope ||
+        dialog.scopeKey !== dialogScopeKey ||
+        markerChanged ||
+        yearChanged ||
+        editTargetVanished
+      ) {
+        setDialog(null);
+        setClosing(false);
+      }
+      return;
+    }
+    if (dialog.kind === "import" && !canImport) {
       setDialog(null);
       setClosing(false);
-      controller.remove.reset();
     }
-  }, [dialog, listIdentity, access.generation, controller.remove]);
+  }, [
+    dialog,
+    listIdentity,
+    access.generation,
+    dialogScopeKey,
+    activeScopeMarker,
+    currentAcademicYear?.id,
+    scopeInconsistent,
+    isMissingCurrentYear,
+    isRecoveringScope,
+    canViewClassrooms,
+    hasReliableListScope,
+    rows,
+    canCreate,
+    canUpdate,
+    canDelete,
+    canImport,
+    controller.remove,
+  ]);
 
   const yearOptions = [
     { value: "", label: "Tất cả các năm học" },
@@ -138,7 +241,8 @@ export function ClassroomsWorkspace({
       classroomSortColumns.code,
       classroomSortColumns.name,
     ];
-    if (canViewAcademicYears) allowed.push(classroomSortColumns["academic-year"]);
+    if (canViewAcademicYears)
+      allowed.push(classroomSortColumns["academic-year"]);
     if (canViewDivisions) allowed.push(classroomSortColumns.division);
     return allowed;
   }, [canViewAcademicYears, canViewDivisions]);
@@ -232,9 +336,26 @@ export function ClassroomsWorkspace({
     [],
   );
 
+  function openCreate() {
+    open({
+      kind: "editor",
+      listIdentity,
+      scopeKey: dialogScopeKey,
+      scopeMarker: activeScopeMarker,
+      currentAcademicYearId: currentAcademicYear?.id ?? null,
+    });
+  }
+
   function openEditSelected() {
     if (selectedClassrooms.length !== 1) return;
-    open({ kind: "editor", classroom: selectedClassrooms[0] });
+    open({
+      kind: "editor",
+      classroom: selectedClassrooms[0],
+      listIdentity,
+      scopeKey: dialogScopeKey,
+      scopeMarker: activeScopeMarker,
+      currentAcademicYearId: currentAcademicYear?.id ?? null,
+    });
   }
 
   function openDeleteSelected() {
@@ -253,6 +374,9 @@ export function ClassroomsWorkspace({
           : undefined,
       listIdentity,
       sessionGeneration: access.generation,
+      scopeKey: dialogScopeKey,
+      scopeMarker: activeScopeMarker,
+      currentAcademicYearId: currentAcademicYear?.id ?? null,
     });
   }
 
@@ -260,10 +384,21 @@ export function ClassroomsWorkspace({
     target: Extract<ClassroomDialog, { kind: "delete" }>,
   ) {
     if (deleting.current) return;
+    const currentYearId = currentAcademicYear?.id ?? null;
     if (
       !canDelete ||
+      scopeInconsistent ||
+      isMissingCurrentYear ||
+      isRecoveringScope ||
       target.listIdentity !== listIdentity ||
-      target.sessionGeneration !== access.generation
+      target.sessionGeneration !== access.generation ||
+      target.scopeKey !== dialogScopeKey ||
+      (target.scopeMarker !== null &&
+        activeScopeMarker !== null &&
+        target.scopeMarker !== activeScopeMarker) ||
+      (target.currentAcademicYearId !== null &&
+        currentYearId !== null &&
+        target.currentAcademicYearId !== currentYearId)
     ) {
       setDialog(null);
       setClosing(false);
@@ -298,9 +433,11 @@ export function ClassroomsWorkspace({
   }
 
   async function handleExport() {
-    if (controller.exportWorkbook.isPending) return;
+    if (!canExportWorkbook || controller.exportWorkbook.isPending) return;
     try {
-      await controller.exportWorkbook.mutateAsync(query.academicYearId);
+      await controller.exportWorkbook.mutateAsync(
+        isRestrictedYearScope ? null : query.academicYearId,
+      );
       toast.success("Xuất tệp Excel lớp học thành công.");
     } catch (error) {
       toast.error(mapClassroomWorkbookError(error));
@@ -338,68 +475,60 @@ export function ClassroomsWorkspace({
             </div>
           )}
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
-            {canCreate ? (
-              <TableActions
-                compact
-                count={selectedClassrooms.length}
-                bulkDelete
-                onCreate={() => open({ kind: "editor" })}
-                onEdit={canUpdate ? openEditSelected : undefined}
-                onDelete={canDelete ? openDeleteSelected : undefined}
-                onImport={
-                  canImport ? () => open({ kind: "import" }) : undefined
-                }
-                onExport={
-                  canExport
-                    ? () => {
-                        void handleExport();
-                      }
-                    : undefined
-                }
-              />
-            ) : (
-              <div
-                role="toolbar"
-                aria-label="Thao tác danh sách"
-                className="flex flex-wrap items-center gap-1"
-                data-compact
-              >
-                {canUpdate && (
-                  <ActionButton
-                    action="edit"
-                    display="responsive"
-                    disabled={selectedClassrooms.length !== 1}
-                    onClick={openEditSelected}
-                  />
-                )}
-                {canDelete && (
-                  <ActionButton
-                    action="delete"
-                    display="responsive"
-                    variant="outline"
-                    disabled={selectedClassrooms.length < 1}
-                    onClick={openDeleteSelected}
-                  />
-                )}
-                {canImport && (
-                  <ActionButton
-                    action="import"
-                    display="responsive"
-                    onClick={() => open({ kind: "import" })}
-                  />
-                )}
-                {canExport && (
-                  <ActionButton
-                    action="export"
-                    display="responsive"
-                    loading={controller.exportWorkbook.isPending}
-                    onClick={() => {
-                      void handleExport();
-                    }}
-                  />
-                )}
-              </div>
-            )}
+            <div
+              role="toolbar"
+              aria-label="Thao tác danh sách"
+              className="flex flex-wrap items-center gap-1"
+              data-compact
+            >
+              {canCreate && (
+                <ActionButton
+                  action="create"
+                  display="responsive"
+                  onClick={openCreate}
+                />
+              )}
+              {canUpdate && (
+                <ActionButton
+                  action="edit"
+                  display="responsive"
+                  disabled={selectedClassrooms.length !== 1}
+                  onClick={openEditSelected}
+                />
+              )}
+              {canDelete && (
+                <ActionButton
+                  action="delete"
+                  display="responsive"
+                  variant="outline"
+                  disabled={selectedClassrooms.length < 1}
+                  onClick={openDeleteSelected}
+                />
+              )}
+              {canImport && (
+                <ActionButton
+                  action="import"
+                  display="responsive"
+                  onClick={() => open({ kind: "import" })}
+                />
+              )}
+              {canExport && (
+                <ActionButton
+                  action="export"
+                  display="responsive"
+                  disabled={!canExportWorkbook}
+                  loading={controller.exportWorkbook.isPending}
+                  onClick={() => {
+                    void handleExport();
+                  }}
+                />
+              )}
+              {selectedClassrooms.length > 0 && (
+                <span className="ml-1 text-sm text-muted" role="status">
+                  Đã chọn {selectedClassrooms.length}
+                </span>
+              )}
+            </div>
             <TableFilters
               compact
               label="Tìm kiếm lớp học"
@@ -407,22 +536,37 @@ export function ClassroomsWorkspace({
               onSearch={controller.setSearch}
               filters={
                 <>
-                  <FormField id={`${id}-year`} label="Năm học">
-                    <SelectField
-                      id={`${id}-year`}
-                      options={yearOptions}
-                      value={
-                        academicYearLookupUnavailable
-                          ? ""
-                          : (query.academicYearId ?? "")
-                      }
-                      onValueChange={(value) =>
-                        changeQuery({ academicYearId: value || null })
-                      }
-                      disabled={academicYearLookupUnavailable}
-                      searchable
-                    />
-                  </FormField>
+                  {canSelectYearFilter ? (
+                    <FormField id={`${id}-year`} label="Năm học">
+                      <SelectField
+                        id={`${id}-year`}
+                        options={yearOptions}
+                        value={
+                          academicYearLookupUnavailable
+                            ? ""
+                            : (query.academicYearId ?? "")
+                        }
+                        onValueChange={(value) =>
+                          changeQuery({ academicYearId: value || null })
+                        }
+                        disabled={academicYearLookupUnavailable}
+                        searchable
+                      />
+                    </FormField>
+                  ) : isRestrictedYearScope && canViewAcademicYears ? (
+                    <FormField id={`${id}-year`} label="Năm học">
+                      <div
+                        id={`${id}-year`}
+                        className="flex h-10 items-center rounded-field border border-border bg-secondary px-3 text-sm text-foreground"
+                      >
+                        {currentAcademicYear
+                          ? currentAcademicYear.name
+                          : academicYearLookupUnavailable
+                            ? "Không khả dụng"
+                            : "Đang tải..."}
+                      </div>
+                    </FormField>
+                  ) : null}
                   <FormField id={`${id}-division`} label="Ngành">
                     <SelectField
                       id={`${id}-division`}
@@ -448,28 +592,67 @@ export function ClassroomsWorkspace({
             page={query.page}
             pages={pages}
             pageSize={query.pageSize}
-            totalCount={list.data?.totalCount}
+            totalCount={displayedTotalCount}
             onPageChange={(page) => changeQuery({ page })}
             onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
           />
         </div>
-        {list.isPending && (
+        {(isWaitingForScopedGroup || (canViewClassrooms && list.isPending)) && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
             <AsyncState state="loading" />
           </div>
         )}
-        {list.isError && (
+        {!isWaitingForScopedGroup && isMissingCurrentYear && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
             <AsyncState
               state="error"
-              message="Không thể tải danh sách lớp học."
+              message={MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE}
               retry={() => {
-                void list.refetch();
+                void retryScopeRecovery();
               }}
             />
           </div>
         )}
-        {list.isSuccess &&
+        {!isWaitingForScopedGroup &&
+          !isMissingCurrentYear &&
+          scopeInconsistent && (
+            <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
+              <AsyncState
+                state="error"
+                message={YEAR_SCOPE_MISMATCH_MESSAGE}
+                retry={() => {
+                  void retryScopeRecovery();
+                }}
+              />
+            </div>
+          )}
+        {!isWaitingForScopedGroup &&
+          !isMissingCurrentYear &&
+          !scopeInconsistent &&
+          canViewClassrooms &&
+          (list.isError || hasScopedDependencyError) && (
+            <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
+              <AsyncState
+                state="error"
+                message="Không thể tải danh sách lớp học."
+                retry={() => {
+                  void retryScopedList();
+                }}
+              />
+            </div>
+          )}
+        {!isWaitingForScopedGroup &&
+          !isMissingCurrentYear &&
+          !scopeInconsistent &&
+          !canViewClassrooms && (
+            <div className="md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:overflow-auto">
+              <AsyncState
+                state="empty"
+                message="Bạn không có quyền xem danh sách lớp học."
+              />
+            </div>
+          )}
+        {hasReliableListScope &&
           (rows.length ? (
             <DataTable
               label="Danh sách lớp học"
@@ -517,6 +700,8 @@ export function ClassroomsWorkspace({
           onExited={finishClose}
           classroom={dialog.classroom}
           academicYears={academicYears}
+          currentAcademicYear={currentAcademicYear}
+          isRestrictedYearScope={isRestrictedYearScope}
           divisions={divisions}
           academicYearLookupUnavailable={academicYearLookupUnavailable}
           divisionLookupUnavailable={divisionLookupUnavailable}
@@ -525,6 +710,44 @@ export function ClassroomsWorkspace({
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {
+            if (dialog.classroom) {
+              if (
+                canViewClassrooms &&
+                hasReliableListScope &&
+                dialog.listIdentity === listIdentity &&
+                !rows.some((item) => item.id === dialog.classroom!.id)
+              ) {
+                setDialog(null);
+                setClosing(false);
+                throw new ClassroomRuleError(
+                  "Lớp học đang chỉnh sửa không còn tồn tại trong danh sách hiện tại.",
+                );
+              }
+            } else {
+              const allowedYears = isRestrictedYearScope
+                ? currentAcademicYear
+                  ? [currentAcademicYear]
+                  : []
+                : academicYears;
+              if (
+                academicYearLookupUnavailable ||
+                !allowedYears.some((year) => year.id === draft.academicYearId)
+              ) {
+                throw new ClassroomRuleError(
+                  "Năm học đã chọn không còn khả dụng. Vui lòng chọn lại.",
+                  "academicYearId",
+                );
+              }
+            }
+            if (
+              divisionLookupUnavailable ||
+              !divisions.some((division) => division.id === draft.division)
+            ) {
+              throw new ClassroomRuleError(
+                "Ngành đã chọn không còn khả dụng. Vui lòng chọn lại.",
+                "division",
+              );
+            }
             await controller.write.mutateAsync({
               id: dialog.classroom?.id,
               draft,

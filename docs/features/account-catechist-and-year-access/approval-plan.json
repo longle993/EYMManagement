@@ -1,0 +1,21 @@
+{
+  "featureId": "account-catechist-and-year-access",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Standard Tech Lead approval on the exact user-approved English Plan: thread:delegated-task:command%3Amcp%3A9a71b48d-100d-423e-b693-19af080dda70%3Adelegate-task%3Ac66b20f6-9b13-44cb-99c2-b3e7842cb0fe.",
+  "reviewedDigest": "5FE8703FC256D7CBA57474A9C9BC913B0075C3A924E50ACFC14AE6882C2E2387",
+  "inputs": [
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.business.en.md",
+      "sha256": "FFB9860FA7E6756E99ADF89CAEA70727A31BBF855CD444399AA7461879CCA9EC"
+    },
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.technical.en.md",
+      "sha256": "0BDD0C0411AB1262DDB6C76C787B789CCA1302E82B3EB8E52A067E8D20889392"
+    },
+    {
+      "path": "docs/features/account-catechist-and-year-access/plan.en.md",
+      "sha256": "B85689D479E32C33F21ED3E9785CB5DA79634D9132004B75F33C8D1F2A28E2FE"
+    }
+  ]
+}

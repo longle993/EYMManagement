@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp } from "../fixtures/browser";
+import { observeBrowser, openApp, stubCatalogApi } from "../fixtures/browser";
 
-test("dashboard exposes sample widgets and restores an independently hidden grid (AC-15)", async ({
+test("dashboard shows live classroom count alongside sample widgets and restores an independently hidden grid", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  await stubCatalogApi(page);
   await openApp(page, "/");
   const widgets = [
     "Thiếu nhi",
@@ -21,6 +22,7 @@ test("dashboard exposes sample widgets and restores an independently hidden grid
   for (const name of widgets) await expect(widget(name)).toBeVisible();
   for (const name of widgets.slice(0, 4))
     await expect(widget(name)).toContainText(/\d+/);
+  await expect(widget("Lớp học")).toContainText("32");
   const chart = widget("Thiếu nhi theo ngành");
   await expect(chart.getByRole("table")).toContainText(/\d+/);
   const calendar = widget("Lịch bài học");
@@ -56,6 +58,7 @@ test("dashboard exposes sample widgets and restores an independently hidden grid
 test("fits dashboard within non-mobile viewports without outer scroll and keeps mobile outer scroll", async ({
   page,
 }) => {
+  await stubCatalogApi(page);
   for (const viewport of [
     { width: 768, height: 1024 },
     { width: 1024, height: 760 },

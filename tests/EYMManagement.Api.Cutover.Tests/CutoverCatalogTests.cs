@@ -200,7 +200,7 @@ public sealed class CutoverCatalogTests
         using var admin = fixture.CreateAuthorizedClient();
 
         var yearA = await CutoverFixture.CreateAcademicYearAsync(admin, "2024-2025", "2024-09-01", "2025-05-31");
-        var yearB = await CutoverFixture.CreateAcademicYearAsync(admin, "2025-2026", "2025-09-01", "2026-05-31");
+        var yearB = await CreateCurrentAcademicYearAsync(admin, "2025-2026", "2025-09-01", "2026-05-31");
         var divAu = await CutoverFixture.CreateDivisionAsync(admin, "Ấu Nhi");
         var class1 = await CutoverFixture.CreateClassroomAsync(admin, yearA, "AN-01", "Ấu Nhi 1", divAu);
         var class2 = await CutoverFixture.CreateClassroomAsync(admin, yearB, "AN-02", "Ấu Nhi 2", divAu);
@@ -208,6 +208,8 @@ public sealed class CutoverCatalogTests
         using var classOnly = await fixture.CreateScopedClientAsync(admin, "class.only.yr", ("CLASS", "VIEW"));
         using var withDiv = await fixture.CreateScopedClientAsync(admin, "class.div.yr", ("CLASS", "VIEW"), ("DIVISION", "VIEW"));
         using var withYear = await fixture.CreateScopedClientAsync(admin, "class.year.yr", ("CLASS", "VIEW"), ("ACADEMIC_YEAR", "VIEW"));
+        using var withYearWrite = await fixture.CreateScopedClientAsync(
+            admin, "class.year.write.yr", ("CLASS", "VIEW"), ("ACADEMIC_YEAR", "VIEW"), ("ACADEMIC_YEAR", "UPDATE"));
 
         using var okCode = await classOnly.GetAsync("/api/catalog/classrooms/paged?sort=code-asc");
         Assert.Equal(HttpStatusCode.OK, okCode.StatusCode);
@@ -219,7 +221,13 @@ public sealed class CutoverCatalogTests
         using var divDeniedYear = await withDiv.GetAsync("/api/catalog/classrooms/paged?sort=academic-year-asc");
         Assert.Equal(HttpStatusCode.Forbidden, divDeniedYear.StatusCode);
 
-        using var allowDesc = await withYear.GetAsync("/api/catalog/classrooms/paged?sort=academic-year-desc");
+        using var allowViewOnly = await withYear.GetAsync("/api/catalog/classrooms/paged?sort=academic-year-desc");
+        Assert.Equal(HttpStatusCode.OK, allowViewOnly.StatusCode);
+        var viewOnlyOrdered = (await allowViewOnly.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToArray();
+        Assert.Equal([class2], viewOnlyOrdered);
+
+        using var allowDesc = await withYearWrite.GetAsync("/api/catalog/classrooms/paged?sort=academic-year-desc");
         Assert.Equal(HttpStatusCode.OK, allowDesc.StatusCode);
         var yearOrdered = (await allowDesc.Content.ReadFromJsonAsync<JsonElement>())
             .GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToArray();
@@ -232,7 +240,7 @@ public sealed class CutoverCatalogTests
         using var fixture = new CutoverFixture();
         using var admin = fixture.CreateAuthorizedClient();
 
-        var yearA = await CutoverFixture.CreateAcademicYearAsync(admin, "2024-2025", "2024-09-01", "2025-05-31");
+        var yearA = await CreateCurrentAcademicYearAsync(admin, "2024-2025", "2024-09-01", "2025-05-31");
         var divAu = await CutoverFixture.CreateDivisionAsync(admin, "Ấu Nhi");
         var divThieu = await CutoverFixture.CreateDivisionAsync(admin, "Thiếu Nhi");
         var class1 = await CutoverFixture.CreateClassroomAsync(admin, yearA, "AN-01", "Ấu Nhi 1", divAu);
@@ -332,5 +340,19 @@ public sealed class CutoverCatalogTests
 
         Assert.Equal(1, fixture.CountRowsById("Classrooms", classroom));
         Assert.Equal(1, fixture.CountRowsById("Catechists", catechist));
+    }
+
+    private static async Task<Guid> CreateCurrentAcademicYearAsync(
+        HttpClient client, string name, string startDate, string endDate)
+    {
+        using var response = await client.PostAsJsonAsync("/api/catalog/academic-years", new
+        {
+            name,
+            startDate,
+            endDate,
+            isCurrent = true
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
     }
 }

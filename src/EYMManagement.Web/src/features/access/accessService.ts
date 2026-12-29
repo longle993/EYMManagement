@@ -1,5 +1,6 @@
 import {
   deleteApiAccessRolesByRoleIdPermissionsByFunctionByAction,
+  deleteApiAccessUsersByUserIdCatechistsByCatechistId,
   getApiAccessMe,
   getApiAccessRoles,
   getApiAccessRolesByRoleId,
@@ -12,6 +13,7 @@ import {
   postApiAccessSessionRefresh,
   postApiAccessUsers,
   putApiAccessRolesByRoleIdPermissionsByFunctionByAction,
+  putApiAccessUsersByUserIdCatechistsByCatechistId,
   putApiAccessUsersByUserIdRolesByRoleId,
 } from "@/services/generated/access/access";
 import {
@@ -96,6 +98,10 @@ const ERROR_MESSAGES: Record<AccessErrorKind, string> = {
   invalid_credentials: "Tên đăng nhập hoặc mật khẩu không đúng.",
   validation: "Thông tin nhập vào chưa hợp lệ. Vui lòng kiểm tra lại.",
   duplicate: "Dữ liệu đã tồn tại. Vui lòng chọn giá trị khác.",
+  account_catechist_link_conflict:
+    "Không thể liên kết vì tài khoản hoặc giáo lý viên này đã có liên kết khác. Danh sách sẽ được cập nhật lại.",
+  account_inactive:
+    "Không thể thay đổi liên kết vì tài khoản này không còn hoạt động.",
   not_found: "Không tìm thấy dữ liệu yêu cầu.",
   unauthenticated: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   forbidden: "Bạn không có quyền truy cập chức năng này.",
@@ -173,6 +179,18 @@ export interface AccessTransport {
     roleId: string,
     options?: { signal?: AbortSignal },
   ): Promise<void>;
+  assignCatechist?(
+    token: string,
+    userId: string,
+    catechistId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<void>;
+  unlinkCatechist?(
+    token: string,
+    userId: string,
+    catechistId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<void>;
   grantPermission(
     token: string,
     roleId: string,
@@ -239,6 +257,18 @@ export interface AccessService {
     token: string,
     userId: string,
     roleId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<void>;
+  assignCatechist?(
+    token: string,
+    userId: string,
+    catechistId: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<void>;
+  unlinkCatechist?(
+    token: string,
+    userId: string,
+    catechistId: string,
     options?: { signal?: AbortSignal },
   ): Promise<void>;
   grantPermission(
@@ -394,6 +424,18 @@ const defaultTransport: AccessTransport = {
       signal: options?.signal,
       rejectRedirects: true,
     }),
+  assignCatechist: (token, userId, catechistId, options) =>
+    putApiAccessUsersByUserIdCatechistsByCatechistId(userId, catechistId, {
+      bearerToken: token,
+      signal: options?.signal,
+      rejectRedirects: true,
+    }),
+  unlinkCatechist: (token, userId, catechistId, options) =>
+    deleteApiAccessUsersByUserIdCatechistsByCatechistId(userId, catechistId, {
+      bearerToken: token,
+      signal: options?.signal,
+      rejectRedirects: true,
+    }),
   grantPermission: (token, roleId, fn, action, options) =>
     putApiAccessRolesByRoleIdPermissionsByFunctionByAction(roleId, fn, action, {
       bearerToken: token,
@@ -439,6 +481,12 @@ function mapError(
     if (error.status === 409) {
       if (error.problemCode === "logout_unconfirmed") {
         return new AccessServiceError("logout_unconfirmed", 409);
+      }
+      if (error.problemCode === "account_catechist_link_conflict") {
+        return new AccessServiceError("account_catechist_link_conflict", 409);
+      }
+      if (error.problemCode === "account_inactive") {
+        return new AccessServiceError("account_inactive", 409);
       }
       return new AccessServiceError("duplicate", 409);
     }
@@ -654,6 +702,26 @@ export function createAccessService(
     async assignRole(token, userId, roleId, options) {
       try {
         await transport.assignRole(token, userId, roleId, options);
+      } catch (error) {
+        throw mapError(error, "authenticated");
+      }
+    },
+    async assignCatechist(token, userId, catechistId, options) {
+      if (!transport.assignCatechist) {
+        throw new AccessServiceError("unavailable");
+      }
+      try {
+        await transport.assignCatechist(token, userId, catechistId, options);
+      } catch (error) {
+        throw mapError(error, "authenticated");
+      }
+    },
+    async unlinkCatechist(token, userId, catechistId, options) {
+      if (!transport.unlinkCatechist) {
+        throw new AccessServiceError("unavailable");
+      }
+      try {
+        await transport.unlinkCatechist(token, userId, catechistId, options);
       } catch (error) {
         throw mapError(error, "authenticated");
       }

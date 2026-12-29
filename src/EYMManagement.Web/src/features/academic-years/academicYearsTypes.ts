@@ -2,6 +2,7 @@ import {
   standardPageSizes,
   type StandardPageSize,
 } from "@/components/tables/TablePagination";
+import type { YearScopeMarker } from "@/features/access";
 
 export const academicYearPageSizes = standardPageSizes;
 export type AcademicYearPageSize = StandardPageSize;
@@ -46,10 +47,11 @@ export interface AcademicYearDraft {
 
 export interface AcademicYear extends AcademicYearDraft {
   id: AcademicYearId;
+  isCurrent?: boolean;
 }
 
 export interface AcademicYearRow extends AcademicYear {
-  classroomCount: number;
+  classroomCount: number | null;
 }
 
 export interface AcademicYearListQuery {
@@ -75,6 +77,16 @@ export class AcademicYearRuleError extends Error {
   }
 }
 
+export interface ScopedAcademicYearList {
+  readonly items: readonly AcademicYear[];
+  readonly scopeMarker: YearScopeMarker;
+}
+
+export interface ScopedAcademicYearClassroomCounts {
+  readonly countsByAcademicYear: Readonly<Record<string, number>>;
+  readonly scopeMarker: YearScopeMarker;
+}
+
 export interface AcademicYearsDemoService {
   list(
     query: AcademicYearListQuery,
@@ -84,4 +96,14 @@ export interface AcademicYearsDemoService {
   update(id: AcademicYearId, input: AcademicYearDraft): Promise<AcademicYear>;
   remove(id: AcademicYearId): Promise<void>;
   snapshot(): readonly AcademicYear[];
+}
+
+export interface AcademicYearsLiveService {
+  list(signal?: AbortSignal): Promise<ScopedAcademicYearList>;
+  listClassroomCounts(
+    signal?: AbortSignal,
+  ): Promise<ScopedAcademicYearClassroomCounts>;
+  create(input: AcademicYearDraft): Promise<AcademicYear>;
+  update(id: AcademicYearId, input: AcademicYearDraft): Promise<AcademicYear>;
+  remove(id: AcademicYearId): Promise<void>;
 }

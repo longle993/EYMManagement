@@ -177,7 +177,7 @@ public sealed class CatalogPaginationTests
         using (var membership = await admin.PutAsync(Membership(user, role), null))
             Assert.Equal(HttpStatusCode.NoContent, membership.StatusCode);
         await AuthenticateAsync(viewer, username);
-        var year = await CreateYear(admin, 2030);
+        var year = await CreateYear(admin, 2030, isCurrent: true);
 
         foreach (var (path, function) in new[]
         {
@@ -243,8 +243,8 @@ public sealed class CatalogPaginationTests
 
     private static string Assignments(Guid year) => $"{Years}/{year}/catechist-assignments";
 
-    private static Task<Guid> CreateYear(HttpClient client, int year) =>
-        PostId(client, Years, new { name = $"Year {year}", startDate = $"{year}-01-01", endDate = $"{year}-12-31" });
+    private static Task<Guid> CreateYear(HttpClient client, int year, bool isCurrent = false) =>
+        PostId(client, Years, new { name = $"Year {year}", startDate = $"{year}-01-01", endDate = $"{year}-12-31", isCurrent });
 
     private static Task<Guid> CreateDivision(HttpClient client) =>
         PostId(client, Catalog + "/divisions", new { name = "Pagination division" });

@@ -1,12 +1,12 @@
 {
   "featureId": "assign-catechist-to-account",
   "approver": "QA",
-  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
-  "reviewedDigest": "AEFFD9FB06458EDFA72FCACD6ED982F52B124AB0244E1CE70EAEEE66E8D49D38",
-  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "reference": "Independent Standard QA approval thread:delegated-task:command%3Amcp%3Ac2ad115f-c443-4cb7-8c69-66f27e6b1ef9%3Adelegate-task%3A292eecb2-c963-4ee1-a87d-46b36c3247ae",
+  "reviewedDigest": "2CEC0FF1CE671980C0252EA65416047AFE5471836C829C61C7853EEA4386BC05",
+  "reason": "Preserve the prior command and lock scope while adopting current-year fixture inputs. The exact filtered run used matching application sources, shared fixtures, build inputs, and selected tests.",
   "evidence": {
-    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
-    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+    "path": "docs/features/account-catechist-and-year-access/overlapping-api-lock-evidence.en.md",
+    "sha256": "F57BAB873ECED59CAF812D3C1A65DF4EA3C0D2526648080A1268354444D21D3B"
   },
   "documents": [
     {
@@ -65,7 +65,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
-        "sha256": "D00D7048447068400DBAAB3F90A8CAB6D4EE8DAA79DB657FBCD9A814272478C6"
+        "sha256": "7DC5BE40C2C0429A088A1E13C873DBB00BE101F14B618123AA3DB3DB4816C53C"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",

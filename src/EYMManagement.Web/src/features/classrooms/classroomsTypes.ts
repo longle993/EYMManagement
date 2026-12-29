@@ -2,6 +2,7 @@ import {
   standardPageSizes,
   type StandardPageSize,
 } from "@/components/tables/TablePagination";
+import type { YearScopeMarker } from "@/features/access";
 import type {
   AcademicYear,
   AcademicYearId,
@@ -92,6 +93,20 @@ export interface LiveClassroomPage {
   page: number;
   pageSize: ClassroomPageSize;
   totalCount: number;
+  scopeMarker?: YearScopeMarker;
+}
+
+export interface ScopedAcademicYearsResult {
+  readonly items: readonly AcademicYear[];
+  readonly scopeMarker: YearScopeMarker;
+}
+
+export interface ScopedClassroomCountsResult {
+  readonly items: readonly LiveClassroomRecord[];
+  readonly totalCount: number;
+  readonly countsByAcademicYear: Readonly<Record<string, number>>;
+  readonly countsByDivision: Readonly<Record<string, number>>;
+  readonly scopeMarker: YearScopeMarker;
 }
 
 export type BulkDeleteFailureKind =
@@ -153,6 +168,7 @@ export interface ClassroomImportConfirmResult {
 export interface DownloadedClassroomWorkbook {
   readonly blob: Blob;
   readonly filename: string;
+  readonly scopeMarker?: YearScopeMarker;
 }
 
 export type FictionalClassroomPreview = readonly ClassroomDraft[];
@@ -182,7 +198,12 @@ export interface ClassroomsLiveService {
     query: ClassroomListQuery,
     signal: AbortSignal,
   ): Promise<LiveClassroomPage>;
-  listAcademicYears(signal?: AbortSignal): Promise<readonly AcademicYear[]>;
+  listAllForCounts?(
+    signal?: AbortSignal,
+  ): Promise<ScopedClassroomCountsResult>;
+  listAcademicYears(
+    signal?: AbortSignal,
+  ): Promise<readonly AcademicYear[] | ScopedAcademicYearsResult>;
   listDivisions(signal?: AbortSignal): Promise<readonly Division[]>;
   create(input: ClassroomDraft): Promise<LiveClassroomRecord>;
   update(id: ClassroomId, input: ClassroomDraft): Promise<LiveClassroomRecord>;

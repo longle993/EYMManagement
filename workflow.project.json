@@ -22,6 +22,11 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "account-catechist-and-year-access": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.Tests"
+    ],
     "retire-legacy-access-login": [
       "global.json",
       "Directory.Build.props",

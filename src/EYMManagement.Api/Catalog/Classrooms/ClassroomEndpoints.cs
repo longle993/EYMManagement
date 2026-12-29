@@ -21,14 +21,16 @@ internal sealed class ClassroomEndpoints(
         group.MapGet("",
             [Permission(CatalogFunctions.Class, CatalogActions.View)]
             ([AsParameters] ClassroomListRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))
-            .CatalogProblems(400, 503)
-            .WithUuidQueries("academicYearId");
+            .CatalogProblems(400, 404, 503)
+            .WithUuidQueries("academicYearId")
+            .WithYearReadScopeHeader();
         group.MapGet("/paged",
             [Permission(CatalogFunctions.Class, CatalogActions.View)]
             ([AsParameters] ClassroomListRequest request, [AsParameters] CatalogPageRequest page, [AsParameters] ClassroomPageFilterRequest filter, ClassroomEndpoints handler, CancellationToken ct) =>
                 handler.Page(request, page, filter, ct))
-            .CatalogProblems(400, 503)
-            .WithUuidQueries("academicYearId", "divisionId");
+            .CatalogProblems(400, 404, 503)
+            .WithUuidQueries("academicYearId", "divisionId")
+            .WithYearReadScopeHeader();
         group.MapGet("/{id:guid}",
             [Permission(CatalogFunctions.Class, CatalogActions.View)]
             ([AsParameters] CatalogIdRequest request, ClassroomEndpoints handler, CancellationToken ct) => handler.Handler(request, ct))

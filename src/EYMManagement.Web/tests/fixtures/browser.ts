@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { createHash, randomUUID } from "node:crypto";
+import { expect, type BrowserContext, type Page, type Request } from "@playwright/test";
 
 export interface PermissionPairFixture {
   function: string;
@@ -129,7 +129,10 @@ const EXPECTED_INITIAL_REFRESH_CONSOLE_ERROR =
 
 const HTTP_STATUS_CONSOLE_TEXT: Readonly<Record<number, string>> = {
   401: EXPECTED_INITIAL_REFRESH_CONSOLE_ERROR,
+  403: "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  404: "Failed to load resource: the server responded with a status of 404 (Not Found)",
   409: "Failed to load resource: the server responded with a status of 409 (Conflict)",
+  503: "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
 };
 
 const contextSessions = new WeakMap<BrowserContext, ContextSessionState>();
@@ -571,7 +574,7 @@ export async function openApp(
   }
 
   if (!controller.getActiveSessionId()) {
-    await expect(page).toHaveURL(/\/login(\?|$)/);
+    await expect(page).toHaveURL(/\/login(\?|$)/, { timeout: 15_000 });
     await submitLoginForm(
       page,
       options?.username ?? TEST_CREDENTIALS.username,
@@ -589,6 +592,7 @@ export interface LiveAcademicYearDto {
   name: string;
   startDate: string;
   endDate: string;
+  isCurrent: boolean;
 }
 
 export interface LiveDivisionDto {
@@ -621,19 +625,48 @@ export interface LiveClassroomDto {
   divisionId: string;
 }
 
+export interface LiveCatechistAssignmentDto {
+  academicYearId: string;
+  classroomId: string;
+  catechistId: string;
+}
+
 export interface CatalogTraceEntry {
   method: string;
   pathname: string;
   search: string;
   status: number;
   body?: unknown;
+  yearScopeHeader?: string;
 }
+
+export type YearScopeHeaderOverrideFn = (req: {
+  method: string;
+  pathname: string;
+  search: string;
+  computedMarker: string;
+}) => string | null | undefined;
+
+export type CatalogBeforeRespondFn = (req: {
+  request: Request;
+  method: string;
+  pathname: string;
+  search: string;
+}) =>
+  | Promise<{ status: number; body?: unknown } | void>
+  | { status: number; body?: unknown }
+  | void;
 
 export interface StubCatalogOptions {
   inUseCatechistIds?: readonly string[];
   inUseClassroomIds?: readonly string[];
+  inUseAcademicYearIds?: readonly string[];
+  inUseDivisionIds?: readonly string[];
   denyAcademicYearLookup?: boolean;
   denyDivisionLookup?: boolean;
+  currentAcademicYearId?: string | null;
+  yearScopeHeaderOverride?: YearScopeHeaderOverrideFn;
+  beforeRespond?: CatalogBeforeRespondFn;
 }
 
 export interface StubCatalogController {
@@ -642,9 +675,17 @@ export interface StubCatalogController {
   readonly children: LiveChildDto[];
   readonly catechists: LiveCatechistDto[];
   readonly classrooms: LiveClassroomDto[];
+  readonly assignments: LiveCatechistAssignmentDto[];
   readonly trace: CatalogTraceEntry[];
   readonly inUseCatechistIds: Set<string>;
   readonly inUseClassroomIds: Set<string>;
+  readonly inUseAcademicYearIds: Set<string>;
+  readonly inUseDivisionIds: Set<string>;
+  getCurrentAcademicYearId(): string | null;
+  setCurrentAcademicYearId(id: string | null): void;
+  computeYearScopeMarker(academicYearId: string): string;
+  setYearScopeHeaderOverride(fn: YearScopeHeaderOverrideFn | undefined): void;
+  setBeforeRespond(fn: CatalogBeforeRespondFn | undefined): void;
 }
 
 const LIVE_ACADEMIC_YEARS: readonly LiveAcademicYearDto[] = [
@@ -653,20 +694,37 @@ const LIVE_ACADEMIC_YEARS: readonly LiveAcademicYearDto[] = [
     name: "2025–2026",
     startDate: "2025-09-01",
     endDate: "2026-06-30",
+    isCurrent: false,
   },
   {
     id: "10000000-0000-4000-8000-000000000002",
     name: "2026–2027",
     startDate: "2026-09-01",
     endDate: "2027-06-30",
+    isCurrent: true,
   },
   {
     id: "10000000-0000-4000-8000-000000000003",
     name: "2027–2028",
     startDate: "2027-09-01",
     endDate: "2028-06-30",
+    isCurrent: false,
+  },
+  {
+    id: "10000000-0000-4000-8000-000000000004",
+    name: "2028–2029",
+    startDate: "2028-09-01",
+    endDate: "2029-06-30",
+    isCurrent: false,
   },
 ];
+
+export function computeCurrentYearScopeMarker(academicYearId: string): string {
+  const hash = createHash("sha256")
+    .update(academicYearId.toLowerCase(), "utf8")
+    .digest("hex");
+  return `current-${hash}`;
+}
 
 const LIVE_DIVISIONS: readonly LiveDivisionDto[] = [
   { id: "20000000-0000-4000-8000-000000000001", name: "Chiên con" },
@@ -783,27 +841,171 @@ function createInitialClassrooms(): LiveClassroomDto[] {
   return items;
 }
 
-const contextCatalogs = new WeakMap<BrowserContext, StubCatalogController>();
+function createInitialCatechistAssignments(
+  classrooms: readonly LiveClassroomDto[],
+  catechists: readonly LiveCatechistDto[],
+): LiveCatechistAssignmentDto[] {
+  const byCodeAndYear = (yearId: string, code: string) =>
+    classrooms.find(
+      (c) => c.academicYearId === yearId && c.classCode === code,
+    )!;
+  const year2025 = LIVE_ACADEMIC_YEARS[0].id;
+  const year2026 = LIVE_ACADEMIC_YEARS[1].id;
+  const year2027 = LIVE_ACADEMIC_YEARS[2].id;
+  const lan01 = catechists.find(
+    (c) => c.surnameAndMiddleName === "Bùi Thu" && c.givenName === "Lan 01",
+  )!;
+
+  return [
+    // 2026-2027 (current year): 7 assignments
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "CC-01").id,
+      catechistId: catechists[1].id,
+    },
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "AN-01").id,
+      catechistId: catechists[0].id,
+    },
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "AN-02").id,
+      catechistId: catechists[2].id,
+    },
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "TN-01").id,
+      catechistId: catechists[3].id,
+    },
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "TN-02").id,
+      catechistId: catechists[4].id,
+    },
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "NS-01").id,
+      catechistId: catechists[5].id,
+    },
+    {
+      academicYearId: year2026,
+      classroomId: byCodeAndYear(year2026, "HS-02").id,
+      catechistId: lan01.id,
+    },
+    // 2025-2026 (historical): 3 assignments
+    {
+      academicYearId: year2025,
+      classroomId: byCodeAndYear(year2025, "CC-2501").id,
+      catechistId: catechists[6].id,
+    },
+    {
+      academicYearId: year2025,
+      classroomId: byCodeAndYear(year2025, "AN-2502").id,
+      catechistId: catechists[8].id,
+    },
+    {
+      academicYearId: year2025,
+      classroomId: byCodeAndYear(year2025, "TN-2503").id,
+      catechistId: catechists[9].id,
+    },
+    // 2027-2028 (future): 3 assignments (total = 13)
+    {
+      academicYearId: year2027,
+      classroomId: byCodeAndYear(year2027, "CC-2701").id,
+      catechistId: catechists[10].id,
+    },
+    {
+      academicYearId: year2027,
+      classroomId: byCodeAndYear(year2027, "AN-2702").id,
+      catechistId: catechists[11].id,
+    },
+    {
+      academicYearId: year2027,
+      classroomId: byCodeAndYear(year2027, "TN-2703").id,
+      catechistId: catechists[12].id,
+    },
+  ];
+}
+
+function isRouteCancellationOrTeardownError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return /Route is already handled|Target page, context or browser has been closed|Target closed|Protocol error|aborted|cancelled|canceled|Request was aborted/i.test(
+    error.message,
+  );
+}
+
+interface InternalCatalogState {
+  controller: StubCatalogController;
+  yearScopeHeaderOverride?: YearScopeHeaderOverrideFn;
+  beforeRespond?: CatalogBeforeRespondFn;
+}
+
+const contextCatalogs = new WeakMap<BrowserContext, InternalCatalogState>();
 const stubbedCatalogPages = new WeakSet<Page>();
 
 export async function stubCatalogApi(
   page: Page,
   options: StubCatalogOptions = {},
 ): Promise<StubCatalogController> {
-  let state = contextCatalogs.get(page.context());
-  if (!state) {
-    state = {
-      academicYears: LIVE_ACADEMIC_YEARS.map((item) => ({ ...item })),
-      divisions: LIVE_DIVISIONS.map((item) => ({ ...item })),
-      children: createInitialChildren(),
-      catechists: createInitialCatechists(),
-      classrooms: createInitialClassrooms(),
-      trace: [],
-      inUseCatechistIds: new Set(options.inUseCatechistIds ?? []),
-      inUseClassroomIds: new Set(options.inUseClassroomIds ?? []),
+  let internal = contextCatalogs.get(page.context());
+  if (!internal) {
+    const academicYears = LIVE_ACADEMIC_YEARS.map((item) => ({ ...item }));
+    const divisions = LIVE_DIVISIONS.map((item) => ({ ...item }));
+    const children = createInitialChildren();
+    const catechists = createInitialCatechists();
+    const classrooms = createInitialClassrooms();
+    const assignments = createInitialCatechistAssignments(
+      classrooms,
+      catechists,
+    );
+    const trace: CatalogTraceEntry[] = [];
+    const inUseCatechistIds = new Set(options.inUseCatechistIds ?? []);
+    const inUseClassroomIds = new Set(options.inUseClassroomIds ?? []);
+    const inUseAcademicYearIds = new Set(options.inUseAcademicYearIds ?? []);
+    const inUseDivisionIds = new Set(options.inUseDivisionIds ?? []);
+
+    const internalState: InternalCatalogState = {
+      yearScopeHeaderOverride: options.yearScopeHeaderOverride,
+      beforeRespond: options.beforeRespond,
+      controller: {
+        academicYears,
+        divisions,
+        children,
+        catechists,
+        classrooms,
+        assignments,
+        trace,
+        inUseCatechistIds,
+        inUseClassroomIds,
+        inUseAcademicYearIds,
+        inUseDivisionIds,
+        getCurrentAcademicYearId: () =>
+          academicYears.find((y) => y.isCurrent)?.id ?? null,
+        setCurrentAcademicYearId: (id) => {
+          for (const year of academicYears) {
+            year.isCurrent = id !== null && year.id === id;
+          }
+        },
+        computeYearScopeMarker: (academicYearId) =>
+          computeCurrentYearScopeMarker(academicYearId),
+        setYearScopeHeaderOverride: (fn) => {
+          internalState.yearScopeHeaderOverride = fn;
+        },
+        setBeforeRespond: (fn) => {
+          internalState.beforeRespond = fn;
+        },
+      },
     };
-    contextCatalogs.set(page.context(), state);
+    internal = internalState;
+    if (options.currentAcademicYearId !== undefined) {
+      internal.controller.setCurrentAcademicYearId(
+        options.currentAcademicYearId,
+      );
+    }
+    contextCatalogs.set(page.context(), internal);
   } else {
+    const state = internal.controller;
     if (options.inUseCatechistIds) {
       state.inUseCatechistIds.clear();
       for (const id of options.inUseCatechistIds) {
@@ -816,9 +1018,31 @@ export async function stubCatalogApi(
         state.inUseClassroomIds.add(id);
       }
     }
+    if (options.inUseAcademicYearIds) {
+      state.inUseAcademicYearIds.clear();
+      for (const id of options.inUseAcademicYearIds) {
+        state.inUseAcademicYearIds.add(id);
+      }
+    }
+    if (options.inUseDivisionIds) {
+      state.inUseDivisionIds.clear();
+      for (const id of options.inUseDivisionIds) {
+        state.inUseDivisionIds.add(id);
+      }
+    }
+    if (options.currentAcademicYearId !== undefined) {
+      state.setCurrentAcademicYearId(options.currentAcademicYearId);
+    }
+    if (options.yearScopeHeaderOverride !== undefined) {
+      internal.yearScopeHeaderOverride = options.yearScopeHeaderOverride;
+    }
+    if (options.beforeRespond !== undefined) {
+      internal.beforeRespond = options.beforeRespond;
+    }
   }
 
-  const catalog = state;
+  const catalog = internal.controller;
+  const catalogInternal = internal;
   const denyAcademicYearLookup = options.denyAcademicYearLookup ?? false;
   const denyDivisionLookup = options.denyDivisionLookup ?? false;
 
@@ -832,36 +1056,428 @@ export async function stubCatalogApi(
       const pathname = url.pathname;
 
       const json = async (status: number, body: unknown, headers: Record<string, string> = {}) => {
-        catalog.trace.push({ method, pathname, search: url.search, status, body: req.method() === "GET" ? undefined : (() => { try { return req.postDataJSON(); } catch { return undefined; } })() });
-        await route.fulfill({
+        catalog.trace.push({
+          method,
+          pathname,
+          search: url.search,
           status,
-          contentType: status >= 400 ? "application/problem+json" : "application/json",
-          headers: { "Cache-Control": "no-store", ...headers },
-          body: JSON.stringify(body),
+          body: req.method() === "GET" ? undefined : (() => { try { return req.postDataJSON(); } catch { return undefined; } })(),
+          yearScopeHeader: headers["EYM-Year-Scope"],
         });
+        try {
+          await route.fulfill({
+            status,
+            contentType: status >= 400 ? "application/problem+json" : "application/json",
+            headers: { "Cache-Control": "no-store", ...headers },
+            body: JSON.stringify(body),
+          });
+        } catch (error) {
+          if (!isRouteCancellationOrTeardownError(error)) {
+            throw error;
+          }
+        }
       };
+
+      const intercepted = await catalogInternal.beforeRespond?.({
+        request: req,
+        method,
+        pathname,
+        search: url.search,
+      });
+      if (intercepted) {
+        if (intercepted.status >= 400) {
+          recordTrustedFixtureHttpError(page, method, url, intercepted.status);
+        }
+        await json(
+          intercepted.status,
+          intercepted.body ?? {
+            type: "about:blank",
+            title: "Service Unavailable",
+            status: intercepted.status,
+            code: "service_unavailable",
+          },
+        );
+        return;
+      }
 
       const noContent = async () => {
         catalog.trace.push({ method, pathname, search: url.search, status: 204, body: (() => { try { return req.postDataJSON(); } catch { return undefined; } })() });
         await route.fulfill({ status: 204, headers: { "Cache-Control": "no-store" } });
       };
 
-      // Lookups
+      type ResolvedYearScope =
+        | { kind: "all"; marker: "all" }
+        | { kind: "current"; academicYearId: string; marker: string }
+        | { kind: "missing-current" };
+
+      const resolveYearScope = (): ResolvedYearScope => {
+        const sessionPermissions =
+          contextSessions.get(page.context())?.permissions ?? ALL_TEST_PERMISSIONS;
+        const hasYearWrite = sessionPermissions.some(
+          (p) =>
+            p.function === "ACADEMIC_YEAR" &&
+            (p.action === "CREATE" ||
+              p.action === "UPDATE" ||
+              p.action === "DELETE"),
+        );
+        if (hasYearWrite) {
+          return { kind: "all", marker: "all" };
+        }
+        const currentYear = catalog.academicYears.find((y) => y.isCurrent);
+        if (!currentYear) {
+          return { kind: "missing-current" };
+        }
+        return {
+          kind: "current",
+          academicYearId: currentYear.id,
+          marker: computeCurrentYearScopeMarker(currentYear.id),
+        };
+      };
+
+      const scopeHeadersFor = (computedMarker: string): Record<string, string> => {
+        const override = catalogInternal.yearScopeHeaderOverride?.({
+          method,
+          pathname,
+          search: url.search,
+          computedMarker,
+        });
+        if (override === null) {
+          return {};
+        }
+        return { "EYM-Year-Scope": override ?? computedMarker };
+      };
+
+      const missingCurrentYear = async () => {
+        recordTrustedFixtureHttpError(page, method, url, 404);
+        await json(404, {
+          type: "about:blank",
+          title: "Not Found",
+          status: 404,
+          code: "current_academic_year_not_selected",
+        });
+      };
+
+      // Academic Years endpoints
       if (method === "GET" && pathname === "/api/catalog/academic-years") {
         if (denyAcademicYearLookup) {
+          recordTrustedFixtureHttpError(page, method, url, 403);
           await json(403, { type: "about:blank", title: "Forbidden", status: 403, code: "forbidden" });
           return;
         }
-        await json(200, catalog.academicYears);
+        const scope = resolveYearScope();
+        if (scope.kind === "missing-current") {
+          await missingCurrentYear();
+          return;
+        }
+        const visibleYears =
+          scope.kind === "all"
+            ? catalog.academicYears
+            : catalog.academicYears.filter((y) => y.id === scope.academicYearId);
+        await json(200, visibleYears, scopeHeadersFor(scope.marker));
         return;
       }
+
+      if (method === "POST" && pathname === "/api/catalog/academic-years") {
+        const body = req.postDataJSON() as {
+          name: string;
+          startDate: string;
+          endDate: string;
+          isCurrent?: boolean | null;
+        };
+        const trimmedName = body.name.trim();
+        if (
+          catalog.academicYears.some(
+            (y) => y.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "duplicate_name" });
+          return;
+        }
+        if (
+          catalog.academicYears.some(
+            (y) => body.startDate <= y.endDate && body.endDate >= y.startDate,
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "overlapping_academic_year" });
+          return;
+        }
+        const shouldBeCurrent = body.isCurrent === true;
+        if (shouldBeCurrent) {
+          for (const y of catalog.academicYears) {
+            y.isCurrent = false;
+          }
+        }
+        const created: LiveAcademicYearDto = {
+          id: randomUUID(),
+          name: trimmedName,
+          startDate: body.startDate,
+          endDate: body.endDate,
+          isCurrent: shouldBeCurrent,
+        };
+        catalog.academicYears.push(created);
+        await json(201, created);
+        return;
+      }
+
+      if (method === "PUT" && /^\/api\/catalog\/academic-years\/[^/]+$/.test(pathname)) {
+        const id = pathname.split("/").pop()!;
+        const idx = catalog.academicYears.findIndex((y) => y.id === id);
+        if (idx === -1) {
+          recordTrustedFixtureHttpError(page, method, url, 404);
+          await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+          return;
+        }
+        const body = req.postDataJSON() as {
+          name: string;
+          startDate: string;
+          endDate: string;
+          isCurrent?: boolean | null;
+        };
+        const trimmedName = body.name.trim();
+        if (
+          catalog.academicYears.some(
+            (y) => y.id !== id && y.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "duplicate_name" });
+          return;
+        }
+        if (
+          catalog.academicYears.some(
+            (y) => y.id !== id && body.startDate <= y.endDate && body.endDate >= y.startDate,
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "overlapping_academic_year" });
+          return;
+        }
+        let nextIsCurrent = catalog.academicYears[idx].isCurrent;
+        if (body.isCurrent === true) {
+          for (const y of catalog.academicYears) {
+            y.isCurrent = false;
+          }
+          nextIsCurrent = true;
+        } else if (body.isCurrent === false) {
+          nextIsCurrent = false;
+        }
+        catalog.academicYears[idx] = {
+          id,
+          name: trimmedName,
+          startDate: body.startDate,
+          endDate: body.endDate,
+          isCurrent: nextIsCurrent,
+        };
+        await json(200, catalog.academicYears[idx]);
+        return;
+      }
+
+      if (method === "DELETE" && /^\/api\/catalog\/academic-years\/[^/]+$/.test(pathname)) {
+        const id = pathname.split("/").pop()!;
+        const idx = catalog.academicYears.findIndex((y) => y.id === id);
+        if (idx === -1) {
+          recordTrustedFixtureHttpError(page, method, url, 404);
+          await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+          return;
+        }
+        const inUse =
+          catalog.inUseAcademicYearIds.has(id) ||
+          catalog.classrooms.some((c) => c.academicYearId === id);
+        if (inUse) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "resource_in_use" });
+          return;
+        }
+        catalog.academicYears.splice(idx, 1);
+        await noContent();
+        return;
+      }
+
+      // Divisions endpoints (global catalog)
       if (method === "GET" && pathname === "/api/catalog/divisions") {
         if (denyDivisionLookup) {
+          recordTrustedFixtureHttpError(page, method, url, 403);
           await json(403, { type: "about:blank", title: "Forbidden", status: 403, code: "forbidden" });
           return;
         }
         await json(200, catalog.divisions);
         return;
+      }
+
+      if (method === "POST" && pathname === "/api/catalog/divisions") {
+        const body = req.postDataJSON() as { name: string };
+        const trimmedName = body.name.trim();
+        if (
+          catalog.divisions.some(
+            (d) => d.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "duplicate_name" });
+          return;
+        }
+        const created: LiveDivisionDto = {
+          id: randomUUID(),
+          name: trimmedName,
+        };
+        catalog.divisions.push(created);
+        await json(201, created);
+        return;
+      }
+
+      if (method === "PUT" && /^\/api\/catalog\/divisions\/[^/]+$/.test(pathname)) {
+        const id = pathname.split("/").pop()!;
+        const idx = catalog.divisions.findIndex((d) => d.id === id);
+        if (idx === -1) {
+          recordTrustedFixtureHttpError(page, method, url, 404);
+          await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+          return;
+        }
+        const body = req.postDataJSON() as { name: string };
+        const trimmedName = body.name.trim();
+        if (
+          catalog.divisions.some(
+            (d) => d.id !== id && d.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "duplicate_name" });
+          return;
+        }
+        catalog.divisions[idx] = { id, name: trimmedName };
+        await json(200, catalog.divisions[idx]);
+        return;
+      }
+
+      if (method === "DELETE" && /^\/api\/catalog\/divisions\/[^/]+$/.test(pathname)) {
+        const id = pathname.split("/").pop()!;
+        const idx = catalog.divisions.findIndex((d) => d.id === id);
+        if (idx === -1) {
+          recordTrustedFixtureHttpError(page, method, url, 404);
+          await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+          return;
+        }
+        const inUse =
+          catalog.inUseDivisionIds.has(id) ||
+          catalog.classrooms.some((c) => c.divisionId === id);
+        if (inUse) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "resource_in_use" });
+          return;
+        }
+        catalog.divisions.splice(idx, 1);
+        await noContent();
+        return;
+      }
+
+      // Catechist Assignments endpoints
+      if (method === "GET" && pathname === "/api/catalog/catechist-assignments") {
+        const scope = resolveYearScope();
+        if (scope.kind === "missing-current") {
+          await missingCurrentYear();
+          return;
+        }
+        const classroomId = url.searchParams.get("classroomId");
+        const catechistId = url.searchParams.get("catechistId");
+        let list =
+          scope.kind === "all"
+            ? [...catalog.assignments]
+            : catalog.assignments.filter((a) => a.academicYearId === scope.academicYearId);
+        if (classroomId) list = list.filter((a) => a.classroomId === classroomId);
+        if (catechistId) list = list.filter((a) => a.catechistId === catechistId);
+        await json(200, list, scopeHeadersFor(scope.marker));
+        return;
+      }
+
+      const yearAssignmentsMatch =
+        /^\/api\/catalog\/academic-years\/([^/]+)\/catechist-assignments(?:\/([^/]+)\/([^/]+))?$/.exec(
+          pathname,
+        );
+      if (yearAssignmentsMatch) {
+        const yearId = yearAssignmentsMatch[1];
+        const classroomIdParam = yearAssignmentsMatch[2];
+        const catechistIdParam = yearAssignmentsMatch[3];
+
+        if (method === "GET" && !classroomIdParam) {
+          const scope = resolveYearScope();
+          if (scope.kind === "missing-current") {
+            await missingCurrentYear();
+            return;
+          }
+          const yearExists = catalog.academicYears.some((y) => y.id === yearId);
+          if (
+            !yearExists ||
+            (scope.kind === "current" && scope.academicYearId !== yearId)
+          ) {
+            recordTrustedFixtureHttpError(page, method, url, 404);
+            await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+            return;
+          }
+          const classroomId = url.searchParams.get("classroomId");
+          const catechistId = url.searchParams.get("catechistId");
+          let list = catalog.assignments.filter((a) => a.academicYearId === yearId);
+          if (classroomId) list = list.filter((a) => a.classroomId === classroomId);
+          if (catechistId) list = list.filter((a) => a.catechistId === catechistId);
+          await json(200, list, scopeHeadersFor(scope.marker));
+          return;
+        }
+
+        if (method === "POST" && !classroomIdParam) {
+          const body = req.postDataJSON() as {
+            classroomId: string;
+            catechistId: string;
+          };
+          const yearExists = catalog.academicYears.some((y) => y.id === yearId);
+          const classroom = catalog.classrooms.find(
+            (c) => c.id === body.classroomId && c.academicYearId === yearId,
+          );
+          const catechistExists = catalog.catechists.some(
+            (c) => c.id === body.catechistId,
+          );
+          if (!yearExists || !classroom || !catechistExists) {
+            recordTrustedFixtureHttpError(page, method, url, 404);
+            await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+            return;
+          }
+          if (
+            catalog.assignments.some(
+              (a) =>
+                a.academicYearId === yearId &&
+                a.classroomId === body.classroomId &&
+                a.catechistId === body.catechistId,
+            )
+          ) {
+            recordTrustedFixtureHttpError(page, method, url, 409);
+            await json(409, { type: "about:blank", title: "Conflict", status: 409, code: "duplicate_assignment" });
+            return;
+          }
+          catalog.assignments.push({
+            academicYearId: yearId,
+            classroomId: body.classroomId,
+            catechistId: body.catechistId,
+          });
+          await noContent();
+          return;
+        }
+
+        if (method === "DELETE" && classroomIdParam && catechistIdParam) {
+          const idx = catalog.assignments.findIndex(
+            (a) =>
+              a.academicYearId === yearId &&
+              a.classroomId === classroomIdParam &&
+              a.catechistId === catechistIdParam,
+          );
+          if (idx === -1) {
+            recordTrustedFixtureHttpError(page, method, url, 404);
+            await json(404, { type: "about:blank", title: "Not Found", status: 404, code: "resource_not_found" });
+            return;
+          }
+          catalog.assignments.splice(idx, 1);
+          await noContent();
+          return;
+        }
       }
 
       // Children endpoints
@@ -960,6 +1576,11 @@ export async function stubCatalogApi(
       }
 
       // Catechists endpoints
+      if (method === "GET" && pathname === "/api/catalog/catechists") {
+        await json(200, catalog.catechists);
+        return;
+      }
+
       if (method === "GET" && pathname === "/api/catalog/catechists/paged") {
         const pageNum = Math.max(1, Number(url.searchParams.get("page") ?? 1));
         const pageSize = Math.max(1, Number(url.searchParams.get("pageSize") ?? 25));
@@ -1064,7 +1685,41 @@ export async function stubCatalogApi(
       }
 
       // Classrooms endpoints
+      if (method === "GET" && pathname === "/api/catalog/classrooms") {
+        const scope = resolveYearScope();
+        if (scope.kind === "missing-current") {
+          await missingCurrentYear();
+          return;
+        }
+        const academicYearId = url.searchParams.get("academicYearId");
+        const divisionId = url.searchParams.get("divisionId");
+        let list: LiveClassroomDto[];
+        if (scope.kind === "current") {
+          if (academicYearId && academicYearId !== scope.academicYearId) {
+            list = [];
+          } else {
+            list = catalog.classrooms.filter(
+              (c) => c.academicYearId === scope.academicYearId,
+            );
+          }
+        } else {
+          list = academicYearId
+            ? catalog.classrooms.filter((c) => c.academicYearId === academicYearId)
+            : [...catalog.classrooms];
+        }
+        if (divisionId) {
+          list = list.filter((c) => c.divisionId === divisionId);
+        }
+        await json(200, list, scopeHeadersFor(scope.marker));
+        return;
+      }
+
       if (method === "GET" && pathname === "/api/catalog/classrooms/paged") {
+        const scope = resolveYearScope();
+        if (scope.kind === "missing-current") {
+          await missingCurrentYear();
+          return;
+        }
         const pageNum = Math.max(1, Number(url.searchParams.get("page") ?? 1));
         const pageSize = Math.max(1, Number(url.searchParams.get("pageSize") ?? 25));
         const q = (url.searchParams.get("q") ?? "").trim();
@@ -1072,7 +1727,20 @@ export async function stubCatalogApi(
         const divisionId = url.searchParams.get("divisionId");
         const sort = url.searchParams.get("sort") ?? "code-asc";
 
-        let list = [...catalog.classrooms];
+        let list: LiveClassroomDto[];
+        if (scope.kind === "current") {
+          if (academicYearId && academicYearId !== scope.academicYearId) {
+            list = [];
+          } else {
+            list = catalog.classrooms.filter(
+              (c) => c.academicYearId === scope.academicYearId,
+            );
+          }
+        } else {
+          list = academicYearId
+            ? catalog.classrooms.filter((c) => c.academicYearId === academicYearId)
+            : [...catalog.classrooms];
+        }
         if (q) {
           const needle = foldVietnamese(q);
           list = list.filter(
@@ -1081,7 +1749,6 @@ export async function stubCatalogApi(
               foldVietnamese(c.name).includes(needle),
           );
         }
-        if (academicYearId) list = list.filter((c) => c.academicYearId === academicYearId);
         if (divisionId) list = list.filter((c) => c.divisionId === divisionId);
 
         const yearById = new Map(catalog.academicYears.map((y) => [y.id, y.name]));
@@ -1103,12 +1770,16 @@ export async function stubCatalogApi(
 
         const totalCount = list.length;
         const start = (pageNum - 1) * pageSize;
-        await json(200, {
-          items: list.slice(start, start + pageSize),
-          page: pageNum,
-          pageSize,
-          totalCount,
-        });
+        await json(
+          200,
+          {
+            items: list.slice(start, start + pageSize),
+            page: pageNum,
+            pageSize,
+            totalCount,
+          },
+          scopeHeadersFor(scope.marker),
+        );
         return;
       }
 
@@ -1137,6 +1808,17 @@ export async function stubCatalogApi(
       }
 
       if (method === "PUT" && /^\/api\/catalog\/classrooms\/[^/]+$/.test(pathname)) {
+        const sessionPermissions =
+          contextSessions.get(page.context())?.permissions ?? ALL_TEST_PERMISSIONS;
+        if (
+          !sessionPermissions.some(
+            (p) => p.function === "CLASS" && p.action === "UPDATE",
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 403);
+          await json(403, { type: "about:blank", title: "Forbidden", status: 403, code: "forbidden" });
+          return;
+        }
         const id = pathname.split("/").pop()!;
         const body = req.postDataJSON() as { name: string; divisionId: string };
         const idx = catalog.classrooms.findIndex((c) => c.id === id);
@@ -1154,6 +1836,17 @@ export async function stubCatalogApi(
       }
 
       if (method === "POST" && pathname === "/api/catalog/classrooms/bulk-delete") {
+        const sessionPermissions =
+          contextSessions.get(page.context())?.permissions ?? ALL_TEST_PERMISSIONS;
+        if (
+          !sessionPermissions.some(
+            (p) => p.function === "CLASS" && p.action === "DELETE",
+          )
+        ) {
+          recordTrustedFixtureHttpError(page, method, url, 403);
+          await json(403, { type: "about:blank", title: "Forbidden", status: 403, code: "forbidden" });
+          return;
+        }
         const body = req.postDataJSON() as { ids: string[] };
         const idSet = new Set(body.ids ?? []);
         for (const id of idSet) {
@@ -1272,16 +1965,38 @@ export async function stubCatalogApi(
           });
           return;
         }
-        catalog.trace.push({ method, pathname, search: url.search, status: 200 });
-        await route.fulfill({
+        let extraHeaders: Record<string, string> = {};
+        if (kind === "classrooms") {
+          const scope = resolveYearScope();
+          if (scope.kind === "missing-current") {
+            await missingCurrentYear();
+            return;
+          }
+          extraHeaders = scopeHeadersFor(scope.marker);
+        }
+        catalog.trace.push({
+          method,
+          pathname,
+          search: url.search,
           status: 200,
-          contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          headers: {
-            "Cache-Control": "no-store",
-            "Content-Disposition": `attachment; filename="${kind}-export.xlsx"`,
-          },
-          body: Buffer.from("PK\x03\x04fixture-export-xlsx"),
+          yearScopeHeader: extraHeaders["EYM-Year-Scope"],
         });
+        try {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers: {
+              "Cache-Control": "no-store",
+              "Content-Disposition": `attachment; filename="${kind}-export.xlsx"`,
+              ...extraHeaders,
+            },
+            body: Buffer.from("PK\x03\x04fixture-export-xlsx"),
+          });
+        } catch (error) {
+          if (!isRouteCancellationOrTeardownError(error)) {
+            throw error;
+          }
+        }
         return;
       }
 

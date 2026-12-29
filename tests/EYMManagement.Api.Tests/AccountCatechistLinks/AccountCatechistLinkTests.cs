@@ -13,6 +13,11 @@ public sealed class AccountCatechistLinkTests
     {
         using var fixture = new CatalogApiFactory();
         using var admin = fixture.CreateAuthorizedClient();
+        using (var currentYear = await admin.PostAsJsonAsync("/api/catalog/academic-years", new
+        {
+            name = "2035-2036", startDate = "2035-09-01", endDate = "2036-05-31", isCurrent = true
+        }))
+            Assert.Equal(HttpStatusCode.Created, currentYear.StatusCode);
         var account = await CatalogApiFactory.RegisterAsync(admin, "link.alpha");
         var zeroRoleAccount = await CatalogApiFactory.RegisterAsync(admin, "link.beta");
         var catechist = await CreateCatechist(admin);

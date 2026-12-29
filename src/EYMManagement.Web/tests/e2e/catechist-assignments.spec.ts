@@ -9,7 +9,8 @@ import {
 test("fits approved viewports, uses 32px cumulative pagination, and scrolls on mobile (AC-01)", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+  await stubCatalogApi(page);
   await page.setViewportSize({ width: 1024, height: 760 });
   await openApp(page, "/catechist-assignments");
 
@@ -111,12 +112,20 @@ test("fits approved viewports, uses 32px cumulative pagination, and scrolls on m
   assertBrowser();
 });
 
-test("filters, restores URL, adds/removes demo assignments, and enforces live assignment delete guards with isolation (AC-01, AC-03, AC-04, AC-14)", async ({
+test("filters, restores URL, persists live assignments, and enforces live delete guards", async ({
   page,
 }) => {
+  const catalog = await stubCatalogApi(page);
+  const year2026Id = catalog.academicYears[1].id;
   const assertBrowser = observeBrowser(page, {
     allowCatalogApi: true,
     expectedHttpErrors: [
+      {
+        method: "POST",
+        pathname: `/api/catalog/academic-years/${year2026Id}/catechist-assignments`,
+        status: 409,
+        count: 1,
+      },
       {
         method: "POST",
         pathname: "/api/catalog/catechists/bulk-delete",
@@ -131,18 +140,18 @@ test("filters, restores URL, adds/removes demo assignments, and enforces live as
       },
     ],
   });
-  const catalog = await stubCatalogApi(page);
   const lockedCatechist = catalog.catechists.find(
     (c) => c.surnameAndMiddleName === "Bùi Thu" && c.givenName === "Lan 01",
   )!;
   const lockedClassroom = catalog.classrooms.find(
-    (c) => c.classCode === "HS-02" && c.academicYearId === catalog.academicYears[1].id,
+    (c) => c.classCode === "HS-02" && c.academicYearId === year2026Id,
   )!;
   catalog.inUseCatechistIds.add(lockedCatechist.id);
   catalog.inUseClassroomIds.add(lockedClassroom.id);
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await openApp(page, "/catechist-assignments");
+  await expect(page.getByText("Dữ liệu mẫu")).toHaveCount(0);
 
   const toolbar = page.getByRole("toolbar", { name: "Thao tác danh sách" });
   await expect(toolbar.getByRole("button", { name: "Sửa" })).toHaveCount(0);
@@ -153,10 +162,10 @@ test("filters, restores URL, adds/removes demo assignments, and enforces live as
     toolbar.getByRole("button", { name: "Xuất Excel" }),
   ).toHaveCount(0);
 
-  // Filter by academic year and verify URL restore after reload
+  // Filter by live academic year UUID and verify URL restore after reload
   await page.getByLabel("Năm học", { exact: true }).click();
   await page.getByRole("option", { name: "2026–2027", exact: true }).click();
-  await expect(page).toHaveURL(/academicYearId=ay-2026-2027/);
+  await expect(page).toHaveURL(new RegExp(`academicYearId=${year2026Id}`));
   await reloadApp(page);
   await expect(page.getByLabel("Năm học", { exact: true })).toHaveText(
     "2026–2027",
@@ -244,7 +253,7 @@ test("filters, restores URL, adds/removes demo assignments, and enforces live as
   );
   await clsDelete.getByRole("button", { name: "Hủy", exact: true }).click();
 
-  // Unassign demo assignment on /catechist-assignments (demo screen stays isolated from live locks)
+  // Unassign live assignment on /catechist-assignments and verify persistence across reload
   await page.getByRole("button", { name: "Quản lý" }).hover();
   await page
     .getByRole("link", { name: "Phân công giáo lý viên", exact: true })
@@ -253,6 +262,9 @@ test("filters, restores URL, adds/removes demo assignments, and enforces live as
   await page
     .getByRole("searchbox", { name: "Tìm kiếm phân công" })
     .fill("HS-02");
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("q"))
+    .toBe("HS-02");
   await page.getByRole("row", { name: /HS-02.*Lan 01/ }).click();
   await page.getByRole("button", { name: "Xóa", exact: true }).click();
   const unassignDialog = page.getByRole("alertdialog");
@@ -263,6 +275,8 @@ test("filters, restores URL, adds/removes demo assignments, and enforces live as
   await expect(
     page.getByText(/Gỡ phân công giáo lý viên thành công/),
   ).toBeVisible();
+  await reloadApp(page);
+  await expect(page.getByRole("row", { name: /HS-02.*Lan 01/ })).toHaveCount(0);
 
   // Release live assignment conflicts in the backend fixture, then retry live deletes -> succeed
   catalog.inUseCatechistIds.delete(lockedCatechist.id);

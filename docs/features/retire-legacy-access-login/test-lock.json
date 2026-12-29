@@ -1,12 +1,12 @@
 {
   "featureId": "retire-legacy-access-login",
   "approver": "QA",
-  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
-  "reviewedDigest": "D2F01577A2030E7A42562BB9E230A98D643586A76DE3BA40AFCF735C44934D88",
-  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "reference": "Independent Standard QA approval in Codex context 01a2c195-060f-7512-a75e-20ed04c0fa8e",
+  "reviewedDigest": "DEEA43F381B0B8CD33B929848AAB321242CA4813AA08C0382239ADA627C5466C",
+  "reason": "Replace the overlapping lock for the three approved account linking and year access test updates. The configured command, scope and remaining fingerprints match the prior lock. Independent QA verified preserved session and permission coverage and ran the lifecycle, API Cutover, Identity Access and HTTPS browser regressions.",
   "evidence": {
-    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
-    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+    "path": "docs/features/account-catechist-and-year-access/legacy-test-lock-evidence.en.md",
+    "sha256": "9139EDFB529ABEC42D7746018667995ACFC947E56B6FB26C1EF55A5CDEC8F44F"
   },
   "documents": [
     {
@@ -141,7 +141,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests-cutover/cutover.spec.ts",
-        "sha256": "EB17010802A9642740A02E84FA61122B8C04119F4EDDEAC2754E2E2F0C8D26AA"
+        "sha256": "437C96413C6EC188E754691525553DAE76590346E2012D1FFE68E7D226F338F7"
       },
       {
         "path": "src/EYMManagement.Web/tests-cutover/https-fixture.mjs",
@@ -193,7 +193,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverCatalogTests.cs",
-        "sha256": "CCFE528308756BAB9F8E5E2B6CA8164F29A65FE495E6DD664088749686F08EEB"
+        "sha256": "8A1B0A0C3547D78EFEA4EE3CA7C450466554FE3AA83F111E0F27D43BCF0D471B"
       },
       {
         "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverFixture.cs",
@@ -269,7 +269,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
-        "sha256": "B361911B39D38326DED58619D49F0AAC1F3BEE2CE535DB40040A6C3DB07D8E00"
+        "sha256": "0226E661F8E48C1608AB305FDE4F29C5256D5A230307FC44649F8F27FB9DF720"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",

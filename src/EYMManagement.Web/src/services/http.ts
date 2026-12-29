@@ -8,8 +8,11 @@ export const ALLOWED_PROBLEM_CODES = [
   "forbidden",
   "duplicate_username",
   "duplicate_role_name",
+  "account_catechist_link_conflict",
+  "account_inactive",
   "route_not_found",
   "resource_not_found",
+  "current_academic_year_not_selected",
   "duplicate_name",
   "duplicate_class_code",
   "duplicate_assignment",
@@ -47,6 +50,7 @@ export interface SafeResponseHeaders {
   readonly loginAttemptId?: string;
   readonly loginAttemptClosed?: string;
   readonly bulkDeleteOutcome?: string;
+  readonly yearScope?: string;
   readonly contentType?: string;
   readonly contentDisposition?: string;
 }
@@ -164,6 +168,7 @@ function extractSafeHeaders(headers: unknown): SafeResponseHeaders {
   const loginAttemptId = readHeader(headers, "eym-login-attempt-id");
   const loginAttemptClosed = readHeader(headers, "eym-login-attempt-closed");
   const bulkDeleteOutcome = readHeader(headers, "eym-bulk-delete-outcome");
+  const yearScope = readHeader(headers, "eym-year-scope");
   const contentType = readHeader(headers, "content-type");
   const contentDisposition = readHeader(headers, "content-disposition");
   return {
@@ -172,6 +177,7 @@ function extractSafeHeaders(headers: unknown): SafeResponseHeaders {
     ...(loginAttemptId ? { loginAttemptId } : {}),
     ...(loginAttemptClosed ? { loginAttemptClosed } : {}),
     ...(bulkDeleteOutcome ? { bulkDeleteOutcome } : {}),
+    ...(yearScope ? { yearScope } : {}),
     ...(contentType ? { contentType } : {}),
     ...(contentDisposition ? { contentDisposition } : {}),
   };

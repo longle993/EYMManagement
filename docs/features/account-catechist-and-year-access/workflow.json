@@ -1,0 +1,64 @@
+{
+    "schemaVersion":  2,
+    "featureId":  "account-catechist-and-year-access",
+    "runtimeProfile":  "codex",
+    "mode":  "standard",
+    "phase":  "verify",
+    "status":  "pass",
+    "routing":  {
+                    "reason":  "The user explicitly requires Standard for this feature and a pause for their approval of the plan. The original risk assessment is retained in modeOverride.",
+                    "scope":  "Administrator account linking and unlinking, academic-year visibility, classroom reads and exports, and catechist assignment reads across the web application and API.",
+                    "risks":  [
+                                  "An operator could link the wrong person or overwrite a newer association.",
+                                  "A stale selection, direct request, cached result or workbook could expose another academic year.",
+                                  "An absent current year or missing year lookup permission could incorrectly broaden or block related reads."
+                              ],
+                    "hardTriggers":  [
+
+                                     ]
+                },
+    "modeOverride":  {
+                         "previousMode":  "hard",
+                         "requestedMode":  "standard",
+                         "reference":  "User direction in the business approval reply requiring Standard exclusively and user review before build.",
+                         "originalHardTriggers":  [
+                                                      "Authorization and account identity",
+                                                      "Cross-module visibility rules for Access and Catalog",
+                                                      "Existing cross-year read behavior changes for restricted callers"
+                                                  ]
+                     },
+    "userPlanApproval":  {
+                             "status":  "approved",
+                             "reference":  "User reply immediately following presentation of the approved English plan digest, authorizing implementation and assigning code to Gemini Neon Medium.",
+                             "reviewedDigest":  "D37ACC456F9BCD06FC41D8339015F08C53B69E461452AB5BD963C6B6A8C5518C"
+                         },
+    "requiredGates":  [
+                          "business-approval",
+                          "plan-approval",
+                          "independent-review",
+                          "acceptance",
+                          "tests",
+                          "diff-review"
+                      ],
+    "escalationHistory":  [
+
+                          ],
+    "userPlanScopeAmendmentApproval":  {
+                                           "status":  "approved",
+                                           "reference":  "User reply â€œDuyá»‡t báº£n Ä‘Ã£ sá»­aâ€ to the English corrected scope amendment approval request",
+                                           "reviewedDigest":  "D8D187560CA05CA7C1D6E784A1E986F4CF88F91DE36CC212E668A06356D40064"
+                                       },
+    "userAttendanceFixtureScopeApproval":  {
+                                               "status":  "approved",
+                                               "reference":  "User selected approval to add the attendance browser test path on the exact English scope amendment.",
+                                               "reviewedDigest":  "A09F1B913864D5B3482C05C317AE413342D3EB449F299FE476316BB94031062E"
+                                           },
+    "userTestLockScopeApproval":  {
+                                      "status":  "approved",
+                                      "reference":  "User selected approval of the exact English Plan in scope-review-test-lock authorizing the feature-specific test-lock scope in workflow.project.json.",
+                                      "reviewedDigest":  "5FE8703FC256D7CBA57474A9C9BC913B0075C3A924E50ACFC14AE6882C2E2387",
+                                      "approvedPlanPath":  ".artifacts/account-catechist-and-year-access/scope-review-test-lock/docs/features/account-catechist-and-year-access/plan.en.md",
+                                      "planSha256":  "B85689D479E32C33F21ED3E9785CB5DA79634D9132004B75F33C8D1F2A28E2FE",
+                                      "configurationSha256":  "CC0926FE260DEC6CEBF52BEDB80754F30B0ECBDB34E0E19D5F9E6F1F25D961A7"
+                                  }
+}

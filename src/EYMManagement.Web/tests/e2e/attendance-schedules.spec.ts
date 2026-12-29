@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { observeBrowser, openApp } from "../fixtures/browser";
+import { observeBrowser, openApp, stubCatalogApi } from "../fixtures/browser";
 
 test("manages attendance schedules, enforces conflicts/cutoff/cancel slot release, and updates Dashboard calendar (AC-01, AC-05, AC-06, AC-07)", async ({
   page,
@@ -7,7 +7,8 @@ test("manages attendance schedules, enforces conflicts/cutoff/cancel slot releas
   await page.clock.install({
     time: new Date("2026-12-25T10:00:00+07:00"),
   });
-  const assertBrowser = observeBrowser(page);
+  await stubCatalogApi(page);
+  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
   await page.setViewportSize({ width: 1280, height: 800 });
   await openApp(page, "/attendance-schedules");
 

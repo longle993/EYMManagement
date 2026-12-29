@@ -1,5 +1,5 @@
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
@@ -9,7 +9,11 @@ import { DataTable, TableActions } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useAccessState } from "@/features/access";
+import {
+  MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE,
+  useAccessState,
+  YEAR_SCOPE_MISMATCH_MESSAGE,
+} from "@/features/access";
 import { formatDisplayDate } from "@/lib/date-only";
 import { AcademicYearEditorDialog } from "./AcademicYearEditorDialog";
 import {
@@ -18,6 +22,7 @@ import {
   academicYearSortKey,
   academicYearSortKeys,
   type AcademicYearRow,
+  type AcademicYearsLiveService,
 } from "./academicYearsTypes";
 import { useAcademicYearsController } from "./useAcademicYearsController";
 
@@ -25,20 +30,50 @@ type AcademicYearDialog =
   | { kind: "editor"; year?: AcademicYearRow }
   | { kind: "delete"; year: AcademicYearRow };
 
-export function AcademicYearsWorkspace() {
+export function AcademicYearsWorkspace({
+  service,
+}: {
+  service?: AcademicYearsLiveService;
+} = {}) {
   const access = useAccessState();
   const canCreate = access.permissions.has("ACADEMIC_YEAR:CREATE");
   const canUpdate = access.permissions.has("ACADEMIC_YEAR:UPDATE");
   const canDelete = access.permissions.has("ACADEMIC_YEAR:DELETE");
-  const controller = useAcademicYearsController();
-  const { query, list, selection, selectedYears, pages, changeQuery } =
-    controller;
+  const controller = useAcademicYearsController(service);
+  const {
+    isLive,
+    query,
+    list,
+    selection,
+    selectedYears,
+    pages,
+    changeQuery,
+    isMissingCurrentYear,
+    scopeInconsistent,
+  } = controller;
   const [dialog, setDialog] = useState<AcademicYearDialog | null>(null);
   const [closing, setClosing] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const title = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const deleting = useRef(false);
+
+  useEffect(() => {
+    if (!dialog) return;
+    if (
+      dialog.kind === "editor" &&
+      ((dialog.year && !canUpdate) || (!dialog.year && !canCreate))
+    ) {
+      setDialog(null);
+      setClosing(false);
+      return;
+    }
+    if (dialog.kind === "delete" && !canDelete) {
+      setDialog(null);
+      setClosing(false);
+      controller.remove.reset();
+    }
+  }, [dialog, canCreate, canUpdate, canDelete, controller.remove]);
 
   function open(next: AcademicYearDialog) {
     if (next.kind === "editor" && next.year && !canUpdate) return;
@@ -91,7 +126,14 @@ export function AcademicYearsWorkspace() {
       header: "Tên năm học",
       enableHiding: false,
       cell: ({ row }) => (
-        <span className="font-medium">{row.original.name}</span>
+        <span className="inline-flex items-center gap-2 font-medium">
+          <span>{row.original.name}</span>
+          {row.original.isCurrent && (
+            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-primary">
+              Hiện tại
+            </span>
+          )}
+        </span>
       ),
     },
     {
@@ -107,9 +149,12 @@ export function AcademicYearsWorkspace() {
     {
       accessorKey: "classroomCount",
       header: "Số lớp học",
-      cell: ({ row }) => (
-        <span className="tabular-nums">{row.original.classroomCount}</span>
-      ),
+      cell: ({ row }) =>
+        row.original.classroomCount === null ? (
+          <span className="text-muted">—</span>
+        ) : (
+          <span className="tabular-nums">{row.original.classroomCount}</span>
+        ),
     },
   ];
 
@@ -159,9 +204,11 @@ export function AcademicYearsWorkspace() {
             >
               Năm học
             </h1>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
-              Dữ liệu mẫu
-            </span>
+            {!isLive && (
+              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
+                Dữ liệu mẫu
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
@@ -225,7 +272,13 @@ export function AcademicYearsWorkspace() {
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
             <AsyncState
               state="error"
-              message="Không thể tải danh sách năm học."
+              message={
+                isMissingCurrentYear
+                  ? MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE
+                  : scopeInconsistent
+                    ? YEAR_SCOPE_MISMATCH_MESSAGE
+                    : "Không thể tải danh sách năm học."
+              }
               retry={() => {
                 void list.refetch();
               }}
@@ -233,6 +286,7 @@ export function AcademicYearsWorkspace() {
           </div>
         )}
         {list.isSuccess &&
+          list.data &&
           (list.data.items.length ? (
             <DataTable
               label="Danh sách năm học"

@@ -1,7 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, LogOut, Presentation, School, Users } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import { Button } from "@/components/ui/button";
@@ -19,14 +26,26 @@ import {
   recentActivity,
 } from "@/data/mocks/dashboardFixtures";
 import {
+  buildYearReadQueryScope,
+  isMissingCurrentAcademicYearError,
+  MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE,
+  parseYearScopeMarker,
   permissionKey,
   useAccessSession,
   useAccessState,
+  YEAR_SCOPE_MISMATCH_MESSAGE,
+  YearScopeError,
+  type YearReadQueryScope,
 } from "@/features/access";
 import { attendanceScheduleSummaryKey } from "@/features/attendance-schedules";
 import { catechistSummaryKey } from "@/features/catechists";
 import { childSummaryKey } from "@/features/children";
-import { classroomSummaryKey } from "@/features/classrooms";
+import {
+  classroomSummaryKey,
+  liveClassroomCountsKey,
+  liveClassroomsCountsKey,
+  type ClassroomsLiveService,
+} from "@/features/classrooms";
 import { divisionSummaryKey } from "@/features/divisions";
 import {
   ActivityList,
@@ -35,6 +54,24 @@ import {
   Metric,
 } from "./DashboardWidgets";
 
+const DASHBOARD_CLASSROOM_PERMISSIONS = [
+  "CLASS:VIEW",
+  "ACADEMIC_YEAR:CREATE",
+  "ACADEMIC_YEAR:UPDATE",
+  "ACADEMIC_YEAR:DELETE",
+] as const;
+
+function isSameScope(candidate: unknown, current: YearReadQueryScope): boolean {
+  if (!candidate || typeof candidate !== "object") return false;
+  const scope = candidate as Partial<YearReadQueryScope>;
+  return (
+    scope.generation === current.generation &&
+    scope.accessRevision === current.accessRevision &&
+    scope.permissions === current.permissions &&
+    scope.yearScopeMode === current.yearScopeMode
+  );
+}
+
 interface DashboardWidget {
   id: string;
   name: string;
@@ -42,10 +79,15 @@ interface DashboardWidget {
   restoreLabel?: string;
 }
 
-export function DashboardWorkspace() {
+export function DashboardWorkspace({
+  classroomsService: injectedClassroomsService,
+}: {
+  classroomsService?: Pick<ClassroomsLiveService, "listAllForCounts">;
+} = {}) {
   const session = useAccessSession();
   const access = useAccessState();
   const navigate = useNavigate();
+  const client = useQueryClient();
 
   const canViewChild = access.permissions.has("CHILD:VIEW");
   const canViewCatechist = access.permissions.has("CATECHIST:VIEW");
@@ -54,9 +96,34 @@ export function DashboardWorkspace() {
   const canViewSchedule = access.permissions.has("LESSON_SCHEDULE:VIEW");
   const canViewDivisionChart = canViewChild && canViewDivision;
 
+  const isLiveClassrooms = Boolean(injectedClassroomsService?.listAllForCounts);
+  const classroomQueryScope = useMemo(
+    () => buildYearReadQueryScope(access, DASHBOARD_CLASSROOM_PERMISSIONS),
+    [access],
+  );
+  const currentScopeKey = `${classroomQueryScope.generation}:${classroomQueryScope.accessRevision}:${classroomQueryScope.permissions}:${classroomQueryScope.yearScopeMode}`;
+  const previousScopeKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      previousScopeKeyRef.current !== null &&
+      previousScopeKeyRef.current !== currentScopeKey &&
+      isLiveClassrooms
+    ) {
+      const matchObsolete = (q: { queryKey: readonly unknown[] }) =>
+        q.queryKey[0] === "live" &&
+        q.queryKey[1] === "classrooms" &&
+        q.queryKey[2] === "counts" &&
+        !isSameScope(q.queryKey[3], classroomQueryScope);
+      void client.cancelQueries({ predicate: matchObsolete });
+      client.removeQueries({ predicate: matchObsolete });
+    }
+    previousScopeKeyRef.current = currentScopeKey;
+  }, [currentScopeKey, isLiveClassrooms, client, classroomQueryScope]);
+
   const service = useDemoChildren();
   const catechistsService = useDemoCatechists();
-  const classroomsService = useDemoClassrooms();
+  const demoClassroomsService = useDemoClassrooms();
   const divisionsService = useDemoDivisions();
   const attendanceSchedulesService = useDemoAttendanceSchedules();
 
@@ -70,11 +137,161 @@ export function DashboardWorkspace() {
     queryFn: () => catechistsService.snapshot(),
     enabled: canViewCatechist,
   });
-  const classroomSummary = useQuery({
+  const demoClassroomSummary = useQuery({
     queryKey: classroomSummaryKey,
-    queryFn: () => classroomsService.snapshot(),
-    enabled: canViewClassroom,
+    queryFn: () => demoClassroomsService.snapshot(),
+    enabled: canViewClassroom && !isLiveClassrooms,
   });
+  const liveClassroomSummary = useQuery({
+    queryKey: liveClassroomsCountsKey(classroomQueryScope),
+    queryFn: ({ signal }) =>
+      injectedClassroomsService!.listAllForCounts!(signal),
+    enabled: canViewClassroom && isLiveClassrooms,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    retry: false,
+  });
+
+  const consumedRecoveryAccessKeyRef = useRef<string | null>(null);
+  const recoveringRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const [isRecoveringClassroomScope, setIsRecoveringClassroomScope] =
+    useState(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isRecoveringClassroomScope || recoveringRef.current) return;
+    if (
+      consumedRecoveryAccessKeyRef.current !== null &&
+      consumedRecoveryAccessKeyRef.current !== currentScopeKey
+    ) {
+      consumedRecoveryAccessKeyRef.current = null;
+    }
+  }, [isRecoveringClassroomScope, currentScopeKey]);
+
+  const validClassroomScopeMarker = parseYearScopeMarker(
+    liveClassroomSummary.data?.scopeMarker,
+  );
+
+  const isClassroomSummaryLoading =
+    isRecoveringClassroomScope ||
+    liveClassroomSummary.isPending ||
+    liveClassroomSummary.isFetching;
+
+  const hasInvalidClassroomScopeMarker =
+    isLiveClassrooms &&
+    canViewClassroom &&
+    liveClassroomSummary.isSuccess &&
+    !liveClassroomSummary.isFetching &&
+    validClassroomScopeMarker === null;
+
+  const hasRecoverableClassroomScopeError =
+    (!liveClassroomSummary.isFetching &&
+      liveClassroomSummary.error instanceof YearScopeError &&
+      liveClassroomSummary.error.kind !== "missing-current-year") ||
+    hasInvalidClassroomScopeMarker;
+
+  const hasVerifiedClassroomSummary =
+    isLiveClassrooms &&
+    canViewClassroom &&
+    !isClassroomSummaryLoading &&
+    liveClassroomSummary.isSuccess &&
+    validClassroomScopeMarker !== null;
+
+  useEffect(() => {
+    if (hasVerifiedClassroomSummary && !recoveringRef.current) {
+      consumedRecoveryAccessKeyRef.current = null;
+    }
+  }, [hasVerifiedClassroomSummary]);
+
+  const runClassroomScopeRecovery = useCallback(async () => {
+    if (recoveringRef.current) return;
+    recoveringRef.current = true;
+    setIsRecoveringClassroomScope(true);
+    try {
+      const before = session.state();
+      const beforeScope = buildYearReadQueryScope(
+        before,
+        DASHBOARD_CLASSROOM_PERMISSIONS,
+      );
+      const beforeAccessKey = `${beforeScope.generation}:${beforeScope.accessRevision}:${beforeScope.permissions}:${beforeScope.yearScopeMode}`;
+      consumedRecoveryAccessKeyRef.current = beforeAccessKey;
+
+      await client.cancelQueries({ queryKey: liveClassroomCountsKey });
+
+      const refreshed = await session.refreshAccess();
+      const after = session.state();
+      const afterScope = buildYearReadQueryScope(
+        after,
+        DASHBOARD_CLASSROOM_PERMISSIONS,
+      );
+      const afterAccessKey = `${afterScope.generation}:${afterScope.accessRevision}:${afterScope.permissions}:${afterScope.yearScopeMode}`;
+
+      if (after.generation === before.generation) {
+        consumedRecoveryAccessKeyRef.current = afterAccessKey;
+      } else {
+        consumedRecoveryAccessKeyRef.current = null;
+      }
+
+      if (refreshed && after.generation === before.generation) {
+        if (after.accessRevision === before.accessRevision) {
+          if (canViewClassroom && isLiveClassrooms) {
+            await liveClassroomSummary.refetch();
+          }
+        } else {
+          const matchObsolete = (q: { queryKey: readonly unknown[] }) =>
+            q.queryKey[0] === "live" &&
+            q.queryKey[1] === "classrooms" &&
+            q.queryKey[2] === "counts" &&
+            !isSameScope(q.queryKey[3], afterScope);
+          client.removeQueries({ predicate: matchObsolete });
+        }
+      }
+    } finally {
+      recoveringRef.current = false;
+      if (isMountedRef.current) {
+        setIsRecoveringClassroomScope(false);
+      }
+    }
+  }, [
+    client,
+    session,
+    canViewClassroom,
+    isLiveClassrooms,
+    liveClassroomSummary,
+  ]);
+
+  useEffect(() => {
+    if (
+      !isLiveClassrooms ||
+      !canViewClassroom ||
+      isRecoveringClassroomScope ||
+      recoveringRef.current ||
+      !hasRecoverableClassroomScopeError
+    ) {
+      return;
+    }
+    if (consumedRecoveryAccessKeyRef.current === currentScopeKey) return;
+    void runClassroomScopeRecovery();
+  }, [
+    isLiveClassrooms,
+    canViewClassroom,
+    isRecoveringClassroomScope,
+    hasRecoverableClassroomScopeError,
+    currentScopeKey,
+    runClassroomScopeRecovery,
+  ]);
+
+  const retryClassroomCount = useCallback(async () => {
+    await runClassroomScopeRecovery();
+  }, [runClassroomScopeRecovery]);
   const divisionSummary = useQuery({
     queryKey: divisionSummaryKey,
     queryFn: () => divisionsService.snapshot(),
@@ -140,9 +357,34 @@ export function DashboardWorkspace() {
     statistics.push({
       id: "classrooms",
       name: "Lớp học",
-      body: (
+      body: isLiveClassrooms ? (
+        isClassroomSummaryLoading ? (
+          <AsyncState state="loading" />
+        ) : liveClassroomSummary.isError || hasInvalidClassroomScopeMarker ? (
+          <AsyncState
+            state="error"
+            message={
+              isMissingCurrentAcademicYearError(liveClassroomSummary.error)
+                ? MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE
+                : hasInvalidClassroomScopeMarker ||
+                    liveClassroomSummary.error instanceof YearScopeError
+                  ? YEAR_SCOPE_MISMATCH_MESSAGE
+                  : "Không thể tải số lớp học."
+            }
+            retry={() => {
+              void retryClassroomCount();
+            }}
+          />
+        ) : hasVerifiedClassroomSummary && liveClassroomSummary.data ? (
+          <Metric count={liveClassroomSummary.data.totalCount} icon={School} />
+        ) : (
+          <AsyncState state="loading" />
+        )
+      ) : (
         <Metric
-          count={classroomSummary.data?.length ?? dashboardTotals.classrooms}
+          count={
+            demoClassroomSummary.data?.length ?? dashboardTotals.classrooms
+          }
           icon={School}
         />
       ),
@@ -260,14 +502,14 @@ export function DashboardWorkspace() {
   const anyEnabledPending =
     (canViewChild && summary.isPending) ||
     (canViewCatechist && catechistSummary.isPending) ||
-    (canViewClassroom && classroomSummary.isPending) ||
+    (canViewClassroom && !isLiveClassrooms && demoClassroomSummary.isPending) ||
     (canViewDivisionChart && divisionSummary.isPending) ||
     (canViewSchedule && scheduleSummary.isPending);
 
   const anyEnabledError =
     (canViewChild && summary.isError) ||
     (canViewCatechist && catechistSummary.isError) ||
-    (canViewClassroom && classroomSummary.isError) ||
+    (canViewClassroom && !isLiveClassrooms && demoClassroomSummary.isError) ||
     (canViewDivisionChart && divisionSummary.isError) ||
     (canViewSchedule && scheduleSummary.isError);
 
@@ -351,7 +593,10 @@ export function DashboardWorkspace() {
           retry={() => {
             if (canViewChild) void summary.refetch();
             if (canViewCatechist) void catechistSummary.refetch();
-            if (canViewClassroom) void classroomSummary.refetch();
+            if (canViewClassroom) {
+              if (isLiveClassrooms) void retryClassroomCount();
+              else void demoClassroomSummary.refetch();
+            }
             if (canViewDivisionChart) void divisionSummary.refetch();
             if (canViewSchedule) void scheduleSummary.refetch();
           }}

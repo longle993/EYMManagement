@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { crc32, deflateRawSync, inflateRawSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { startCutoverHttpsFixture } from "./https-fixture.mjs";
@@ -183,7 +184,11 @@ async function seedCatechist(givenName: string, surname = "Trần Minh", dob = "
 
 let nextAcademicYearStart = 2020;
 
-async function seedClassroomGraph(code: string, name: string) {
+async function seedClassroomGraph(
+  code: string,
+  name: string,
+  options: { isCurrent?: boolean } = {},
+) {
   const bearer = await fixture.getAdminBearer();
   const suffix = code.replace(/[^A-Za-z0-9]/g, "");
   const startYear = nextAcademicYearStart++;
@@ -193,6 +198,7 @@ async function seedClassroomGraph(code: string, name: string) {
       name: `NH-${suffix}-${startYear}`,
       startDate: `${startYear}-09-01`,
       endDate: `${startYear + 1}-05-31`,
+      ...(options.isCurrent ? { isCurrent: true } : {}),
     },
   });
   expect(yearRes.status).toBe(201);
@@ -802,7 +808,9 @@ test("AC-10, AC-12, TC-07, TC-08: live Catechists workspace renders API data, pe
 test("AC-10, AC-12, TC-07, TC-08: live Classrooms workspace uses live lookups, persists create, and never substitutes demo values when lookup grants are missing", async ({
   browser,
 }) => {
-  const seeded = await seedClassroomGraph("CL-LIVE1", "Lớp Live Một");
+  const seeded = await seedClassroomGraph("CL-LIVE1", "Lớp Live Một", {
+    isCurrent: true,
+  });
   const limited = await fixture.createScopedUser("class-no-ref", "ScopedPassword!2026", [
     ["CLASS", "VIEW"],
   ]);
@@ -886,11 +894,13 @@ for (const ws of WORKBOOK_WORKSPACES) {
     } else if (ws.collection === "catechists") {
       seededId = await seedCatechist(ws.recordMarker);
     } else {
-      const graph = await seedClassroomGraph(ws.recordMarker, "Lớp Excel Một");
+      const graph = await seedClassroomGraph(ws.recordMarker, "Lớp Excel Một", {
+        isCurrent: true,
+      });
       seededId = graph.classroomId;
       scopedYearId = graph.yearId;
       scopedDivisionId = graph.divisionId;
-      // Seed a second academic year so export scope by academicYearId is meaningful.
+      // Seed a second historical/non-current academic year so current-year restriction on export is meaningful.
       await seedClassroomGraph("CL-XLSX2", "Lớp Excel Hai");
     }
 
@@ -1019,7 +1029,11 @@ for (const ws of WORKBOOK_WORKSPACES) {
       const uiExportRes = await exportPromise;
       expect(uiExportRes.headers()["content-type"]).toContain(XLSX_MEDIA);
       if (ws.scopedByAcademicYear && scopedYearId) {
-        expect(uiExportRes.url()).toContain(`academicYearId=${scopedYearId}`);
+        const expectedMarker = `current-${createHash("sha256")
+          .update(scopedYearId.toLowerCase(), "utf8")
+          .digest("hex")}`;
+        expect(uiExportRes.headers()["eym-year-scope"]).toBe(expectedMarker);
+        expect(uiExportRes.url()).not.toContain("academicYearId=");
       }
       const uiExportBytes = await uiExportRes.body();
       expect(uiExportBytes.subarray(0, 2).toString("ascii")).toBe("PK");
@@ -1339,7 +1353,7 @@ test("AC-18, AC-19, TC-11: uncertain bulk-delete failure (no rollback confirmati
   }
 });
 
-test("AC-13, AC-14, AC-15: scoped permissions enforce directional Excel grants and Dashboard/Assignments remain demo-labeled and isolated from live records", async ({
+test("AC-13, AC-14, AC-15: scoped permissions enforce directional Excel grants, Dashboard uses live classroom count with remaining sample widgets, and Assignments uses live reads", async ({
   browser,
 }) => {
   await seedChild("LiveOnlyIsolationChild");
@@ -1379,18 +1393,196 @@ test("AC-13, AC-14, AC-15: scoped permissions enforce directional Excel grants a
     await expect(expPage.getByRole("button", { name: /Xuất Excel/i })).toBeVisible();
     await expect(expPage.getByRole("button", { name: /Nhập Excel/i })).toHaveCount(0);
 
-    // 3) Dashboard and Catechist Assignments display demo badge and stay isolated from live records.
+    // 3) Dashboard fetches live classroom count while keeping sample badge/isolation for remaining widgets,
+    //    and Catechist Assignments loads live scoped API data with no sample badge.
+    const adminBearer = await fixture.getAdminBearer();
+    const liveClassroomsRes = await fixture.apiRequest("GET", "/api/catalog/classrooms", {
+      bearer: adminBearer,
+    });
+    expect(liveClassroomsRes.status).toBe(200);
+    const liveClassroomCount = (liveClassroomsRes.json as unknown[]).length;
+
     const adminPage = await adminContext.newPage();
+    const dashboardClassroomsPromise = adminPage.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === "/api/catalog/classrooms" &&
+        res.request().method() === "GET" &&
+        res.status() === 200,
+    );
     await signInThroughUi(adminPage, { returnTo: "/" });
+    const dashboardClassroomsRes = await dashboardClassroomsPromise;
+    expect(dashboardClassroomsRes.headers()["eym-year-scope"]).toBe("all");
+    await expect(
+      adminPage.getByRole("region", { name: "Lớp học", exact: true }),
+    ).toContainText(String(liveClassroomCount));
     await expect(adminPage.getByText("Dữ liệu mẫu").first()).toBeVisible();
     await expect(adminPage.getByText("LiveOnlyIsolationChild")).toHaveCount(0);
 
+    const assignmentsPromise = adminPage.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === "/api/catalog/catechist-assignments" &&
+        res.request().method() === "GET" &&
+        res.status() === 200,
+    );
     await adminPage.goto(`${fixture.origin}/catechist-assignments`);
-    await expect(adminPage.getByText("Dữ liệu mẫu").first()).toBeVisible();
+    const assignmentsRes = await assignmentsPromise;
+    expect(assignmentsRes.headers()["eym-year-scope"]).toBe("all");
+    await expect(
+      adminPage.getByRole("heading", { name: "Phân công giáo lý viên", exact: true }),
+    ).toBeVisible();
+    await expect(adminPage.getByText("Dữ liệu mẫu")).toHaveCount(0);
     await expect(adminPage.getByText("LiveOnlyIsolationChild")).toHaveCount(0);
   } finally {
     await readOnlyContext.close();
     await exportOnlyContext.close();
     await adminContext.close();
+  }
+});
+
+test("AC-01, AC-03: Accounts workspace links and unlinks a catechist against live API, preserves both records, and persists state across reload", async ({
+  browser,
+}) => {
+  const adminBearer = await fixture.getAdminBearer();
+  const targetUsername = "accounts-link-smoke";
+  const userRes = await fixture.apiRequest("POST", "/api/access/users", {
+    bearer: adminBearer,
+    body: {
+      username: targetUsername,
+      password: "ScopedPassword!2026",
+    },
+  });
+  expect(userRes.status).toBe(201);
+  const targetUserId = userRes.json.id as string;
+
+  const catechistGivenName = "CatLinkSmoke";
+  const catechistId = await seedCatechist(catechistGivenName);
+
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  try {
+    const page = await context.newPage();
+    await signInThroughUi(page, { returnTo: "/admin/accounts" });
+    await expect(page.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+
+    const searchBox = page.getByRole("searchbox", { name: "Tìm kiếm tài khoản" });
+    await searchBox.fill(targetUsername);
+    const row = page.locator("tbody tr", { hasText: targetUsername });
+    await expect(row).toBeVisible();
+    await expect(row).toContainText("Chưa liên kết");
+
+    // 1) Link target account to seeded catechist via directory lookup and verify reload persistence.
+    await row.getByRole("button", { name: /Liên kết GLV/i }).click();
+    const linkDialog = page.getByRole("dialog");
+    await expect(linkDialog).toBeVisible();
+    await linkDialog
+      .getByRole("searchbox", { name: "Tìm giáo lý viên" })
+      .fill(catechistGivenName);
+    const catechistOption = linkDialog
+      .getByRole("list", { name: "Kết quả tìm kiếm giáo lý viên" })
+      .getByRole("button", { name: new RegExp(catechistId, "i") });
+    await expect(catechistOption).toBeVisible();
+    await catechistOption.click();
+
+    const linkPromise = page.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname.toLowerCase() ===
+          `/api/access/users/${targetUserId}/catechists/${catechistId}`.toLowerCase() &&
+        res.request().method() === "PUT" &&
+        res.ok(),
+    );
+    await linkDialog
+      .getByRole("button", { name: "Xác nhận liên kết", exact: true })
+      .click();
+    await linkPromise;
+
+    await expect(linkDialog).toHaveCount(0);
+    await expect(row).toContainText(catechistGivenName);
+    await expect(row).toContainText(catechistId);
+    await expect(row.getByRole("button", { name: /Hủy liên kết/i })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+    await page.getByRole("searchbox", { name: "Tìm kiếm tài khoản" }).fill(targetUsername);
+    const linkedRow = page.locator("tbody tr", { hasText: targetUsername });
+    await expect(linkedRow).toBeVisible();
+    await expect(linkedRow).toContainText(catechistGivenName);
+    await expect(linkedRow).toContainText(catechistId);
+    await expect(linkedRow.getByRole("button", { name: /Hủy liên kết/i })).toBeVisible();
+
+    const usersAfterLinkRes = await fixture.apiRequest(
+      "GET",
+      `/api/access/users?q=${encodeURIComponent(targetUsername)}&page=1&pageSize=25`,
+      { bearer: adminBearer },
+    );
+    expect(usersAfterLinkRes.status).toBe(200);
+    const linkedAccount = (
+      usersAfterLinkRes.json.items as Array<{
+        id: string;
+        username: string;
+        catechistId?: string | null;
+      }>
+    ).find((item) => item.id === targetUserId);
+    expect(linkedAccount?.username).toBe(targetUsername);
+    expect(linkedAccount?.catechistId?.toLowerCase()).toBe(catechistId.toLowerCase());
+
+    // 2) Confirm unlink, verify both records remain intact, and verify reload persistence.
+    await linkedRow.getByRole("button", { name: /Hủy liên kết/i }).click();
+    const unlinkDialog = page.getByRole("alertdialog");
+    await expect(unlinkDialog).toBeVisible();
+    await expect(unlinkDialog).toContainText(targetUsername);
+    await expect(unlinkDialog).toContainText(catechistId);
+
+    const unlinkPromise = page.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname.toLowerCase() ===
+          `/api/access/users/${targetUserId}/catechists/${catechistId}`.toLowerCase() &&
+        res.request().method() === "DELETE" &&
+        res.ok(),
+    );
+    await unlinkDialog
+      .getByRole("button", { name: "Hủy liên kết", exact: true })
+      .click();
+    await unlinkPromise;
+
+    await expect(unlinkDialog).toHaveCount(0);
+    await expect(linkedRow).toContainText("Chưa liên kết");
+    await expect(linkedRow).not.toContainText(catechistId);
+    await expect(linkedRow.getByRole("button", { name: /Liên kết GLV/i })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+    await page.getByRole("searchbox", { name: "Tìm kiếm tài khoản" }).fill(targetUsername);
+    const unlinkedRow = page.locator("tbody tr", { hasText: targetUsername });
+    await expect(unlinkedRow).toBeVisible();
+    await expect(unlinkedRow).toContainText("Chưa liên kết");
+    await expect(unlinkedRow).not.toContainText(catechistId);
+    await expect(unlinkedRow.getByRole("button", { name: /Liên kết GLV/i })).toBeVisible();
+
+    const usersAfterUnlinkRes = await fixture.apiRequest(
+      "GET",
+      `/api/access/users?q=${encodeURIComponent(targetUsername)}&page=1&pageSize=25`,
+      { bearer: adminBearer },
+    );
+    expect(usersAfterUnlinkRes.status).toBe(200);
+    const unlinkedAccount = (
+      usersAfterUnlinkRes.json.items as Array<{
+        id: string;
+        username: string;
+        catechistId?: string | null;
+      }>
+    ).find((item) => item.id === targetUserId);
+    expect(unlinkedAccount?.username).toBe(targetUsername);
+    expect(unlinkedAccount?.catechistId ?? null).toBeNull();
+
+    const catechistAfterUnlinkRes = await fixture.apiRequest(
+      "GET",
+      `/api/catalog/catechists/${catechistId}`,
+      { bearer: adminBearer },
+    );
+    expect(catechistAfterUnlinkRes.status).toBe(200);
+    expect((catechistAfterUnlinkRes.json.id as string).toLowerCase()).toBe(
+      catechistId.toLowerCase(),
+    );
+  } finally {
+    await context.close();
   }
 });

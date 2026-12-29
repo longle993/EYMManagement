@@ -9,6 +9,7 @@ import type {
   CatechistAssignmentDto,
   GetApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsPagedParams,
   GetApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsParams,
+  GetApiCatalogCatechistAssignmentsParams,
   PageFilteredOfCatechistAssignmentDto
 } from '../models';
 
@@ -59,7 +60,17 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const getApiCatalogCatechistAssignments = (
+    params?: GetApiCatalogCatechistAssignmentsParams,
+ options?: SecondParameter<typeof request<CatechistAssignmentDto[]>>,) => {
+      return request<CatechistAssignmentDto[]>(
+      {url: `/api/catalog/catechist-assignments`, method: 'GET',
+        params
+    },
+      options);
+    }
   export type GetApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignments>>>
 export type PostApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogAcademicYearsByAcademicYearIdCatechistAssignments>>>
 export type GetApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsPagedResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsPaged>>>
 export type DeleteApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsByClassroomIdByCatechistIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsByClassroomIdByCatechistId>>>
+export type GetApiCatalogCatechistAssignmentsResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogCatechistAssignments>>>

@@ -1,5 +1,5 @@
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
@@ -8,6 +8,7 @@ import { Breadcrumb } from "@/components/navigation/Breadcrumb";
 import { DataTable, TableActions } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAccessState } from "@/features/access";
 import { DivisionEditorDialog } from "./DivisionEditorDialog";
@@ -16,28 +17,68 @@ import {
   divisionSortColumns,
   divisionSortKey,
   divisionSortKeys,
-  type DivisionRow,
+  type DivisionsLiveService,
+  type DivisionTableRow,
 } from "./divisionTypes";
 import { useDivisionsController } from "./useDivisionsController";
 
 type DivisionDialog =
-  | { kind: "editor"; division?: DivisionRow }
-  | { kind: "delete"; division: DivisionRow };
+  | { kind: "editor"; division?: DivisionTableRow }
+  | { kind: "delete"; division: DivisionTableRow };
 
-export function DivisionsWorkspace() {
+export function DivisionsWorkspace({
+  service,
+}: {
+  service?: DivisionsLiveService;
+} = {}) {
   const access = useAccessState();
   const canCreate = access.permissions.has("DIVISION:CREATE");
   const canUpdate = access.permissions.has("DIVISION:UPDATE");
   const canDelete = access.permissions.has("DIVISION:DELETE");
-  const controller = useDivisionsController();
-  const { query, list, selection, selectedDivisions, pages, changeQuery } =
-    controller;
+  const controller = useDivisionsController(service);
+  const {
+    isLive,
+    query,
+    list,
+    selection,
+    selectedDivisions,
+    pages,
+    changeQuery,
+    canSortByClassroomCount,
+    classroomCountsMessage,
+    retryClassroomCounts,
+  } = controller;
   const [dialog, setDialog] = useState<DivisionDialog | null>(null);
   const [closing, setClosing] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const title = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const deleting = useRef(false);
+
+  useEffect(() => {
+    if (!dialog) return;
+    if (
+      dialog.kind === "editor" &&
+      ((dialog.division && !canUpdate) || (!dialog.division && !canCreate))
+    ) {
+      setDialog(null);
+      setClosing(false);
+      return;
+    }
+    if (dialog.kind === "delete" && !canDelete) {
+      setDialog(null);
+      setClosing(false);
+      controller.remove.reset();
+    }
+  }, [dialog, canCreate, canUpdate, canDelete, controller.remove]);
+
+  const allowedSortColumns = useMemo(
+    () =>
+      canSortByClassroomCount
+        ? Object.values(divisionSortColumns)
+        : [divisionSortColumns.name],
+    [canSortByClassroomCount],
+  );
 
   function open(next: DivisionDialog) {
     if (next.kind === "editor" && next.division && !canUpdate) return;
@@ -65,7 +106,7 @@ export function DivisionsWorkspace() {
     else title.current?.focus();
   }
 
-  const columns: ColumnDef<DivisionRow>[] = [
+  const columns: ColumnDef<DivisionTableRow>[] = [
     {
       id: "selection",
       enableHiding: false,
@@ -96,9 +137,12 @@ export function DivisionsWorkspace() {
     {
       accessorKey: "classroomCount",
       header: "Số lớp học",
-      cell: ({ row }) => (
-        <span className="tabular-nums">{row.original.classroomCount}</span>
-      ),
+      cell: ({ row }) =>
+        row.original.classroomCount === null ? (
+          <span className="text-muted">—</span>
+        ) : (
+          <span className="tabular-nums">{row.original.classroomCount}</span>
+        ),
     },
   ];
 
@@ -108,7 +152,7 @@ export function DivisionsWorkspace() {
     open({ kind, division });
   }
 
-  async function confirmDelete(division: DivisionRow) {
+  async function confirmDelete(division: DivisionTableRow) {
     if (deleting.current) return;
     deleting.current = true;
     try {
@@ -148,10 +192,30 @@ export function DivisionsWorkspace() {
             >
               Ngành
             </h1>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
-              Dữ liệu mẫu
-            </span>
+            {!isLive && (
+              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
+                Dữ liệu mẫu
+              </span>
+            )}
           </div>
+          {classroomCountsMessage && (
+            <div
+              role="status"
+              className="mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-field bg-secondary px-3 py-2 text-xs text-muted"
+            >
+              <span>{classroomCountsMessage}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void retryClassroomCounts();
+                }}
+              >
+                Thử lại
+              </Button>
+            </div>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
               <TableActions
@@ -222,6 +286,7 @@ export function DivisionsWorkspace() {
           </div>
         )}
         {list.isSuccess &&
+          list.data &&
           (list.data.items.length ? (
             <DataTable
               label="Danh sách ngành"
@@ -239,7 +304,7 @@ export function DivisionsWorkspace() {
               rowClickSelection
               columnVisibility={{ value: visibility, onChange: setVisibility }}
               sort={{
-                columns: Object.values(divisionSortColumns),
+                columns: allowedSortColumns,
                 column: divisionSortColumns[divisionSortKey(query.sort)],
                 direction: query.sort.endsWith("-desc")
                   ? "descending"

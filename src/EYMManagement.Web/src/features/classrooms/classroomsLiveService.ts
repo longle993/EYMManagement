@@ -1,9 +1,14 @@
 import { z } from "zod";
-import type { WebAccessSession } from "@/features/access";
-import type { AcademicYear } from "@/features/academic-years/academicYearsTypes";
+import {
+  MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE,
+  requireYearScopeMarker,
+  YearScopeError,
+  type WebAccessSession,
+} from "@/features/access";
 import type { Division } from "@/features/divisions/divisionTypes";
 import { getApiCatalogAcademicYears } from "@/services/generated/academic-years/academic-years";
 import {
+  getApiCatalogClassrooms,
   getApiCatalogClassroomsPaged,
   postApiCatalogClassrooms,
   postApiCatalogClassroomsBulkDelete,
@@ -35,6 +40,8 @@ import {
   type ClassroomsLiveService,
   type DownloadedClassroomWorkbook,
   type LiveClassroomRecord,
+  type ScopedAcademicYearsResult,
+  type ScopedClassroomCountsResult,
   type SelectedClassroomIds,
 } from "./classroomsTypes";
 
@@ -49,16 +56,29 @@ const unsignedInteger = z.union([
     .pipe(z.number().int().nonnegative()),
 ]);
 
+const classroomItemSchema = z.object({
+  id: z.uuid(),
+  academicYearId: z.uuid(),
+  classCode: z.string(),
+  name: z.string(),
+  divisionId: z.uuid(),
+});
+
+const academicYearItemSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  startDate: z.string(),
+  endDate: z.string(),
+  isCurrent: z.boolean(),
+});
+
+const divisionItemSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
 const pageSchema = z.object({
-  items: z.array(
-    z.object({
-      id: z.uuid(),
-      academicYearId: z.uuid(),
-      classCode: z.string(),
-      name: z.string(),
-      divisionId: z.uuid(),
-    }),
-  ),
+  items: z.array(classroomItemSchema),
   page: unsignedInteger.refine((page) => page > 0),
   pageSize: unsignedInteger.refine((pageSize) => pageSize > 0),
   totalCount: unsignedInteger,
@@ -170,8 +190,13 @@ function classifyWriteError(error: unknown): Error {
 }
 
 export function mapClassroomWorkbookError(error: unknown): string {
+  if (error instanceof YearScopeError) {
+    return error.message;
+  }
   if (error instanceof HttpError) {
     switch (error.problemCode) {
+      case "current_academic_year_not_selected":
+        return MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE;
       case "unsupported_workbook_media_type":
       case "unsupported_media_type":
         return "Tệp không đúng định dạng Excel (.xlsx).";
@@ -217,12 +242,17 @@ export function createClassroomsLiveService(
         ...(query.divisionId ? { divisionId: query.divisionId } : {}),
         ...(query.sort ? { sort: query.sort } : {}),
       };
+      let rawYearScope: string | undefined;
       const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogClassroomsPaged(params, {
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
+          onResponseMeta: (meta) => {
+            rawYearScope = meta.headers.yearScope;
+          },
         }),
       );
+      const scopeMarker = requireYearScopeMarker(rawYearScope);
       const parsed = pageSchema.safeParse(raw);
       if (
         !parsed.success ||
@@ -236,32 +266,88 @@ export function createClassroomsLiveService(
         page: parsed.data.page,
         pageSize: parsed.data.pageSize as ClassroomPageSize,
         totalCount: parsed.data.totalCount,
+        scopeMarker,
       };
     },
 
-    async listAcademicYears(signal?: AbortSignal): Promise<readonly AcademicYear[]> {
-      const items = await session.withToken((token, sessionSignal) =>
+    async listAllForCounts(
+      signal?: AbortSignal,
+    ): Promise<ScopedClassroomCountsResult> {
+      let rawYearScope: string | undefined;
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogClassrooms(undefined, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+          onResponseMeta: (meta) => {
+            rawYearScope = meta.headers.yearScope;
+          },
+        }),
+      );
+      const scopeMarker = requireYearScopeMarker(rawYearScope);
+      const parsed = z.array(classroomItemSchema).safeParse(raw);
+      if (!parsed.success) {
+        throw new HttpError("invalid-response");
+      }
+      const items = parsed.data.map(toLiveClassroom);
+      const countsByAcademicYear: Record<string, number> = {};
+      const countsByDivision: Record<string, number> = {};
+      for (const item of items) {
+        countsByAcademicYear[item.academicYearId] =
+          (countsByAcademicYear[item.academicYearId] ?? 0) + 1;
+        countsByDivision[item.divisionId] =
+          (countsByDivision[item.divisionId] ?? 0) + 1;
+      }
+      return {
+        items,
+        totalCount: items.length,
+        countsByAcademicYear,
+        countsByDivision,
+        scopeMarker,
+      };
+    },
+
+    async listAcademicYears(
+      signal?: AbortSignal,
+    ): Promise<ScopedAcademicYearsResult> {
+      let rawYearScope: string | undefined;
+      const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogAcademicYears({
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
+          onResponseMeta: (meta) => {
+            rawYearScope = meta.headers.yearScope;
+          },
         }),
       );
-      return items.map((item) => ({
-        id: item.id,
-        name: item.name,
-        startDate: item.startDate,
-        endDate: item.endDate,
-      }));
+      const scopeMarker = requireYearScopeMarker(rawYearScope);
+      const parsed = z.array(academicYearItemSchema).safeParse(raw);
+      if (!parsed.success) {
+        throw new HttpError("invalid-response");
+      }
+      return {
+        items: parsed.data.map((item) => ({
+          id: item.id,
+          name: item.name,
+          startDate: item.startDate,
+          endDate: item.endDate,
+          isCurrent: item.isCurrent,
+        })),
+        scopeMarker,
+      };
     },
 
     async listDivisions(signal?: AbortSignal): Promise<readonly Division[]> {
-      const items = await session.withToken((token, sessionSignal) =>
+      const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogDivisions({
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
         }),
       );
-      return items.map((item) => ({
+      const parsed = z.array(divisionItemSchema).safeParse(raw);
+      if (!parsed.success) {
+        throw new HttpError("invalid-response");
+      }
+      return parsed.data.map((item) => ({
         id: item.id,
         name: item.name,
       }));
@@ -444,6 +530,7 @@ export function createClassroomsLiveService(
         throw new HttpError("not-found", 404, "template_not_found");
       }
       let contentDisposition: string | undefined;
+      let rawYearScope: string | undefined;
       const blob = await session.withToken((token, sessionSignal) =>
         getApiCatalogClassroomsExportTemplatesByTemplateIdWorkbook(
           selected.id,
@@ -454,13 +541,16 @@ export function createClassroomsLiveService(
             timeoutMs: WORKBOOK_TIMEOUT_MS,
             onResponseMeta: (meta) => {
               contentDisposition = meta.headers.contentDisposition;
+              rawYearScope = meta.headers.yearScope;
             },
           },
         ),
       );
+      const scopeMarker = requireYearScopeMarker(rawYearScope);
       return {
         blob,
         filename: parseFilename(contentDisposition, "lop-hoc.xlsx"),
+        scopeMarker,
       };
     },
   };

@@ -1,3 +1,4 @@
+import { HttpError } from "@/services/http";
 import type { PermissionKey, PermissionPair } from "./accessTypes";
 
 export const ALL_SUPPORTED_PERMISSIONS: readonly PermissionPair[] = [
@@ -82,6 +83,166 @@ export function toPermissionKey(pair: PermissionPair): PermissionKey {
 
 export function permissionKey(fn: string, action: string): PermissionKey {
   return `${fn}:${action}`;
+}
+
+export const CATECHIST_VIEW_PERMISSION: PermissionKey = "CATECHIST:VIEW";
+
+export function hasCatechistViewPermission(
+  permissions: ReadonlySet<string>,
+): boolean {
+  return permissions.has(CATECHIST_VIEW_PERMISSION);
+}
+
+export const ACADEMIC_YEAR_VIEW_PERMISSION: PermissionKey =
+  "ACADEMIC_YEAR:VIEW";
+
+export const ACADEMIC_YEAR_WRITE_PERMISSIONS: readonly PermissionKey[] = [
+  "ACADEMIC_YEAR:CREATE",
+  "ACADEMIC_YEAR:UPDATE",
+  "ACADEMIC_YEAR:DELETE",
+];
+
+export type YearReadAccessMode = "all-years" | "current-only";
+
+export type YearScopeMarker = "all" | `current-${string}`;
+
+export interface YearReadQueryScope {
+  readonly generation: number;
+  readonly accessRevision: number;
+  readonly permissions: string;
+  readonly yearScopeMode: YearReadAccessMode;
+}
+
+export type YearScopeErrorKind =
+  | "missing-header"
+  | "malformed-header"
+  | "scope-mismatch"
+  | "missing-current-year";
+
+export const MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE =
+  "Chưa có năm học hiện tại được chọn. Vui lòng liên hệ quản trị viên để thiết lập năm học hiện tại.";
+
+export const YEAR_SCOPE_MISMATCH_MESSAGE =
+  "Phạm vi năm học đã thay đổi trong khi tải dữ liệu. Vui lòng thử lại.";
+
+export class YearScopeError extends Error {
+  constructor(
+    readonly kind: YearScopeErrorKind,
+    message?: string,
+  ) {
+    super(
+      message ??
+        (kind === "missing-current-year"
+          ? MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE
+          : YEAR_SCOPE_MISMATCH_MESSAGE),
+    );
+    this.name = "YearScopeError";
+  }
+}
+
+const CURRENT_YEAR_SCOPE_MARKER_PATTERN = /^current-[0-9a-f]{64}$/;
+
+export function hasAcademicYearViewPermission(
+  permissions: ReadonlySet<string>,
+): boolean {
+  return permissions.has(ACADEMIC_YEAR_VIEW_PERMISSION);
+}
+
+export function hasAcademicYearWritePermission(
+  permissions: ReadonlySet<string>,
+): boolean {
+  return ACADEMIC_YEAR_WRITE_PERMISSIONS.some((key) => permissions.has(key));
+}
+
+export function getYearReadAccessMode(
+  permissions: ReadonlySet<string>,
+): YearReadAccessMode {
+  return hasAcademicYearWritePermission(permissions)
+    ? "all-years"
+    : "current-only";
+}
+
+export function canSelectAcademicYearFilter(
+  permissions: ReadonlySet<string>,
+): boolean {
+  return (
+    hasAcademicYearViewPermission(permissions) &&
+    hasAcademicYearWritePermission(permissions)
+  );
+}
+
+export function normalizeEffectivePermissions(
+  permissions: ReadonlySet<string>,
+  relevantKeys?: readonly string[],
+): string {
+  const keys = relevantKeys
+    ? relevantKeys.filter((key) => permissions.has(key))
+    : [...permissions];
+  return [...new Set(keys)].sort().join(",");
+}
+
+export function buildYearReadQueryScope(
+  access: {
+    readonly generation: number;
+    readonly accessRevision: number;
+    readonly permissions: ReadonlySet<string>;
+  },
+  relevantKeys?: readonly string[],
+): YearReadQueryScope {
+  return {
+    generation: access.generation,
+    accessRevision: access.accessRevision,
+    permissions: normalizeEffectivePermissions(
+      access.permissions,
+      relevantKeys,
+    ),
+    yearScopeMode: getYearReadAccessMode(access.permissions),
+  };
+}
+
+export function parseYearScopeMarker(
+  raw: string | null | undefined,
+): YearScopeMarker | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (trimmed === "all") return "all";
+  if (CURRENT_YEAR_SCOPE_MARKER_PATTERN.test(trimmed)) {
+    return trimmed as YearScopeMarker;
+  }
+  return null;
+}
+
+export function requireYearScopeMarker(
+  raw: string | null | undefined,
+): YearScopeMarker {
+  if (typeof raw !== "string" || raw.trim().length === 0) {
+    throw new YearScopeError("missing-header");
+  }
+  const parsed = parseYearScopeMarker(raw);
+  if (!parsed) {
+    throw new YearScopeError("malformed-header");
+  }
+  return parsed;
+}
+
+export function isYearScopeMarkerConsistent(
+  markers: readonly (YearScopeMarker | null | undefined)[],
+): boolean {
+  if (markers.length === 0) return true;
+  const first = markers[0];
+  if (!first) return false;
+  return markers.every((marker) => marker === first);
+}
+
+export function isMissingCurrentAcademicYearError(error: unknown): boolean {
+  if (error instanceof YearScopeError) {
+    return error.kind === "missing-current-year";
+  }
+  return (
+    error instanceof HttpError &&
+    error.status === 404 &&
+    error.problemCode === "current_academic_year_not_selected"
+  );
 }
 
 export const CATALOG_ROUTE_PERMISSIONS: Record<string, PermissionKey> = {

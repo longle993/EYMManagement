@@ -58,6 +58,55 @@ export const loginResponseSchema = z.object({
 const CANONICAL_UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function isCanonicalUuid(value: string): boolean {
+  return CANONICAL_UUID_REGEX.test(value.trim());
+}
+
+export function normalizeCanonicalUuid(value: string): string | null {
+  const trimmed = value.trim();
+  if (!CANONICAL_UUID_REGEX.test(trimmed)) return null;
+  return trimmed.toLowerCase();
+}
+
+export const linkAccountCatechistFormSchema = z.object({
+  catechistId: z
+    .string()
+    .trim()
+    .min(1, "Vui lòng chọn hoặc nhập mã UUID giáo lý viên.")
+    .refine(
+      (value) => CANONICAL_UUID_REGEX.test(value),
+      "Mã giáo lý viên phải là UUID hợp lệ.",
+    ),
+});
+
+export type LinkAccountCatechistFormValues = z.infer<
+  typeof linkAccountCatechistFormSchema
+>;
+
+export type ResolvedAccountCatechistLink =
+  | { readonly status: "linked"; readonly catechistId: string }
+  | { readonly status: "unlinked"; readonly catechistId: null }
+  | { readonly status: "unverified"; readonly catechistId: undefined };
+
+export function getAccountCatechistLinkState(account: {
+  catechistId?: string | null;
+  catechistLinkStatus?: "linked" | "unlinked" | "unverified";
+}): ResolvedAccountCatechistLink {
+  if (account.catechistLinkStatus === "unverified") {
+    return { status: "unverified", catechistId: undefined };
+  }
+  if (account.catechistId === null) {
+    return { status: "unlinked", catechistId: null };
+  }
+  if (typeof account.catechistId === "string") {
+    const normalized = normalizeCanonicalUuid(account.catechistId);
+    if (normalized) {
+      return { status: "linked", catechistId: normalized };
+    }
+  }
+  return { status: "unverified", catechistId: undefined };
+}
+
 export function parseSessionIdHeader(value: string | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
@@ -89,11 +138,43 @@ export const accessRoleSummarySchema = z.object({
   name: z.string().min(1),
 });
 
-export const accessUserSummarySchema = z.object({
-  id: z.string().min(1),
-  username: z.string().min(1),
-  roles: z.array(accessRoleSummarySchema),
-});
+export const accessUserSummarySchema = z
+  .object({
+    id: z.string().min(1),
+    username: z.string().min(1),
+    roles: z.array(accessRoleSummarySchema),
+    catechistId: z.unknown().optional(),
+  })
+  .transform((raw) => {
+    if (raw.catechistId === null) {
+      return {
+        id: raw.id,
+        username: raw.username,
+        roles: raw.roles,
+        catechistId: null as string | null,
+        catechistLinkStatus: "unlinked" as const,
+      };
+    }
+    if (typeof raw.catechistId === "string") {
+      const normalized = normalizeCanonicalUuid(raw.catechistId);
+      if (normalized) {
+        return {
+          id: raw.id,
+          username: raw.username,
+          roles: raw.roles,
+          catechistId: normalized as string | null,
+          catechistLinkStatus: "linked" as const,
+        };
+      }
+    }
+    return {
+      id: raw.id,
+      username: raw.username,
+      roles: raw.roles,
+      catechistId: undefined,
+      catechistLinkStatus: "unverified" as const,
+    };
+  });
 
 export const accessRoleDetailSchema = z.object({
   id: z.string().min(1),

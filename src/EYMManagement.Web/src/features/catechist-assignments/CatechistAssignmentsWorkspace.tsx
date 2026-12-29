@@ -1,5 +1,5 @@
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
@@ -11,32 +11,77 @@ import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SelectField } from "@/components/ui/select-field";
-import { useAccessState } from "@/features/access";
-import { CatechistAssignmentEditorDialog } from "./CatechistAssignmentEditorDialog";
-import { formatCatechistFullName } from "./catechistAssignmentsDemoService";
 import {
+  MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE,
+  useAccessState,
+  YEAR_SCOPE_MISMATCH_MESSAGE,
+  type YearScopeMarker,
+} from "@/features/access";
+import { formatCatechistFullName } from "@/features/catechists";
+import { CatechistAssignmentEditorDialog } from "./CatechistAssignmentEditorDialog";
+import {
+  CatechistAssignmentRuleError,
   catechistAssignmentSortColumns,
   catechistAssignmentSortKey,
   catechistAssignmentSortKeys,
   type CatechistAssignmentRow,
+  type CatechistAssignmentsLiveService,
 } from "./catechistAssignmentTypes";
 import { useCatechistAssignmentsController } from "./useCatechistAssignmentsController";
 
 type AssignmentDialog =
-  { kind: "editor" } | { kind: "delete"; assignment: CatechistAssignmentRow };
+  | {
+      kind: "editor";
+      scopeKey: string;
+      scopeMarker: YearScopeMarker | null;
+      currentAcademicYearId: string | null;
+    }
+  | {
+      kind: "delete";
+      assignment: CatechistAssignmentRow;
+      listIdentity: string;
+      sessionGeneration: number;
+      scopeKey: string;
+      scopeMarker: YearScopeMarker | null;
+      currentAcademicYearId: string | null;
+    };
 
-export function CatechistAssignmentsWorkspace() {
+export function CatechistAssignmentsWorkspace({
+  service,
+}: {
+  service?: CatechistAssignmentsLiveService;
+} = {}) {
   const id = useId();
   const access = useAccessState();
   const canCreate = access.permissions.has("CATECHIST_ASSIGNMENT:CREATE");
   const canDelete = access.permissions.has("CATECHIST_ASSIGNMENT:DELETE");
-  const controller = useCatechistAssignmentsController();
+  const controller = useCatechistAssignmentsController(service);
   const {
+    isLive,
     query,
+    listIdentity,
+    dialogScopeKey,
+    activeScopeMarker,
     academicYears,
+    currentAcademicYear,
     classrooms,
     catechists,
+    canViewAssignments,
+    canViewAcademicYears,
+    isRestrictedYearScope,
+    canSelectYearFilter,
+    scopeInconsistent,
+    isRecoveringScope,
+    isMissingCurrentYear,
+    retryScopeRecovery,
+    academicYearLookupUnavailable,
+    classroomLookupUnavailable,
+    catechistLookupUnavailable,
+    academicYearLookupMessage,
+    classroomLookupMessage,
+    catechistLookupMessage,
     list,
+    rows,
     selection,
     selectedAssignments,
     pages,
@@ -48,6 +93,62 @@ export function CatechistAssignmentsWorkspace() {
   const title = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const deleting = useRef(false);
+
+  useEffect(() => {
+    if (!dialog) return;
+    const currentYearId = currentAcademicYear?.id ?? null;
+    const markerChanged =
+      dialog.scopeMarker !== null &&
+      activeScopeMarker !== null &&
+      dialog.scopeMarker !== activeScopeMarker;
+    const yearChanged =
+      dialog.currentAcademicYearId !== null &&
+      currentYearId !== null &&
+      dialog.currentAcademicYearId !== currentYearId;
+    if (
+      dialog.kind === "delete" &&
+      (!canDelete ||
+        scopeInconsistent ||
+        isMissingCurrentYear ||
+        isRecoveringScope ||
+        dialog.listIdentity !== listIdentity ||
+        dialog.sessionGeneration !== access.generation ||
+        dialog.scopeKey !== dialogScopeKey ||
+        markerChanged ||
+        yearChanged)
+    ) {
+      setDialog(null);
+      setClosing(false);
+      controller.remove.reset();
+      return;
+    }
+    if (
+      dialog.kind === "editor" &&
+      (!canCreate ||
+        scopeInconsistent ||
+        isMissingCurrentYear ||
+        isRecoveringScope ||
+        dialog.scopeKey !== dialogScopeKey ||
+        markerChanged ||
+        yearChanged)
+    ) {
+      setDialog(null);
+      setClosing(false);
+    }
+  }, [
+    dialog,
+    listIdentity,
+    access.generation,
+    dialogScopeKey,
+    activeScopeMarker,
+    currentAcademicYear?.id,
+    canCreate,
+    canDelete,
+    scopeInconsistent,
+    isMissingCurrentYear,
+    isRecoveringScope,
+    controller.remove,
+  ]);
 
   const yearOptions = [
     { value: "", label: "Tất cả các năm học" },
@@ -133,15 +234,24 @@ export function CatechistAssignmentsWorkspace() {
     {
       accessorKey: "classroomName",
       header: "Tên lớp",
+      cell: ({ row }) =>
+        row.original.classroomName === "—" ? (
+          <span className="text-muted">—</span>
+        ) : (
+          row.original.classroomName
+        ),
     },
     {
       accessorKey: "divisionName",
       header: "Ngành",
-      cell: ({ row }) => (
-        <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary">
-          {row.original.divisionName}
-        </span>
-      ),
+      cell: ({ row }) =>
+        row.original.divisionName === "—" ? (
+          <span className="text-muted">—</span>
+        ) : (
+          <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary">
+            {row.original.divisionName}
+          </span>
+        ),
     },
     {
       accessorKey: "catechistName",
@@ -153,24 +263,77 @@ export function CatechistAssignmentsWorkspace() {
     },
   ];
 
-  function openDelete() {
-    if (selectedAssignments.length !== 1) return;
-    open({ kind: "delete", assignment: selectedAssignments[0] });
+  function openCreate() {
+    open({
+      kind: "editor",
+      scopeKey: dialogScopeKey,
+      scopeMarker: activeScopeMarker,
+      currentAcademicYearId: currentAcademicYear?.id ?? null,
+    });
   }
 
-  async function confirmDelete(assignment: CatechistAssignmentRow) {
+  function openDelete() {
+    if (selectedAssignments.length !== 1) return;
+    open({
+      kind: "delete",
+      assignment: selectedAssignments[0],
+      listIdentity,
+      sessionGeneration: access.generation,
+      scopeKey: dialogScopeKey,
+      scopeMarker: activeScopeMarker,
+      currentAcademicYearId: currentAcademicYear?.id ?? null,
+    });
+  }
+
+  async function confirmDelete(
+    target: Extract<AssignmentDialog, { kind: "delete" }>,
+  ) {
     if (deleting.current) return;
+    const currentYearId = currentAcademicYear?.id ?? null;
+    if (
+      !canDelete ||
+      scopeInconsistent ||
+      isMissingCurrentYear ||
+      isRecoveringScope ||
+      target.listIdentity !== listIdentity ||
+      target.sessionGeneration !== access.generation ||
+      target.scopeKey !== dialogScopeKey ||
+      (target.scopeMarker !== null &&
+        activeScopeMarker !== null &&
+        target.scopeMarker !== activeScopeMarker) ||
+      (target.currentAcademicYearId !== null &&
+        currentYearId !== null &&
+        target.currentAcademicYearId !== currentYearId) ||
+      !rows.some((item) => item.id === target.assignment.id)
+    ) {
+      setDialog(null);
+      setClosing(false);
+      return;
+    }
     deleting.current = true;
     try {
-      await controller.remove.mutateAsync(assignment.id);
+      await controller.remove.mutateAsync(target.assignment);
       close();
       toast.success("Gỡ phân công giáo lý viên thành công.");
     } catch {
-      // Keep confirmation open so user can retry.
+      // Keep confirmation open so user can retry or inspect the error.
     } finally {
       deleting.current = false;
     }
   }
+
+  const deleteError =
+    controller.remove.error instanceof CatechistAssignmentRuleError
+      ? controller.remove.error.message
+      : controller.remove.isError
+        ? "Không thể gỡ phân công giáo lý viên. Vui lòng thử lại."
+        : undefined;
+
+  const lookupStatusMessages = [
+    academicYearLookupMessage,
+    classroomLookupMessage,
+    catechistLookupMessage,
+  ].filter(Boolean);
 
   return (
     <div className="flex flex-col gap-3 md:h-full md:min-h-0">
@@ -191,17 +354,27 @@ export function CatechistAssignmentsWorkspace() {
             >
               Phân công giáo lý viên
             </h1>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
-              Dữ liệu mẫu
-            </span>
+            {!isLive && (
+              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
+                Dữ liệu mẫu
+              </span>
+            )}
           </div>
+          {isLive && lookupStatusMessages.length > 0 && (
+            <div
+              role="status"
+              className="mx-4 mt-2 rounded-field bg-secondary px-3 py-2 text-xs text-muted"
+            >
+              {lookupStatusMessages.join(" ")}
+            </div>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
               <TableActions
                 compact
                 count={selectedAssignments.length}
                 bulkDelete={false}
-                onCreate={() => open({ kind: "editor" })}
+                onCreate={openCreate}
                 onDelete={canDelete ? openDelete : undefined}
               />
             ) : (
@@ -228,30 +401,50 @@ export function CatechistAssignmentsWorkspace() {
               search={controller.search}
               onSearch={controller.setSearch}
               filters={
-                <FormField id={`${id}-year`} label="Năm học">
-                  <SelectField
-                    id={`${id}-year`}
-                    options={yearOptions}
-                    value={query.academicYearId ?? ""}
-                    onValueChange={(nextYear) => {
-                      const academicYearId = nextYear || null;
-                      let classroomId = query.classroomId;
-                      if (academicYearId && classroomId) {
-                        const chosen = classrooms.find(
-                          (item) => item.id === classroomId,
-                        );
-                        if (
-                          !chosen ||
-                          chosen.academicYearId !== academicYearId
-                        ) {
-                          classroomId = null;
-                        }
+                canSelectYearFilter ? (
+                  <FormField id={`${id}-year`} label="Năm học">
+                    <SelectField
+                      id={`${id}-year`}
+                      options={yearOptions}
+                      value={
+                        academicYearLookupUnavailable
+                          ? ""
+                          : (query.academicYearId ?? "")
                       }
-                      changeQuery({ academicYearId, classroomId });
-                    }}
-                    searchable
-                  />
-                </FormField>
+                      onValueChange={(nextYear) => {
+                        const academicYearId = nextYear || null;
+                        let classroomId = query.classroomId;
+                        if (academicYearId && classroomId) {
+                          const chosen = classrooms.find(
+                            (item) => item.id === classroomId,
+                          );
+                          if (
+                            !chosen ||
+                            chosen.academicYearId !== academicYearId
+                          ) {
+                            classroomId = null;
+                          }
+                        }
+                        changeQuery({ academicYearId, classroomId });
+                      }}
+                      disabled={academicYearLookupUnavailable}
+                      searchable
+                    />
+                  </FormField>
+                ) : isRestrictedYearScope && canViewAcademicYears ? (
+                  <FormField id={`${id}-year`} label="Năm học">
+                    <div
+                      id={`${id}-year`}
+                      className="flex h-10 items-center rounded-field border border-border bg-secondary px-3 text-sm text-foreground"
+                    >
+                      {currentAcademicYear
+                        ? currentAcademicYear.name
+                        : academicYearLookupUnavailable
+                          ? "Không khả dụng"
+                          : "Đang tải..."}
+                    </div>
+                  </FormField>
+                ) : undefined
               }
               advanced={
                 <div className="grid gap-3">
@@ -260,14 +453,17 @@ export function CatechistAssignmentsWorkspace() {
                       id={`${id}-classroom`}
                       options={classroomOptions}
                       value={
-                        classroomOptions.find(
-                          (option) =>
-                            option.value === (query.classroomId ?? ""),
-                        )?.value ?? ""
+                        classroomLookupUnavailable
+                          ? ""
+                          : (classroomOptions.find(
+                              (option) =>
+                                option.value === (query.classroomId ?? ""),
+                            )?.value ?? "")
                       }
                       onValueChange={(value) =>
                         changeQuery({ classroomId: value || null })
                       }
+                      disabled={classroomLookupUnavailable}
                       searchable
                     />
                   </FormField>
@@ -275,10 +471,15 @@ export function CatechistAssignmentsWorkspace() {
                     <SelectField
                       id={`${id}-catechist`}
                       options={catechistOptions}
-                      value={query.catechistId ?? ""}
+                      value={
+                        catechistLookupUnavailable
+                          ? ""
+                          : (query.catechistId ?? "")
+                      }
                       onValueChange={(value) =>
                         changeQuery({ catechistId: value || null })
                       }
+                      disabled={catechistLookupUnavailable}
                       searchable
                     />
                   </FormField>
@@ -291,32 +492,77 @@ export function CatechistAssignmentsWorkspace() {
             page={query.page}
             pages={pages}
             pageSize={query.pageSize}
-            totalCount={list.data?.totalCount}
+            totalCount={
+              scopeInconsistent || isRecoveringScope || isMissingCurrentYear
+                ? undefined
+                : list.data?.totalCount
+            }
             onPageChange={(page) => changeQuery({ page })}
             onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
           />
         </div>
-        {list.isPending && (
+        {(isRecoveringScope || list.isPending) && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
             <AsyncState state="loading" />
           </div>
         )}
-        {list.isError && (
+        {!isRecoveringScope && isMissingCurrentYear && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
             <AsyncState
               state="error"
-              message="Không thể tải danh sách phân công giáo lý viên."
+              message={MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE}
               retry={() => {
-                void list.refetch();
+                void retryScopeRecovery();
               }}
             />
           </div>
         )}
-        {list.isSuccess &&
-          (list.data.items.length ? (
+        {!isRecoveringScope && !isMissingCurrentYear && scopeInconsistent && (
+          <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
+            <AsyncState
+              state="error"
+              message={YEAR_SCOPE_MISMATCH_MESSAGE}
+              retry={() => {
+                void retryScopeRecovery();
+              }}
+            />
+          </div>
+        )}
+        {!isRecoveringScope &&
+          !isMissingCurrentYear &&
+          !scopeInconsistent &&
+          !canViewAssignments && (
+            <div className="md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:overflow-auto">
+              <AsyncState
+                state="empty"
+                message="Bạn không có quyền xem danh sách phân công giáo lý viên."
+              />
+            </div>
+          )}
+        {!isRecoveringScope &&
+          !isMissingCurrentYear &&
+          !scopeInconsistent &&
+          canViewAssignments &&
+          list.isError && (
+            <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
+              <AsyncState
+                state="error"
+                message="Không thể tải danh sách phân công giáo lý viên."
+                retry={() => {
+                  void list.refetch();
+                }}
+              />
+            </div>
+          )}
+        {!isRecoveringScope &&
+          !isMissingCurrentYear &&
+          !scopeInconsistent &&
+          canViewAssignments &&
+          list.isSuccess &&
+          (rows.length ? (
             <DataTable
               label="Danh sách phân công giáo lý viên"
-              data={list.data.items}
+              data={rows}
               columns={columns}
               rowId={(assignment) => assignment.id}
               fillHeight
@@ -363,8 +609,16 @@ export function CatechistAssignmentsWorkspace() {
           open={!closing}
           onExited={finishClose}
           academicYears={academicYears}
+          currentAcademicYear={currentAcademicYear}
+          isRestrictedYearScope={isRestrictedYearScope}
           classrooms={classrooms}
           catechists={catechists}
+          academicYearLookupUnavailable={academicYearLookupUnavailable}
+          classroomLookupUnavailable={classroomLookupUnavailable}
+          catechistLookupUnavailable={catechistLookupUnavailable}
+          academicYearLookupMessage={academicYearLookupMessage}
+          classroomLookupMessage={classroomLookupMessage}
+          catechistLookupMessage={catechistLookupMessage}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {
@@ -384,8 +638,9 @@ export function CatechistAssignmentsWorkspace() {
               Bạn có muốn gỡ phân công{" "}
               <strong>{dialog.assignment.catechistName}</strong> khỏi lớp{" "}
               <strong>
-                {dialog.assignment.classCode} —{" "}
-                {dialog.assignment.classroomName}
+                {dialog.assignment.classroomName !== "—"
+                  ? `${dialog.assignment.classCode} — ${dialog.assignment.classroomName}`
+                  : dialog.assignment.classCode}
               </strong>
               ?
             </>
@@ -394,14 +649,10 @@ export function CatechistAssignmentsWorkspace() {
           actionLabel="Xóa"
           destructive
           pending={controller.remove.isPending}
-          error={
-            controller.remove.isError
-              ? "Không thể gỡ phân công giáo lý viên. Vui lòng thử lại."
-              : undefined
-          }
+          error={deleteError}
           onCancel={close}
           onConfirm={() => {
-            void confirmDelete(dialog.assignment);
+            void confirmDelete(dialog);
           }}
           restoreFocus={restoreFocus}
         />

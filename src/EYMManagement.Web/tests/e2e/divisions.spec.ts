@@ -5,11 +5,28 @@ import {
   stubCatalogApi,
 } from "../fixtures/browser";
 
-test("manages divisions, keeps live /classrooms isolated from demo renames, guards deletion, and fits viewports (AC-01, AC-02, AC-14)", async ({
+test("manages live divisions, propagates renames to /classrooms, guards deletion, and fits viewports", async ({
   page,
 }) => {
-  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-  await stubCatalogApi(page);
+  const catalog = await stubCatalogApi(page);
+  const auNhiId = catalog.divisions[1].id;
+  const assertBrowser = observeBrowser(page, {
+    allowCatalogApi: true,
+    expectedHttpErrors: [
+      {
+        method: "POST",
+        pathname: "/api/catalog/divisions",
+        status: 409,
+        count: 1,
+      },
+      {
+        method: "DELETE",
+        pathname: `/api/catalog/divisions/${auNhiId}`,
+        status: 409,
+        count: 1,
+      },
+    ],
+  });
   await page.setViewportSize({ width: 1024, height: 760 });
   await openApp(page, "/divisions");
 
@@ -129,14 +146,17 @@ test("manages divisions, keeps live /classrooms isolated from demo renames, guar
   await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(dialog.getByText(/Tên ngành đã tồn tại/)).toBeVisible();
 
-  // Create valid division
+  // Create valid division (legitimate 0 classroom count)
   await nameInput.fill("Dự trưởng");
   await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Thêm ngành thành công/)).toBeVisible();
   await expect(paging.getByText("6/6 Bản ghi")).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: /Dự trưởng/ }).getByRole("cell", { name: "0", exact: true }),
+  ).toBeVisible();
 
-  // Rename Ấu nhi -> Ấu nhi E2E and verify propagation to /classrooms
+  // Rename Ấu nhi -> Ấu nhi E2E and verify live propagation to /classrooms
   await page.getByRole("row", { name: /Ấu nhi/ }).click();
   await toolbar.getByRole("button", { name: "Sửa", exact: true }).click();
   const editDialog = page.getByRole("dialog");
@@ -145,14 +165,13 @@ test("manages divisions, keeps live /classrooms isolated from demo renames, guar
   await expect(editDialog).toBeHidden();
   await expect(page.getByText(/Cập nhật ngành thành công/)).toBeVisible();
 
-  // Navigate to /classrooms via desktop menu and verify live divisions stay isolated from demo rename (AC-14)
+  // Navigate to /classrooms via desktop menu and verify live division rename agrees across pages
   await page.getByRole("button", { name: "Danh mục" }).hover();
   await page.getByRole("link", { name: "Lớp học", exact: true }).click();
   await expect(page).toHaveURL(/\/classrooms$/);
-  await expect(page.getByText("Ấu nhi", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Ấu nhi E2E", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Ấu nhi E2E", { exact: true }).first()).toBeVisible();
 
-  // Navigate back to /divisions: protected delete refused, empty delete succeeds
+  // Navigate back to /divisions: protected delete refused (409), empty division delete succeeds (204)
   await page.getByRole("button", { name: "Danh mục" }).hover();
   await page.getByRole("link", { name: "Ngành", exact: true }).click();
   await expect(page).toHaveURL(/\/divisions$/);
@@ -170,7 +189,7 @@ test("manages divisions, keeps live /classrooms isolated from demo renames, guar
   await refuseDialog.getByRole("button", { name: "Hủy", exact: true }).click();
 
   await page.getByRole("row", { name: /Ấu nhi E2E/ }).click();
-  await page.getByRole("row", { name: /Chiên con/ }).click();
+  await page.getByRole("row", { name: /Dự trưởng/ }).click();
   await toolbar.getByRole("button", { name: "Xóa", exact: true }).click();
   const allowDialog = page.getByRole("alertdialog");
   await allowDialog.getByRole("button", { name: "Xóa", exact: true }).click();

@@ -1,0 +1,21 @@
+{
+  "featureId": "account-catechist-and-year-access",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Standard S2 Tech Lead approval, thread:delegated-task:command%3Amcp%3A3cf0ab04-a912-49db-bc7c-ffa16429d626%3Adelegate-task%3A5dacf137-95b3-4cef-a7d1-2d6d9f65cb9b, exact English attendance browser fixture scope amendment.",
+  "reviewedDigest": "A09F1B913864D5B3482C05C317AE413342D3EB449F299FE476316BB94031062E",
+  "inputs": [
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.business.en.md",
+      "sha256": "FFB9860FA7E6756E99ADF89CAEA70727A31BBF855CD444399AA7461879CCA9EC"
+    },
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.technical.en.md",
+      "sha256": "0BDD0C0411AB1262DDB6C76C787B789CCA1302E82B3EB8E52A067E8D20889392"
+    },
+    {
+      "path": "docs/features/account-catechist-and-year-access/plan.en.md",
+      "sha256": "382E844A3E93648F2269DA9F4FF058A469D6A146DB9FC72DAA782595630E1538"
+    }
+  ]
+}

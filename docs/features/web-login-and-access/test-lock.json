@@ -1,12 +1,12 @@
 {
   "featureId": "web-login-and-access",
   "approver": "QA",
-  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
-  "reviewedDigest": "C65E2878A4B95BD8BB7E27A23508873AEE004F6B4188F8437B9586735E1F2D5C",
-  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "reference": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aa46a9183-6761-4c69-9d83-9fc81d854f55%3Adelegate-task%3A06c8ffa6-112a-4ea9-a63b-95bf2e123c05",
+  "reviewedDigest": "C6A3552FDFE6F53F7915106F87BECE8D4F7E24A7F8F08E8914F6F7EAC6B4DA4C",
+  "reason": "Approve reconnect coverage for academic-year read scope, including the settled marker mismatch retry. The approved test command, scope, exclusions, and business and plan inputs are preserved.",
   "evidence": {
-    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
-    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+    "path": "docs/features/account-catechist-and-year-access/web-access-reconnect-lock-evidence.en.md",
+    "sha256": "ED90D539D0B2FF6FA198ED6E2848416BC1F326CD2616B745033FF321F9F82517"
   },
   "documents": [
     {
@@ -105,7 +105,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/admin-accounts.test.tsx",
-        "sha256": "DF5A43BDA2C858325C28037FD43329C0BD04747AABC1B58615490504CC81B58C"
+        "sha256": "E1BBE9B746CAF54B43E3657EE7D4C0FC590980611F776E24093DB3834C3F7D9B"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/admin-roles.test.tsx",
@@ -181,7 +181,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/academic-years.spec.ts",
-        "sha256": "1451AC68964BB5725E64A2AB224D29E7FE318FC7312F75C6FCC9461508275548"
+        "sha256": "FECD83D4C17D369189AC41F3849CEC818C44EB0A8582A6410EE683EA09722AE8"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-admin.spec.ts",
@@ -201,11 +201,11 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
-        "sha256": "01DCD3D4B626131469B5CA67BAA8195E9515B536F1BD8352A6E6D94976C8E6CB"
+        "sha256": "27701107DFA303A19A97EEEB7AFC8262F49C2C4C1DCBEC5FD52D6934A069364D"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechist-assignments.spec.ts",
-        "sha256": "3C77FEC0FB32B40F44BC5C14FE9533155FB0DBB45F3360F875AF5D6FC48D5FA1"
+        "sha256": "314233B62DB1B4C125A4E87C0B54B8F316BFBE05EDD420282C2C8F45B202A3D1"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechists.spec.ts",
@@ -221,11 +221,11 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/dashboard.spec.ts",
-        "sha256": "E7D7F4B1C7AA0DAF1C1B2F3AF52737C6A83014BCB7C2826E2A50D7367C149348"
+        "sha256": "EC7949EB5F753F602D13616E1FC693BE663267D71082D2FA36C11049026388CC"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/divisions.spec.ts",
-        "sha256": "CA50FF2C0181EBE351843659C4295D0EBEA0E1645AF10F2F8A1A57FF6FAC7A23"
+        "sha256": "7AA5856D7ABFB7840158C6DE2BD5BF8966AE93D6D4F5FB7FA3651AD11EF509E4"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/navigation.spec.ts",
@@ -240,8 +240,12 @@
         "sha256": "5199749940BBA7286BE51A605AB7D2D530D3286941B7AEA1791E3C55AB2857FB"
       },
       {
+        "path": "src/EYMManagement.Web/tests/e2e/year-read-scope.spec.ts",
+        "sha256": "4AE3588263CCBF40AC3C4FEC0537E1B9516A3A5C14B6D8911472705108E335B4"
+      },
+      {
         "path": "src/EYMManagement.Web/tests/fixtures/browser.ts",
-        "sha256": "3F12206B86D269F0E419995E65BDED9A42534FD9AB4F0C881D4590A45B43A638"
+        "sha256": "B238E3739EF20D79A5FA3C5C66906259E28F4732771571CA1A29D7CAB59C952A"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/children.ts",
@@ -261,7 +265,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/unit/access-service.test.ts",
-        "sha256": "1D88FB1A6E69432184F4E5F2B8D9BB3179C80D398FF316888C190E5576CDBF6E"
+        "sha256": "01EAF520F9E57E2BBCC2B77373C8F7B45C8CC9F8A6C2A4171CB7B9287FEA1936"
       },
       {
         "path": "src/EYMManagement.Web/tests/unit/access-session.test.ts",
@@ -304,6 +308,10 @@
         "sha256": "DE433AF6DFC88211B470C466C36802E147B56B821ED87BF8BFB3599A85D3C946"
       },
       {
+        "path": "src/EYMManagement.Web/tests/unit/year-read-scope.test.ts",
+        "sha256": "C6CA0D880DF0930339B8DC75C0581542F14A30DD46254FD8397ABDE6C85E8843"
+      },
+      {
         "path": "src/EYMManagement.Web/tsconfig.json",
         "sha256": "F000825A44F3A8D58C27B6ECAEFEB44AC27333703B52C8D8EB992EA0A032D28B"
       },
@@ -321,7 +329,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/WebAccess/AccessMeTests.cs",
-        "sha256": "C09D3EA6EE68CDB90489C809EB991DDB08462C0DDCF93AE532690EF632B0F289"
+        "sha256": "A65111C821959BB0F16A45FFA56A3B8036A56EF02CE81CABCDE0B530A8C09513"
       }
     ],
     "excludedDirectories": [

@@ -1,12 +1,12 @@
 {
   "featureId": "excel-import-export",
   "approver": "QA",
-  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
-  "reviewedDigest": "816A341DED42C150C0E592AC697B5769F627A996ECEEEB52CF86349177B30584",
-  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "reference": "Independent Standard QA approval thread:delegated-task:command%3Amcp%3Ac2ad115f-c443-4cb7-8c69-66f27e6b1ef9%3Adelegate-task%3A292eecb2-c963-4ee1-a87d-46b36c3247ae",
+  "reviewedDigest": "2D08C66488D8B7CCB98BE50EE152FA626CE3ACE0CE12C857FE7FBF7D80394A55",
+  "reason": "Preserve the prior command and lock scope while adopting current-year fixture inputs. The exact filtered run used matching application sources, shared fixtures, build inputs, and selected tests.",
   "evidence": {
-    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
-    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+    "path": "docs/features/account-catechist-and-year-access/overlapping-api-lock-evidence.en.md",
+    "sha256": "F57BAB873ECED59CAF812D3C1A65DF4EA3C0D2526648080A1268354444D21D3B"
   },
   "documents": [
     {
@@ -53,7 +53,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
-        "sha256": "DE0C4659D4C56CA20E49575C4320489A55735D56A9B3213D6646269B9349A32B"
+        "sha256": "C84B1016EF9070AA611C21A4F7A2D3504BD1D2A8A30228D5938D3F8DB7001D7E"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
@@ -193,7 +193,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
-        "sha256": "B361911B39D38326DED58619D49F0AAC1F3BEE2CE535DB40040A6C3DB07D8E00"
+        "sha256": "0226E661F8E48C1608AB305FDE4F29C5256D5A230307FC44649F8F27FB9DF720"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",

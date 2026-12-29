@@ -2,6 +2,7 @@ import {
   standardPageSizes,
   type StandardPageSize,
 } from "@/components/tables/TablePagination";
+import type { YearScopeMarker } from "@/features/access";
 
 export const divisionPageSizes = standardPageSizes;
 export type DivisionPageSize = StandardPageSize;
@@ -46,6 +47,10 @@ export interface DivisionRow extends Division {
   classroomCount: number;
 }
 
+export interface DivisionTableRow extends Division {
+  classroomCount: number | null;
+}
+
 export interface DivisionListQuery {
   readonly q: string;
   readonly sort: DivisionSort;
@@ -60,6 +65,13 @@ export interface DivisionPage {
   totalCount: number;
 }
 
+export interface DivisionTablePage {
+  items: DivisionTableRow[];
+  page: number;
+  pageSize: DivisionPageSize;
+  totalCount: number;
+}
+
 export class DivisionRuleError extends Error {
   readonly field?: keyof DivisionDraft;
   constructor(message: string, field?: keyof DivisionDraft) {
@@ -69,10 +81,25 @@ export class DivisionRuleError extends Error {
   }
 }
 
+export interface ScopedDivisionClassroomCounts {
+  readonly countsByDivision: Readonly<Record<string, number>>;
+  readonly scopeMarker: YearScopeMarker;
+}
+
 export interface DivisionsDemoService {
   list(query: DivisionListQuery, signal: AbortSignal): Promise<DivisionPage>;
   create(input: DivisionDraft): Promise<Division>;
   update(id: DivisionId, input: DivisionDraft): Promise<Division>;
   remove(id: DivisionId): Promise<void>;
   snapshot(): readonly Division[];
+}
+
+export interface DivisionsLiveService {
+  list(signal?: AbortSignal): Promise<readonly Division[]>;
+  listClassroomCounts(
+    signal?: AbortSignal,
+  ): Promise<ScopedDivisionClassroomCounts>;
+  create(input: DivisionDraft): Promise<Division>;
+  update(id: DivisionId, input: DivisionDraft): Promise<Division>;
+  remove(id: DivisionId): Promise<void>;
 }

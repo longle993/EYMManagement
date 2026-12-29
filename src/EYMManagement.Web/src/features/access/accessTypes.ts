@@ -36,10 +36,14 @@ export interface AccessRoleSummary {
   name: string;
 }
 
+export type AccountCatechistLinkStatus = "linked" | "unlinked" | "unverified";
+
 export interface AccessUserSummary {
   id: string;
   username: string;
   roles: readonly AccessRoleSummary[];
+  catechistId?: string | null;
+  catechistLinkStatus?: AccountCatechistLinkStatus;
 }
 
 export interface AccessRoleDetail {
@@ -60,6 +64,8 @@ export type AccessErrorKind =
   | "invalid_credentials"
   | "validation"
   | "duplicate"
+  | "account_catechist_link_conflict"
+  | "account_inactive"
   | "not_found"
   | "unauthenticated"
   | "forbidden"

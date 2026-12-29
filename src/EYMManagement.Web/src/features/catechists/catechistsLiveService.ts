@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { WebAccessSession } from "@/features/access";
 import {
+  getApiCatalogCatechistsById,
   getApiCatalogCatechistsPaged,
   postApiCatalogCatechists,
   postApiCatalogCatechistsBulkDelete,
@@ -27,6 +28,8 @@ import {
   type CatechistImportConfirmResult,
   type CatechistImportPreviewResult,
   type CatechistListQuery,
+  type CatechistLookupApi,
+  type CatechistLookupOption,
   type CatechistPageSize,
   type CatechistsLiveService,
   type DownloadedCatechistWorkbook,
@@ -44,20 +47,40 @@ const unsignedInteger = z.union([
     .pipe(z.number().int().nonnegative()),
 ]);
 
+const catechistItemSchema = z.object({
+  id: z.uuid(),
+  saintName: z.string().nullable(),
+  surnameAndMiddleName: z.string(),
+  givenName: z.string(),
+  dateOfBirth: z.iso.date(),
+});
+
 const pageSchema = z.object({
-  items: z.array(
-    z.object({
-      id: z.uuid(),
-      saintName: z.string().nullable(),
-      surnameAndMiddleName: z.string(),
-      givenName: z.string(),
-      dateOfBirth: z.iso.date(),
-    }),
-  ),
+  items: z.array(catechistItemSchema),
   page: unsignedInteger.refine((page) => page > 0),
   pageSize: unsignedInteger.refine((pageSize) => pageSize > 0),
   totalCount: unsignedInteger,
 });
+
+export function formatCatechistFullName(
+  catechist: Pick<Catechist, "saintName" | "surnameAndMiddleName" | "givenName">,
+): string {
+  return [
+    catechist.saintName,
+    catechist.surnameAndMiddleName,
+    catechist.givenName,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function toCatechistLookupOption(catechist: Catechist): CatechistLookupOption {
+  return {
+    id: catechist.id,
+    fullName: formatCatechistFullName(catechist),
+    dateOfBirth: catechist.dateOfBirth,
+  };
+}
 
 function toCatechist(dto: CatechistDto): Catechist {
   return {
@@ -402,6 +425,72 @@ export function createCatechistsLiveService(
         blob,
         filename: parseFilename(contentDisposition, "giao-ly-vien.xlsx"),
       };
+    },
+  };
+}
+
+export function createCatechistLookupApi(
+  session: WebAccessSession,
+): CatechistLookupApi {
+  return {
+    async search(params, signal) {
+      if (!session.hasPermission("CATECHIST:VIEW")) {
+        throw new HttpError("forbidden", 403, "forbidden");
+      }
+      const queryParams: GetApiCatalogCatechistsPagedParams = {
+        page: params.page,
+        pageSize: params.pageSize,
+        ...(params.q?.trim() ? { q: params.q.trim() } : {}),
+      };
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogCatechistsPaged(queryParams, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        }),
+      );
+      const parsed = pageSchema.safeParse(raw);
+      if (
+        !parsed.success ||
+        parsed.data.items.length > parsed.data.pageSize ||
+        parsed.data.items.length > parsed.data.totalCount
+      ) {
+        throw new HttpError("invalid-response");
+      }
+      return {
+        items: parsed.data.items.map((dto) =>
+          toCatechistLookupOption(toCatechist(dto)),
+        ),
+        page: parsed.data.page,
+        pageSize: parsed.data.pageSize,
+        totalCount: parsed.data.totalCount,
+      };
+    },
+
+    async getById(id, signal) {
+      if (!session.hasPermission("CATECHIST:VIEW")) {
+        return null;
+      }
+      try {
+        const raw = await session.withToken((token, sessionSignal) =>
+          getApiCatalogCatechistsById(id, {
+            bearerToken: token,
+            signal: combineSignals(signal, sessionSignal),
+          }),
+        );
+        const parsed = catechistItemSchema.safeParse(raw);
+        if (!parsed.success) {
+          throw new HttpError("invalid-response");
+        }
+        return toCatechistLookupOption(toCatechist(parsed.data));
+      } catch (error) {
+        if (
+          error instanceof HttpError &&
+          (error.status === 404 || error.kind === "not-found")
+        ) {
+          return null;
+        }
+        throw error;
+      }
     },
   };
 }

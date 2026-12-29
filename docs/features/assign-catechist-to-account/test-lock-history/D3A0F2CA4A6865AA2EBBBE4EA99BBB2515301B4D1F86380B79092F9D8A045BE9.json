@@ -1,0 +1,84 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "approver": "QA",
+  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
+  "reviewedDigest": "AEFFD9FB06458EDFA72FCACD6ED982F52B124AB0244E1CE70EAEEE66E8D49D38",
+  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "evidence": {
+    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
+    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+  },
+  "documents": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.technical.en.md",
+      "sha256": "977CC576E38F105426CB1C20EE30DCD37F864DA502D7EA6EE139BD19A0C26105"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/plan.en.md",
+      "sha256": "A5BE70C6DC56C6B5D348390A18B8218C91165341A2939F910BD425C25DFC348A"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "624F0AFD4F0900C15405A40F415D71AE11A011B7C0519D9CAF7743E90F32C758"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkPersistenceTests.cs",
+        "sha256": "15095AF1266BA6A8E7AC9BD4F8115B55717E314B481A0ECE3F85F49AA87044AB"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
+        "sha256": "D00D7048447068400DBAAB3F90A8CAB6D4EE8DAA79DB657FBCD9A814272478C6"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

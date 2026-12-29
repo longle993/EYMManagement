@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using EYMManagement.Api.Tests.Acceptance;
 using EYMManagement.Application.Access;
@@ -106,6 +107,11 @@ public sealed class AccessMeTests
     {
         using var fixture = new CatalogApiFactory();
         using var admin = fixture.CreateAuthorizedClient();
+        using (var currentYear = await admin.PostAsJsonAsync("/api/catalog/academic-years", new
+        {
+            name = "2035-2036", startDate = "2035-09-01", endDate = "2036-05-31", isCurrent = true
+        }))
+            Assert.Equal(HttpStatusCode.Created, currentYear.StatusCode);
         var userId = await RegisterAsync(admin, "dual.role.user");
         var firstRole = await CreateRoleAsync(admin, "Class Viewer One");
         var secondRole = await CreateRoleAsync(admin, "Class Viewer Two");

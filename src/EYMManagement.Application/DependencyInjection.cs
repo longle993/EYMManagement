@@ -10,6 +10,7 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
         services.AddScoped<ICatalogWorkbookImport, CatalogWorkbookImport>();
+        services.AddScoped<IYearReadScope, YearReadScope>();
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         services.AddMediatR(config =>
         {

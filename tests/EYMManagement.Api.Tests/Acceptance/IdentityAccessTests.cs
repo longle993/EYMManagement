@@ -386,6 +386,12 @@ public sealed class IdentityAccessTests
         await AssertProblemAsync(duplicate, HttpStatusCode.Conflict, "duplicate_role_name", "Year viewer");
         Assert.Equal(before, AccessSnapshot(db));
 
+        using (var currentYear = await admin.PostAsJsonAsync(Years, new
+        {
+            name = "2035-2036", startDate = "2035-09-01", endDate = "2036-05-31", isCurrent = true
+        }))
+            Assert.Equal(HttpStatusCode.Created, currentYear.StatusCode);
+
         var grant = Grant(role, "ACADEMIC_YEAR", "VIEW");
         await WriteTwiceAsync(grant);
         Assert.Equal(1, Count(db, "SELECT COUNT(*) FROM [Permission] WHERE RoleId = @target", role));

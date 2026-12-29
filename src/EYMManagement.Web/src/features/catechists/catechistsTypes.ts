@@ -69,6 +69,30 @@ export interface CatechistPage {
   totalCount: number;
 }
 
+export interface CatechistLookupOption {
+  readonly id: CatechistId;
+  readonly fullName: string;
+  readonly dateOfBirth: DateOnly;
+}
+
+export interface CatechistLookupPage {
+  readonly items: readonly CatechistLookupOption[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalCount: number;
+}
+
+export interface CatechistLookupApi {
+  search(
+    params: { q?: string; page: number; pageSize: number },
+    signal?: AbortSignal,
+  ): Promise<CatechistLookupPage>;
+  getById(
+    id: CatechistId,
+    signal?: AbortSignal,
+  ): Promise<CatechistLookupOption | null>;
+}
+
 export type BulkDeleteFailureKind =
   | "rolled-back"
   | "uncertain"

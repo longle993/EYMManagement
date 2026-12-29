@@ -1,9 +1,11 @@
 export { DivisionsWorkspace } from "./DivisionsWorkspace";
 export { createDivisionsDemoService } from "./divisionsDemoService";
+export { createDivisionsLiveService } from "./divisionsLiveService";
 export {
   divisionListKey,
   divisionsListKey,
   divisionSummaryKey,
+  liveDivisionListKey,
 } from "./divisionQueryKeys";
 export {
   DivisionRuleError,
@@ -13,4 +15,5 @@ export {
   type DivisionListQuery,
   type DivisionRow,
   type DivisionsDemoService,
+  type DivisionsLiveService,
 } from "./divisionTypes";

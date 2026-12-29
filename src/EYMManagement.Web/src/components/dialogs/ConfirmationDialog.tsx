@@ -9,6 +9,8 @@ export function ConfirmationDialog({
   actionLabel,
   destructive,
   pending = false,
+  confirmDisabled = false,
+  secondaryAction,
   error,
   onCancel,
   onConfirm,
@@ -22,6 +24,8 @@ export function ConfirmationDialog({
   actionLabel: string;
   destructive?: boolean;
   pending?: boolean;
+  confirmDisabled?: boolean;
+  secondaryAction?: ReactNode;
   error?: string;
   onCancel: () => void;
   onConfirm: () => void;
@@ -81,9 +85,11 @@ export function ConfirmationDialog({
               {safeLabel}
             </button>
           </AlertDialog.Cancel>
+          {secondaryAction}
           <Button
             variant={destructive ? "destructive" : "primary"}
             loading={pending}
+            disabled={confirmDisabled}
             onClick={onConfirm}
           >
             {actionLabel}

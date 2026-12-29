@@ -23,32 +23,45 @@ internal static class CatalogWorkbookExportEndpoints
             .Produces<ExportTemplateList>(StatusCodes.Status200OK)
             .CatalogProblems(503);
 
-        var download = group.MapGet("/{templateId}/workbook", (string templateId, HttpContext context,
+        var download = group.MapGet("/{templateId}/workbook", async (string templateId, HttpContext context,
                 ICatalogWorkbookTemplates templates, ICatalogWorkbookSheetWriter writer, IWorkbookFiles files,
-                IHostApplicationLifetime lifetime, CancellationToken ct) =>
+                IYearReadScope yearReadScope, IHostApplicationLifetime lifetime, CancellationToken ct) =>
             {
                 var template = templates.Find(screen, import: false, templateId) ?? throw new CatalogException("template_not_found");
-                var year = screen == WorkbookScreen.Classrooms ? YearFilter(context.Request) : null;
+                EffectiveYearFilter yearFilter;
+                if (screen == WorkbookScreen.Classrooms)
+                {
+                    var requestedYear = YearFilter(context.Request);
+                    var scope = await yearReadScope.ResolveAsync(ct);
+                    yearFilter = scope.ApplyOptionalFilter(requestedYear);
+                }
+                else
+                {
+                    yearFilter = EffectiveYearFilter.All;
+                }
+
                 var reader = context.RequestServices.GetRequiredKeyedService<ICatalogWorkbookExportReader>(screen);
-                return Write(template, year, reader, writer, files, lifetime, context, ct);
+                return await Write(template, yearFilter, reader, writer, files, lifetime, context, ct);
             })
             .WithMetadata(new PermissionAttribute(function, CatalogActions.Export))
             .Produces(StatusCodes.Status200OK, contentType: ImportEndpoints.Media)
             .AddOpenApiOperationTransformer((operation, _, _) => ImportEndpoints.AddFile(operation))
             .CatalogProblems(400, 404, 422, 503);
         if (screen == WorkbookScreen.Classrooms)
-            download.AddOpenApiOperationTransformer((operation, _, _) =>
-            {
-                operation.Parameters ??= [];
-                operation.Parameters.Add(new OpenApiParameter
+            download
+                .WithYearReadScopeHeader()
+                .AddOpenApiOperationTransformer((operation, _, _) =>
                 {
-                    Name = "academicYearId",
-                    In = ParameterLocation.Query,
-                    Required = false,
-                    Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" }
+                    operation.Parameters ??= [];
+                    operation.Parameters.Add(new OpenApiParameter
+                    {
+                        Name = "academicYearId",
+                        In = ParameterLocation.Query,
+                        Required = false,
+                        Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" }
+                    });
+                    return Task.CompletedTask;
                 });
-                return Task.CompletedTask;
-            });
     }
 
     private static Guid? YearFilter(HttpRequest request)
@@ -61,7 +74,7 @@ internal static class CatalogWorkbookExportEndpoints
         return parsed;
     }
 
-    private static async Task<IResult> Write(CatalogWorkbookTemplate template, Guid? year,
+    private static async Task<IResult> Write(CatalogWorkbookTemplate template, EffectiveYearFilter yearFilter,
         ICatalogWorkbookExportReader reader, ICatalogWorkbookSheetWriter writer, IWorkbookFiles files,
         IHostApplicationLifetime lifetime, HttpContext context, CancellationToken ct)
     {
@@ -71,7 +84,10 @@ internal static class CatalogWorkbookExportEndpoints
         try
         {
             stage = await files.CreateOutputAsync(operation.Token);
-            await writer.WriteAsync(template, reader.ReadAsync(template, year, operation.Token), stage.Destination, operation.Token);
+            var rows = yearFilter.IsEmpty
+                ? EmptyRows()
+                : reader.ReadAsync(template, yearFilter.AcademicYearId, operation.Token);
+            await writer.WriteAsync(template, rows, stage.Destination, operation.Token);
             stage.Complete();
             var file = new WorkbookFileResult(stage.Content, stage.Length, template.Id + ".xlsx", operation.Token);
             var lease = new WorkbookRelease(file, stage, operation);
@@ -105,5 +121,11 @@ internal static class CatalogWorkbookExportEndpoints
                 }
             }
         }
+    }
+
+    private static async IAsyncEnumerable<IReadOnlyList<ExportValue>> EmptyRows()
+    {
+        await Task.CompletedTask;
+        yield break;
     }
 }

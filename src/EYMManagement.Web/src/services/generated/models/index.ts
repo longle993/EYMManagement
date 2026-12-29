@@ -41,6 +41,7 @@ export * from './getApiAccessUsersParams.ts';
 export * from './getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsPagedParams.ts';
 export * from './getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsParams.ts';
 export * from './getApiCatalogAcademicYearsPagedParams.ts';
+export * from './getApiCatalogCatechistAssignmentsParams.ts';
 export * from './getApiCatalogCatechistAttendanceByMonthParams.ts';
 export * from './getApiCatalogCatechistsPagedParams.ts';
 export * from './getApiCatalogChildrenPagedParams.ts';

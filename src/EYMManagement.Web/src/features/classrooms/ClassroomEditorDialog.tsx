@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
@@ -19,6 +19,8 @@ import {
 export function ClassroomEditorDialog({
   classroom,
   academicYears,
+  currentAcademicYear = null,
+  isRestrictedYearScope = false,
   divisions,
   academicYearLookupUnavailable = false,
   divisionLookupUnavailable = false,
@@ -32,6 +34,8 @@ export function ClassroomEditorDialog({
 }: {
   classroom?: Classroom;
   academicYears: readonly AcademicYear[];
+  currentAcademicYear?: AcademicYear | null;
+  isRestrictedYearScope?: boolean;
   divisions: readonly Division[];
   academicYearLookupUnavailable?: boolean;
   divisionLookupUnavailable?: boolean;
@@ -49,7 +53,14 @@ export function ClassroomEditorDialog({
   const [serverError, setServerError] = useState<string | null>(null);
   const discardTrigger = useRef<HTMLElement | null>(null);
   const submitting = useRef(false);
-  const yearOptions = academicYears.map((year) => ({
+  const isEditing = Boolean(classroom);
+  const yearLockedToCurrent = !isEditing && isRestrictedYearScope;
+  const scopedAcademicYears = yearLockedToCurrent
+    ? currentAcademicYear
+      ? [currentAcademicYear]
+      : []
+    : academicYears;
+  const yearOptions = scopedAcademicYears.map((year) => ({
     value: year.id,
     label: year.name,
   }));
@@ -62,10 +73,11 @@ export function ClassroomEditorDialog({
       divisions.find((division) => division.name === classroom.division)?.id ??
       "")
     : "";
-  const isEditing = Boolean(classroom);
   const {
     control,
     register,
+    getValues,
+    setValue,
     setError,
     handleSubmit,
     formState: { isDirty, isSubmitting, errors },
@@ -79,7 +91,9 @@ export function ClassroomEditorDialog({
           division: initialDivision,
         }
       : {
-          academicYearId: "",
+          academicYearId: yearLockedToCurrent
+            ? (currentAcademicYear?.id ?? "")
+            : "",
           classCode: "",
           name: "",
           division: "",
@@ -100,8 +114,36 @@ export function ClassroomEditorDialog({
     setDiscard(true);
   }
 
+  useEffect(() => {
+    if (!yearLockedToCurrent) return;
+    const nextYearId = currentAcademicYear?.id ?? "";
+    if (getValues("academicYearId") !== nextYearId) {
+      setValue("academicYearId", nextYearId, { shouldValidate: false });
+    }
+  }, [yearLockedToCurrent, currentAcademicYear?.id, getValues, setValue]);
+
   const submit = handleSubmit(async (values) => {
     setServerError(null);
+    if (
+      !isEditing &&
+      (academicYearLookupUnavailable ||
+        (yearLockedToCurrent && !currentAcademicYear) ||
+        !scopedAcademicYears.some((year) => year.id === values.academicYearId))
+    ) {
+      setError("academicYearId", {
+        message: "Năm học đã chọn không còn khả dụng. Vui lòng chọn lại.",
+      });
+      return;
+    }
+    if (
+      divisionLookupUnavailable ||
+      !divisions.some((division) => division.id === values.division)
+    ) {
+      setError("division", {
+        message: "Ngành đã chọn không còn khả dụng. Vui lòng chọn lại.",
+      });
+      return;
+    }
     try {
       await save(values);
     } catch (error) {
@@ -130,7 +172,10 @@ export function ClassroomEditorDialog({
   const divisionId = `${id}-division`;
   const busy = isSubmitting;
   const saveBlockedByLookup =
-    (!isEditing && academicYearLookupUnavailable) || divisionLookupUnavailable;
+    (!isEditing &&
+      (academicYearLookupUnavailable ||
+        (yearLockedToCurrent && !currentAcademicYear))) ||
+    divisionLookupUnavailable;
 
   return (
     <>
@@ -201,7 +246,12 @@ export function ClassroomEditorDialog({
                     ? (academicYearLookupMessage ?? "Không có dữ liệu năm học")
                     : "Chọn năm học"
                 }
-                disabled={busy || isEditing || academicYearLookupUnavailable}
+                disabled={
+                  busy ||
+                  isEditing ||
+                  yearLockedToCurrent ||
+                  academicYearLookupUnavailable
+                }
                 searchable
                 aria-invalid={fieldState.invalid || undefined}
                 aria-describedby={

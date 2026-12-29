@@ -1,5 +1,15 @@
-import { AcademicYearsWorkspace } from "@/features/academic-years";
+import { useMemo } from "react";
+import { useAccessSession } from "@/features/access";
+import {
+  AcademicYearsWorkspace,
+  createAcademicYearsLiveService,
+} from "@/features/academic-years";
 
 export function AcademicYearsPage() {
-  return <AcademicYearsWorkspace />;
+  const session = useAccessSession();
+  const service = useMemo(
+    () => createAcademicYearsLiveService(session),
+    [session],
+  );
+  return <AcademicYearsWorkspace service={service} />;
 }

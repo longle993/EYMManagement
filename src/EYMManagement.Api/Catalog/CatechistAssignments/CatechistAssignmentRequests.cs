@@ -16,6 +16,15 @@ internal sealed class CatechistAssignmentListRequest
     public string[]? CatechistId { get; init; }
 }
 
+internal sealed class ScopedCatechistAssignmentListRequest
+{
+    [FromQuery(Name = "classroomId")]
+    public string[]? ClassroomId { get; init; }
+
+    [FromQuery(Name = "catechistId")]
+    public string[]? CatechistId { get; init; }
+}
+
 internal sealed class CatechistAssignmentCreateRequest
 {
     [FromRoute(Name = "academicYearId")]

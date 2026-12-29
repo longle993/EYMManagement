@@ -16,11 +16,13 @@ internal sealed class AcademicYearEndpoints(ISender sender)
         group.MapGet("",
             [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
             (AcademicYearEndpoints handler, CancellationToken ct) => handler.List(ct))
-            .CatalogProblems(503);
+            .CatalogProblems(404, 503)
+            .WithYearReadScopeHeader();
         group.MapGet("/paged",
             [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
             ([AsParameters] CatalogPageRequest request, AcademicYearEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
-            .CatalogProblems(400, 503);
+            .CatalogProblems(400, 404, 503)
+            .WithYearReadScopeHeader();
         group.MapGet("/current",
             [Permission(CatalogFunctions.AcademicYear, CatalogActions.View)]
             (AcademicYearEndpoints handler, CancellationToken ct) => handler.Current(ct))

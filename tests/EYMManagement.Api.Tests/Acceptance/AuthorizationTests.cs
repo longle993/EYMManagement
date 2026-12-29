@@ -37,7 +37,7 @@ public sealed class AuthorizationTests
         await AssignAsync(admin, account, role);
         await AuthenticateAsync(caller, Viewer);
 
-        var year = await FeatureTestApi.CreateYearAsync(admin, 2032);
+        var year = await CreateCurrentYearAsync(admin, 2032);
         var division = await FeatureTestApi.CreateDivisionAsync(admin, "Matrix division");
         var assignment = resource == "catechist-assignments";
         var collection = assignment ? FeatureTestApi.Assignments(year) : FeatureTestApi.Collection(resource);
@@ -56,6 +56,7 @@ public sealed class AuthorizationTests
 
         string detail;
         object addBody;
+        Guid seededId = Guid.Empty;
         if (assignment)
         {
             var classroom = await FeatureTestApi.CreateClassroomAsync(admin, year, "A1", division);
@@ -69,7 +70,8 @@ public sealed class AuthorizationTests
         {
             using var seeded = await admin.PostAsJsonAsync(collection, CreatePayload(seed: true));
             Assert.Equal(HttpStatusCode.Created, seeded.StatusCode);
-            detail = $"{collection}/{(await FeatureTestApi.ReadJsonAsync(seeded)).GetProperty("id").GetGuid()}";
+            seededId = (await FeatureTestApi.ReadJsonAsync(seeded)).GetProperty("id").GetGuid();
+            detail = $"{collection}/{seededId}";
             addBody = CreatePayload(seed: false);
         }
 
@@ -105,6 +107,26 @@ public sealed class AuthorizationTests
             .Concat([PrivateName, caller.DefaultRequestHeaders.Authorization!.Parameter!]).ToArray();
         foreach (var operation in operations)
         {
+            if (resource == "academic-years" && operation.Path == detail)
+            {
+                if (operation.Action == "VIEW")
+                {
+                    using var designate = await admin.PutAsJsonAsync(detail, new
+                    {
+                        name = PrivateName, startDate = "2033-01-01", endDate = "2033-12-31", isCurrent = true
+                    });
+                    Assert.Equal(HttpStatusCode.OK, designate.StatusCode);
+                }
+                else if (operation.Action == "DELETE")
+                {
+                    using var replace = await admin.PutAsJsonAsync($"{Years}/{year}", new
+                    {
+                        name = "Year 2032", startDate = "2032-01-01", endDate = "2032-12-31", isCurrent = true
+                    });
+                    Assert.Equal(HttpStatusCode.OK, replace.StatusCode);
+                }
+            }
+
             var wrongKey = operation.Action == "VIEW" ? "CREATE" : "VIEW";
             await SetGrantAsync(admin, role, function, wrongKey);
             var before = await FeatureTestApi.SnapshotAsync(admin, catalogCollections);
@@ -133,7 +155,7 @@ public sealed class AuthorizationTests
         var user = await RegisterAsync(admin, Viewer);
         var role = await CreateRoleAsync(admin, "No grant role");
         await AssignAsync(admin, user, role);
-        var year = await FeatureTestApi.CreateYearAsync(admin, 2031);
+        var year = await CreateCurrentYearAsync(admin, 2031);
         using var ordinary = OpenClient(fixture);
         using var anonymous = OpenClient(fixture);
         await AuthenticateAsync(ordinary, Viewer);
@@ -255,6 +277,7 @@ public sealed class AuthorizationTests
         using var admin = first.CreateAuthorizedClient();
         using var viewer = OpenClient(first);
         var user = await RegisterAsync(admin, Viewer);
+        await CreateCurrentYearAsync(admin, 2035);
         var primary = await CreateRoleAsync(admin, "First year role");
         var secondary = await CreateRoleAsync(admin, "Second year role");
         foreach (var role in new[] { primary, secondary })
@@ -326,6 +349,14 @@ public sealed class AuthorizationTests
             using var result = await viewer.PostAsJsonAsync(Roles, new { name = "Denied fixture role" });
             await AssertProblemAsync(result, HttpStatusCode.Forbidden, "forbidden", "Denied fixture role");
         }
+    }
+
+    private static async Task<Guid> CreateCurrentYearAsync(HttpClient admin, int year)
+    {
+        using var response = await admin.PostAsJsonAsync(Years,
+            new { name = $"Year {year}", startDate = $"{year}-01-01", endDate = $"{year}-12-31", isCurrent = true });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await FeatureTestApi.ReadJsonAsync(response)).GetProperty("id").GetGuid();
     }
 
     private static async Task<HttpResponseMessage> SendAsync(HttpClient client, Operation operation)

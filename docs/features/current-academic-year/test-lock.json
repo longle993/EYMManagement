@@ -1,12 +1,12 @@
 {
   "featureId": "current-academic-year",
   "approver": "QA",
-  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
-  "reviewedDigest": "D0CE0B4C43A3E0A3CAFBC9C11FDAB053B3D5970E469F372E485D2AB5CD7EC505",
-  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "reference": "thread:delegated-task:command%3Amcp%3A3343672c-abb2-4242-8b16-a05c249ef6fc%3Adelegate-task%3A177aa9ea-b97e-4e10-a14a-8b96ea4cdd2f independent Standard QA approval for current-academic-year overlapping test lock",
+  "reviewedDigest": "21EEB700B44F2C572DE0475A6F12B8DE726548045243998722ABF5FBEE5D7E0F",
+  "reason": "Preserve the existing command and scope after adding current-year fixture setup and year-scope regressions. The final API and Pagination runs passed on byte-matched inputs, and all LessonScheduling test inputs match the existing lock.",
   "evidence": {
-    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
-    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+    "path": "docs/features/account-catechist-and-year-access/current-academic-year-lock-evidence.en.md",
+    "sha256": "2E3659D882E6FC7D86F3C26EB9654CC1EB5731C2B11BB14ED83B4007DF09FFC7"
   },
   "documents": [
     {
@@ -81,7 +81,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Pagination.Tests/CatalogPaginationTests.cs",
-        "sha256": "1748A951CA1195BD9093C061E2CB6007E3E82A277DEDCA7CCF9638E9E2AD8023"
+        "sha256": "4D038CE863737FB9FDBEA22801FBFD5E96543342DB34C5A7032584BAB4425EB3"
       },
       {
         "path": "tests/EYMManagement.Api.Pagination.Tests/EYMManagement.Api.Pagination.Tests.csproj",
@@ -97,7 +97,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
-        "sha256": "DE0C4659D4C56CA20E49575C4320489A55735D56A9B3213D6646269B9349A32B"
+        "sha256": "C84B1016EF9070AA611C21A4F7A2D3504BD1D2A8A30228D5938D3F8DB7001D7E"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
@@ -237,7 +237,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
-        "sha256": "B361911B39D38326DED58619D49F0AAC1F3BEE2CE535DB40040A6C3DB07D8E00"
+        "sha256": "0226E661F8E48C1608AB305FDE4F29C5256D5A230307FC44649F8F27FB9DF720"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
@@ -265,7 +265,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
-        "sha256": "D00D7048447068400DBAAB3F90A8CAB6D4EE8DAA79DB657FBCD9A814272478C6"
+        "sha256": "7DC5BE40C2C0429A088A1E13C873DBB00BE101F14B618123AA3DB3DB4816C53C"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
@@ -277,7 +277,19 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/WebAccess/AccessMeTests.cs",
-        "sha256": "C09D3EA6EE68CDB90489C809EB991DDB08462C0DDCF93AE532690EF632B0F289"
+        "sha256": "A65111C821959BB0F16A45FFA56A3B8036A56EF02CE81CABCDE0B530A8C09513"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/YearReadAccess/AssignmentScopeTests.cs",
+        "sha256": "E56608C004DA98751A0A7D7C82CE382727674B4B5AEF49F0F03A39EE8898694E"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/YearReadAccess/ClassroomExportScopeTests.cs",
+        "sha256": "D45DE3949CA6F255A6EC5EAD98DFD9DF0966275A22FBACACA3BCD9D009CC723C"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/YearReadAccess/YearReadScopeTests.cs",
+        "sha256": "52C8004695EDD09CDED05D8481FEFFB5CED3DFE9B967678ECC54E8712E97C8D6"
       }
     ],
     "excludedDirectories": [

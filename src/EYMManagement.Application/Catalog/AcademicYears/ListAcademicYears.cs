@@ -15,25 +15,42 @@ internal sealed class PageAcademicYearsValidator : AbstractValidator<PageAcademi
     public PageAcademicYearsValidator() => this.CatalogPage(x => x.Page, x => x.PageSize);
 }
 
-internal sealed class ListAcademicYearsHandler(ICatalogRepository<AcademicYear> years)
+internal sealed class ListAcademicYearsHandler(
+    ICatalogRepository<AcademicYear> years,
+    IYearReadScope yearReadScope)
     : IRequestHandler<ListAcademicYearsQuery, IReadOnlyList<AcademicYearDto>>
 {
-    public Task<IReadOnlyList<AcademicYearDto>> Handle(ListAcademicYearsQuery query, CancellationToken ct) =>
-        years.ListAsync(AcademicYearListing.Predicate, AcademicYearListing.Sort, AcademicYearListing.Tie,
-            AcademicYearListing.Id, AcademicYearDto.Projection, ct);
+    public async Task<IReadOnlyList<AcademicYearDto>> Handle(ListAcademicYearsQuery query, CancellationToken ct)
+    {
+        var scope = await yearReadScope.ResolveAsync(ct);
+        return await years.ListAsync(AcademicYearListing.Predicate(scope), AcademicYearListing.Sort,
+            AcademicYearListing.Tie, AcademicYearListing.Id, AcademicYearDto.Projection, ct);
+    }
 }
 
-internal sealed class PageAcademicYearsHandler(ICatalogRepository<AcademicYear> years)
+internal sealed class PageAcademicYearsHandler(
+    ICatalogRepository<AcademicYear> years,
+    IYearReadScope yearReadScope)
     : IRequestHandler<PageAcademicYearsQuery, PageFiltered<AcademicYearDto>>
 {
-    public Task<PageFiltered<AcademicYearDto>> Handle(PageAcademicYearsQuery query, CancellationToken ct) =>
-        years.PageAsync(AcademicYearListing.Predicate, AcademicYearListing.Sort, AcademicYearListing.Tie,
-            AcademicYearListing.Id, AcademicYearDto.Projection, CatalogPageValidation.Resolve(query.Page, query.PageSize), ct);
+    public async Task<PageFiltered<AcademicYearDto>> Handle(PageAcademicYearsQuery query, CancellationToken ct)
+    {
+        var page = CatalogPageValidation.Resolve(query.Page, query.PageSize);
+        var scope = await yearReadScope.ResolveAsync(ct);
+        return await years.PageAsync(AcademicYearListing.Predicate(scope), AcademicYearListing.Sort,
+            AcademicYearListing.Tie, AcademicYearListing.Id, AcademicYearDto.Projection, page, ct);
+    }
 }
 
 internal static class AcademicYearListing
 {
-    public static readonly Expression<Func<AcademicYear, bool>> Predicate = year => true;
+    public static Expression<Func<AcademicYear, bool>> Predicate(YearReadDecision scope) => scope switch
+    {
+        YearReadDecision.AllYears => year => true,
+        YearReadDecision.CurrentOnly current => year => year.Id == current.AcademicYearId,
+        _ => year => false
+    };
+
     public static readonly Expression<Func<AcademicYear, string>> Sort = year => year.NameKey;
     public static readonly Expression<Func<AcademicYear, Guid>> Tie = year => year.Id;
     public static readonly Expression<Func<AcademicYear, Guid>> Id = year => year.Id;

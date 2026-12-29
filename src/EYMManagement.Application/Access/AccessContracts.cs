@@ -56,6 +56,7 @@ public interface IAccessPolicyReader
 {
     Task<bool> IsAdministratorAsync(Guid accountId, CancellationToken ct);
     Task<bool> HasGrantAsync(Guid accountId, string function, string action, CancellationToken ct);
+    Task<bool> HasAnyGrantAsync(Guid accountId, string function, IReadOnlyCollection<string> actions, CancellationToken ct);
 }
 
 public interface IAccessReadStore

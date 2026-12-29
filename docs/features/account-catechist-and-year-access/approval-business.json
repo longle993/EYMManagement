@@ -1,0 +1,13 @@
+{
+  "featureId": "account-catechist-and-year-access",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply in this conversation immediately after the English business candidate 1076060D9EF5EEE4793178DDA6390D5A4A6388D8483F4C9775BA587BCD87980A, approving the spec and requesting a Standard plan for separate user review.",
+  "reviewedDigest": "1076060D9EF5EEE4793178DDA6390D5A4A6388D8483F4C9775BA587BCD87980A",
+  "inputs": [
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.business.en.md",
+      "sha256": "FFB9860FA7E6756E99ADF89CAEA70727A31BBF855CD444399AA7461879CCA9EC"
+    }
+  ]
+}

@@ -36,30 +36,46 @@ internal sealed class PageClassroomsValidator : AbstractValidator<PageClassrooms
     }
 }
 
-internal sealed class ListClassroomsHandler(ICatalogRepository<Classroom> classrooms)
+internal sealed class ListClassroomsHandler(
+    ICatalogRepository<Classroom> classrooms,
+    IYearReadScope yearReadScope)
     : IRequestHandler<ListClassroomsQuery, IReadOnlyList<ClassroomDto>>
 {
-    public Task<IReadOnlyList<ClassroomDto>> Handle(ListClassroomsQuery query, CancellationToken ct) =>
-        classrooms.ListAsync(ClassroomListing.Predicate(query.AcademicYearId), ClassroomListing.Sort,
+    public async Task<IReadOnlyList<ClassroomDto>> Handle(ListClassroomsQuery query, CancellationToken ct)
+    {
+        var scope = await yearReadScope.ResolveAsync(ct);
+        var yearFilter = scope.ApplyOptionalFilter(query.AcademicYearId);
+        if (yearFilter.IsEmpty)
+            return Array.Empty<ClassroomDto>();
+
+        return await classrooms.ListAsync(ClassroomListing.Predicate(yearFilter.AcademicYearId), ClassroomListing.Sort,
             ClassroomListing.Tie, ClassroomListing.Id, ClassroomListing.Projection, ct);
+    }
 }
 
-internal sealed class PageClassroomsHandler(ICatalogRepository<Classroom> classrooms)
+internal sealed class PageClassroomsHandler(
+    ICatalogRepository<Classroom> classrooms,
+    IYearReadScope yearReadScope)
     : IRequestHandler<PageClassroomsQuery, PageFiltered<ClassroomDto>>
 {
-    public Task<PageFiltered<ClassroomDto>> Handle(PageClassroomsQuery query, CancellationToken ct)
+    public async Task<PageFiltered<ClassroomDto>> Handle(PageClassroomsQuery query, CancellationToken ct)
     {
         var page = CatalogPageValidation.Resolve(query.Page, query.PageSize);
+        var scope = await yearReadScope.ResolveAsync(ct);
+        var yearFilter = scope.ApplyOptionalFilter(query.AcademicYearId);
+        if (yearFilter.IsEmpty)
+            return new PageFiltered<ClassroomDto>(Array.Empty<ClassroomDto>(), page.Number, page.Size, 0);
+
         if (query.DivisionId is null &&
             string.IsNullOrWhiteSpace(query.Search) &&
             query.Sort is null)
         {
-            return classrooms.PageAsync(ClassroomListing.Predicate(query.AcademicYearId), ClassroomListing.Sort,
+            return await classrooms.PageAsync(ClassroomListing.Predicate(yearFilter.AcademicYearId), ClassroomListing.Sort,
                 ClassroomListing.Tie, ClassroomListing.Id, ClassroomListing.Projection, page, ct);
         }
 
-        return classrooms.PageFilteredAsync<ClassroomPageFilter, ClassroomDto>(
-            new ClassroomPageFilter(query.AcademicYearId, query.DivisionId, query.Search, query.Sort),
+        return await classrooms.PageFilteredAsync<ClassroomPageFilter, ClassroomDto>(
+            new ClassroomPageFilter(yearFilter.AcademicYearId, query.DivisionId, query.Search, query.Sort),
             page,
             ct);
     }

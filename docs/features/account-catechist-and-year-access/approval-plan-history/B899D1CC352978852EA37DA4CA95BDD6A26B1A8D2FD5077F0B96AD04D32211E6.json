@@ -1,0 +1,21 @@
+{
+  "featureId": "account-catechist-and-year-access",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/tech_lead in this conversation explicitly approved the English S2 technical spec and plan with digest D37ACC456F9BCD06FC41D8339015F08C53B69E461452AB5BD963C6B6A8C5518C. Separate user approval pending.",
+  "reviewedDigest": "D37ACC456F9BCD06FC41D8339015F08C53B69E461452AB5BD963C6B6A8C5518C",
+  "inputs": [
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.business.en.md",
+      "sha256": "FFB9860FA7E6756E99ADF89CAEA70727A31BBF855CD444399AA7461879CCA9EC"
+    },
+    {
+      "path": "docs/features/account-catechist-and-year-access/spec.technical.en.md",
+      "sha256": "0BDD0C0411AB1262DDB6C76C787B789CCA1302E82B3EB8E52A067E8D20889392"
+    },
+    {
+      "path": "docs/features/account-catechist-and-year-access/plan.en.md",
+      "sha256": "0AAD0E482E5B8E6E0AFAAB7DD28CC2B678B4F50A6D6C2BCF37F1496A281A981E"
+    }
+  ]
+}

@@ -2,9 +2,21 @@ import {
   standardPageSizes,
   type StandardPageSize,
 } from "@/components/tables/TablePagination";
-import type { AcademicYearId } from "@/features/academic-years/academicYearsTypes";
-import type { CatechistId } from "@/features/catechists/catechistsTypes";
-import type { ClassroomId } from "@/features/classrooms/classroomsTypes";
+import type { YearScopeMarker } from "@/features/access";
+import type {
+  AcademicYear,
+  AcademicYearId,
+} from "@/features/academic-years/academicYearsTypes";
+import type {
+  Catechist,
+  CatechistId,
+} from "@/features/catechists/catechistsTypes";
+import type {
+  ClassroomId,
+  LiveClassroomRecord,
+} from "@/features/classrooms/classroomsTypes";
+import type { Division } from "@/features/divisions/divisionTypes";
+import type { HttpResponseMeta } from "@/services/http";
 
 export const catechistAssignmentPageSizes = standardPageSizes;
 export type CatechistAssignmentPageSize = StandardPageSize;
@@ -91,6 +103,68 @@ export class CatechistAssignmentRuleError extends Error {
     this.name = "CatechistAssignmentRuleError";
     this.field = field;
   }
+}
+
+export interface CatechistAssignmentKey {
+  readonly academicYearId: AcademicYearId;
+  readonly classroomId: ClassroomId;
+  readonly catechistId: CatechistId;
+}
+
+export interface LiveCatechistAssignment extends CatechistAssignmentKey {
+  readonly id: CatechistAssignmentId;
+}
+
+export interface CatechistAssignmentCollectionFilter {
+  readonly academicYearId?: AcademicYearId | null;
+  readonly classroomId?: ClassroomId | null;
+  readonly catechistId?: CatechistId | null;
+}
+
+export interface AssignmentClassroomOption {
+  readonly id: ClassroomId;
+  readonly academicYearId: AcademicYearId;
+  readonly classCode: string;
+  readonly name: string;
+  readonly divisionId?: string;
+  readonly division?: string;
+}
+
+export interface ScopedAssignmentAcademicYearsResult {
+  readonly items: readonly AcademicYear[];
+  readonly scopeMarker: YearScopeMarker;
+}
+
+export interface ScopedAssignmentClassroomsResult {
+  readonly items: readonly LiveClassroomRecord[];
+  readonly scopeMarker: YearScopeMarker;
+}
+
+export interface CatechistAssignmentListResult {
+  readonly items: readonly LiveCatechistAssignment[];
+  readonly scopeMarker?: YearScopeMarker;
+  readonly responseMeta?: HttpResponseMeta;
+  readonly yearScopeMarker?: YearScopeMarker;
+}
+
+export interface CatechistAssignmentsLiveService {
+  list(
+    filter?: CatechistAssignmentCollectionFilter,
+    signal?: AbortSignal,
+  ): Promise<CatechistAssignmentListResult>;
+  listAcademicYears?(
+    signal?: AbortSignal,
+  ): Promise<ScopedAssignmentAcademicYearsResult>;
+  listClassrooms?(
+    signal?: AbortSignal,
+  ): Promise<ScopedAssignmentClassroomsResult>;
+  listDivisions?(signal?: AbortSignal): Promise<readonly Division[]>;
+  listCatechists?(signal?: AbortSignal): Promise<readonly Catechist[]>;
+  create(
+    input: CatechistAssignmentDraft,
+    signal?: AbortSignal,
+  ): Promise<LiveCatechistAssignment>;
+  remove(key: CatechistAssignmentKey, signal?: AbortSignal): Promise<void>;
 }
 
 export interface CatechistAssignmentsDemoService {

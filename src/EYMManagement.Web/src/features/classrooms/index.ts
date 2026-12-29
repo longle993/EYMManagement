@@ -1,6 +1,11 @@
 export { ClassroomsWorkspace } from "./ClassroomsWorkspace";
 export { createClassroomsLiveService } from "./classroomsLiveService";
-export { classroomSummaryKey } from "./classroomsQueryKeys";
+export {
+  classroomSummaryKey,
+  liveClassroomCountsKey,
+  liveClassroomListKey,
+  liveClassroomsCountsKey,
+} from "./classroomsQueryKeys";
 export {
   ClassroomRuleError,
   type Classroom,
@@ -8,4 +13,5 @@ export {
   type ClassroomId,
   type ClassroomsDemoService,
   type ClassroomsLiveService,
+  type ScopedClassroomCountsResult,
 } from "./classroomsTypes";
