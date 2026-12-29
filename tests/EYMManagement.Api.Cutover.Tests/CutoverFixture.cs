@@ -24,7 +24,6 @@ internal sealed class CutoverFixture : IDisposable
     internal const string SessionIdHeader = "Eym-Session-Id";
     internal const string SessionExpiresAtHeader = "Eym-Session-Expires-At";
     internal const string BulkDeleteOutcomeHeader = "Eym-Bulk-Delete-Outcome";
-    internal const string LegacyLogin = "/api/access/login";
     internal const string SessionLogin = "/api/access/session/login";
     internal const string SessionRefresh = "/api/access/session/refresh";
     internal const string SessionLogout = "/api/access/session/logout";
@@ -91,11 +90,6 @@ internal sealed class CutoverFixture : IDisposable
         string password = CatalogApiFactory.FixturePassword,
         string? origin = Origin) =>
         SendAsync(HttpMethod.Post, SessionLogin, origin: origin, body: JsonContent.Create(new { username, password }));
-
-    internal Task<HttpResponseMessage> SignInLegacyAsync(
-        string username = CatalogApiFactory.BootstrapUsername,
-        string password = CatalogApiFactory.FixturePassword) =>
-        SendAsync(HttpMethod.Post, LegacyLogin, body: JsonContent.Create(new { username, password }));
 
     internal Task<HttpResponseMessage> RefreshAsync(
         string? cookie,

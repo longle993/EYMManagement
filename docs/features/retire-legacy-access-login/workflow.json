@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "featureId": "retire-legacy-access-login",
+  "runtimeProfile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "specificationContext": {
+    "reference": "/root/specification_legacy_login",
+    "role": "specification"
+  },
+  "routing": {
+    "reason": "Removing the old login endpoint and its bearer mode changes the authentication boundary and removes a public API contract.",
+    "scope": "Retire standalone backend sign-in and its active credential path. Preserve renewable browser sessions, Access permissions, and stored history.",
+    "risks": [
+      "Clients that still call the old endpoint must switch to the supported sign-in flow.",
+      "Deployments that lack renewable-session configuration may lose sign-in access.",
+      "Changes to shared authentication fixtures can invalidate active QA locks and affect regression coverage across Catalog and Access."
+    ],
+    "hardTriggers": [
+      "Authentication and trust boundary",
+      "Breaking public API contract"
+    ]
+  },
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "independent-review",
+    "test-lock",
+    "acceptance",
+    "tests",
+    "diff-review"
+  ],
+  "escalationHistory": [],
+  "checklistChat": "mcp:launch:ea7c73ae2e730e3ae47f590258a2ed8ec4f00221f0944d086a0ece7df7a8494d",
+  "implementationContext": {
+    "reference": "/root/legacy_login_dev",
+    "role": "senior-dev"
+  },
+  "convergeChat": "mcp:launch:2e0dd4d23213a71cde7f8f25cc6c022d9f23157d5c6e7ff1c391f8540d5099d7"
+}

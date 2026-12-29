@@ -16,6 +16,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.FileProviders;
 using EYMManagement.Infrastructure.Persistence;
 
@@ -286,7 +287,9 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
         Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
     internal const string AccessMigration = "20261214000000_AddIdentityRolePermissions";
     internal const string Users = "/api/access/users";
-    internal const string Login = "/api/access/login";
+    internal const string Login = "/api/access/session/login";
+    internal const string LoginOrigin = "https://localhost";
+    internal const string RenewalEpoch = "c85acbe2-61fb-4231-8607-652c64dbb7a4";
     internal const string Roles = "/api/access/roles";
     private readonly DirectoryInfo _directory;
     private readonly bool _ownsContentRoot;
@@ -374,7 +377,7 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
     internal static HttpClient OpenClient(WebApplicationFactory<Program> host) =>
         host.CreateClient(new WebApplicationFactoryClientOptions
         {
-            BaseAddress = new Uri("https://localhost"),
+            BaseAddress = new Uri(LoginOrigin),
             AllowAutoRedirect = false,
             HandleCookies = false
         });
@@ -438,11 +441,33 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
     internal static async Task AuthenticateAsync(
         HttpClient client, string username, string password = FixturePassword)
     {
-        using var response = await client.PostAsJsonAsync(Login, new { username, password });
+        using var response = await SignInAsync(client, username, password);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var token = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
         Assert.True(!string.IsNullOrWhiteSpace(token), "Login must return a bearer credential.");
         UseBearer(client, token);
+    }
+
+    internal static async Task<HttpResponseMessage> SignInAsync(
+        HttpClient client, string username, string password = FixturePassword)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, Login)
+        {
+            Content = JsonContent.Create(new { username, password })
+        };
+        request.Headers.Add("Origin", LoginOrigin);
+        return await client.SendAsync(request);
+    }
+
+    internal static async Task AuthorizeKestrelClientAsync(
+        CatalogApiFactory fixture, WebApplicationFactory<Program> target, HttpClient client)
+    {
+        var clock = target.Services.GetRequiredService<TimeProvider>();
+        using var issuer = fixture.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Singleton(clock))));
+        using var signInClient = OpenClient(issuer);
+        await AuthenticateAsync(signInClient, BootstrapUsername);
+        UseBearer(client, signInClient.DefaultRequestHeaders.Authorization!.Parameter!);
     }
 
     internal static void UseBearer(HttpClient client, string token) =>
@@ -471,6 +496,8 @@ internal sealed class CatalogApiFactory : WebApplicationFactory<Program>
             memory["AccessJwt:Issuer"] = JwtIssuer;
             memory["AccessJwt:Audience"] = JwtAudience;
             memory["AccessJwt:SigningKey"] = JwtSigningKey;
+            memory["AccessRenewal:PublicOrigin"] = LoginOrigin;
+            memory["AccessRenewal:Epoch"] = RenewalEpoch;
 
             // The pre-feature binary requires its retired configuration to start for Stage 6 red.
             if (typeof(Program).Assembly.GetType("EYMManagement.Api.Security.CatalogAuthOptions") is not null)

@@ -250,8 +250,9 @@ public sealed class JwtAuthenticationTests
         stamp.Parameters.AddWithValue("@user", account);
         var securityStamp = Assert.IsType<string>(await stamp.ExecuteScalarAsync());
         using var scope = services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<IAccessSessionStore>().CreateAsync(
-            digest, account, securityStamp, Start.AddHours(1).UtcDateTime, CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<IAccessSessionLifecycleStore>().OpenRenewablePreparedAsync(
+            account, securityStamp, Start.AddHours(1).UtcDateTime, Start.AddDays(7).UtcDateTime,
+            digest, RandomNumberGenerator.GetBytes(32), null, null, null, null, CancellationToken.None);
     }
 
     private static byte[] JwtDigest(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));

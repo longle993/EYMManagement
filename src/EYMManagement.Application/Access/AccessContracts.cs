@@ -68,7 +68,6 @@ public interface IAccessReadStore
 
 public interface IAccessSessionStore
 {
-    Task CreateAsync(byte[] tokenDigest, Guid accountId, string securityStamp, DateTime expiresAt, CancellationToken ct);
     Task<Guid?> FindCurrentAccountAsync(byte[] tokenDigest, DateTime utcNow, CancellationToken ct);
 }
 
@@ -118,15 +117,6 @@ public interface IAccessSessionLifecycleStore
     Task<Guid> PrepareLoginAttemptAsync(
         byte[] secretDigest,
         DateTime issuanceExpiresAt,
-        CancellationToken ct);
-
-    Task<Guid> OpenRenewableAsync(
-        Guid accountId,
-        string securityStamp,
-        DateTime accessExpiresAt,
-        DateTime familyExpiresAt,
-        byte[] accessDigest,
-        byte[] refreshDigest,
         CancellationToken ct);
 
     Task<OpenRenewableResult> OpenRenewablePreparedAsync(

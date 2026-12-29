@@ -98,7 +98,7 @@ public sealed class AccessMigrationTests
         using var verify = OpenCatalogConnection(restarted);
         Assert.Equal(before, AccessSnapshot(verify));
         Assert.Equal(adminId, restarted.AccountId(BootstrapUsername));
-        using var badLogin = await client.PostAsJsonAsync(Login, new { username = BootstrapUsername, password = FixturePassword });
+        using var badLogin = await SignInAsync(client, BootstrapUsername);
         await AssertProblemAsync(badLogin, HttpStatusCode.Unauthorized, "invalid_credentials", FixturePassword);
         await AuthenticateAsync(client, BootstrapUsername, changedPassword);
         using var denied = await client.GetAsync(FeatureTestApi.Years);
@@ -129,7 +129,7 @@ public sealed class AccessMigrationTests
         static async Task<HttpResponseMessage> LoginOnAsync(CatalogApiFactory host)
         {
             using var client = OpenClient(host);
-            return await client.PostAsJsonAsync(Login, new { username = BootstrapUsername, password = FixturePassword });
+            return await SignInAsync(client, BootstrapUsername);
         }
     }
 

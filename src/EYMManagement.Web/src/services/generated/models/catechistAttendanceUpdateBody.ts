@@ -5,8 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PostApiAccessLogin200 = {
-  accessToken: string;
-  expiresIn: number;
-  tokenType: string;
-};
+export interface CatechistAttendanceUpdateBody {
+  /** @nullable */
+  checkedInAt: string | null;
+}

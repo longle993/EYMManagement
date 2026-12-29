@@ -71,7 +71,6 @@ internal static class AccessAuthorization
 
     public static void ValidateEndpoints(IEnumerable<EndpointDataSource> sources)
     {
-        var sawLogin = false;
         var seenSessionRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var catalogRoutes = 0;
         var protectedAccessRoutes = 0;
@@ -86,14 +85,6 @@ internal static class AccessAuthorization
                 continue;
 
             var anonymous = endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null;
-            if (text.Equals("/api/access/login", StringComparison.OrdinalIgnoreCase))
-            {
-                if (!anonymous)
-                    throw new InvalidOperationException("Login must allow anonymous access.");
-                sawLogin = true;
-                continue;
-            }
-
             if (AllowedSessionRoutes.Contains(text))
             {
                 var methods = endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods;
@@ -116,7 +107,7 @@ internal static class AccessAuthorization
                 protectedAccessRoutes++;
         }
 
-        if (!sawLogin || seenSessionRoutes.Count != AllowedSessionRoutes.Count || catalogRoutes == 0 || protectedAccessRoutes == 0)
+        if (seenSessionRoutes.Count != AllowedSessionRoutes.Count || catalogRoutes == 0 || protectedAccessRoutes == 0)
             throw new InvalidOperationException("Access and catalog routes were not available for authorization validation.");
     }
 

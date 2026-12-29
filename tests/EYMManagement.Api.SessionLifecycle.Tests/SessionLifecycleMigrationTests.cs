@@ -4,6 +4,7 @@ using System.Text;
 using EYMManagement.Api.Tests.Acceptance;
 using EYMManagement.Infrastructure.Access;
 using EYMManagement.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -37,6 +38,7 @@ public sealed class SessionLifecycleMigrationTests
             CreatedBy = "fixture",
             UpdatedBy = "fixture",
         };
+        user.PasswordHash = new PasswordHasher<AccessUser>().HashPassword(user, CatalogApiFactory.FixturePassword);
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
@@ -57,27 +59,24 @@ public sealed class SessionLifecycleMigrationTests
         var digest = SHA256.HashData(Encoding.UTF8.GetBytes(bearer));
         await using var sql = new SqlConnection(owner.ConnectionString);
         await sql.OpenAsync();
-        using (var seed = sql.CreateCommand())
-        {
-            seed.CommandText = """
-                INSERT INTO [AccessSession] (Digest, UserId, AccountStamp, ExpiresAt, Status,
-                    CreatedAt, UpdatedAt, CreatedBy, UpdatedBy)
-                VALUES (@digest, @id, @stamp, @expires, 'Active', @issued, @issued, 'fixture', 'fixture');
-                """;
-            seed.Parameters.AddWithValue("@digest", digest);
-            seed.Parameters.AddWithValue("@id", user.Id);
-            seed.Parameters.AddWithValue("@stamp", user.SecurityStamp);
-            seed.Parameters.AddWithValue("@expires", expires);
-            seed.Parameters.AddWithValue("@issued", Start.UtcDateTime);
-            Assert.Equal(1, await seed.ExecuteNonQueryAsync());
-        }
+        await SeedHistoricalSessionAsync(sql, digest, user.Id);
 
         Assert.Contains(expected, db.Database.GetMigrations());
         using var fixture = new SessionLifecycleFixture(database: owner);
+
+        using var signIn = await CatalogApiFactory.SignInAsync(fixture.Client, user.UserName!);
+        var current = await ReadGrantAsync(signIn, expectCookie: true);
+        using var allowed = await fixture.SendAsync(HttpMethod.Get, Me, bearer: current.AccessToken);
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+
         using var me = await fixture.SendAsync(HttpMethod.Get, Me, bearer: bearer);
-        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+        await AssertUnauthenticatedAsync(me, bearer);
+
+        using var logout = await fixture.SendAsync(HttpMethod.Post, Logout, bearer: bearer);
+        await AssertUnauthenticatedAsync(logout, bearer);
+
         using var legacy = sql.CreateCommand();
-        legacy.CommandText = "SELECT FamilyId FROM [AccessSession] WHERE Digest = @digest";
+        legacy.CommandText = "SELECT FamilyId FROM [AccessSession] WHERE Digest = @digest AND Status = 'Active'";
         legacy.Parameters.AddWithValue("@digest", digest);
         Assert.Same(DBNull.Value, await legacy.ExecuteScalarAsync());
     }
@@ -110,12 +109,10 @@ public sealed class SessionLifecycleMigrationTests
     public async Task A_failed_initial_write_publishes_neither_a_credential_nor_a_partial_session()
     {
         using var fixture = new SessionLifecycleFixture();
-        using var legacy = await fixture.SignInAsync(CatalogApiFactory.Login, origin: null);
-        _ = await ReadGrantAsync(legacy, expectCookie: false);
         using var sql = CatalogApiFactory.OpenCatalogConnection(fixture.Factory);
         using var command = sql.CreateCommand();
         command.CommandText = """
-            ALTER TABLE [AccessSession] WITH NOCHECK ADD CONSTRAINT [SessionFixtureRejectWrite] CHECK (1 = 0);
+            ALTER TABLE [AccessSession] ADD CONSTRAINT [SessionFixtureRejectWrite] CHECK (1 = 0);
             """;
         await command.ExecuteNonQueryAsync();
 
@@ -127,7 +124,7 @@ public sealed class SessionLifecycleMigrationTests
         command.CommandText = "SELECT (SELECT COUNT(*) FROM [AccessSessionFamily]) + (SELECT COUNT(*) FROM [AccessRefreshCredential])";
         Assert.Equal(0, await command.ExecuteScalarAsync());
         command.CommandText = "SELECT COUNT(*) FROM [AccessSession]";
-        Assert.Equal(1, await command.ExecuteScalarAsync());
+        Assert.Equal(0, await command.ExecuteScalarAsync());
     }
 
     [Fact]
@@ -164,9 +161,9 @@ public sealed class SessionLifecycleMigrationTests
 
         using (var fixture = new SessionLifecycleFixture(database: owner))
         {
-            using var legacyResponse = await fixture.SignInAsync(CatalogApiFactory.Login, origin: null);
-            var legacyGrant = await ReadGrantAsync(legacyResponse, expectCookie: false);
-            legacyDigest = SHA256.HashData(Encoding.UTF8.GetBytes(legacyGrant.AccessToken));
+            legacyDigest = RandomNumberGenerator.GetBytes(32);
+            using (var connection = CatalogApiFactory.OpenCatalogConnection(fixture.Factory))
+                await SeedHistoricalSessionAsync(connection, legacyDigest, fixture.Factory.AccountId(CatalogApiFactory.BootstrapUsername));
 
             var revokedGrant = await fixture.OpenRenewableAsync();
             revokedRenewableDigest = SHA256.HashData(Encoding.UTF8.GetBytes(revokedGrant.AccessToken));
@@ -206,5 +203,21 @@ public sealed class SessionLifecycleMigrationTests
         Assert.Equal("Active", await ReadStatusAsync(legacyDigest));
         Assert.Equal("Inactive", await ReadStatusAsync(revokedRenewableDigest));
         Assert.Equal("Inactive", await ReadStatusAsync(activeRenewableDigest));
+    }
+
+    private static async Task SeedHistoricalSessionAsync(SqlConnection connection, byte[] digest, Guid accountId)
+    {
+        using var seed = connection.CreateCommand();
+        seed.CommandText = """
+            INSERT INTO [AccessSession] (Digest, UserId, AccountStamp, ExpiresAt, Status,
+                CreatedAt, UpdatedAt, CreatedBy, UpdatedBy)
+            SELECT @digest, Id, SecurityStamp, @expires, 'Active', @issued, @issued, 'fixture', 'fixture'
+            FROM [AccessUser] WHERE Id = @id;
+            """;
+        seed.Parameters.AddWithValue("@digest", digest);
+        seed.Parameters.AddWithValue("@id", accountId);
+        seed.Parameters.AddWithValue("@expires", Start.AddMinutes(15).UtcDateTime);
+        seed.Parameters.AddWithValue("@issued", Start.UtcDateTime);
+        Assert.Equal(1, await seed.ExecuteNonQueryAsync());
     }
 }

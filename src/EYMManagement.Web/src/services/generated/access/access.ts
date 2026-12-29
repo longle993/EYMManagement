@@ -13,7 +13,6 @@ import type {
   LoginBody,
   PageFilteredOfAccessRoleSummaryDto,
   PageFilteredOfAccessUserSummaryDto,
-  PostApiAccessLogin200,
   PostApiAccessRoles201,
   PostApiAccessSessionLogin200,
   PostApiAccessSessionRefresh200,
@@ -27,16 +26,6 @@ import { request } from '../../http.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
-  export const postApiAccessLogin = (
-    loginBody: LoginBody,
- options?: SecondParameter<typeof request<PostApiAccessLogin200>>,) => {
-      return request<PostApiAccessLogin200>(
-      {url: `/api/access/login`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: loginBody
-    },
-      options);
-    }
   export const getApiAccessMe = (
 
  options?: SecondParameter<typeof request<AccessMeResponse>>,) => {
@@ -195,8 +184,7 @@ export const postApiAccessSessionRefresh = (
     },
       options);
     }
-  export type PostApiAccessLoginResult = NonNullable<Awaited<ReturnType<typeof postApiAccessLogin>>>
-export type GetApiAccessMeResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMe>>>
+  export type GetApiAccessMeResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMe>>>
 export type GetApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRoles>>>
 export type PostApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof postApiAccessRoles>>>
 export type GetApiAccessRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRolesByRoleId>>>

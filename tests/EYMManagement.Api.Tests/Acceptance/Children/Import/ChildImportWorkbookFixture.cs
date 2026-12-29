@@ -246,13 +246,16 @@ internal static class ChildImportWorkbookFixture
         }
     }
 
-    internal static async Task<HttpClient> AuthorizedKestrelAsync(CatalogApiFactory fixture,
+    internal static Task<HttpClient> AuthorizedKestrelAsync(CatalogApiFactory fixture,
         WebApplicationFactory<Program> host, params string[] directions)
+        => AuthorizeWorkbookClientAsync(fixture, host, host.CreateClient(), directions);
+
+    internal static async Task<HttpClient> AuthorizeWorkbookClientAsync(CatalogApiFactory fixture,
+        WebApplicationFactory<Program> host, HttpClient client, params string[] directions)
     {
-        var client = host.CreateClient();
         try
         {
-            await AuthenticateAsync(client, BootstrapUsername);
+            await AuthorizeKestrelClientAsync(fixture, host, client);
             foreach (var direction in directions)
             {
                 using var grant = await client.PutAsync(Grant(fixture.AdministratorId(), "CHILD", direction), null);

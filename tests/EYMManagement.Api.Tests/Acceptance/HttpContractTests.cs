@@ -417,6 +417,8 @@ public sealed class HttpContractTests
                 null, HttpStatusCode.Forbidden, "forbidden")
         };
         using var request = new HttpRequestMessage(method, path);
+        if (scenario == "credentials")
+            request.Headers.Add("Origin", CatalogApiFactory.LoginOrigin);
         if (scenario == "bearer")
             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", invalidBearer);
         if (body is not null)

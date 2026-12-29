@@ -27,7 +27,6 @@ internal sealed record PreparedLoginIssueOutcome(
 
 internal sealed class SessionTokenIssuer(
     AccessUseCases access,
-    IAccessSessionStore sessions,
     IAccessSessionLifecycleStore lifecycle,
     TimeProvider clock,
     AccessJwtSettings jwt)
@@ -86,46 +85,6 @@ internal sealed class SessionTokenIssuer(
                 familyId,
                 familyExpires,
                 result.PriorFamilyRevoked));
-    }
-
-    public async Task<LoginResponse> LoginAsync(string username, string password, CancellationToken ct)
-    {
-        var account = await access.VerifyAsync(username, password, ct);
-        var issued = DateTimeOffset.FromUnixTimeSeconds(clock.GetUtcNow().ToUnixTimeSeconds());
-        var expires = issued.AddSeconds(AccessUseCases.SessionSeconds);
-        var (token, accessDigest) = CreateSignedJwt(account.Id, issued.UtcDateTime, expires.UtcDateTime);
-        await sessions.CreateAsync(
-            accessDigest,
-            account.Id,
-            account.SecurityStamp,
-            expires.UtcDateTime,
-            ct);
-        return new LoginResponse(JwtBearerDefaults.AuthenticationScheme, token, AccessUseCases.SessionSeconds);
-    }
-
-    public async Task<IssuedRenewableGrant> LoginRenewableAsync(string username, string password, CancellationToken ct)
-    {
-        var account = await access.VerifyAsync(username, password, ct);
-        var issued = DateTimeOffset.FromUnixTimeSeconds(clock.GetUtcNow().ToUnixTimeSeconds());
-        var accessExpires = issued.AddSeconds(AccessUseCases.SessionSeconds);
-        var familyExpires = issued.AddDays(RenewableSessionDays);
-        var (token, accessDigest) = CreateSignedJwt(account.Id, issued.UtcDateTime, accessExpires.UtcDateTime);
-        var (refreshToken, refreshDigest) = CreateRefreshCredential();
-
-        var familyId = await lifecycle.OpenRenewableAsync(
-            account.Id,
-            account.SecurityStamp,
-            accessExpires.UtcDateTime,
-            familyExpires.UtcDateTime,
-            accessDigest,
-            refreshDigest,
-            ct);
-
-        return new IssuedRenewableGrant(
-            new LoginResponse(JwtBearerDefaults.AuthenticationScheme, token, AccessUseCases.SessionSeconds),
-            refreshToken,
-            familyId,
-            familyExpires);
     }
 
     public Task<IssuedRenewableGrant?> RefreshAsync(

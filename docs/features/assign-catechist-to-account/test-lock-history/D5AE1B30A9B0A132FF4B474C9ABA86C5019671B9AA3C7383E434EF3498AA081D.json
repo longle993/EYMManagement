@@ -1,0 +1,84 @@
+{
+  "featureId": "assign-catechist-to-account",
+  "approver": "QA",
+  "reference": "Independent QA /root/attendance_merge_qa on 2026-12-29 approved assign-catechist-to-account integration PreviewTests F34E85F78318474AAE2DC93CF5C840A962A908F5FDA18A1E8DB6498551D7ACB6.",
+  "reviewedDigest": "F34E85F78318474AAE2DC93CF5C840A962A908F5FDA18A1E8DB6498551D7ACB6",
+  "reason": "The catechist attendance merge changes protected test inputs. Independent QA reviewed the selected command, the local SQL Server test results, and the exact updated candidate.",
+  "evidence": {
+    "path": "docs/features/catechist-attendance/integration-test-evidence.en.md",
+    "sha256": "E48FE4C12E6666ED8F3B70E60BC4C279B8973E771A396A441BC83D73F72E701B"
+  },
+  "documents": [
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.business.en.md",
+      "sha256": "F20E15B1762B3AD5A4CC6A67A69A5614DB4E96874BAE42F720397BC8CCD260E7"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/spec.technical.en.md",
+      "sha256": "977CC576E38F105426CB1C20EE30DCD37F864DA502D7EA6EE139BD19A0C26105"
+    },
+    {
+      "path": "docs/features/assign-catechist-to-account/plan.en.md",
+      "sha256": "A5BE70C6DC56C6B5D348390A18B8218C91165341A2939F910BD425C25DFC348A"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkPersistenceTests.cs",
+        "sha256": "15095AF1266BA6A8E7AC9BD4F8115B55717E314B481A0ECE3F85F49AA87044AB"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/AccountCatechistLinks/AccountCatechistLinkTests.cs",
+        "sha256": "D00D7048447068400DBAAB3F90A8CAB6D4EE8DAA79DB657FBCD9A814272478C6"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

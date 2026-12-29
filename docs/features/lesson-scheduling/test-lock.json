@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "Independent QA /root/attendance_merge_qa on 2026-12-29 approved lesson-scheduling integration PreviewTests 62BF6EB053C1DDE2DB676AD09860B9B4341BFE32CD586BAF1E57C3AADF0BA3B3.",
-  "reviewedDigest": "62BF6EB053C1DDE2DB676AD09860B9B4341BFE32CD586BAF1E57C3AADF0BA3B3",
-  "reason": "The catechist attendance merge changes protected test inputs. Independent QA reviewed the selected command, the local SQL Server test results, and the exact updated candidate.",
+  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
+  "reviewedDigest": "DE3266AC1A618D3CC6D0067F84CEF0B88ECE4EA1793933DB3D19CA80D4E6C066",
+  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
   "evidence": {
-    "path": "docs/features/catechist-attendance/integration-test-evidence.en.md",
-    "sha256": "E48FE4C12E6666ED8F3B70E60BC4C279B8973E771A396A441BC83D73F72E701B"
+    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
+    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
   },
   "documents": [
     {
@@ -77,7 +77,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
-        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+        "sha256": "624F0AFD4F0900C15405A40F415D71AE11A011B7C0519D9CAF7743E90F32C758"
       }
     ],
     "excludedDirectories": [

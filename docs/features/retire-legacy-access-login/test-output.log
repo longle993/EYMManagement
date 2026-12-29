@@ -1,0 +1,4 @@
+Workflow-Snapshot-SHA256: BE9D9DD2CFA50382CDFE0A6550AAB845F086B25491A4DA8E966B78EBEEE6BE2C
+Command: dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts
+Passed!  - Failed:     0, Passed:    30, Skipped:     0, Total:    30, Duration: 1 m 45 s - EYMManagement.Api.SessionLifecycle.Tests.dll (net10.0)
+Exit code: 0

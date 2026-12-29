@@ -1,6 +1,7 @@
 export * from './academic-years/academic-years.ts';
 export * from './access/access.ts';
 export * from './catechist-assignments/catechist-assignments.ts';
+export * from './catechist-attendance/catechist-attendance.ts';
 export * from './catechists/catechists.ts';
 export * from './catechists-export/catechists-export.ts';
 export * from './catechists-import/catechists-import.ts';

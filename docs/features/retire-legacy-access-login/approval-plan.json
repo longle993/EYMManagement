@@ -1,0 +1,21 @@
+{
+  "featureId": "retire-legacy-access-login",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "/root/tech_lead_legacy_resume explicit re-review approval",
+  "reviewedDigest": "368361248396805CFFE01F8BFBB21D55AA88F26C02A5E184841E6E254269FD1E",
+  "inputs": [
+    {
+      "path": "docs/features/retire-legacy-access-login/spec.business.en.md",
+      "sha256": "02AA828CE6EBA4366A11DE23935BE9095365F11D40E280DCFBC4D93C9183CDAE"
+    },
+    {
+      "path": "docs/features/retire-legacy-access-login/spec.technical.en.md",
+      "sha256": "6C9F1592A6E05A29A95DCE40A15623F0E5D13E058D0F9800CEC7D456BD98327A"
+    },
+    {
+      "path": "docs/features/retire-legacy-access-login/plan.en.md",
+      "sha256": "BC5620B9CEB426F8FF85D0BDFD1407FFDAD9A22B64BE567A3C6414129408C0C2"
+    }
+  ]
+}

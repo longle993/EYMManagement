@@ -1,0 +1,145 @@
+{
+  "featureId": "retire-legacy-access-login",
+  "paths": [
+    {
+      "path": "workflow.project.json",
+      "sha256": "80E412F7EDE72CC723CDC15444DEB39FA2E57F372154DE90B02B03664CE60741"
+    },
+    {
+      "path": "src/EYMManagement.Api/Access/AccessEndpoints.cs",
+      "sha256": "8297DD6DBC304C1EBC1609C9E3DF7CDC4F0BEB20ABA2FB6BBE7730E267345CE4"
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/AccessAuthorization.cs",
+      "sha256": "9F301B6505489CD618C7C9A96084984CD12FD3B9007D85090113B44E6A5A23D6"
+    },
+    {
+      "path": "src/EYMManagement.Api/Security/SessionTokenIssuer.cs",
+      "sha256": "A907AF554BF98FF362CC04D356A66B05B06E3DE3AC686C5DEE8FE802809D8693"
+    },
+    {
+      "path": "src/EYMManagement.Api/README.md",
+      "sha256": "E295C76FCA7B32E74CA3F309A8E4F01C0273A0FBB55225D9ECB251222FEFA567"
+    },
+    {
+      "path": "src/EYMManagement.Application/Access/AccessContracts.cs",
+      "sha256": "2C4E5122E9D3E67240B1437DB5845350847EE3A01CAD4AFB8511B04DD86ACF5C"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Access/AccessSessionStore.cs",
+      "sha256": "07F8329D71BA681D7E85D76537C8AC902D109360536FE60E3C42306FB92C66E5"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "sha256": "624F0AFD4F0900C15405A40F415D71AE11A011B7C0519D9CAF7743E90F32C758"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+      "sha256": "FCEE99C650924C64E8A867D8297734644C67E1E932CC75EBC86711F563AFAFF4"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+      "sha256": "B361911B39D38326DED58619D49F0AAC1F3BEE2CE535DB40040A6C3DB07D8E00"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
+      "sha256": "BA0F28306D28871D9DAC8AE435DACA055E6BF56652134F23D4D932F1F1A70A50"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+      "sha256": "47D973B484D1542A89BC2F9EA76F21F869FE35BA6C354566942917FA049AA321"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
+      "sha256": "94D639E7BD013679B5FDA178BFCB61A9B960666A0E65A09C52001FB6F5009A76"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
+      "sha256": "DA5029449FAD56668B2F129985DABEBCF4F95BB39B034F53CA5D271B706B8B3F"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
+      "sha256": "CBBC96D3AEC7942C245FF54A6FDBD273BA381FF423C0FEF3B639CF65DF3FAFCF"
+    },
+    {
+      "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleFixture.cs",
+      "sha256": "344732D48352CF14C01BA2FB02368811B25001007D0BEA12EF45A3C594EEC093"
+    },
+    {
+      "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleHttpTests.cs",
+      "sha256": "151C82AFDBD433614C146930368C00D788FC4009AC7CFA508C75B2237D09E2B6"
+    },
+    {
+      "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleMigrationTests.cs",
+      "sha256": "912DCC5B222D274556456FCF3D7E35F32874DDCF543C9E91D71F28E429025056"
+    },
+    {
+      "path": "tests/EYMManagement.Api.SessionReplacement.Tests/SessionReplacementHttpTests.cs",
+      "sha256": "BAC1F0FECA2AD94196DC3BCE0C0167363EF4088646101361819013159CDDEC8B"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverFixture.cs",
+      "sha256": "9DE4130FB5E693EB7173005F40B7277793F7335A5C931AE486A9DBFB3D5360EE"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverSessionTests.cs",
+      "sha256": "F2C6031F9FDB5F33D518539C927E007B7A765BBF491F22EF5D4E3D9E85A0BC4F"
+    },
+    {
+      "path": "src/EYMManagement.Web/openapi/v1.json",
+      "sha256": "AC3F8813100A9147DC7DFFC7D2A9FD02270B222008821D7E83B3C4FF74F01C30"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/access/access.ts",
+      "sha256": "6181CAF5A6E12E5B0EA930F25C46BD377669F1F2EB905B658DF345E420789170"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/index.ts",
+      "sha256": "A000176A27EEED4CB80ACA654DB89F17A977D061FB276B2823A0CD1C87757696"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/postApiAccessLogin200.ts",
+      "sha256": null
+    },
+    {
+      "path": "src/EYMManagement.Web/tests-cutover/access-session.test.ts",
+      "sha256": "EA15826ADE34C3649BD94CED6AE8983A09E389936D979F10C6967D7B2BA1B44B"
+    },
+    {
+      "path": ".github/workflows/frontend-foundation.yml",
+      "sha256": "C9C282CDE6B50F0CAB2C8383487A85709483AF53C8AB97C3EB42A48F4C4185CA"
+    },
+    {
+      "path": ".agents/skills/csharp-api-template/references/eymmanagement.md",
+      "sha256": "D10A0EC9F998DC5B140B9D97DF3B099499C82380E2406F542815047DB8D5C0A9"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/catechist-attendance/catechist-attendance.ts",
+      "sha256": "9F5C3AF8508D0ABE3CA8963ABF2B980AA94642F19376E92BB050DE5783848751"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/index.ts",
+      "sha256": "FF078D8C62B09DA66CC2D9C12EDDD5F585478182D38B3BB2A90DA82FD623715E"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/catechistAttendanceCreateBody.ts",
+      "sha256": "71802FB6F0E59F7C9E69008919461186C0CDE82D341CB95D906BA6347249EC5C"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/catechistAttendanceDto.ts",
+      "sha256": "0AFB6952745148BF4FFDE2C992AD8B8CB7FE2686004C003ACB2C57A74AC78F58"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/catechistAttendanceUpdateBody.ts",
+      "sha256": "D446F127D4BFC8D86C40C6DFB995E306961C5F7A6807A8DC799F7B7117059EB8"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/getApiCatalogCatechistAttendanceByMonthParams.ts",
+      "sha256": "365AE57F1750F7711DF0D3E82D222E557A2515343FE24F60494CD40FA9C717E1"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/pageFilteredOfCatechistAttendanceDto.ts",
+      "sha256": "F601B534FB094DC46301CE03A9108B8A0E74B3BC09342E433C6AC366974A3B6A"
+    }
+  ]
+}

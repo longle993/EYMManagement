@@ -20,12 +20,15 @@ Set the first Administrator and the JWT settings through deployment configuratio
 
 Every start also requires `AccessJwt__Issuer`, `AccessJwt__Audience`, and `AccessJwt__SigningKey`. The issuer and audience must be non-blank and must not have surrounding whitespace. Comparison is exact, so a trailing slash is part of the value. The signing key is the canonical Base64 form of 32 cryptographically random bytes. Keep that key in the deployment secret store rather than the checked-in JSON files. All instances of one deployment share the issuer, audience, signing key, and catalog database. Another deployment uses its own signing key. Startup stops before database initialization when those settings are missing or invalid. The process writes a generic JWT configuration error and does not echo the supplied values.
 
-Set `AccessJwt__Issuer`, `AccessJwt__Audience`, and `AccessJwt__SigningKey` in this shell before the commands below. Keep the signing key in the secret store. This example does not assign it.
+Set `AccessJwt__Issuer`, `AccessJwt__Audience`, and `AccessJwt__SigningKey` in this shell before the commands below. Keep the signing key in the secret store. Provision a trusted local HTTPS development certificate before starting the listener.
 
 ```powershell
 $env:AccessBootstrap__Username = 'first-administrator'
 $env:AccessBootstrap__Password = 'a deployment password of at least 15 characters'
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:ASPNETCORE_URLS = 'https://localhost:7150'
+$env:AccessRenewal__PublicOrigin = $env:ASPNETCORE_URLS
+$env:AccessRenewal__Epoch = '1ade61ea-4ac6-42a4-b1e6-dc51f78e9c12'
 dotnet run --project src/EYMManagement.Api/EYMManagement.Api.csproj --no-launch-profile
 ```
 
@@ -39,21 +42,21 @@ Put the deployed API behind HTTPS.
 
 ## Accounts, sessions, and catalog grants
 
-`POST /api/access/login` is anonymous. Send `username` and `password` as JSON. A successful login returns a bearer token that expires in 900 seconds. Send it as `Authorization: Bearer <accessToken>`. The token is a compact signed JWT. The API accepts one Authorization header with the Bearer scheme and does not read the credential from a query string or cookie. Login and registration responses use `Cache-Control: no-store`. The Development OpenAPI document at `/openapi/v1.json` describes this bearer format as JWT, and login stays anonymous there.
+`POST /api/access/session/login` is the anonymous sign-in endpoint. It issues a compact signed JWT for an active renewable session. Send the token as `Authorization: Bearer <accessToken>` for protected API calls. The API accepts one Authorization header; the refresh cookie is for session lifecycle routes. Login and registration responses use `Cache-Control: no-store`. The Development OpenAPI document at `/openapi/v1.json` describes the current Access operations.
 
 ### Browser session renewal and logout
 
-Opt-in browser renewal and immediate current-session logout are served on three additional POST routes with `Cache-Control: no-store`:
+Sign-in, renewal, and immediate current-session logout use these POST routes with `Cache-Control: no-store`:
 
-- `POST /api/access/session/login` accepts the same JSON credentials over HTTPS with an exact configured `Origin` header. It returns the same three-field JSON (`tokenType`, `accessToken`, `expiresIn`) and sets the `__Host-EymRefresh` cookie (`Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, no `Domain`, expiring at the fixed seven-day session deadline).
+- `POST /api/access/session/login` accepts `username` and `password` as JSON over HTTPS with an `Origin` header that exactly matches the configured origin. It returns `tokenType`, `accessToken`, and `expiresIn` (900 seconds at initial sign-in) and sets the `__Host-EymRefresh` cookie (`Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, no `Domain`, expiring at the fixed seven-day session deadline).
 - `POST /api/access/session/refresh` accepts one `__Host-EymRefresh` cookie over HTTPS with the exact configured `Origin` header, no request body, and no `Authorization` header. It rotates the single-use refresh credential and issues a new bearer capped at 900 seconds and the original seven-day deadline. Reusing an already consumed refresh credential while the session is active revokes the entire session family and returns `401`.
 - `POST /api/access/session/logout` accepts no request body and ends the current session immediately in either cookie mode (one `__Host-EymRefresh` cookie with HTTPS and the configured `Origin` header) or bearer mode (one validated `Authorization: Bearer` token with no refresh cookie). Sending both an `Authorization` header and a refresh cookie returns `400` without mutating any session. Any supplied `Origin` header on logout must match the configured HTTPS origin. Successful cookie-mode logout returns `204` after commit and deletes `__Host-EymRefresh` with matching cookie attributes (`Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`, no `Domain`).
 
-Configure `AccessRenewal__PublicOrigin` (a single canonical HTTPS origin with no path, query, credentials, or fragment) and `AccessRenewal__Epoch` (a non-empty GUID) together to enable browser mode. Every instance in a deployment must share the same `AccessRenewal__PublicOrigin` and `AccessRenewal__Epoch`. Leaving both unset disables cookie issuance and renewal and rejects renewable bearers, while `POST /api/access/login` and bearer-mode `POST /api/access/session/logout` remain available. Partial or malformed `AccessRenewal` settings stop startup before database initialization without echoing the supplied values.
+Configure `AccessRenewal__PublicOrigin` (a single canonical HTTPS origin with no path, query, credentials, or fragment) and `AccessRenewal__Epoch` (a non-empty GUID) together to enable sign-in. Every instance in a deployment must share the same values. With both settings unset, the API starts, the sign-in endpoint returns HTTP 403 without issuing a credential, and bearer authentication fails. Partial or malformed `AccessRenewal` settings stop startup before database initialization without echoing the supplied values.
 
 Deploy the reverse proxy so Web and API share that external HTTPS origin, forward API calls over HTTPS, reject credential-bearing redirects, keep browser calls same-origin without credentialed CORS, and omit `Cookie`, `Set-Cookie`, `Authorization`, and request bodies from proxy logs.
 
-**Deployment and rollback.** Apply the additive migration `20261226000000_AddAccessSessionRenewal` (which preserves existing legacy `AccessSession` rows with `FamilyId = NULL`) and deploy compatible binaries everywhere before enabling `AccessRenewal`. Rotate `AccessRenewal__Epoch` with any coordinated JWT signing key rollover so prior refresh cookies cannot restore retired sessions. During rollback to an older binary that cannot enforce family state, drain Access traffic, revoke active families, and either wait for issued renewable bearers to expire or durably mark all family-linked `AccessSession` rows inactive before routing traffic to the older binary. Leave the additive schema in place; legacy rows remain governed by their own status and expiry.
+**Deployment and rollback.** Move clients from the retired sign-in endpoint to `POST /api/access/session/login` and configure both renewal settings before routing sign-in traffic to the replacement API. Deploy the replacement to all instances together. A previously issued standalone bearer receives HTTP 401. Sign in again through the current endpoint to obtain a renewable session. The retirement preserves the stored session records and requires no database schema change beyond the application's existing migrations. Rotate `AccessRenewal__Epoch` with a coordinated JWT signing key rollover so prior refresh cookies cannot restore retired sessions. Rolling back can restore acceptance of unexpired standalone credentials. Before routing traffic to a binary that predates renewal, drain Access traffic, revoke active families, and wait for renewable bearers to expire or durably mark their access sessions inactive. Retain the additive schema and stored history.
 
 An Administrator session can register accounts, create roles, assign roles, and grant or revoke the catalog keys below. A new account has no roles. A new role has no grants. Catalog routes do not treat Administrator membership as a bypass. The account needs the exact key for that route.
 

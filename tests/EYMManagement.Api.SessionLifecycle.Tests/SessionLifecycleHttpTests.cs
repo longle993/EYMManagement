@@ -6,14 +6,35 @@ namespace EYMManagement.Api.SessionLifecycle.Tests;
 
 public sealed class SessionLifecycleHttpTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Retired_login_returns_not_found_without_issuing_credentials(bool enabled)
+    {
+        using var fixture = new SessionLifecycleFixture(enabled: enabled);
+        using var sql = CatalogApiFactory.OpenCatalogConnection(fixture.Factory);
+        using var count = sql.CreateCommand();
+        count.CommandText = "SELECT COUNT(*) FROM [AccessSession]";
+        var before = await count.ExecuteScalarAsync();
+
+        using var login = await fixture.SignInAsync("/api/access/login");
+
+        Assert.Equal(HttpStatusCode.NotFound, login.StatusCode);
+        Assert.False(login.Headers.Contains("Set-Cookie"));
+        Assert.False((await login.Content.ReadAsStringAsync()).Contains("accessToken", StringComparison.Ordinal),
+            "The retired route returned bearer material.");
+        Assert.Equal(before, await count.ExecuteScalarAsync());
+    }
+
     [Fact]
-    public async Task Legacy_login_keeps_its_exact_access_only_contract()
+    public async Task Renewable_login_without_configuration_fails_closed()
     {
         using var fixture = new SessionLifecycleFixture(enabled: false);
-        using var login = await fixture.SignInAsync(CatalogApiFactory.Login, origin: null);
-        var grant = await ReadGrantAsync(login, expectCookie: false);
-        using var me = await fixture.SendAsync(HttpMethod.Get, Me, bearer: grant.AccessToken);
-        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+        using var login = await fixture.SignInAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, login.StatusCode);
+        Assert.False(login.Headers.Contains("Set-Cookie"));
+        Assert.False((await login.Content.ReadAsStringAsync()).Contains("accessToken", StringComparison.Ordinal),
+            "Sign-in without renewal configuration returned bearer material.");
     }
 
     [Fact]
@@ -123,13 +144,11 @@ public sealed class SessionLifecycleHttpTests
     }
 
     [Fact]
-    public async Task Valid_legacy_bearer_logs_out_only_its_own_access_session()
+    public async Task Valid_renewable_bearer_logs_out_only_its_family()
     {
-        using var fixture = new SessionLifecycleFixture(enabled: false);
-        using var first = await fixture.SignInAsync(CatalogApiFactory.Login, origin: null);
-        using var second = await fixture.SignInAsync(CatalogApiFactory.Login, origin: null);
-        var ended = await ReadGrantAsync(first, expectCookie: false);
-        var retained = await ReadGrantAsync(second, expectCookie: false);
+        using var fixture = new SessionLifecycleFixture();
+        var ended = await fixture.OpenRenewableAsync();
+        var retained = await fixture.OpenRenewableAsync();
 
         using var logout = await fixture.SendAsync(HttpMethod.Post, Logout, bearer: ended.AccessToken);
         Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
@@ -137,6 +156,8 @@ public sealed class SessionLifecycleHttpTests
         using var denied = await fixture.SendAsync(HttpMethod.Get, Me, bearer: ended.AccessToken);
         await AssertUnauthenticatedAsync(denied, ended.AccessToken);
         Assert.Equal("Bearer", Assert.Single(denied.Headers.WwwAuthenticate).Scheme);
+        using var deniedRenewal = await fixture.SendAsync(HttpMethod.Post, Refresh, cookie: ended.Cookie, origin: Origin);
+        await AssertUnauthenticatedAsync(deniedRenewal, ended.Cookie!);
         using var allowed = await fixture.SendAsync(HttpMethod.Get, Me, bearer: retained.AccessToken);
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
     }
@@ -218,21 +239,17 @@ public sealed class SessionLifecycleHttpTests
     }
 
     [Fact]
-    public async Task Changing_the_renewal_epoch_retires_renewable_but_not_legacy_credentials()
+    public async Task Changing_the_renewal_epoch_retires_existing_renewable_credentials()
     {
         using var owner = CatalogDatabaseOwner.CreateUnprovisioned();
         using var initial = new SessionLifecycleFixture(database: owner);
         var renewable = await initial.OpenRenewableAsync();
-        using var existingLogin = await initial.SignInAsync(CatalogApiFactory.Login, origin: null);
-        var legacy = await ReadGrantAsync(existingLogin, expectCookie: false);
 
         using var restarted = new SessionLifecycleFixture(database: owner, epoch: Guid.NewGuid().ToString("D"));
         using var oldRefresh = await restarted.SendAsync(HttpMethod.Post, Refresh, cookie: renewable.Cookie, origin: Origin);
         await AssertUnauthenticatedAsync(oldRefresh, renewable.Cookie!);
         using var oldAccess = await restarted.SendAsync(HttpMethod.Get, Me, bearer: renewable.AccessToken);
         await AssertUnauthenticatedAsync(oldAccess, renewable.AccessToken);
-        using var legacyAccess = await restarted.SendAsync(HttpMethod.Get, Me, bearer: legacy.AccessToken);
-        Assert.Equal(HttpStatusCode.OK, legacyAccess.StatusCode);
         _ = await restarted.OpenRenewableAsync();
     }
 
@@ -264,6 +281,7 @@ public sealed class SessionLifecycleHttpTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var paths = document.RootElement.GetProperty("paths");
+        Assert.False(paths.TryGetProperty("/api/access/login", out _));
         var schemes = document.RootElement.GetProperty("components").GetProperty("securitySchemes");
         var bearer = Assert.Single(schemes.EnumerateObject());
         Assert.Equal("bearer", bearer.Value.GetProperty("scheme").GetString());

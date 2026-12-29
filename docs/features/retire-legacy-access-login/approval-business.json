@@ -1,0 +1,13 @@
+{
+  "featureId": "retire-legacy-access-login",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User approval in this conversation: Ok thực hiện đi, in direct reply to the English spec and PreviewBusiness digest",
+  "reviewedDigest": "32CC2528CD6FFC0D347D939E74B3589D155F44F8527E9F923268850C4F33824B",
+  "inputs": [
+    {
+      "path": "docs/features/retire-legacy-access-login/spec.business.en.md",
+      "sha256": "02AA828CE6EBA4366A11DE23935BE9095365F11D40E280DCFBC4D93C9183CDAE"
+    }
+  ]
+}

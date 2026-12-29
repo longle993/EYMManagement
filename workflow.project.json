@@ -2,6 +2,7 @@
   "businessApprovalLanguage": "en",
   "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
   "testCommandsByFeature": {
+    "retire-legacy-access-login": "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
     "assign-catechist-to-account": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
     "catalog-bulk-delete": "dotnet test tests/EYMManagement.Api.CatalogBulkDelete.Tests/EYMManagement.Api.CatalogBulkDelete.Tests.csproj --artifacts-path .artifacts",
     "access-session-refresh-logout": "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
@@ -21,6 +22,30 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "retire-legacy-access-login": [
+      "global.json",
+      "Directory.Build.props",
+      "tests/EYMManagement.Api.SessionLifecycle.Tests",
+      "tests/EYMManagement.Api.SessionReplacement.Tests",
+      "tests/EYMManagement.Api.Cutover.Tests",
+      "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
+      "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
+      "src/EYMManagement.Web/tests-cutover",
+      "src/EYMManagement.Web/tests-session-replacement",
+      "src/EYMManagement.Web/tests/setup.ts",
+      "src/EYMManagement.Web/vitest.config.ts",
+      "src/EYMManagement.Web/vite.config.ts",
+      "src/EYMManagement.Web/package.json",
+      "src/EYMManagement.Web/pnpm-lock.yaml",
+      "src/EYMManagement.Web/.nvmrc"
+    ],
     "assign-catechist-to-account": [
       "global.json",
       "Directory.Build.props",

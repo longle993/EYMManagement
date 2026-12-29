@@ -1,12 +1,12 @@
 {
   "featureId": "web-login-and-access",
   "approver": "QA",
-  "reference": "Independent QA /root/qa_account_link_lock, decision SHA-256 2FE45E14346FD39525DFE1FA93098518F8AB6C5162ED94F3D74F693FCED1255D",
-  "reviewedDigest": "77351938B44FE25AE4D38CB944D797F4F9B806CA72783DD451E49B265BF979BD",
-  "reason": "Integrate the approved account-link tests and preserve the complete combined migration ledger.",
+  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
+  "reviewedDigest": "C65E2878A4B95BD8BB7E27A23508873AEE004F6B4188F8437B9586735E1F2D5C",
+  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
   "evidence": {
-    "path": "docs/features/assign-catechist-to-account/integration-test-evidence.en.md",
-    "sha256": "B29270EF3A554B5E0805E29C0E617716EA6DBF50BBE0AFD52069466DAB057E28"
+    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
+    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
   },
   "documents": [
     {
@@ -313,7 +313,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
-        "sha256": "AA81EBEAE1D8624A222183ECA4FCB7542834F2479AE01294C00C16EAE4BA5254"
+        "sha256": "624F0AFD4F0900C15405A40F415D71AE11A011B7C0519D9CAF7743E90F32C758"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/WebAccess/AccessAdminReadTests.cs",

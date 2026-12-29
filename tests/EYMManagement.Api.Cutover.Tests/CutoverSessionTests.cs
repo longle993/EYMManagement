@@ -8,29 +8,21 @@ namespace EYMManagement.Api.Cutover.Tests;
 public sealed class CutoverSessionTests
 {
     [Fact]
-    public async Task Compatibility_release_exposes_all_four_legacy_operations_and_their_replacements()
+    public async Task Renewable_sessions_and_both_catalog_delete_modes_are_available()
     {
         using var fixture = new CutoverFixture();
         using var admin = fixture.CreateAuthorizedClient();
 
-        // 1) Legacy login (POST /api/access/login) + replacement session login/refresh/logout.
-        using var legacy = await fixture.SignInLegacyAsync();
-        Assert.Equal(HttpStatusCode.OK, legacy.StatusCode);
-        var legacyBody = await legacy.Content.ReadFromJsonAsync<JsonElement>();
-        var legacyToken = legacyBody.GetProperty("accessToken").GetString();
-        Assert.False(string.IsNullOrWhiteSpace(legacyToken));
-
-        using var me = await fixture.SendAsync(HttpMethod.Get, CutoverFixture.AccessMe, bearer: legacyToken);
-        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
-
         using var session = await fixture.SignInSessionAsync();
         var grant = await CutoverFixture.ReadSessionGrantAsync(session);
+        using var me = await fixture.SendAsync(HttpMethod.Get, CutoverFixture.AccessMe, bearer: grant.AccessToken);
+        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         using var refresh = await fixture.RefreshAsync(grant.Cookie);
         var rotated = await CutoverFixture.ReadSessionGrantAsync(refresh);
         using var logout = await fixture.LogoutAsync(cookie: rotated.Cookie);
         Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
 
-        // 2) Legacy single DELETE + replacement POST /bulk-delete for Children.
+        // Single and bulk deletion for Children.
         var childLegacy = await CutoverFixture.CreateChildAsync(admin, null, "Compat", "ChildLegacy", "2016-01-01");
         var childBulk = await CutoverFixture.CreateChildAsync(admin, null, "Compat", "ChildBulk", "2016-01-02");
         using (var del = await admin.DeleteAsync($"/api/catalog/children/{childLegacy:D}"))
@@ -38,7 +30,7 @@ public sealed class CutoverSessionTests
         using (var bulk = await admin.PostAsJsonAsync("/api/catalog/children/bulk-delete", new { ids = new[] { childBulk } }))
             Assert.Equal(HttpStatusCode.NoContent, bulk.StatusCode);
 
-        // 3) Legacy single DELETE + replacement POST /bulk-delete for Catechists.
+        // Single and bulk deletion for Catechists.
         var catLegacy = await CutoverFixture.CreateCatechistAsync(admin, null, "Compat", "CatLegacy", "1996-01-01");
         var catBulk = await CutoverFixture.CreateCatechistAsync(admin, null, "Compat", "CatBulk", "1996-01-02");
         using (var del = await admin.DeleteAsync($"/api/catalog/catechists/{catLegacy:D}"))
@@ -46,7 +38,7 @@ public sealed class CutoverSessionTests
         using (var bulk = await admin.PostAsJsonAsync("/api/catalog/catechists/bulk-delete", new { ids = new[] { catBulk } }))
             Assert.Equal(HttpStatusCode.NoContent, bulk.StatusCode);
 
-        // 4) Legacy single DELETE + replacement POST /bulk-delete for Classrooms.
+        // Single and bulk deletion for Classrooms.
         var yearId = await CutoverFixture.CreateAcademicYearAsync(admin, "2026-2027", "2026-09-01", "2027-05-31");
         var divId = await CutoverFixture.CreateDivisionAsync(admin, "CompatDiv");
         var classLegacy = await CutoverFixture.CreateClassroomAsync(admin, yearId, "CMP-1", "Compat 1", divId);
@@ -58,7 +50,7 @@ public sealed class CutoverSessionTests
     }
 
     [Fact]
-    public async Task Compatibility_openapi_documents_legacy_and_replacement_routes_session_metadata_and_paged_filters()
+    public async Task Openapi_documents_current_session_metadata_and_catalog_delete_modes_and_filters()
     {
         using var fixture = new CutoverFixture();
         using var response = await fixture.Client.GetAsync("/openapi/v1.json");
@@ -67,8 +59,7 @@ public sealed class CutoverSessionTests
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var paths = doc.RootElement.GetProperty("paths");
 
-        // All four legacy routes and all replacements remain present in the compatibility OpenAPI document (AC-01, TC-01).
-        Assert.True(paths.GetProperty("/api/access/login").TryGetProperty("post", out _));
+        Assert.False(paths.TryGetProperty("/api/access/login", out _));
         Assert.True(paths.GetProperty("/api/access/session/login").TryGetProperty("post", out _));
         Assert.True(paths.GetProperty("/api/access/session/refresh").TryGetProperty("post", out _));
         Assert.True(paths.GetProperty("/api/access/session/logout").TryGetProperty("post", out var logoutOp));

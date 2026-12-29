@@ -22,7 +22,7 @@ internal static class WorkbookFixture
         try
         {
             if (kestrel)
-                await AuthenticateAsync(client, BootstrapUsername);
+                await AuthorizeKestrelClientAsync(fixture, host!, client);
             using var grant = await client.PutAsync(Grant(fixture.AdministratorId(), Function(screen), action), null);
             if (grant.StatusCode != HttpStatusCode.NotFound)
                 await FeatureTestApi.RequireAsync(grant, HttpStatusCode.NoContent, "Grant workbook permission");

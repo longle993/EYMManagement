@@ -502,7 +502,7 @@ public sealed class SessionReplacementHttpTests
     }
 
     [Fact]
-    public async Task AC09_TC04_Fixed_cookie_and_legacy_bearer_callers_retain_compatibility_contract()
+    public async Task AC09_TC04_Fixed_cookie_and_renewable_bearer_callers_retain_logout_contract()
     {
         using var fixture = new SessionLifecycleFixture();
 
@@ -518,13 +518,11 @@ public sealed class SessionReplacementHttpTests
         using var logoutRes = await fixture.SendAsync(HttpMethod.Post, Logout, cookie: refreshed.Cookie, origin: Origin);
         Assert.Equal(HttpStatusCode.NoContent, logoutRes.StatusCode);
 
-        // Legacy bearer logout compatibility.
-        using var legacyLogin = await fixture.SignInAsync(CatalogApiFactory.Login, origin: null);
-        var legacyGrant = await ReadGrantAsync(legacyLogin, expectCookie: false);
-        using var legacyLogout = await fixture.SendAsync(HttpMethod.Post, Logout, bearer: legacyGrant.AccessToken);
-        Assert.Equal(HttpStatusCode.NoContent, legacyLogout.StatusCode);
-        using var legacyMeAfter = await fixture.SendAsync(HttpMethod.Get, Me, bearer: legacyGrant.AccessToken);
-        await AssertUnauthenticatedAsync(legacyMeAfter, legacyGrant.AccessToken);
+        var bearerGrant = await fixture.OpenRenewableAsync();
+        using var bearerLogout = await fixture.SendAsync(HttpMethod.Post, Logout, bearer: bearerGrant.AccessToken);
+        Assert.Equal(HttpStatusCode.NoContent, bearerLogout.StatusCode);
+        using var bearerMeAfter = await fixture.SendAsync(HttpMethod.Get, Me, bearer: bearerGrant.AccessToken);
+        await AssertUnauthenticatedAsync(bearerMeAfter, bearerGrant.AccessToken);
     }
 
     private sealed class VerificationBoundaryInterceptor
@@ -554,7 +552,7 @@ public sealed class SessionReplacementHttpTests
         public Task<Guid> OpenRenewableAsync(
             Guid accountId, string securityStamp, DateTime accessExpiresAt, DateTime familyExpiresAt,
             byte[] accessDigest, byte[] refreshDigest, CancellationToken ct) =>
-            inner.OpenRenewableAsync(accountId, securityStamp, accessExpiresAt, familyExpiresAt, accessDigest, refreshDigest, ct);
+            throw new NotSupportedException("The lifecycle tests use prepared session issuance.");
 
         public Task<OpenRenewableResult> OpenRenewablePreparedAsync(
             Guid accountId, string securityStamp, DateTime accessExpiresAt, DateTime familyExpiresAt,

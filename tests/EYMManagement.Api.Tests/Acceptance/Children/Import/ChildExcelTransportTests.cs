@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Net.Security;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using static EYMManagement.Api.Tests.Acceptance.ChildImportConfirmationTests;
 using EYMManagement.Application.Catalog;
 using Microsoft.AspNetCore.Builder;
@@ -328,7 +330,7 @@ public sealed class ChildExcelTransportTests
         host.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
         using var client = host.CreateClient();
         if (authenticated)
-            await AuthenticateAsync(client, BootstrapUsername);
+            await AuthorizeKestrelClientAsync(fixture, host, client);
         var observed = probes.Add("denied");
         using var response = await Send(client, "denied", confirm: false, Basic(NewRow()), default);
         Assert.Equal(authenticated ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized, response.StatusCode);
@@ -1260,27 +1262,41 @@ public sealed class ChildExcelTransportTests
     }
 
     [Theory]
-    [InlineData("/api/access/login", false)]
+    [InlineData(Login, false)]
     [InlineData(Children, false)]
-    [InlineData("/api/access/login", true)]
+    [InlineData(Login, true)]
     [InlineData(Children, true)]
     public async Task Ordinary_Kestrel_JSON_uses_existing_body_limit_and_problem_contract(string route, bool useSmallHostLimit)
     {
+        var access = route == Login;
+        using var certificate = access ? CreateLoopbackCertificate() : null;
         using var fixture = new CatalogApiFactory();
         using var host = fixture.WithWebHostBuilder(_ => { });
         host.UseKestrel(options =>
         {
-            options.Listen(IPAddress.Loopback, 0);
+            options.Listen(IPAddress.Loopback, 0, listener =>
+            {
+                if (certificate is not null)
+                    listener.UseHttps(certificate);
+            });
             if (useSmallHostLimit)
                 options.Limits.MaxRequestBodySize = 4096;
         });
-        using var client = await AuthorizedKestrelAsync(fixture, host, "IMPORT");
+        using var addressClient = host.CreateClient();
+        using var client = certificate is null
+            ? addressClient
+            : new HttpClient(new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (_, server, _, errors) =>
+                    server is not null && server.RawData.AsSpan().SequenceEqual(certificate.RawData)
+                    && (errors & ~SslPolicyErrors.RemoteCertificateChainErrors) == SslPolicyErrors.None
+            }) { BaseAddress = addressClient.BaseAddress };
+        await AuthorizeWorkbookClientAsync(fixture, host, client, "IMPORT");
 
         var workbook = Basic(NewRow());
         using (var preview = await Preview(client, workbook))
             Summary(await Json(preview, HttpStatusCode.OK, "Eligible workbook inside either host limit"), 1, 0, 0, 0);
 
-        var access = route == "/api/access/login";
         var json = access
             ? """{"username":"synthetic-unknown-user","password":"synthetic-password"}"""
             : JsonSerializer.Serialize(FeatureTestApi.PersonBody("children", null, "Synthetic", "Large", Dob, null));
@@ -1290,6 +1306,8 @@ public sealed class ChildExcelTransportTests
             Version = HttpVersion.Version11,
             Content = new StringContent(padded, System.Text.Encoding.UTF8, "application/json")
         };
+        if (access)
+            request.Headers.Add("Origin", LoginOrigin);
         request.Headers.ExpectContinue = true;
         using var response = await client.SendAsync(request);
         if (useSmallHostLimit)
@@ -1306,6 +1324,20 @@ public sealed class ChildExcelTransportTests
         using var db = OpenCatalogConnection(fixture);
         Assert.Equal(!useSmallHostLimit && !access ? 1 : 0, Snapshot(db).Count);
         Assert.Equal(0, Receipts(db));
+    }
+
+    private static X509Certificate2 CreateLoopbackCertificate()
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var names = new SubjectAlternativeNameBuilder();
+        names.AddIpAddress(IPAddress.Loopback);
+        request.CertificateExtensions.Add(names.Build());
+        var now = DateTimeOffset.UtcNow;
+        using var generated = request.CreateSelfSigned(now.AddMinutes(-1), now.AddHours(1));
+        // Schannel needs a key container for server credentials. The default import
+        // keeps it available for the certificate lifetime without installing trust.
+        return X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pkcs12), password: null);
     }
 
     [Fact]
@@ -1469,9 +1501,10 @@ public sealed class ChildExcelTransportTests
     public async Task Real_Kestrel_enforces_the_5_MiB_limit_for_fixed_and_chunked_requests(bool confirm, bool chunked)
     {
         using var fixture = new CatalogApiFactory();
-        fixture.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
-        using var client = fixture.CreateClient();
-        await AuthenticateAsync(client, BootstrapUsername);
+        using var host = fixture.WithWebHostBuilder(_ => { });
+        host.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
+        using var client = host.CreateClient();
+        await AuthorizeKestrelClientAsync(fixture, host, client);
         using (var grant = await client.PutAsync(Grant(fixture.AdministratorId(), "CHILD", "IMPORT"), null))
         {
             if (grant.StatusCode == HttpStatusCode.NotFound)

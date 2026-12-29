@@ -99,8 +99,13 @@ public sealed class IdentityAccessTests
         };
         foreach (var (body, mediaType, status, code) in invalid)
         {
-            using var content = new StringContent(body, Encoding.UTF8, mediaType);
-            using var response = await client.PostAsync(path, content);
+            using var request = new HttpRequestMessage(HttpMethod.Post, path)
+            {
+                Content = new StringContent(body, Encoding.UTF8, mediaType)
+            };
+            if (path == Login)
+                request.Headers.Add("Origin", LoginOrigin);
+            using var response = await client.SendAsync(request);
             await AssertProblemAsync(response, status, code, firstValue, FixturePassword, extraValue);
             Assert.False(response.Headers.Contains("Set-Cookie"));
         }
@@ -121,10 +126,10 @@ public sealed class IdentityAccessTests
         var now = new DateTimeOffset(2026, 12, 13, 10, 30, 0, TimeSpan.Zero).AddMilliseconds(750);
         using var host = FeatureTestApi.WithClock(fixture, now);
         using var client = OpenClient(host);
-        using var response = await client.PostAsJsonAsync(Login, new { username = BootstrapUsername, password = FixturePassword });
+        using var response = await SignInAsync(client, BootstrapUsername);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore);
-        Assert.False(response.Headers.Contains("Set-Cookie"));
+        Assert.True(response.Headers.Contains("Set-Cookie"));
         var body = await FeatureTestApi.ReadJsonAsync(response);
         Assert.Equal(new[] { "accessToken", "expiresIn", "tokenType" }, body.EnumerateObject().Select(p => p.Name).Order());
         Assert.Equal("Bearer", body.GetProperty("tokenType").GetString());
@@ -171,7 +176,7 @@ public sealed class IdentityAccessTests
                 "The committed session key must equal the SHA-256 digest of the exact JWT.");
             Assert.True(accountId == rows.GetGuid(1), "The session did not retain the Identity account.");
             Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(issued + 900), rows.GetFieldValue<DateTimeOffset>(2));
-            Assert.Equal("system:access-login", rows.GetString(3));
+            Assert.Equal("system:access-session-open", rows.GetString(3));
             for (var column = 4; column < rows.FieldCount; column++)
             {
                 var value = rows.GetValue(column);
@@ -212,7 +217,7 @@ public sealed class IdentityAccessTests
         using var db = OpenCatalogConnection(fixture);
         Execute(db, "ALTER TABLE [AccessSession] ADD CONSTRAINT [FixtureSessionSaveRejected] CHECK (1 = 0)");
 
-        using var response = await client.PostAsJsonAsync(Login, new { username = BootstrapUsername, password = FixturePassword });
+        using var response = await SignInAsync(client, BootstrapUsername);
         await AssertProblemAsync(response, HttpStatusCode.InternalServerError, "server_error",
             "FixtureSessionSaveRejected", BootstrapUsername, FixturePassword);
         Assert.False(response.Headers.Contains("Set-Cookie"));
@@ -287,7 +292,7 @@ public sealed class IdentityAccessTests
 
         async Task<string?[]> RejectedLoginAsync(string username, string password)
         {
-            using var response = await client.PostAsJsonAsync(Login, new { username, password });
+            using var response = await SignInAsync(client, username, password);
             var problem = await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "invalid_credentials", username, password);
             Assert.False(response.Headers.Contains("Set-Cookie"));
             return [problem.GetProperty("type").GetString(), problem.GetProperty("title").GetString(), problem.GetProperty("code").GetString()];

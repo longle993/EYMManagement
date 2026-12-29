@@ -74,7 +74,7 @@ describe("Cutover Web access session observable transport and state contracts (A
     const familyId = "11111111-2222-4333-8444-555555555555";
     const expiresAt = "2027-01-03T08:00:00Z";
     const { recorded } = installFetchRecorder((req) => {
-      if (req.url.endsWith("/api/access/session/login") || req.url.endsWith("/api/access/login")) {
+      if (req.url.endsWith("/api/access/session/login")) {
         return new Response(
           JSON.stringify({
             tokenType: "Bearer",
@@ -128,7 +128,7 @@ describe("Cutover Web access session observable transport and state contracts (A
           },
         });
       }
-      if (req.url.endsWith("/api/access/session/login") || req.url.endsWith("/api/access/login")) {
+      if (req.url.endsWith("/api/access/session/login")) {
         return new Response(
           JSON.stringify({
             tokenType: "Bearer",

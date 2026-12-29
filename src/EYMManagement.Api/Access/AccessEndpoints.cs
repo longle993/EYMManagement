@@ -19,20 +19,6 @@ internal static class AccessApi
     public static void MapAccess(this WebApplication app)
     {
         var group = app.MapGroup("/api/access").WithTags("Access");
-        group.MapPost("/login", ([AsParameters] LoginRequest request, AccessEndpoints handler, CancellationToken ct) =>
-                handler.Login(request, ct))
-            .AllowAnonymous()
-            .CatalogProblems(400, 415, 503)
-            .AddOpenApiOperationTransformer((operation, _, _) =>
-            {
-                operation.Security = new List<OpenApiSecurityRequirement>();
-                SetJsonSchema(operation, "200", ObjectSchema(
-                    ("tokenType", JsonSchemaType.String, null),
-                    ("accessToken", JsonSchemaType.String, null),
-                    ("expiresIn", JsonSchemaType.Integer, null)));
-                return Task.CompletedTask;
-            });
-
         group.MapGet("/me", (AccessEndpoints handler, CancellationToken ct) => handler.Me(ct))
             .RequireAuthorization(AccessAuthorization.AuthenticatedPolicy)
             .CatalogProblems(503);
@@ -106,14 +92,8 @@ internal static class AccessApi
     };
 }
 
-internal sealed class AccessEndpoints(AccessUseCases access, SessionTokenIssuer issuer, IHttpContextAccessor http)
+internal sealed class AccessEndpoints(AccessUseCases access, IHttpContextAccessor http)
 {
-    public async Task<Ok<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
-    {
-        NoStore();
-        return TypedResults.Ok(await issuer.LoginAsync(request.Body.Username, request.Body.Password, ct));
-    }
-
     public async Task<Ok<AccessMeResponse>> Me(CancellationToken ct)
     {
         NoStore();

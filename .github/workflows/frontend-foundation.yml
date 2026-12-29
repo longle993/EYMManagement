@@ -53,16 +53,28 @@ jobs:
           export ConnectionStrings__Catalog="Server=127.0.0.1,1433;Database=EYMFrontendContract;User ID=sa;Password=$sql_password;Encrypt=True;TrustServerCertificate=True"
           export DataProtection__KeyPath="$RUNNER_TEMP/eym-contract-keys"
           export ASPNETCORE_ENVIRONMENT=Development
-          export EYM_API_BASE_URL="http://127.0.0.1:53126"
+          export EYM_API_BASE_URL="https://127.0.0.1:53126"
           export ASPNETCORE_URLS="$EYM_API_BASE_URL"
+          export AccessRenewal__PublicOrigin="$EYM_API_BASE_URL"
+          export AccessRenewal__Epoch="$(cat /proc/sys/kernel/random/uuid)"
           export MSSQL_SA_PASSWORD="$sql_password"
 
+          tls_dir="$(mktemp -d "$RUNNER_TEMP/eym-contract-tls.XXXXXX")"
+          export Kestrel__Certificates__Default__Path="$tls_dir/cert.pem"
+          export Kestrel__Certificates__Default__KeyPath="$tls_dir/key.pem"
+          export NODE_EXTRA_CA_CERTS="$Kestrel__Certificates__Default__Path"
           api_pid=""
           cleanup() {
             if [[ -n "$api_pid" ]]; then kill "$api_pid" 2>/dev/null || true; fi
             docker rm --force eym-contract-sql >/dev/null 2>&1 || true
+            rm -f -- "$Kestrel__Certificates__Default__Path" "$Kestrel__Certificates__Default__KeyPath"
+            rmdir -- "$tls_dir"
           }
           trap cleanup EXIT
+
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' \
+            -addext 'subjectAltName=IP:127.0.0.1' -addext 'extendedKeyUsage=serverAuth' \
+            -out "$Kestrel__Certificates__Default__Path" -keyout "$Kestrel__Certificates__Default__KeyPath"
 
           docker run --detach --name eym-contract-sql \
             --publish 127.0.0.1:1433:1433 \
@@ -89,7 +101,7 @@ jobs:
           api_pid=$!
           api_ready=false
           for _ in {1..45}; do
-            if curl --fail --silent --max-time 2 "$EYM_API_BASE_URL/openapi/v1.json" >/dev/null; then
+            if curl --fail --silent --max-time 2 --cacert "$NODE_EXTRA_CA_CERTS" "$EYM_API_BASE_URL/openapi/v1.json" >/dev/null; then
               api_ready=true
               break
             fi
@@ -104,9 +116,12 @@ jobs:
           cd src/EYMManagement.Web
           pnpm api:check
           EYM_API_BEARER_TOKEN="$(node --input-type=module - <<'NODE'
-          const response = await fetch(new URL("/api/access/login", process.env.EYM_API_BASE_URL), {
+          const response = await fetch(new URL("/api/access/session/login", process.env.EYM_API_BASE_URL), {
             method: "POST",
-            headers: { "content-type": "application/json" },
+            headers: {
+              "content-type": "application/json",
+              origin: process.env.AccessRenewal__PublicOrigin,
+            },
             body: JSON.stringify({
               username: process.env.AccessBootstrap__Username,
               password: process.env.AccessBootstrap__Password,

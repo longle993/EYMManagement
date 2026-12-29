@@ -23,51 +23,26 @@ internal sealed class AccessSessionStore(
     private const int ExpiredFamilyCleanupBatchSize = 32;
     private const int ExpiredAttemptCleanupBatchSize = 32;
 
-    public Task CreateAsync(byte[] tokenDigest, Guid accountId, string securityStamp, DateTime expiresAt, CancellationToken ct) =>
-        SqlServerUnitOfWork.MapAsync(async () =>
-        {
-            using var operation = audit.Push(AccessAuditContext.Login);
-            await using var tx = await db.Database.BeginTransactionAsync(ct);
-            var now = clock.GetUtcNow().UtcDateTime;
-            await db.Set<AccessSession>()
-                .Where(session => session.FamilyId == null && session.UserId == accountId && session.ExpiresAt <= now)
-                .ExecuteDeleteAsync(ct);
-            db.Set<AccessSession>().Add(new AccessSession
-            {
-                Digest = tokenDigest,
-                UserId = accountId,
-                AccountStamp = securityStamp,
-                ExpiresAt = expiresAt,
-                Status = AccessStatus.Active
-            });
-            var saved = await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-            return saved;
-        }, ct);
-
     public async Task<Guid?> FindCurrentAccountAsync(byte[] tokenDigest, DateTime utcNow, CancellationToken ct)
     {
-        var activeEpoch = renewalEpoch.Current;
-        var accountId = await (
+        if (renewalEpoch.Current is not { } activeEpoch)
+            return null;
+
+        return await (
             from session in db.Set<AccessSession>().AsNoTracking()
             join user in db.Set<AccessUser>().AsNoTracking() on session.UserId equals user.Id
-            join family in db.Set<AccessSessionFamily>().AsNoTracking() on session.FamilyId equals family.Id into families
-            from family in families.DefaultIfEmpty()
+            join family in db.Set<AccessSessionFamily>().AsNoTracking() on session.FamilyId equals family.Id
             where session.Digest == tokenDigest &&
                 session.ExpiresAt > utcNow &&
                 session.Status == AccessStatus.Active &&
                 user.Status == AccessStatus.Active &&
                 session.AccountStamp == user.SecurityStamp &&
-                (session.FamilyId == null ||
-                    (family != null &&
-                     activeEpoch != null &&
-                     family.UserId == user.Id &&
-                     family.AccountStamp == user.SecurityStamp &&
-                     family.Epoch == activeEpoch.Value &&
-                     family.RevokedAt == null &&
-                     family.ExpiresAt > utcNow))
+                family.UserId == user.Id &&
+                family.AccountStamp == user.SecurityStamp &&
+                family.Epoch == activeEpoch &&
+                family.RevokedAt == null &&
+                family.ExpiresAt > utcNow
             select (Guid?)user.Id).SingleOrDefaultAsync(ct);
-        return accountId;
     }
 
     public Task<Guid> PrepareLoginAttemptAsync(
@@ -99,32 +74,6 @@ internal sealed class AccessSessionStore(
             await tx.CommitAsync(ct);
             return attemptId;
         }, ct);
-
-    public async Task<Guid> OpenRenewableAsync(
-        Guid accountId,
-        string securityStamp,
-        DateTime accessExpiresAt,
-        DateTime familyExpiresAt,
-        byte[] accessDigest,
-        byte[] refreshDigest,
-        CancellationToken ct)
-    {
-        var result = await OpenRenewablePreparedAsync(
-            accountId,
-            securityStamp,
-            accessExpiresAt,
-            familyExpiresAt,
-            accessDigest,
-            refreshDigest,
-            attemptId: null,
-            attemptSecretDigest: null,
-            priorFamilyId: null,
-            priorRefreshDigest: null,
-            ct);
-        if (result.Outcome != OpenRenewableOutcome.Issued || result.FamilyId is not { } familyId)
-            throw new InvalidOperationException("Unable to open renewable session.");
-        return familyId;
-    }
 
     public Task<OpenRenewableResult> OpenRenewablePreparedAsync(
         Guid accountId,
@@ -618,43 +567,31 @@ internal sealed class AccessSessionStore(
             using var operation = audit.Push(AccessAuditContext.SessionLogout);
             await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
 
-            var session = await db.Set<AccessSession>()
-                .SingleOrDefaultAsync(x => x.Digest == verifiedAccessDigest, ct);
-            if (session is null)
+            var familyId = await db.Set<AccessSession>()
+                .Where(x => x.Digest == verifiedAccessDigest)
+                .Select(x => x.FamilyId)
+                .SingleOrDefaultAsync(ct);
+            if (familyId is not { } targetFamilyId)
             {
                 await tx.RollbackAsync(ct);
                 return SessionRevocationOutcome.NotFound;
             }
 
-            if (session.FamilyId is { } targetFamilyId)
+            var family = await LockFamilyAsync(targetFamilyId, ct);
+            if (family is null)
             {
-                var family = await LockFamilyAsync(targetFamilyId, ct);
-                if (family is null)
-                {
-                    await tx.RollbackAsync(ct);
-                    return SessionRevocationOutcome.NotFound;
-                }
-
-                var now = WholeSecondsUtc(clock.GetUtcNow());
-                if (family.RevokedAt is not null || family.ExpiresAt <= now)
-                {
-                    await tx.RollbackAsync(ct);
-                    return SessionRevocationOutcome.AlreadyEnded;
-                }
-
-                family.RevokedAt = now;
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
-                return SessionRevocationOutcome.Revoked;
+                await tx.RollbackAsync(ct);
+                return SessionRevocationOutcome.NotFound;
             }
 
-            if (session.Status != AccessStatus.Active)
+            var now = WholeSecondsUtc(clock.GetUtcNow());
+            if (family.RevokedAt is not null || family.ExpiresAt <= now)
             {
                 await tx.RollbackAsync(ct);
                 return SessionRevocationOutcome.AlreadyEnded;
             }
 
-            session.Status = AccessStatus.Inactive;
+            family.RevokedAt = now;
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return SessionRevocationOutcome.Revoked;
