@@ -1,0 +1,292 @@
+{
+  "featureId": "retire-legacy-access-login",
+  "approver": "QA",
+  "reference": "Independent Standard QA approval in Codex context 01a2c195-060f-7512-a75e-20ed04c0fa8e",
+  "reviewedDigest": "DEEA43F381B0B8CD33B929848AAB321242CA4813AA08C0382239ADA627C5466C",
+  "reason": "Replace the overlapping lock for the three approved account linking and year access test updates. The configured command, scope and remaining fingerprints match the prior lock. Independent QA verified preserved session and permission coverage and ran the lifecycle, API Cutover, Identity Access and HTTPS browser regressions.",
+  "evidence": {
+    "path": "docs/features/account-catechist-and-year-access/legacy-test-lock-evidence.en.md",
+    "sha256": "9139EDFB529ABEC42D7746018667995ACFC947E56B6FB26C1EF55A5CDEC8F44F"
+  },
+  "documents": [
+    {
+      "path": "docs/features/retire-legacy-access-login/spec.business.en.md",
+      "sha256": "02AA828CE6EBA4366A11DE23935BE9095365F11D40E280DCFBC4D93C9183CDAE"
+    },
+    {
+      "path": "docs/features/retire-legacy-access-login/spec.technical.en.md",
+      "sha256": "6C9F1592A6E05A29A95DCE40A15623F0E5D13E058D0F9800CEC7D456BD98327A"
+    },
+    {
+      "path": "docs/features/retire-legacy-access-login/plan.en.md",
+      "sha256": "BC5620B9CEB426F8FF85D0BDFD1407FFDAD9A22B64BE567A3C6414129408C0C2"
+    }
+  ],
+  "inputs": {
+    "command": "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/.nvmrc",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/package.json",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/pnpm-lock.yaml",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover",
+        "kind": "directory"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-session-replacement",
+        "kind": "directory"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/setup.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/vite.config.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/vitest.config.ts",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Cutover.Tests",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionLifecycle.Tests",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionReplacement.Tests",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "src/EYMManagement.Web/.nvmrc",
+        "sha256": "763C331953282D1E410EB8E581B23337573388A2304FBE4E657A8A1FD10CC265"
+      },
+      {
+        "path": "src/EYMManagement.Web/package.json",
+        "sha256": "202DB9704EC0C930F5BF5D608425F1FEAC7BC4C355175E3FC9AA5E40BCD1FF24"
+      },
+      {
+        "path": "src/EYMManagement.Web/pnpm-lock.yaml",
+        "sha256": "F073E97E375D229077DD19149FDF4B5D5BCB882961FB211CEBF765D4FE164367"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/access-session.test.ts",
+        "sha256": "EA15826ADE34C3649BD94CED6AE8983A09E389936D979F10C6967D7B2BA1B44B"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/cutover.spec.ts",
+        "sha256": "437C96413C6EC188E754691525553DAE76590346E2012D1FFE68E7D226F338F7"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/https-fixture.mjs",
+        "sha256": "D13387015206D0157F6A0298B026BC51B1FEECFB4465C0C4D2F195507BCCDADC"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/live-catalog.test.ts",
+        "sha256": "941F2808D503A71D1D0F533A0C9F5D57BF0B28096FFE0441EEA399254ED14F11"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/playwright.config.ts",
+        "sha256": "1C312049F4C550D0298E5B7A396475FE9C9D425F64C920C66754E4098347C7BB"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/vitest.config.ts",
+        "sha256": "3958C0354EC6CB0783C7D223D6A90422BF54F41B04BE56A3FBE43181B323D247"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-session-replacement/access-session.test.ts",
+        "sha256": "6D003C2983C1DF8D62ED1EF341777B007FE42C3D7EE3E00E61C3E26698C9DB9B"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-session-replacement/https-fixture.mjs",
+        "sha256": "62E718990CD0701EA6B58E5D3B4191D0E1A9F71AAACA75F09435F3CCB6EAB810"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-session-replacement/playwright.config.ts",
+        "sha256": "5A7454D9F1BA22A1A3E2C86A646D992433121771CA12BE8CEAC915D806384BA1"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-session-replacement/replacement.spec.ts",
+        "sha256": "C78AD5B857FD88506C945A1ECDE98ECE4F3AFCF04F7D96E7CCFDAD7F43D6AE9E"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-session-replacement/vitest.config.ts",
+        "sha256": "308CCD749DF42A52EEC370838118EE1F0AEA0DA3D8646205D7E1E8A9A84E1F24"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/setup.ts",
+        "sha256": "82714740A1FC96ECF720493C06A6DF3E2E278C030A5428AE2E10EB436E083782"
+      },
+      {
+        "path": "src/EYMManagement.Web/vite.config.ts",
+        "sha256": "C9A08F59740D7467351DBE456C5EE0FDF5B3FCD8F63C12A9FA1CC6D89579738E"
+      },
+      {
+        "path": "src/EYMManagement.Web/vitest.config.ts",
+        "sha256": "FC79B103DC744A4696F5DB93E51D32248E0E0F4A2F11A64312B1091D62524887"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverCatalogTests.cs",
+        "sha256": "8A1B0A0C3547D78EFEA4EE3CA7C450466554FE3AA83F111E0F27D43BCF0D471B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverFixture.cs",
+        "sha256": "9DE4130FB5E693EB7173005F40B7277793F7335A5C931AE486A9DBFB3D5360EE"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Cutover.Tests/CutoverSessionTests.cs",
+        "sha256": "F2C6031F9FDB5F33D518539C927E007B7A765BBF491F22EF5D4E3D9E85A0BC4F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Cutover.Tests/EYMManagement.Api.Cutover.Tests.csproj",
+        "sha256": "E60216E7816022EC4CFCD9B43489E5EBDB4294B060396C8ED1833A9340AB8A2F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj",
+        "sha256": "E60216E7816022EC4CFCD9B43489E5EBDB4294B060396C8ED1833A9340AB8A2F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleConcurrencyTests.cs",
+        "sha256": "2BA4D62E22AD216BF9B756EB5998BD4BFF8754BB754A613E15D7B9A094FDBBCC"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleFixture.cs",
+        "sha256": "344732D48352CF14C01BA2FB02368811B25001007D0BEA12EF45A3C594EEC093"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleHttpTests.cs",
+        "sha256": "151C82AFDBD433614C146930368C00D788FC4009AC7CFA508C75B2237D09E2B6"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionLifecycle.Tests/SessionLifecycleMigrationTests.cs",
+        "sha256": "912DCC5B222D274556456FCF3D7E35F32874DDCF543C9E91D71F28E429025056"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionReplacement.Tests/EYMManagement.Api.SessionReplacement.Tests.csproj",
+        "sha256": "25B10879FF1EFB00174D3C62625BBB6DE2CB8AC3C5F9A52877BDF172A3451506"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionReplacement.Tests/SessionReplacementConcurrencyTests.cs",
+        "sha256": "9FC686811CAA817F84E4E3108F864FE60AF29D919803BB20CCE995D8A8434E38"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionReplacement.Tests/SessionReplacementHttpTests.cs",
+        "sha256": "BAC1F0FECA2AD94196DC3BCE0C0167363EF4088646101361819013159CDDEC8B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.SessionReplacement.Tests/SessionReplacementMigrationTests.cs",
+        "sha256": "BA97453D37D2B5102C8D06D0A7D890F409FAA9E0002E780924055C8F87B38996"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+        "sha256": "FCEE99C650924C64E8A867D8297734644C67E1E932CC75EBC86711F563AFAFF4"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "624F0AFD4F0900C15405A40F415D71AE11A011B7C0519D9CAF7743E90F32C758"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
+        "sha256": "CBBC96D3AEC7942C245FF54A6FDBD273BA381FF423C0FEF3B639CF65DF3FAFCF"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
+        "sha256": "94D639E7BD013679B5FDA178BFCB61A9B960666A0E65A09C52001FB6F5009A76"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
+        "sha256": "DA5029449FAD56668B2F129985DABEBCF4F95BB39B034F53CA5D271B706B8B3F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/HttpContractTests.cs",
+        "sha256": "47D973B484D1542A89BC2F9EA76F21F869FE35BA6C354566942917FA049AA321"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/IdentityAccessTests.cs",
+        "sha256": "0226E661F8E48C1608AB305FDE4F29C5256D5A230307FC44649F8F27FB9DF720"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/JwtAuthenticationTests.cs",
+        "sha256": "BA0F28306D28871D9DAC8AE435DACA055E6BF56652134F23D4D932F1F1A70A50"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

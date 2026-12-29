@@ -4,9 +4,9 @@ using MediatR;
 
 namespace EYMManagement.Application.Catalog;
 
-public readonly record struct LessonAttendanceAllowance(bool IsSpecified, long? Minutes)
+public readonly record struct LessonAttendanceAllowance(bool IsSpecified, long? Minutes, bool IsConflict = false)
 {
-    public bool IsValid => !IsSpecified || Minutes is >= 0;
+    public bool IsValid => !IsConflict && (!IsSpecified || Minutes is >= 0);
 }
 
 public sealed record LessonScheduleInput(
@@ -54,10 +54,16 @@ internal abstract class LessonScheduleInputValidator<T> : AbstractValidator<T> w
             .WithMessage("The end time must be later than the start time.")
             .OverridePropertyName("endTime");
 
-        RuleFor(x => x.Input.EarlyAttendanceMinutes).Must(value => value.IsValid)
+        RuleFor(x => x.Input.EarlyAttendanceMinutes).Cascade(CascadeMode.Stop)
+            .Must(value => !value.IsConflict)
+            .WithMessage("Specify either earlyAttendanceMinutes or earlyAttendanceMinutesText, not both.")
+            .Must(value => value.IsValid)
             .WithMessage("Early attendance minutes must be a nonnegative whole number.")
             .OverridePropertyName("earlyAttendanceMinutes");
-        RuleFor(x => x.Input.LateAttendanceMinutes).Must(value => value.IsValid)
+        RuleFor(x => x.Input.LateAttendanceMinutes).Cascade(CascadeMode.Stop)
+            .Must(value => !value.IsConflict)
+            .WithMessage("Specify either lateAttendanceMinutes or lateAttendanceMinutesText, not both.")
+            .Must(value => value.IsValid)
             .WithMessage("Late attendance minutes must be a nonnegative whole number.")
             .OverridePropertyName("lateAttendanceMinutes");
     }

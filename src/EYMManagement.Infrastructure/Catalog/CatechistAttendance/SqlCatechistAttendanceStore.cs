@@ -1,5 +1,7 @@
 using System.Data;
+using System.Security.Cryptography;
 using EYMManagement.Application.Abstractions;
+using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Catalog;
 using EYMManagement.Infrastructure.Persistence;
@@ -9,8 +11,12 @@ using Microsoft.EntityFrameworkCore;
 namespace EYMManagement.Infrastructure.Catalog.CatechistAttendance;
 
 internal sealed class SqlCatechistAttendanceStore(
-    CatalogDbContext db, SqlServerUnitOfWork unitOfWork, TimeProvider clock, ICurrentActor actor)
-    : ICatechistAttendanceStore, ICatechistAttendanceReferences
+    CatalogDbContext db,
+    SqlServerUnitOfWork unitOfWork,
+    TimeProvider clock,
+    ICurrentActor actor,
+    IAccessPolicyReader policy)
+    : ICatechistAttendanceStore, ICatechistAttendanceReferences, IQrAttendanceStore
 {
     private const string RecordColumns = "[Id], [CatechistId], [ScheduleId], [LessonDate], [CheckedInAt]";
     private readonly AttendanceMonthStorage storage = new(db);
@@ -28,23 +34,69 @@ internal sealed class SqlCatechistAttendanceStore(
             AttendanceTimeRules.Validate(create.LessonDate, create.CheckedInAt, utcNow);
             var month = AttendanceMonth.FromDate(create.LessonDate);
             var table = await storage.GetOrCreateAsync(month, ct);
-            var id = Guid.NewGuid();
-            await InsertReferenceAsync(id, create, ct);
-
-            await using var insert = storage.Command($"""
-                INSERT INTO {table}
-                    ([Id], [CatechistId], [ScheduleId], [LessonDate], [CheckedInAt],
-                        [CreatedAt], [UpdatedAt], [CreatedBy], [UpdatedBy])
-                VALUES (@id, @catechistId, @scheduleId, @lessonDate, @checkedInAt, @utcNow, @utcNow, @actor, @actor);
-                SELECT @@ROWCOUNT;
-                """, GuidParameter("@id", id), GuidParameter("@catechistId", create.CatechistId),
-                GuidParameter("@scheduleId", create.ScheduleId), DateParameter("@lessonDate", create.LessonDate),
-                TimestampParameter("@checkedInAt", create.CheckedInAt), TimestampParameter("@utcNow", utcNow.UtcDateTime),
-                ActorParameter(actor.Id));
-            await WriteOneAsync(insert, mapAttendanceDuplicate: true, ct);
+            var id = await InsertAttendancePairAsync(table, create, utcNow, ct);
             await transaction.CommitAsync(ct);
             return new CatechistAttendanceDto(id, month.ToString(), create.CatechistId, create.ScheduleId,
                 create.LessonDate, create.CheckedInAt);
+        }, ct);
+
+    public Task<QrAttendanceReceipt> ScanAsync(QrLessonKey lesson, QrToken token, CancellationToken ct) =>
+        SqlServerUnitOfWork.MapAsync(async () =>
+        {
+            if (!Guid.TryParse(actor.Id, out var actorAccountId))
+                throw new CatalogException("forbidden");
+
+            await using var transaction = await unitOfWork.BeginAttendanceScheduleWriteAsync(ct);
+            await ConfigureWriteSessionAsync(ct);
+
+            var candidateId = await FindCatechistByDigestAsync(token.Digest, ct)
+                ?? throw new CatalogException("qr_code_unusable");
+
+            if (!await LockCatechistAsync(candidateId, ct))
+                throw new CatalogException("qr_code_unusable");
+
+            var displayName = await VerifyCurrentDigestAndNameAsync(candidateId, token.Digest, ct)
+                ?? throw new CatalogException("qr_code_unusable");
+
+            var occurrence = await ReadOccurrenceForScanAsync(lesson, ct)
+                ?? throw new CatalogException("qr_lesson_unavailable");
+
+            QrAttendanceWindow.EnsureOpen(QrAttendanceWindow.Evaluate(
+                lesson.LessonDate, occurrence.StartTime, occurrence.EndTime,
+                occurrence.EarlyMinutes, occurrence.LateMinutes, QrAttendanceWindow.NowVietnam(clock), out _));
+
+            if (await HasLessonAttendanceAsync(candidateId, lesson, ct))
+                throw new CatalogException("qr_already_checked_in");
+
+            var month = AttendanceMonth.FromDate(lesson.LessonDate);
+            var table = await storage.GetOrCreateAsync(month, ct);
+
+            if (!await policy.HasGrantAsync(actorAccountId, CatalogFunctions.QrAttendance, CatalogActions.Scan, ct))
+                throw new CatalogException("forbidden");
+
+            var utcNow = clock.GetUtcNow();
+            var vietnamNow = QrAttendanceWindow.FromUtcToVietnam(utcNow);
+            QrAttendanceWindow.EnsureOpen(QrAttendanceWindow.Evaluate(
+                lesson.LessonDate, occurrence.StartTime, occurrence.EndTime,
+                occurrence.EarlyMinutes, occurrence.LateMinutes, vietnamNow, out _));
+
+            var create = new CatechistAttendanceCreate(candidateId, lesson.ScheduleId, lesson.LessonDate, vietnamNow);
+            await InsertAttendancePairAsync(table, create, utcNow, ct);
+
+            QrAttendanceWindow.EnsureOpen(QrAttendanceWindow.Evaluate(
+                lesson.LessonDate, occurrence.StartTime, occurrence.EndTime,
+                occurrence.EarlyMinutes, occurrence.LateMinutes, QrAttendanceWindow.NowVietnam(clock), out _));
+
+            try
+            {
+                await transaction.CommitAsync(ct);
+            }
+            catch (Exception error) when (!ct.IsCancellationRequested && error is not CatalogException)
+            {
+                throw new CatalogException("qr_write_unconfirmed", error);
+            }
+
+            return new QrAttendanceReceipt(displayName, QrAttendanceWindow.ToVietnamOffset(vietnamNow));
         }, ct);
 
     public Task<CatechistAttendanceDto> UpdateAsync(
@@ -332,5 +384,86 @@ internal sealed class SqlCatechistAttendanceStore(
     private static InvalidOperationException InvalidReference() =>
         new("The attendance record and its reference do not match.");
 
+    private async Task<Guid> InsertAttendancePairAsync(
+        string table, CatechistAttendanceCreate create, DateTimeOffset utcNow, CancellationToken ct)
+    {
+        var id = Guid.NewGuid();
+        await InsertReferenceAsync(id, create, ct);
+
+        await using var insert = storage.Command($"""
+            INSERT INTO {table}
+                ([Id], [CatechistId], [ScheduleId], [LessonDate], [CheckedInAt],
+                    [CreatedAt], [UpdatedAt], [CreatedBy], [UpdatedBy])
+            VALUES (@id, @catechistId, @scheduleId, @lessonDate, @checkedInAt, @utcNow, @utcNow, @actor, @actor);
+            SELECT @@ROWCOUNT;
+            """, GuidParameter("@id", id), GuidParameter("@catechistId", create.CatechistId),
+            GuidParameter("@scheduleId", create.ScheduleId), DateParameter("@lessonDate", create.LessonDate),
+            TimestampParameter("@checkedInAt", create.CheckedInAt), TimestampParameter("@utcNow", utcNow.UtcDateTime),
+            ActorParameter(actor.Id));
+        await WriteOneAsync(insert, mapAttendanceDuplicate: true, ct);
+        return id;
+    }
+
+    private async Task<Guid?> FindCatechistByDigestAsync(byte[] digest, CancellationToken ct)
+    {
+        await using var command = storage.Command("""
+            SELECT [CatechistId] FROM [dbo].[CatechistQrCodes] WHERE [TokenDigest] = @digest;
+            """, new SqlParameter("@digest", SqlDbType.Binary, 32) { Value = digest });
+        var result = await command.ExecuteScalarAsync(ct);
+        return result is Guid id ? id : null;
+    }
+
+    private async Task<string?> VerifyCurrentDigestAndNameAsync(Guid catechistId, byte[] expectedDigest, CancellationToken ct)
+    {
+        await using var command = storage.Command("""
+            SELECT q.[TokenDigest],
+                CONCAT_WS(N' ', NULLIF(c.[SaintName], N''), c.[SurnameAndMiddleName], c.[GivenName])
+            FROM [dbo].[CatechistQrCodes] q
+            JOIN [dbo].[Catechists] c ON c.[Id] = q.[CatechistId]
+            WHERE q.[CatechistId] = @catechistId;
+            """, GuidParameter("@catechistId", catechistId));
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+            return null;
+
+        var currentDigest = (byte[])reader.GetValue(0);
+        if (!CryptographicOperations.FixedTimeEquals(currentDigest, expectedDigest))
+            return null;
+
+        return reader.GetString(1);
+    }
+
+    private async Task<ScanOccurrence?> ReadOccurrenceForScanAsync(QrLessonKey lesson, CancellationToken ct)
+    {
+        await using var command = storage.Command("""
+            SELECT s.[Status], l.[StartTime], l.[EndTime], s.[EarlyAttendanceMinutes], s.[LateAttendanceMinutes]
+            FROM [dbo].[LessonScheduleLessons] l
+            JOIN [dbo].[LessonSchedules] s ON s.[Id] = l.[ScheduleId]
+            WHERE l.[ScheduleId] = @scheduleId AND l.[LessonDate] = @lessonDate;
+            """, GuidParameter("@scheduleId", lesson.ScheduleId), DateParameter("@lessonDate", lesson.LessonDate));
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct) || reader.GetInt32(0) != (int)LessonScheduleStatus.Active)
+            return null;
+
+        return new ScanOccurrence(
+            TimeOnly.FromTimeSpan(reader.GetTimeSpan(1)),
+            TimeOnly.FromTimeSpan(reader.GetTimeSpan(2)),
+            reader.GetInt64(3),
+            reader.GetInt64(4));
+    }
+
+    private async Task<bool> HasLessonAttendanceAsync(Guid catechistId, QrLessonKey lesson, CancellationToken ct)
+    {
+        await using var command = storage.Command("""
+            SELECT TOP (1) 1 FROM [dbo].[AttendanceReferences]
+            WHERE [CatechistId] = @catechistId AND [ScheduleId] = @scheduleId AND [LessonDate] = @lessonDate;
+            """,
+            GuidParameter("@catechistId", catechistId),
+            GuidParameter("@scheduleId", lesson.ScheduleId),
+            DateParameter("@lessonDate", lesson.LessonDate));
+        return await command.ExecuteScalarAsync(ct) is 1;
+    }
+
     private sealed record AttendanceReference(Guid CatechistId, DateOnly LessonDate);
+    private sealed record ScanOccurrence(TimeOnly StartTime, TimeOnly EndTime, long EarlyMinutes, long LateMinutes);
 }

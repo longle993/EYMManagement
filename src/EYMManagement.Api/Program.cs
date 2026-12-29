@@ -13,6 +13,7 @@ using EYMManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using Serilog;
@@ -108,7 +109,7 @@ app.Use(async (context, next) =>
     var traceId = Guid.NewGuid().ToString("D");
     context.Items[CatalogProblemHandler.TraceItem] = traceId;
     var path = context.Request.Path.Value ?? "";
-    if (WorkbookRoute(path) || AccessRoute(path))
+    if (WorkbookRoute(path) || AccessRoute(path) || QrRoute(path))
     {
         context.Response.OnStarting(() =>
         {
@@ -137,6 +138,24 @@ app.UseMiddleware<CatalogProblemHandler>();
 app.UseStatusCodePages(CatalogProblemHandler.WriteEmptyAsync);
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    const long maxQrJsonBodyBytes = 8 * 1024;
+    if (QrJsonWriteRoute(context.Request.Path.Value?.TrimEnd('/') ?? "", context.Request.Method))
+    {
+        context.Items[CatalogProblemHandler.QrBodyLimitItem] = true;
+        if (context.Request.ContentLength is > maxQrJsonBodyBytes)
+            throw new CatalogException("request_too_large");
+
+        var maxBody = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (maxBody is { IsReadOnly: false })
+            maxBody.MaxRequestBodySize = maxQrJsonBodyBytes;
+
+        context.Request.Body = new BoundedReadStream(context.Request.Body, maxQrJsonBodyBytes);
+    }
+
+    await next(context);
+});
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 app.MapAccess();
@@ -201,6 +220,19 @@ static bool AccessRoute(string path) =>
     path.Equals("/api/access", StringComparison.OrdinalIgnoreCase) ||
     path.StartsWith("/api/access/", StringComparison.OrdinalIgnoreCase);
 
+static bool QrRoute(string path) =>
+    path.Equals("/api/catalog/catechist-qr", StringComparison.OrdinalIgnoreCase) ||
+    path.StartsWith("/api/catalog/catechist-qr/", StringComparison.OrdinalIgnoreCase) ||
+    path.Equals("/api/catalog/qr-attendance", StringComparison.OrdinalIgnoreCase) ||
+    path.StartsWith("/api/catalog/qr-attendance/", StringComparison.OrdinalIgnoreCase);
+
+static bool QrJsonWriteRoute(string path, string method) =>
+    HttpMethods.IsPost(method) &&
+    (path.Equals("/api/catalog/catechist-qr/issue", StringComparison.OrdinalIgnoreCase) ||
+     path.Equals("/api/catalog/catechist-qr/export", StringComparison.OrdinalIgnoreCase) ||
+     (path.StartsWith("/api/catalog/qr-attendance/lessons/", StringComparison.OrdinalIgnoreCase) &&
+      path.EndsWith("/scan", StringComparison.OrdinalIgnoreCase)));
+
 static bool WorkbookRoute(string path)
 {
     if (path.Contains("/children/import/", StringComparison.OrdinalIgnoreCase) ||
@@ -221,4 +253,39 @@ file sealed class StaticEndpointDataSource(IReadOnlyList<Endpoint> endpoints) : 
 {
     public override IReadOnlyList<Endpoint> Endpoints => endpoints;
     public override IChangeToken GetChangeToken() => Microsoft.Extensions.FileProviders.NullChangeToken.Singleton;
+}
+
+file sealed class BoundedReadStream(Stream inner, long maxBytes) : Stream
+{
+    private long totalRead;
+    public override bool CanRead => inner.CanRead;
+    public override bool CanSeek => false;
+    public override bool CanWrite => false;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override void Flush() => inner.Flush();
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        var read = inner.Read(buffer, offset, count);
+        EnsureWithinLimit(read);
+        return read;
+    }
+
+    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    {
+        var read = await inner.ReadAsync(buffer, cancellationToken);
+        EnsureWithinLimit(read);
+        return read;
+    }
+
+    private void EnsureWithinLimit(int read)
+    {
+        totalRead += read;
+        if (totalRead > maxBytes)
+            throw new CatalogException("request_too_large");
+    }
 }

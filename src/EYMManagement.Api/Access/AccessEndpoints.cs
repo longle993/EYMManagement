@@ -14,6 +14,7 @@ internal static class AccessApi
     {
         services.AddScoped<AccessEndpoints>();
         services.AddScoped<AccessSessionEndpoints>();
+        services.AddScoped<CatechistQrAccessEndpoints>();
     }
 
     public static void MapAccess(this WebApplication app)
@@ -22,6 +23,8 @@ internal static class AccessApi
         group.MapGet("/me", (AccessEndpoints handler, CancellationToken ct) => handler.Me(ct))
             .RequireAuthorization(AccessAuthorization.AuthenticatedPolicy)
             .CatalogProblems(503);
+
+        CatechistQrAccessEndpoints.Map(group);
 
         group.MapAccessSession();
 

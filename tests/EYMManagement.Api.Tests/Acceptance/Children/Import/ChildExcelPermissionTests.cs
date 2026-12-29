@@ -14,14 +14,14 @@ public sealed class ChildExcelPermissionTests
         using var fixture = new CatalogApiFactory();
         using var admin = fixture.CreateAuthorizedClient();
         using var db = OpenCatalogConnection(fixture);
-        Assert.Equal(8, Count(db, "SELECT COUNT(*) FROM [Function]"));
-        Assert.Equal(7, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
-        Assert.Equal(37, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(10, Count(db, "SELECT COUNT(*) FROM [Function]"));
+        Assert.Equal(10, Count(db, "SELECT COUNT(*) FROM [SystemAction]"));
+        Assert.Equal(42, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, Count(db, "SELECT COUNT(*) FROM [Permission]"));
         Assert.Equal(new[] { "CATECHIST:EXPORT", "CATECHIST:IMPORT", "CHILD:EXPORT", "CHILD:IMPORT", "CLASS:EXPORT", "CLASS:IMPORT" }, CatalogSql.ReadStrings(db, """
             SELECT CONCAT(f.Code, ':', a.Code) FROM [ActionInFunction] p
             JOIN [Function] f ON f.Id = p.FunctionId JOIN [SystemAction] a ON a.Id = p.SystemActionId
-            WHERE a.Code IN ('IMPORT','EXPORT') ORDER BY f.Code, a.Code
+            WHERE f.Code IN ('CATECHIST','CHILD','CLASS') AND a.Code IN ('IMPORT','EXPORT') ORDER BY f.Code, a.Code
             """));
         var role = fixture.AdministratorId();
         foreach (var (action, path) in new[] { ("IMPORT", Import), ("EXPORT", Export) })
@@ -54,7 +54,7 @@ public sealed class ChildExcelPermissionTests
             SELECT CONCAT(Id, '|', NormalizedUserName, '|', PasswordHash, '|', SecurityStamp, '|', UpdatedAt)
             FROM [AccessUser]
             """);
-        Assert.Equal(6, Execute(db, """
+        Assert.Equal(7, Execute(db, """
             DELETE p FROM [ActionInFunction] p
             JOIN [SystemAction] a ON a.Id = p.SystemActionId WHERE a.Code IN ('IMPORT','EXPORT')
             """));
@@ -63,7 +63,7 @@ public sealed class ChildExcelPermissionTests
         using var repaired = new CatalogApiFactory(database: owner, extraConfiguration: NoCredentials());
         using var repairedClient = OpenClient(repaired);
         db.Open();
-        Assert.Equal(37, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(42, Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(1, Execute(db, "UPDATE [SystemAction] SET Status = 'Inactive' WHERE Code = 'IMPORT'"));
         var actions = CatalogSql.ReadStrings(db, """
             SELECT CONCAT(Id, '|', Code COLLATE Latin1_General_BIN, '|', Status COLLATE Latin1_General_BIN,

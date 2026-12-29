@@ -8,7 +8,6 @@ import type {
   AccessErrorKind,
   AccessLoginResult,
   AccessMe,
-  AccessRequirement,
   FamilyRef,
 } from "./accessTypes";
 import {
@@ -17,7 +16,11 @@ import {
   type BrowserSessionCoordinator,
   type OriginSession,
 } from "./browserSessionCoordinator";
-import { toPermissionKey } from "./permissions";
+import {
+  meetsAccessRequirement,
+  toPermissionKey,
+  type AccessRequirement,
+} from "./permissions";
 
 export type SessionStatus =
   | "signed_out"
@@ -1316,13 +1319,9 @@ export function createWebAccessSession(
     if (status !== "verified") {
       return "unauthenticated";
     }
-    if (requirement.kind === "session") {
-      return "allowed";
-    }
-    if (requirement.kind === "administrator") {
-      return isAdministrator ? "allowed" : "forbidden";
-    }
-    return permissions.has(requirement.permission) ? "allowed" : "forbidden";
+    return meetsAccessRequirement(requirement, isAdministrator, permissions)
+      ? "allowed"
+      : "forbidden";
   }
 
   async function verifyAndPublishProvisional(

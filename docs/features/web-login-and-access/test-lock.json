@@ -1,12 +1,12 @@
 {
   "featureId": "web-login-and-access",
   "approver": "QA",
-  "reference": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aa46a9183-6761-4c69-9d83-9fc81d854f55%3Adelegate-task%3A06c8ffa6-112a-4ea9-a63b-95bf2e123c05",
-  "reviewedDigest": "C6A3552FDFE6F53F7915106F87BECE8D4F7E24A7F8F08E8914F6F7EAC6B4DA4C",
-  "reason": "Approve reconnect coverage for academic-year read scope, including the settled marker mismatch retry. The approved test command, scope, exclusions, and business and plan inputs are preserved.",
+  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3A69825b71-e32e-486c-a335-735653cff303; docs/features/catechist-qr-attendance/test-review.en.md SHA-256 9B54A27A8BCAE69C794DBF1A4C9762F34B56189C741D1E9403F3B7CD25FD9DD9",
+  "reviewedDigest": "BDE79BC505D5961FEDF227CD0DAF292A69115ADA8AC24169299E2EB123651D87",
+  "reason": "QA-approved QR attendance tests update shared regression expectations and fixtures.",
   "evidence": {
-    "path": "docs/features/account-catechist-and-year-access/web-access-reconnect-lock-evidence.en.md",
-    "sha256": "ED90D539D0B2FF6FA198ED6E2848416BC1F326CD2616B745033FF321F9F82517"
+    "path": "docs/features/catechist-qr-attendance/handoff-test.md",
+    "sha256": "39AF749EC33A8C46F0AE0752003823B6D50C0464E963D30911B4C5D3E9A6D020"
   },
   "documents": [
     {
@@ -81,7 +81,7 @@
       },
       {
         "path": "src/EYMManagement.Web/package.json",
-        "sha256": "202DB9704EC0C930F5BF5D608425F1FEAC7BC4C355175E3FC9AA5E40BCD1FF24"
+        "sha256": "0A68AA8959BC81B6ED812C38E83EEA18436F3451F8529E9547F81B069CEFBF32"
       },
       {
         "path": "src/EYMManagement.Web/playwright.config.ts",
@@ -93,7 +93,7 @@
       },
       {
         "path": "src/EYMManagement.Web/pnpm-lock.yaml",
-        "sha256": "F073E97E375D229077DD19149FDF4B5D5BCB882961FB211CEBF765D4FE164367"
+        "sha256": "34B7D9B9AECE5D3802F2FD4B09245B67AB0266661C35370E119D16193A3485EC"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/academic-years-workspace.test.tsx",
@@ -113,7 +113,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
-        "sha256": "DAB7ACF856F02E02EB73CBCDB6F9D459C5CEED613A7B83988CCED30F6892BCCA"
+        "sha256": "1764505E7A0AB1C7C66075A1E3D0624C59B9ECDC1173549F72604E5286DD532C"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/breadcrumb.test.tsx",
@@ -201,7 +201,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
-        "sha256": "27701107DFA303A19A97EEEB7AFC8262F49C2C4C1DCBEC5FD52D6934A069364D"
+        "sha256": "213202D9D562E70E8C42B5933F52786BA2C155E3E27874E7DB53904DD3D04A3F"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechist-assignments.spec.ts",
@@ -242,6 +242,10 @@
       {
         "path": "src/EYMManagement.Web/tests/e2e/year-read-scope.spec.ts",
         "sha256": "4AE3588263CCBF40AC3C4FEC0537E1B9516A3A5C14B6D8911472705108E335B4"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
+        "sha256": "940DB5C840F753EB0567A35C662B9AE2D3D252104256B8FDB568622F0E583B8E"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/browser.ts",

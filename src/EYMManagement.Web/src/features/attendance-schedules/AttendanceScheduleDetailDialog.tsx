@@ -1,34 +1,97 @@
-import { useId } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
+import { useId } from "react";
+import { AsyncState } from "@/components/feedback/AsyncState";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 import { formatDisplayDate } from "@/lib/date-only";
+import { formatTimeMinutes } from "./attendanceScheduleSchema";
 import {
   attendanceScheduleStatusLabels,
-  type AttendanceSchedule,
+  type AttendanceScheduleId,
+  type AttendanceScheduleLiveDetail,
+  type AttendanceScheduleLiveSummary,
 } from "./attendanceScheduleTypes";
-import { formatAttendanceWindow, formatWeekdays } from "./scheduleRecurrence";
+import { formatWeekdays, parseTimeToMinutes } from "./scheduleRecurrence";
+
+const MINUTES_PER_DAY = 1440n;
+
+function formatClockMinutesBigInt(
+  startMinutes: number,
+  deltaMinutes: bigint,
+): string {
+  const total = BigInt(startMinutes) + deltaMinutes;
+  let dayOffset = total / MINUTES_PER_DAY;
+  let normalized = total % MINUTES_PER_DAY;
+  if (normalized < 0n) {
+    normalized += MINUTES_PER_DAY;
+    dayOffset -= 1n;
+  }
+  const normalizedNum = Number(normalized);
+  const hh = String(Math.floor(normalizedNum / 60)).padStart(2, "0");
+  const mm = String(normalizedNum % 60).padStart(2, "0");
+  if (dayOffset === -1n) return `${hh}:${mm} (hôm trước)`;
+  if (dayOffset === 1n) return `${hh}:${mm} (hôm sau)`;
+  if (dayOffset < -1n) {
+    return `${hh}:${mm} (${(-dayOffset).toString()} ngày trước)`;
+  }
+  if (dayOffset > 1n) return `${hh}:${mm} (+${dayOffset.toString()} ngày)`;
+  return `${hh}:${mm}`;
+}
+
+function formatExactAttendanceWindow(
+  startTime: string,
+  earlyMinutesText: string,
+  lateMinutesText: string,
+): { earlyFrom: string; lateUntil: string } {
+  const start = parseTimeToMinutes(formatTimeMinutes(startTime)) ?? 0;
+  const early = /^\d+$/.test(earlyMinutesText) ? BigInt(earlyMinutesText) : 0n;
+  const late = /^\d+$/.test(lateMinutesText) ? BigInt(lateMinutesText) : 0n;
+  return {
+    earlyFrom: formatClockMinutesBigInt(start, -early),
+    lateUntil: formatClockMinutesBigInt(start, late),
+  };
+}
 
 export function AttendanceScheduleDetailDialog({
   schedule,
+  loadDetail,
+  detailQueryKey,
   open = true,
   onExited,
   close,
   restoreFocus,
 }: {
-  schedule: AttendanceSchedule;
+  schedule: AttendanceScheduleLiveSummary;
+  loadDetail: (
+    id: AttendanceScheduleId,
+    signal?: AbortSignal,
+  ) => Promise<AttendanceScheduleLiveDetail>;
+  detailQueryKey: readonly unknown[];
   open?: boolean;
   onExited?: () => void;
   close: () => void;
   restoreFocus: () => void;
 }) {
   const id = useId();
-  const windowClock = formatAttendanceWindow(
-    schedule.startTime,
-    schedule.earlyMinutes,
-    schedule.lateMinutes,
-  );
+  const detailQuery = useQuery({
+    queryKey: detailQueryKey,
+    queryFn: ({ signal }) => loadDetail(schedule.id, signal),
+    enabled: open,
+    retry: false,
+  });
+
+  const detail = detailQuery.data;
+  const displayName = detail?.name ?? schedule.name;
+  const displayStatus = detail?.status ?? schedule.status;
+  const windowClock = detail
+    ? formatExactAttendanceWindow(
+        detail.startTime,
+        detail.earlyMinutesText,
+        detail.lateMinutesText,
+      )
+    : null;
 
   return (
     <Dialog.Root
@@ -50,17 +113,17 @@ export function AttendanceScheduleDetailDialog({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Dialog.Title className="text-lg font-bold">
-                {schedule.name}
+                {displayName}
               </Dialog.Title>
               <span
                 className={cn(
                   "rounded-full px-2.5 py-1 text-xs font-medium",
-                  schedule.status === "Active"
+                  displayStatus === "Active"
                     ? "bg-accent text-primary"
                     : "bg-secondary text-muted",
                 )}
               >
-                {attendanceScheduleStatusLabels[schedule.status]}
+                {attendanceScheduleStatusLabels[displayStatus]}
               </span>
             </div>
             <Dialog.Description
@@ -82,93 +145,111 @@ export function AttendanceScheduleDetailDialog({
         </div>
 
         <div className="min-h-0 space-y-4 overflow-y-auto px-5 py-4 text-sm">
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium text-muted">
-                Thời gian áp dụng
-              </dt>
-              <dd className="mt-0.5 font-medium tabular-nums">
-                {formatDisplayDate(schedule.startDate)} –{" "}
-                {formatDisplayDate(schedule.endDate)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">
-                Các thứ trong tuần
-              </dt>
-              <dd className="mt-0.5 font-medium">
-                {formatWeekdays(schedule.weekdays)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">Khung giờ học</dt>
-              <dd className="mt-0.5 font-medium tabular-nums">
-                {schedule.startTime} – {schedule.endTime}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">
-                Khung giờ điểm danh
-              </dt>
-              <dd className="mt-0.5 font-medium tabular-nums">
-                {windowClock.earlyFrom} – {windowClock.lateUntil}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">
-                Điểm danh sớm / trễ
-              </dt>
-              <dd className="mt-0.5 tabular-nums">
-                Sớm {schedule.earlyMinutes} phút · Trễ {schedule.lateMinutes}{" "}
-                phút
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted">Ghi chú</dt>
-              <dd className="mt-0.5">{schedule.note || "—"}</dd>
-            </div>
-          </dl>
+          {detailQuery.isPending && <AsyncState state="loading" />}
+          {detailQuery.isError && (
+            <AsyncState
+              state="error"
+              message="Không thể tải chi tiết lịch điểm danh."
+              retry={() => {
+                void detailQuery.refetch();
+              }}
+            />
+          )}
+          {detail && windowClock && (
+            <>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-medium text-muted">
+                    Thời gian áp dụng
+                  </dt>
+                  <dd className="mt-0.5 font-medium tabular-nums">
+                    {formatDisplayDate(detail.startDate)} –{" "}
+                    {formatDisplayDate(detail.endDate)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted">
+                    Các thứ trong tuần
+                  </dt>
+                  <dd className="mt-0.5 font-medium">
+                    {formatWeekdays(detail.weekdays)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted">
+                    Khung giờ học
+                  </dt>
+                  <dd className="mt-0.5 font-medium tabular-nums">
+                    {formatTimeMinutes(detail.startTime)} –{" "}
+                    {formatTimeMinutes(detail.endTime)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted">
+                    Khung giờ điểm danh
+                  </dt>
+                  <dd className="mt-0.5 font-medium tabular-nums">
+                    {windowClock.earlyFrom} – {windowClock.lateUntil}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted">
+                    Điểm danh sớm / trễ
+                  </dt>
+                  <dd className="mt-0.5 tabular-nums">
+                    Sớm {detail.earlyMinutesText} phút · Trễ{" "}
+                    {detail.lateMinutesText} phút
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted">Ghi chú</dt>
+                  <dd className="mt-0.5">{detail.note || "—"}</dd>
+                </div>
+              </dl>
 
-          <div>
-            <h3 className="mb-2 text-sm font-semibold">
-              Danh sách buổi học ({schedule.sessions.length} buổi)
-            </h3>
-            <div className="max-h-56 overflow-y-auto rounded-field border border-border">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 bg-secondary">
-                  <tr className="border-b border-border">
-                    <th scope="col" className="px-3 py-2 font-semibold">
-                      #
-                    </th>
-                    <th scope="col" className="px-3 py-2 font-semibold">
-                      Ngày
-                    </th>
-                    <th scope="col" className="px-3 py-2 font-semibold">
-                      Khung giờ
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {schedule.sessions.map((session, index) => (
-                    <tr
-                      key={`${session.date}-${session.startTime}`}
-                      className="border-b border-border last:border-0"
-                    >
-                      <td className="px-3 py-1.5 tabular-nums text-muted">
-                        {index + 1}
-                      </td>
-                      <td className="px-3 py-1.5 font-medium tabular-nums">
-                        {formatDisplayDate(session.date)}
-                      </td>
-                      <td className="px-3 py-1.5 tabular-nums">
-                        {session.startTime} – {session.endTime}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+              <div>
+                <h3 className="mb-2 text-sm font-semibold">
+                  Danh sách buổi học ({detail.lessons.length} buổi)
+                </h3>
+                <div className="max-h-56 overflow-y-auto rounded-field border border-border">
+                  <table className="w-full text-left text-sm">
+                    <thead className="sticky top-0 bg-secondary">
+                      <tr className="border-b border-border">
+                        <th scope="col" className="px-3 py-2 font-semibold">
+                          #
+                        </th>
+                        <th scope="col" className="px-3 py-2 font-semibold">
+                          Ngày
+                        </th>
+                        <th scope="col" className="px-3 py-2 font-semibold">
+                          Khung giờ
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detail.lessons.map((session, index) => (
+                        <tr
+                          key={`${session.date}-${session.startTime}`}
+                          className="border-b border-border last:border-0"
+                        >
+                          <td className="px-3 py-1.5 tabular-nums text-muted">
+                            {index + 1}
+                          </td>
+                          <td className="px-3 py-1.5 font-medium tabular-nums">
+                            {formatDisplayDate(session.date)}
+                          </td>
+                          <td className="px-3 py-1.5 tabular-nums">
+                            {formatTimeMinutes(session.startTime)} –{" "}
+                            {formatTimeMinutes(session.endTime)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="flex justify-end gap-2 border-t border-border px-5 py-3">

@@ -1,13 +1,24 @@
 import { expect, test } from "@playwright/test";
 import { observeBrowser, openApp, stubCatalogApi } from "../fixtures/browser";
+import { createAttendanceSchedulesApi, matchesAttendanceScheduleApi } from "../fixtures/attendanceSchedulesApi";
 
-test("manages attendance schedules, enforces conflicts/cutoff/cancel slot release, and updates Dashboard calendar (AC-01, AC-05, AC-06, AC-07)", async ({
+test("manages saved schedules, enforces cutoff and slot release, and keeps the Dashboard demo independent", async ({
   page,
 }) => {
   await page.clock.install({
     time: new Date("2026-12-25T10:00:00+07:00"),
   });
   await stubCatalogApi(page);
+  const schedules = createAttendanceSchedulesApi(() => new Date("2026-12-25T10:00:00+07:00"));
+  await page.route(matchesAttendanceScheduleApi, async (route) => {
+    const request = route.request();
+    const result = await schedules.handle(request.method(), new URL(request.url()), request.postDataJSON());
+    await route.fulfill({
+      status: result.status,
+      ...(result.body === undefined ? {} : { json: result.body }),
+      ...(result.status >= 400 ? { contentType: "application/problem+json" } : {}),
+    });
+  });
   const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
   await page.setViewportSize({ width: 1280, height: 800 });
   await openApp(page, "/attendance-schedules");
@@ -192,7 +203,13 @@ test("manages attendance schedules, enforces conflicts/cutoff/cancel slot releas
   await reuseEditor.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(reuseEditor).toBeHidden();
 
-  // Verify Dashboard calendar projection reflects active schedules (and hides cancelled)
+  // Reload reads persisted registration state from the fixture API.
+  await page.reload();
+  await expect(page.getByRole("row", { name: /Lịch thay thế tháng 3/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Sinh hoạt thêm tháng 3/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Giáo lý Mùa Chay 2027.*Đã hủy/ })).toBeVisible();
+
+  // The Dashboard still projects its own demo and cannot see live writes.
   await breadcrumb
     .getByRole("link", { name: "Tổng quan", exact: true })
     .click();
@@ -206,9 +223,9 @@ test("manages attendance schedules, enforces conflicts/cutoff/cancel slot releas
   await nextMonth.click();
   await nextMonth.click();
   await nextMonth.click();
-  await expect(calendar).toContainText("Lịch thay thế tháng 3");
-  await expect(calendar).toContainText("Sinh hoạt thêm tháng 3");
-  await expect(calendar).not.toContainText("Giáo lý Mùa Chay 2027");
+  await expect(calendar).not.toContainText("Lịch thay thế tháng 3");
+  await expect(calendar).not.toContainText("Sinh hoạt thêm tháng 3");
+  await expect(calendar).toContainText("Giáo lý Mùa Chay 2027");
 
   assertBrowser();
 });

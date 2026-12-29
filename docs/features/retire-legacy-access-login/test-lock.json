@@ -1,12 +1,12 @@
 {
   "featureId": "retire-legacy-access-login",
   "approver": "QA",
-  "reference": "Independent Standard QA approval in Codex context 01a2c195-060f-7512-a75e-20ed04c0fa8e",
-  "reviewedDigest": "DEEA43F381B0B8CD33B929848AAB321242CA4813AA08C0382239ADA627C5466C",
-  "reason": "Replace the overlapping lock for the three approved account linking and year access test updates. The configured command, scope and remaining fingerprints match the prior lock. Independent QA verified preserved session and permission coverage and ran the lifecycle, API Cutover, Identity Access and HTTPS browser regressions.",
+  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3A69825b71-e32e-486c-a335-735653cff303; docs/features/catechist-qr-attendance/test-review.en.md SHA-256 9B54A27A8BCAE69C794DBF1A4C9762F34B56189C741D1E9403F3B7CD25FD9DD9",
+  "reviewedDigest": "A15C5E84D995574D917AD2C71288E2C686654389ED2751C004C3253190C7CDE6",
+  "reason": "QA-approved QR attendance tests update shared regression expectations and fixtures.",
   "evidence": {
-    "path": "docs/features/account-catechist-and-year-access/legacy-test-lock-evidence.en.md",
-    "sha256": "9139EDFB529ABEC42D7746018667995ACFC947E56B6FB26C1EF55A5CDEC8F44F"
+    "path": "docs/features/catechist-qr-attendance/handoff-test.md",
+    "sha256": "39AF749EC33A8C46F0AE0752003823B6D50C0464E963D30911B4C5D3E9A6D020"
   },
   "documents": [
     {
@@ -129,11 +129,11 @@
       },
       {
         "path": "src/EYMManagement.Web/package.json",
-        "sha256": "202DB9704EC0C930F5BF5D608425F1FEAC7BC4C355175E3FC9AA5E40BCD1FF24"
+        "sha256": "0A68AA8959BC81B6ED812C38E83EEA18436F3451F8529E9547F81B069CEFBF32"
       },
       {
         "path": "src/EYMManagement.Web/pnpm-lock.yaml",
-        "sha256": "F073E97E375D229077DD19149FDF4B5D5BCB882961FB211CEBF765D4FE164367"
+        "sha256": "34B7D9B9AECE5D3802F2FD4B09245B67AB0266661C35370E119D16193A3485EC"
       },
       {
         "path": "src/EYMManagement.Web/tests-cutover/access-session.test.ts",
@@ -245,7 +245,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
-        "sha256": "FCEE99C650924C64E8A867D8297734644C67E1E932CC75EBC86711F563AFAFF4"
+        "sha256": "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",

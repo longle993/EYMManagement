@@ -1,0 +1,23 @@
+{
+  "revision": "e4c62d78fb8c7c8d4d8bba077b80bf104b037796",
+  "paths": [
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/index.ts",
+      "exists": true,
+      "sha256": "FF078D8C62B09DA66CC2D9C12EDDD5F585478182D38B3BB2A90DA82FD623715E",
+      "overlappingLocks": []
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleBody.ts",
+      "exists": true,
+      "sha256": "B51967D8F70A154D413D1FA4B67801CFA61686B272A7A542F78216EE07D6D5A1",
+      "overlappingLocks": []
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/qrAttendanceRecentItem.ts",
+      "exists": false,
+      "sha256": null,
+      "overlappingLocks": []
+    }
+  ]
+}

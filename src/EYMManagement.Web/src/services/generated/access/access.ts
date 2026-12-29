@@ -7,12 +7,15 @@
 import type {
   AccessMeResponse,
   AccessRoleDetailDto,
+  CatechistSelfQrResponse,
   CreateRoleBody,
+  GetApiAccessCatechistQrRosterParams,
   GetApiAccessRolesParams,
   GetApiAccessUsersParams,
   LoginBody,
   PageFilteredOfAccessRoleSummaryDto,
   PageFilteredOfAccessUserSummaryDto,
+  PageFilteredOfCatechistQrRosterItem,
   PostApiAccessRoles201,
   PostApiAccessSessionLogin200,
   PostApiAccessSessionRefresh200,
@@ -26,11 +29,37 @@ import { request } from '../../http.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+  export const getApiAccessCatechistQrRoster = (
+    params?: GetApiAccessCatechistQrRosterParams,
+ options?: SecondParameter<typeof request<PageFilteredOfCatechistQrRosterItem>>,) => {
+      return request<PageFilteredOfCatechistQrRosterItem>(
+      {url: `/api/access/catechist-qr/roster`, method: 'GET',
+        params
+    },
+      options);
+    }
   export const getApiAccessMe = (
 
  options?: SecondParameter<typeof request<AccessMeResponse>>,) => {
       return request<AccessMeResponse>(
       {url: `/api/access/me`, method: 'GET'
+    },
+      options);
+    }
+  export const getApiAccessMeCatechistQr = (
+
+ options?: SecondParameter<typeof request<CatechistSelfQrResponse>>,) => {
+      return request<CatechistSelfQrResponse>(
+      {url: `/api/access/me/catechist-qr`, method: 'GET'
+    },
+      options);
+    }
+  export const getApiAccessMeCatechistQrImage = (
+
+ options?: SecondParameter<typeof request<Blob>>,) => {
+      return request<Blob>(
+      {url: `/api/access/me/catechist-qr/image`, method: 'GET',
+        responseType: 'blob'
     },
       options);
     }
@@ -184,7 +213,10 @@ export const postApiAccessSessionRefresh = (
     },
       options);
     }
-  export type GetApiAccessMeResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMe>>>
+  export type GetApiAccessCatechistQrRosterResult = NonNullable<Awaited<ReturnType<typeof getApiAccessCatechistQrRoster>>>
+export type GetApiAccessMeResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMe>>>
+export type GetApiAccessMeCatechistQrResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMeCatechistQr>>>
+export type GetApiAccessMeCatechistQrImageResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMeCatechistQrImage>>>
 export type GetApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRoles>>>
 export type PostApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof postApiAccessRoles>>>
 export type GetApiAccessRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRolesByRoleId>>>

@@ -1,21 +1,40 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import {
   AttendanceSchedulesWorkspace,
   createAttendanceSchedulesDemoService,
 } from "@/features/attendance-schedules";
 import { DashboardWorkspace } from "@/features/dashboard";
 import { renderWorkspace } from "../fixtures/render";
+import { createAttendanceSchedulesApi, matchesAttendanceScheduleApi } from "../fixtures/attendanceSchedulesApi";
+
+function stubScheduleRequests() {
+  const fixture = createAttendanceSchedulesApi(() => new Date());
+  const original = globalThis.fetch;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), window.location.origin);
+    if (!matchesAttendanceScheduleApi(url)) return original(input, init);
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+    const result = await fixture.handle(init?.method ?? "GET", url, body);
+    return new Response(JSON.stringify(result.body), {
+      status: result.status,
+      headers: { "Content-Type": result.status >= 400 ? "application/problem+json" : "application/json" },
+    });
+  });
+  return fixture;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 it("gates actions by state/cutoff, shows detail modal, validates/detects conflicts, and cancels with slot release", async () => {
-  const attendanceSchedulesService = createAttendanceSchedulesDemoService(
-    undefined,
-    () => new Date("2026-12-25T10:00:00+07:00"),
-  );
+  vi.setSystemTime(new Date("2026-12-25T10:00:00+07:00"));
+  stubScheduleRequests();
   const { user } = renderWorkspace(<AttendanceSchedulesWorkspace />, {
     path: "/attendance-schedules",
-    attendanceSchedulesService,
   });
   await screen.findByRole("table");
 
@@ -43,7 +62,7 @@ it("gates actions by state/cutoff, shows detail modal, validates/detects conflic
 
   // 1. Already-started active schedule -> View enabled, Edit & Cancel disabled
   await user.click(
-    screen.getByRole("checkbox", {
+    await screen.findByRole("checkbox", {
       name: "Chọn Sinh hoạt học kỳ I — Khai giảng",
     }),
   );
@@ -82,7 +101,7 @@ it("gates actions by state/cutoff, shows detail modal, validates/detects conflic
   // Open detail dialog
   await user.click(viewBtn);
   const detail = within(screen.getByRole("dialog"));
-  expect(detail.getByText("07:45 – 08:10")).toBeVisible();
+  expect(await detail.findByText("07:45 – 08:10")).toBeVisible();
   expect(detail.getByText("07/03/2027")).toBeVisible();
   expect(detail.getByText("28/03/2027")).toBeVisible();
   await user.click(detail.getByRole("button", { name: "Đóng" }));
@@ -128,6 +147,17 @@ it("gates actions by state/cutoff, shows detail modal, validates/detects conflic
   expect(cancelBtn).toBeDisabled();
 });
 
+it("keeps demo rows out of a failed API read and loads saved rows on retry", async () => {
+  vi.setSystemTime(new Date("2026-12-25T10:00:00+07:00"));
+  const fixture = stubScheduleRequests();
+  fixture.failNextRead();
+  const { user } = renderWorkspace(<AttendanceSchedulesWorkspace />, { path: "/attendance-schedules" });
+  const retry = await screen.findByRole("button", { name: /thử lại/i });
+  expect(screen.queryByText("Giáo lý Mùa Chay 2027")).not.toBeInTheDocument();
+  await user.click(retry);
+  expect(await screen.findByText("Giáo lý Mùa Chay 2027")).toBeVisible();
+});
+
 it("projects active attendance schedule sessions into Dashboard LessonCalendar", async () => {
   const attendanceSchedulesService = createAttendanceSchedulesDemoService(
     undefined,
@@ -150,11 +180,10 @@ it("re-arms long cutoff timers (> 2^31-1 ms) and locks actions at exact cutoff (
   try {
     const startNow = new Date("2026-12-25T10:00:00+07:00");
     vi.setSystemTime(startNow);
-    const attendanceSchedulesService = createAttendanceSchedulesDemoService();
+    stubScheduleRequests();
 
     renderWorkspace(<AttendanceSchedulesWorkspace />, {
       path: "/attendance-schedules",
-      attendanceSchedulesService,
     });
 
     await act(async () => {

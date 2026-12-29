@@ -134,6 +134,26 @@ The additive migration `20261228000000_AddCatechistAttendance` creates the centr
 
 Keep the committed attendance data and schemas during rollback. Once attendance exists, keep older writers offline because their schedule and catechist write paths predate the new protection rules. The down migration refuses to remove the central tables after a month is provisioned or a reference exists.
 
+## Catechist QR attendance
+
+Staff manage reusable personal QR codes under `/api/catalog/catechist-qr` and scan them into live lessons under `/api/catalog/qr-attendance`. Signed-in accounts read their own linked QR state and image under `/api/access/me/catechist-qr` without staff grants. The minimal roster at `/api/access/catechist-qr/roster` uses the `CatechistQrRoster` policy (any one of `CATECHIST_QR:VIEW`, `ISSUE`, `EXPORT`, or `REISSUE`). Assign the five grants (`CATECHIST_QR:VIEW`, `CATECHIST_QR:ISSUE`, `CATECHIST_QR:EXPORT`, `CATECHIST_QR:REISSUE`, and `QR_ATTENDANCE:SCAN`) individually through Access; startup reconciles the definitions without modifying the 23 bootstrap grants.
+
+All QR responses set `Cache-Control: no-store`. QR JSON write bodies are bounded to 8 KiB (`413 request_too_large`). Printable PDF exports use embedded Be Vietnam Pro Regular (SIL OFL) and are capped at 8 MiB before base64 encoding (`422 export_capacity_exceeded`).
+
+### QR key ring isolation, deployment, and rotation
+
+QR code rendering and issuance use a dedicated ASP.NET Core Data Protection provider isolated from the default `DataProtection:*` import ring:
+
+- `CatechistQr:KeyPath`: durable, service-private directory for QR-only Data Protection keys. Must not overlap `DataProtection:KeyPath`.
+- `CatechistQr:ApplicationName`: stable application name shared across replicas (defaults to `EYMManagement.CatechistQr`).
+- `CatechistQr:KeyCertificatePath` and `CatechistQr:KeyCertificatePassword`: mounted PFX certificate and secret-supplied password used with `ProtectKeysWithCertificate` before the first key is created.
+- `CatechistQr:DecryptionCertificates`: optional indexed array (`Path`, `Password`) of retained decryption certificates passed to `UnprotectKeysWithAnyCertificate` during certificate rotation.
+- `CatechistQr:AllowInitializeKeyRing`: set to `true` only when provisioning an empty ring for a brand-new installation; keep `false` (default) on subsequent deploys and replicas so an accidentally empty directory fails safely without creating a replacement ring.
+
+If the QR key ring or certificate is missing, overlaps `DataProtection:KeyPath`, contains an unencrypted key file, or fails its protect/unprotect probe, issue/reissue/render endpoints return `503 qr_render_unavailable` without mutating stored codes, while digest-based `POST /api/catalog/qr-attendance/lessons/{scheduleId}/{lessonDate}/scan`, workbook imports, and unrelated routes stay operational.
+
+The additive migration `20261229000000_AddCatechistQrCodes` creates `dbo.CatechistQrCodes` with a cascading FK to `dbo.Catechists` and a unique `binary(32)` digest index. Back up the database and QR key ring + certificate material separately. During rollback, redeploy the previous binaries and retain the additive table, QR data, and encryption material for redeploy.
+
 ## Tests and migrations
 
 Acceptance tests create isolated LocalDB databases named `EYMCatalogTest_` plus a GUID. They do not use the `EYMManagementCatalog` database, and they do not change `master`. The tests need the LocalDB instance above. They provision a fixture Administrator through the application and do not need an external issuer.

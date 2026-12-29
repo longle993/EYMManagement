@@ -9,6 +9,7 @@ import {
   useAccessState,
   type AccessRequirement,
 } from "@/features/access";
+import { CatechistSelfQr } from "@/features/catechist-qr";
 import { cn } from "@/lib/cn";
 
 export interface NavigationItem {
@@ -307,6 +308,9 @@ export function WorkspaceHeader({
                         : "Tài khoản nội bộ"}
                     </p>
                   </div>
+                  {access.status === "verified" && (
+                    <CatechistSelfQr key={access.generation} />
+                  )}
                   <Button
                     type="button"
                     variant="outline"

@@ -4,21 +4,7 @@ import {
   type NavigationGroup,
   type NavigationItem,
 } from "@/components/navigation/WorkspaceHeader";
-import { useAccessState, type AccessRequirement } from "@/features/access";
-
-function isRequirementMet(
-  requirement: AccessRequirement | undefined,
-  isAdministrator: boolean,
-  permissions: ReadonlySet<string>,
-): boolean {
-  if (!requirement || requirement.kind === "session") {
-    return true;
-  }
-  if (requirement.kind === "administrator") {
-    return isAdministrator;
-  }
-  return permissions.has(requirement.permission);
-}
+import { meetsAccessRequirement, useAccessState } from "@/features/access";
 
 export function WorkspaceLayout({
   overview,
@@ -44,12 +30,14 @@ export function WorkspaceLayout({
       ? groups
           .map((group) => ({
             ...group,
-            items: group.items.filter((item) =>
-              isRequirementMet(
-                item.requirement,
-                state.isAdministrator,
-                state.permissions,
-              ),
+            items: group.items.filter(
+              (item) =>
+                !item.requirement ||
+                meetsAccessRequirement(
+                  item.requirement,
+                  state.isAdministrator,
+                  state.permissions,
+                ),
             ),
           }))
           .filter((group) => group.items.length > 0)

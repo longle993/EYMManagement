@@ -9,15 +9,22 @@ import type { LessonWindow } from './lessonWindow.ts';
 export interface LessonScheduleDetail {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   earlyAttendanceMinutes?: number | string;
+  /** @nullable */
+  earlyAttendanceMinutesText?: string | null;
   endDate?: string;
   endTime?: string;
+  firstLesson?: null | LessonWindow;
   id?: string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   lateAttendanceMinutes?: number | string;
+  /** @nullable */
+  lateAttendanceMinutesText?: string | null;
   lessons: LessonWindow[];
   name?: string;
   /** @nullable */
   note?: string | null;
+  /** @pattern ^-?(?:0|[1-9]\d*)$ */
+  sessionCount?: number | string;
   startDate?: string;
   startTime?: string;
   status?: string;

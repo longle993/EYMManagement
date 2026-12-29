@@ -1,0 +1,21 @@
+{
+  "featureId": "catechist-qr-attendance",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/plan_gate explicitly approved the exact English technical specification and implementation plan in its follow-up decision after verifying PLAN-01 key isolation and rollback rehearsal. Digest 76B24359BB7B5DF5F08B2276D15C0A91156AC74A3CA16A076E35BB05B7A80BBD.",
+  "reviewedDigest": "76B24359BB7B5DF5F08B2276D15C0A91156AC74A3CA16A076E35BB05B7A80BBD",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-qr-attendance/spec.business.en.md",
+      "sha256": "2185D6E00FAD7FAF8F912D6226FFA37A039BCDFCCFF54D7C7AFA58318DFDEECB"
+    },
+    {
+      "path": "docs/features/catechist-qr-attendance/spec.technical.en.md",
+      "sha256": "BC4AF0FABC098CCD23142F70BC4052F078317FD1CEFFB5B24437EB67C1974C1E"
+    },
+    {
+      "path": "docs/features/catechist-qr-attendance/plan.en.md",
+      "sha256": "C5DFAD29F2ED7BF2F9874D8DE9D14FC310620616E43A0BC73D7B55A067C13496"
+    }
+  ]
+}

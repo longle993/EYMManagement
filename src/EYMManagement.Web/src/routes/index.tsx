@@ -60,6 +60,16 @@ const attendanceSchedules: NavigationItem = {
   to: "/attendance-schedules",
   requirement: { kind: "catalog", permission: "LESSON_SCHEDULE:VIEW" },
 };
+const catechistQr: NavigationItem = {
+  label: "Mã QR giáo lý viên",
+  to: "/catechist-qr-management",
+  requirement: { kind: "catechist-qr-roster" },
+};
+const qrAttendance: NavigationItem = {
+  label: "Điểm danh QR",
+  to: "/qr-attendance",
+  requirement: { kind: "catalog", permission: "QR_ATTENDANCE:SCAN" },
+};
 const adminAccounts: NavigationItem = {
   label: "Tài khoản",
   to: "/admin/accounts",
@@ -74,8 +84,11 @@ const adminRoles: NavigationItem = {
 export function createWorkspaceRouter() {
   const groups: NavigationGroup[] = [
     { label: "Danh mục", items: [divisions, academicYears, classrooms] },
-    { label: "Quản lý", items: [children, catechists, catechistAssignments] },
-    { label: "Giảng dạy", items: [attendanceSchedules] },
+    {
+      label: "Quản lý",
+      items: [children, catechists, catechistAssignments, catechistQr],
+    },
+    { label: "Giảng dạy", items: [attendanceSchedules, qrAttendance] },
     { label: "Quản trị", items: [adminAccounts, adminRoles] },
   ];
   const routes: RouteObject[] = [
@@ -116,6 +129,27 @@ export function createWorkspaceRouter() {
         attendanceSchedules.requirement!,
         <AttendanceSchedulesPage />,
       ),
+    },
+    {
+      path: catechistQr.to,
+      lazy: async () => {
+        const { CatechistQrManagementPage } =
+          await import("@/pages/CatechistQrManagementPage");
+        return {
+          Component: () =>
+            protect(catechistQr.requirement!, <CatechistQrManagementPage />),
+        };
+      },
+    },
+    {
+      path: qrAttendance.to,
+      lazy: async () => {
+        const { QrAttendancePage } = await import("@/pages/QrAttendancePage");
+        return {
+          Component: () =>
+            protect(qrAttendance.requirement!, <QrAttendancePage />),
+        };
+      },
     },
     {
       path: adminAccounts.to,

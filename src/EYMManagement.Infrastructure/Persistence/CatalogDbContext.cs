@@ -1,4 +1,5 @@
 using EYMManagement.Infrastructure.Access;
+using EYMManagement.Infrastructure.Catalog.CatechistQr;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,7 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         base.OnModelCreating(modelBuilder);
         AccessModel.Configure(modelBuilder);
         CatalogModel.Configure(modelBuilder);
+        CatechistQrModel.Configure(modelBuilder);
     }
 
     private static bool IsEnabled(object? value) => value switch

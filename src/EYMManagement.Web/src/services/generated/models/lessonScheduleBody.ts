@@ -12,6 +12,8 @@ export interface LessonScheduleBody {
      */
   earlyAttendanceMinutes?: number | string | null;
   /** @nullable */
+  earlyAttendanceMinutesText?: string | null;
+  /** @nullable */
   endDate: string | null;
   endTime: unknown;
   /**
@@ -19,6 +21,8 @@ export interface LessonScheduleBody {
      * @pattern ^-?(?:0|[1-9]\d*)$
      */
   lateAttendanceMinutes?: number | string | null;
+  /** @nullable */
+  lateAttendanceMinutesText?: string | null;
   /** @nullable */
   name: string | null;
   /** @nullable */

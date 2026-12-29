@@ -31,31 +31,86 @@ internal sealed class SqlLessonScheduleStore(CatalogDbContext db, SqlServerUnitO
                 return null;
 
             var schedule = result.Schedule;
+            var firstLesson = result.Lessons.Count > 0 ? result.Lessons[0] : (LessonWindow?)null;
             return new LessonScheduleDetail(
                 new LessonScheduleSummary(schedule.Id, schedule.Name, schedule.Note, schedule.StartDate,
                     schedule.EndDate, LessonRecurrence.GetWeekdays(schedule.WeekdayMask), schedule.StartTime,
                     schedule.EndTime, schedule.EarlyAttendanceMinutes, schedule.LateAttendanceMinutes,
-                    LessonScheduleSummary.StatusName(schedule.Status)),
+                    LessonScheduleSummary.StatusName(schedule.Status), result.Lessons.Count, firstLesson),
                 result.Lessons);
         }, ct);
 
-    public Task<PageFiltered<LessonScheduleSummary>> ListAsync(CatalogPage page, CancellationToken ct) =>
+    public Task<PageFiltered<LessonScheduleSummary>> ListAsync(
+        CatalogPage page, LessonSchedulePageFilter filter, CancellationToken ct) =>
         SqlServerUnitOfWork.MapAsync(async () =>
         {
-            var rows = await db.Database.SqlQuery<PageRow>($"""
-                SELECT totals.TotalCount, page.Id, page.Name, page.Note, page.StartDate, page.EndDate,
-                    page.WeekdayMask, page.StartTime, page.EndTime, page.EarlyAttendanceMinutes,
-                    page.LateAttendanceMinutes, page.Status
-                FROM (SELECT COUNT_BIG(*) AS TotalCount FROM dbo.LessonSchedules) AS totals
-                OUTER APPLY (
+            var pattern = BuildVietnameseSearchPattern(filter.Search);
+            var (innerOrderBy, outerOrderBy) = filter.Sort switch
+            {
+                LessonScheduleSort.NameAsc => ("Name ASC, Id ASC", "page.Name ASC, page.Id ASC"),
+                LessonScheduleSort.NameDesc => ("Name DESC, Id ASC", "page.Name DESC, page.Id ASC"),
+                LessonScheduleSort.StartDateAsc => ("StartDate ASC, StartTime ASC, Id ASC", "page.StartDate ASC, page.StartTime ASC, page.Id ASC"),
+                LessonScheduleSort.StartDateDesc => ("StartDate DESC, StartTime DESC, Id ASC", "page.StartDate DESC, page.StartTime DESC, page.Id ASC"),
+                LessonScheduleSort.StatusAsc => ("Status ASC, StartDate ASC, StartTime ASC, Id ASC", "page.Status ASC, page.StartDate ASC, page.StartTime ASC, page.Id ASC"),
+                LessonScheduleSort.StatusDesc => ("Status DESC, StartDate ASC, StartTime ASC, Id ASC", "page.Status DESC, page.StartDate ASC, page.StartTime ASC, page.Id ASC"),
+                _ => ("StartDate ASC, StartTime ASC, Id ASC", "page.StartDate ASC, page.StartTime ASC, page.Id ASC")
+            };
+
+            var sql = $"""
+                WITH filtered AS (
                     SELECT Id, Name, Note, StartDate, EndDate, WeekdayMask, StartTime, EndTime,
                         EarlyAttendanceMinutes, LateAttendanceMinutes, Status
                     FROM dbo.LessonSchedules
-                    ORDER BY StartDate, StartTime, Id
-                    OFFSET {page.Offset} ROWS FETCH NEXT {page.Size} ROWS ONLY
+                    WHERE (@status IS NULL OR Status = @status)
+                      AND (@pattern IS NULL
+                           OR REPLACE(REPLACE(Name, N'đ', N'd'), N'Đ', N'D') COLLATE Latin1_General_100_CI_AI LIKE @pattern ESCAPE N'\'
+                           OR (Note IS NOT NULL AND REPLACE(REPLACE(Note, N'đ', N'd'), N'Đ', N'D') COLLATE Latin1_General_100_CI_AI LIKE @pattern ESCAPE N'\'))
+                )
+                SELECT totals.TotalCount,
+                    page.Id, page.Name, page.Note, page.StartDate, page.EndDate,
+                    page.WeekdayMask, page.StartTime, page.EndTime,
+                    page.EarlyAttendanceMinutes, page.LateAttendanceMinutes, page.Status,
+                    COALESCE(stats.SessionCount, 0) AS SessionCount,
+                    firstLesson.LessonDate AS FirstLessonDate,
+                    firstLesson.StartTime AS FirstLessonStartTime,
+                    firstLesson.EndTime AS FirstLessonEndTime
+                FROM (SELECT COUNT_BIG(*) AS TotalCount FROM filtered) AS totals
+                OUTER APPLY (
+                    SELECT Id, Name, Note, StartDate, EndDate, WeekdayMask, StartTime, EndTime,
+                        EarlyAttendanceMinutes, LateAttendanceMinutes, Status
+                    FROM filtered
+                    ORDER BY {innerOrderBy}
+                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY
                 ) AS page
-                ORDER BY page.StartDate, page.StartTime, page.Id
-                """).ToListAsync(ct);
+                OUTER APPLY (
+                    SELECT COUNT(*) AS SessionCount
+                    FROM dbo.LessonScheduleLessons AS lesson
+                    WHERE lesson.ScheduleId = page.Id
+                ) AS stats
+                OUTER APPLY (
+                    SELECT TOP (1) lesson.LessonDate, lesson.StartTime, lesson.EndTime
+                    FROM dbo.LessonScheduleLessons AS lesson
+                    WHERE lesson.ScheduleId = page.Id
+                    ORDER BY lesson.LessonDate
+                ) AS firstLesson
+                ORDER BY {outerOrderBy}
+                """;
+
+            var parameters = new object[]
+            {
+                new SqlParameter("@status", SqlDbType.Int)
+                {
+                    Value = filter.Status.HasValue ? (int)filter.Status.Value : DBNull.Value
+                },
+                new SqlParameter("@pattern", SqlDbType.NVarChar, 400)
+                {
+                    Value = (object?)pattern ?? DBNull.Value
+                },
+                new SqlParameter("@offset", SqlDbType.Int) { Value = page.Offset },
+                new SqlParameter("@pageSize", SqlDbType.Int) { Value = page.Size }
+            };
+
+            var rows = await db.Database.SqlQueryRaw<PageRow>(sql, parameters).ToListAsync(ct);
             var summaries = rows.Where(row => row.Id.HasValue).Select(row => row.ToSummary()).ToArray();
             return new PageFiltered<LessonScheduleSummary>(summaries, page.Number, page.Size, rows[0].TotalCount);
         }, ct);
@@ -63,14 +118,34 @@ internal sealed class SqlLessonScheduleStore(CatalogDbContext db, SqlServerUnitO
     public async Task<ILessonScheduleWrite> BeginWriteAsync(CancellationToken ct) =>
         new Write(this, db, unitOfWork, await unitOfWork.BeginLessonScheduleWriteAsync(ct));
 
+    private static string? BuildVietnameseSearchPattern(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return null;
+
+        var normalized = raw.Trim()
+            .Replace("đ", "d", StringComparison.Ordinal)
+            .Replace("Đ", "D", StringComparison.Ordinal)
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("%", "\\%", StringComparison.Ordinal)
+            .Replace("_", "\\_", StringComparison.Ordinal)
+            .Replace("[", "\\[", StringComparison.Ordinal);
+        return $"%{normalized}%";
+    }
+
     private sealed record PageRow(long TotalCount, Guid? Id, string? Name, string? Note,
         DateOnly? StartDate, DateOnly? EndDate, int? WeekdayMask, TimeOnly? StartTime, TimeOnly? EndTime,
-        long? EarlyAttendanceMinutes, long? LateAttendanceMinutes, int? Status)
+        long? EarlyAttendanceMinutes, long? LateAttendanceMinutes, int? Status, int? SessionCount,
+        DateOnly? FirstLessonDate, TimeOnly? FirstLessonStartTime, TimeOnly? FirstLessonEndTime)
     {
         public LessonScheduleSummary ToSummary() =>
             new(Id!.Value, Name!, Note, StartDate!.Value, EndDate!.Value, LessonRecurrence.GetWeekdays(WeekdayMask!.Value),
                 StartTime!.Value, EndTime!.Value, EarlyAttendanceMinutes!.Value, LateAttendanceMinutes!.Value,
-                LessonScheduleSummary.StatusName((LessonScheduleStatus)Status!.Value));
+                LessonScheduleSummary.StatusName((LessonScheduleStatus)Status!.Value),
+                SessionCount ?? 0,
+                FirstLessonDate.HasValue
+                    ? new LessonWindow(FirstLessonDate.Value, FirstLessonStartTime!.Value, FirstLessonEndTime!.Value)
+                    : null);
     }
 
     private sealed class Write(SqlLessonScheduleStore store, CatalogDbContext db,

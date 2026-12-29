@@ -1,0 +1,13 @@
+{
+  "featureId": "catechist-qr-attendance",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply “Ok duyệt, viết plan để tôi duyệt tiếp” immediately after the 23-criterion English business spec and PreviewBusiness F023C9E66EF8BE25EAE1CB04788555172BB1C4BED1355DAED5C84BD5115DED44 in the QR feature conversation.",
+  "reviewedDigest": "F023C9E66EF8BE25EAE1CB04788555172BB1C4BED1355DAED5C84BD5115DED44",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-qr-attendance/spec.business.en.md",
+      "sha256": "2185D6E00FAD7FAF8F912D6226FFA37A039BCDFCCFF54D7C7AFA58318DFDEECB"
+    }
+  ]
+}

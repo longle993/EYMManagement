@@ -10,6 +10,8 @@ public static class CatalogFunctions
     public const string CatechistAssignment = "CATECHIST_ASSIGNMENT";
     public const string LessonSchedule = "LESSON_SCHEDULE";
     public const string CatechistAttendance = "CATECHIST_ATTENDANCE";
+    public const string CatechistQr = "CATECHIST_QR";
+    public const string QrAttendance = "QR_ATTENDANCE";
 }
 
 public static class CatalogActions
@@ -21,6 +23,9 @@ public static class CatalogActions
     public const string Import = "IMPORT";
     public const string Export = "EXPORT";
     public const string Cancel = "CANCEL";
+    public const string Issue = "ISSUE";
+    public const string Reissue = "REISSUE";
+    public const string Scan = "SCAN";
 }
 
 public static class CatalogPermissionKeys
@@ -47,7 +52,9 @@ public static class CatalogPermissionKeys
         ..ResourceFunctions,
         CatalogFunctions.CatechistAssignment,
         CatalogFunctions.LessonSchedule,
-        CatalogFunctions.CatechistAttendance
+        CatalogFunctions.CatechistAttendance,
+        CatalogFunctions.CatechistQr,
+        CatalogFunctions.QrAttendance
     ];
 
     public static IReadOnlyList<string> Actions { get; } =
@@ -55,7 +62,10 @@ public static class CatalogPermissionKeys
         ..ResourceActions,
         CatalogActions.Import,
         CatalogActions.Export,
-        CatalogActions.Cancel
+        CatalogActions.Cancel,
+        CatalogActions.Issue,
+        CatalogActions.Reissue,
+        CatalogActions.Scan
     ];
 
     public static IReadOnlyList<PermissionKey> BootstrapGrants { get; } = ResourceFunctions
@@ -81,7 +91,12 @@ public static class CatalogPermissionKeys
         new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Create),
         new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Update),
         new PermissionKey(CatalogFunctions.LessonSchedule, CatalogActions.Cancel),
-        ..ResourceActions.Select(action => new PermissionKey(CatalogFunctions.CatechistAttendance, action))
+        ..ResourceActions.Select(action => new PermissionKey(CatalogFunctions.CatechistAttendance, action)),
+        new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.View),
+        new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.Issue),
+        new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.Export),
+        new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.Reissue),
+        new PermissionKey(CatalogFunctions.QrAttendance, CatalogActions.Scan)
     ];
 
     public static bool Contains(string function, string action) =>

@@ -6,10 +6,35 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EYMManagement.Api.Catalog;
 
+internal sealed class LessonScheduleListRequest
+{
+    [FromQuery(Name = "page")]
+    public int? Page { get; init; }
+
+    [FromQuery(Name = "pageSize")]
+    public int? PageSize { get; init; }
+
+    [FromQuery(Name = "q")]
+    public string? Q { get; init; }
+
+    [FromQuery(Name = "status")]
+    public string? Status { get; init; }
+
+    [FromQuery(Name = "sort")]
+    public string? Sort { get; init; }
+}
+
 internal sealed class LessonScheduleBody
 {
-    private LessonAttendanceAllowance earlyAttendanceMinutes;
-    private LessonAttendanceAllowance lateAttendanceMinutes;
+    private bool earlyNumericSpecified;
+    private long? earlyNumericValue;
+    private bool earlyTextSpecified;
+    private string? earlyTextValue;
+
+    private bool lateNumericSpecified;
+    private long? lateNumericValue;
+    private bool lateTextSpecified;
+    private string? lateTextValue;
 
     public required string? Name { get; init; }
     public string? Note { get; init; }
@@ -26,19 +51,75 @@ internal sealed class LessonScheduleBody
     [JsonNumberHandling(JsonNumberHandling.Strict)]
     public long? EarlyAttendanceMinutes
     {
-        get => earlyAttendanceMinutes.Minutes;
-        init => earlyAttendanceMinutes = new LessonAttendanceAllowance(true, value);
+        get => earlyNumericValue;
+        init
+        {
+            earlyNumericSpecified = true;
+            earlyNumericValue = value;
+        }
+    }
+
+    public string? EarlyAttendanceMinutesText
+    {
+        get => earlyTextValue;
+        init
+        {
+            earlyTextSpecified = true;
+            earlyTextValue = value;
+        }
     }
 
     [JsonNumberHandling(JsonNumberHandling.Strict)]
     public long? LateAttendanceMinutes
     {
-        get => lateAttendanceMinutes.Minutes;
-        init => lateAttendanceMinutes = new LessonAttendanceAllowance(true, value);
+        get => lateNumericValue;
+        init
+        {
+            lateNumericSpecified = true;
+            lateNumericValue = value;
+        }
+    }
+
+    public string? LateAttendanceMinutesText
+    {
+        get => lateTextValue;
+        init
+        {
+            lateTextSpecified = true;
+            lateTextValue = value;
+        }
     }
 
     public LessonScheduleInput ToInput() => new(Name, Note, StartDate, EndDate, Weekdays, StartTime, EndTime,
-        earlyAttendanceMinutes, lateAttendanceMinutes);
+        ResolveAllowance(earlyNumericSpecified, earlyNumericValue, earlyTextSpecified, earlyTextValue),
+        ResolveAllowance(lateNumericSpecified, lateNumericValue, lateTextSpecified, lateTextValue));
+
+    private static LessonAttendanceAllowance ResolveAllowance(
+        bool numericSpecified, long? numericValue, bool textSpecified, string? textValue)
+    {
+        if (numericSpecified && textSpecified)
+            return new LessonAttendanceAllowance(true, null, IsConflict: true);
+        if (numericSpecified)
+            return new LessonAttendanceAllowance(true, numericValue);
+        if (textSpecified)
+        {
+            var parsed = TryParseCanonicalNonNegativeInt64(textValue, out var minutes) ? minutes : (long?)null;
+            return new LessonAttendanceAllowance(true, parsed);
+        }
+
+        return default;
+    }
+
+    private static bool TryParseCanonicalNonNegativeInt64(string? text, out long value)
+    {
+        if (text is not null &&
+            long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value) &&
+            text == value.ToString(CultureInfo.InvariantCulture))
+            return true;
+
+        value = 0;
+        return false;
+    }
 }
 
 internal sealed class LessonScheduleTimeConverter : JsonConverter<TimeOnly?>

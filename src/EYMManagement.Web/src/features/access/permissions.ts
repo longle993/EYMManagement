@@ -1,5 +1,31 @@
 import { HttpError } from "@/services/http";
-import type { PermissionKey, PermissionPair } from "./accessTypes";
+import type {
+  AccessRequirement as BaseAccessRequirement,
+  PermissionKey,
+  PermissionPair,
+} from "./accessTypes";
+
+export type AccessRequirement =
+  BaseAccessRequirement | { kind: "catechist-qr-roster" };
+
+export function meetsAccessRequirement(
+  requirement: AccessRequirement,
+  isAdministrator: boolean,
+  permissions: ReadonlySet<string>,
+): boolean {
+  switch (requirement.kind) {
+    case "session":
+      return true;
+    case "administrator":
+      return isAdministrator;
+    case "catalog":
+      return permissions.has(requirement.permission);
+    case "catechist-qr-roster":
+      return ["VIEW", "ISSUE", "EXPORT", "REISSUE"].some((action) =>
+        permissions.has(permissionKey("CATECHIST_QR", action)),
+      );
+  }
+}
 
 export const ALL_SUPPORTED_PERMISSIONS: readonly PermissionPair[] = [
   { function: "ACADEMIC_YEAR", action: "VIEW" },
@@ -35,6 +61,11 @@ export const ALL_SUPPORTED_PERMISSIONS: readonly PermissionPair[] = [
   { function: "LESSON_SCHEDULE", action: "CREATE" },
   { function: "LESSON_SCHEDULE", action: "UPDATE" },
   { function: "LESSON_SCHEDULE", action: "CANCEL" },
+  { function: "CATECHIST_QR", action: "VIEW" },
+  { function: "CATECHIST_QR", action: "ISSUE" },
+  { function: "CATECHIST_QR", action: "EXPORT" },
+  { function: "CATECHIST_QR", action: "REISSUE" },
+  { function: "QR_ATTENDANCE", action: "SCAN" },
 ];
 
 export const FUNCTION_ORDER: readonly string[] = [
@@ -45,6 +76,8 @@ export const FUNCTION_ORDER: readonly string[] = [
   "CATECHIST",
   "CATECHIST_ASSIGNMENT",
   "LESSON_SCHEDULE",
+  "CATECHIST_QR",
+  "QR_ATTENDANCE",
 ];
 
 export const ACTION_ORDER: readonly string[] = [
@@ -55,6 +88,9 @@ export const ACTION_ORDER: readonly string[] = [
   "IMPORT",
   "EXPORT",
   "CANCEL",
+  "ISSUE",
+  "REISSUE",
+  "SCAN",
 ];
 
 export const FUNCTION_LABELS: Record<string, string> = {
@@ -65,6 +101,8 @@ export const FUNCTION_LABELS: Record<string, string> = {
   CATECHIST: "Giáo lý viên",
   CATECHIST_ASSIGNMENT: "Phân công giáo lý viên",
   LESSON_SCHEDULE: "Đăng ký lịch điểm danh",
+  CATECHIST_QR: "Mã QR giáo lý viên",
+  QR_ATTENDANCE: "Điểm danh QR",
 };
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -75,6 +113,9 @@ export const ACTION_LABELS: Record<string, string> = {
   IMPORT: "Nhập Excel",
   EXPORT: "Xuất Excel",
   CANCEL: "Hủy lịch",
+  ISSUE: "Cấp mã",
+  REISSUE: "Cấp lại mã",
+  SCAN: "Quét mã",
 };
 
 export function toPermissionKey(pair: PermissionPair): PermissionKey {
@@ -253,6 +294,7 @@ export const CATALOG_ROUTE_PERMISSIONS: Record<string, PermissionKey> = {
   "/catechists": "CATECHIST:VIEW",
   "/catechist-assignments": "CATECHIST_ASSIGNMENT:VIEW",
   "/attendance-schedules": "LESSON_SCHEDULE:VIEW",
+  "/qr-attendance": "QR_ATTENDANCE:SCAN",
 };
 
 export function getRecognizedInternalPaths(
@@ -267,6 +309,8 @@ export function getRecognizedInternalPaths(
     "/catechists",
     "/catechist-assignments",
     "/attendance-schedules",
+    "/catechist-qr-management",
+    "/qr-attendance",
     "/admin/accounts",
     "/admin/roles",
   ];

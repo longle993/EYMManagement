@@ -15,6 +15,15 @@ internal static class AccessAuthorization
     public const string AuthenticatedPolicy = "Authenticated";
     public const string AdministratorPolicy = "Administrator";
     public const string CatalogPolicy = "CatalogPermission";
+    public const string CatechistQrRosterPolicy = "CatechistQrRoster";
+
+    private static readonly string[] CatechistQrRosterActions =
+    [
+        CatalogActions.View,
+        CatalogActions.Issue,
+        CatalogActions.Export,
+        CatalogActions.Reissue
+    ];
 
     public static void AddAccessAuthorization(this IServiceCollection services)
     {
@@ -57,9 +66,14 @@ internal static class AccessAuthorization
             .AddPolicy(CatalogPolicy, policy => policy
                 .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
                 .RequireAuthenticatedUser()
-                .AddRequirements(new CatalogPermissionRequirement()));
+                .AddRequirements(new CatalogPermissionRequirement()))
+            .AddPolicy(CatechistQrRosterPolicy, policy => policy
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+                .RequireAuthenticatedUser()
+                .AddRequirements(new CatechistQrRosterRequirement()));
         services.AddScoped<IAuthorizationHandler, AdministratorAuthorizationHandler>();
         services.AddScoped<IAuthorizationHandler, CatalogPermissionHandler>();
+        services.AddScoped<IAuthorizationHandler, CatechistQrRosterAuthorizationHandler>();
     }
 
     private static readonly HashSet<string> AllowedSessionRoutes = new(StringComparer.OrdinalIgnoreCase)
@@ -122,6 +136,22 @@ internal static class AccessAuthorization
             if (!Guid.TryParse(context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var accountId))
                 return;
             if (await access.IsAdministratorAsync(accountId, http.HttpContext?.RequestAborted ?? CancellationToken.None))
+                context.Succeed(requirement);
+        }
+    }
+
+    private sealed class CatechistQrRosterRequirement : IAuthorizationRequirement;
+
+    private sealed class CatechistQrRosterAuthorizationHandler(IAccessPolicyReader access, IHttpContextAccessor http)
+        : AuthorizationHandler<CatechistQrRosterRequirement>
+    {
+        protected override async Task HandleRequirementAsync(
+            AuthorizationHandlerContext context, CatechistQrRosterRequirement requirement)
+        {
+            if (!Guid.TryParse(context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var accountId))
+                return;
+            if (await access.HasAnyGrantAsync(accountId, CatalogFunctions.CatechistQr, CatechistQrRosterActions,
+                http.HttpContext?.RequestAborted ?? CancellationToken.None))
                 context.Succeed(requirement);
         }
     }

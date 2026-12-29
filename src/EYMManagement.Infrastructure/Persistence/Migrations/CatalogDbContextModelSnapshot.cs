@@ -1000,6 +1000,46 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("AttendanceReferences", "dbo");
                 });
 
+            modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.CatechistQr.CatechistQrCode", b =>
+                {
+                    b.Property<Guid>("CatechistId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("ProtectedPayload")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("varbinary(512)");
+
+                    b.Property<byte[]>("TokenDigest")
+                        .IsRequired()
+                        .HasColumnType("binary(32)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CatechistId");
+
+                    b.HasIndex("TokenDigest")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatechistQrCodes_TokenDigest");
+
+                    b.ToTable("CatechistQrCodes", "dbo");
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.Children.Import.ChildImportReceipt", b =>
                 {
                     b.Property<byte[]>("NonceHash")
@@ -1313,6 +1353,16 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ScheduleId", "LessonDate")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("EYMManagement.Infrastructure.Catalog.CatechistQr.CatechistQrCode", b =>
+                {
+                    b.HasOne("EYMManagement.Domain.Catalog.Catechist", null)
+                        .WithMany()
+                        .HasForeignKey("CatechistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_CatechistQrCodes_Catechists_CatechistId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

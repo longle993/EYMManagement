@@ -1,0 +1,934 @@
+﻿{
+    "revision":  "e4c62d78fb8c7c8d4d8bba077b80bf104b037796",
+    "paths":  [
+                  {
+                      "path":  "scripts/verify-catechist-qr-attendance.mjs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessEndpoints.cs",
+                      "exists":  true,
+                      "sha256":  "8297DD6DBC304C1EBC1609C9E3DF7CDC4F0BEB20ABA2FB6BBE7730E267345CE4",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/CatechistQrAccessEndpoints.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+                      "exists":  true,
+                      "sha256":  "EF2B63E3292D143EF159771BA5C2667BD531FBE3DD2AFAB11BA6FD4A4E7FD75C",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatechistQr/CatechistQrEndpoints.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleEndpoints.cs",
+                      "exists":  true,
+                      "sha256":  "D4F8D1C659297C216EEBC3E859B03C5A0EBD3C0B18994DA2CAC38A8429F60FF2",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleRequests.cs",
+                      "exists":  true,
+                      "sha256":  "86D0B203DB49DC06648E39D125A618DE949B2CBF489611E6D14FF62002470A50",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/QrAttendance/QrAttendanceEndpoints.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+                      "exists":  true,
+                      "sha256":  "56F8EAE335B4B83FF6D7AA6AE3553467B2D997F97F97651F794260C2CF9866C0",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Program.cs",
+                      "exists":  true,
+                      "sha256":  "529F0F315FCC8BB0BC6D1012728F95197283DD2A4D4805019936DA4804ED751F",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/README.md",
+                      "exists":  true,
+                      "sha256":  "E295C76FCA7B32E74CA3F309A8E4F01C0273A0FBB55225D9ECB251222FEFA567",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Security/AccessAuthorization.cs",
+                      "exists":  true,
+                      "sha256":  "9F301B6505489CD618C7C9A96084984CD12FD3B9007D85090113B44E6A5A23D6",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/CatalogPermissionKeys.cs",
+                      "exists":  true,
+                      "sha256":  "5ED3FEEDA22247A2F92D851586E58498C6A12C602C1728F3FD99FBCA6DCF84FF",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistQr/CatechistQrContracts.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistQr/CatechistQrHandlers.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleCommands.cs",
+                      "exists":  true,
+                      "sha256":  "BCB9CC900521D5C50BF87D401341E3742B6B68B4519B82757305EC47B8D38B6A",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleContracts.cs",
+                      "exists":  true,
+                      "sha256":  "02E39062E73C35FEC5760448E2A65709DB7F95F13A101B0894D91B2109F0720D",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleQueries.cs",
+                      "exists":  true,
+                      "sha256":  "FE8C6AAF96AFDFE44B80177AF3249B1605E588AF7D5CCB4115EA86DAE0516257",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/QrAttendance/QrAttendanceContracts.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/QrAttendance/QrAttendanceHandlers.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/QrAttendance/QrAttendanceWindow.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistAttendance/SqlCatechistAttendanceStore.cs",
+                      "exists":  true,
+                      "sha256":  "428B8E966B3ECD62F0C94D9525BA43E916B3466E4F611F311FBBCF5CA6A557E6",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/CatechistQrCode.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/CatechistQrModel.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/CatechistQrPayloadProtector.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/CatechistQrRenderer.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/Fonts/BeVietnamPro-Regular.ttf",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/Fonts/OFL.txt",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistQr/SqlCatechistQrStore.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/SqlLessonScheduleStore.cs",
+                      "exists":  true,
+                      "sha256":  "CE0C689406A00326D936A1B20F2CC9BBB65076FA88EBAD2893FF99F04EC11A6C",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/QrAttendance/SqlQrAttendanceReader.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+                      "exists":  true,
+                      "sha256":  "7E202E26B995FC440E62797977280D73A3EA8DD995A52B7A0D6047A9EA40F47A",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/EYMManagement.Infrastructure.csproj",
+                      "exists":  true,
+                      "sha256":  "8FB5F75C0DFEBFDC7708ECC1C797737C2B79545EF8CB7CF756BFE19626798CDE",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/CatalogDbContext.cs",
+                      "exists":  true,
+                      "sha256":  "37AFE1763DD0A2B6C08DBCB23692ADB2977451DF712A31F9FCFD4C852AA3984D",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261229000000_AddCatechistQrCodes.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261229000000_AddCatechistQrCodes.Designer.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+                      "exists":  true,
+                      "sha256":  "8332FC6CD3FDD55241D956ECC814EF2C884A1EA1F32C9B057A4CA0D648279D8D",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/openapi/v1.json",
+                      "exists":  true,
+                      "sha256":  "90DCB81515BA2E765BBF4147C9BFD5BB3B19AC9B636237AD8D3E4BC79F1D1DA7",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/package.json",
+                      "exists":  true,
+                      "sha256":  "202DB9704EC0C930F5BF5D608425F1FEAC7BC4C355175E3FC9AA5E40BCD1FF24",
+                      "overlappingLocks":  [
+                                               "retire-legacy-access-login",
+                                               "web-login-and-access"
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/pnpm-lock.yaml",
+                      "exists":  true,
+                      "sha256":  "F073E97E375D229077DD19149FDF4B5D5BCB882961FB211CEBF765D4FE164367",
+                      "overlappingLocks":  [
+                                               "retire-legacy-access-login",
+                                               "web-login-and-access"
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/components/navigation/WorkspaceHeader.tsx",
+                      "exists":  true,
+                      "sha256":  "30CDD3D4915BD0C58CD531EC6950E8E256AEA9ED71C8CDE460687BBCAEBE5E6B",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/AccessBoundary.tsx",
+                      "exists":  true,
+                      "sha256":  "85F5B41C3BD3C0BC6C7EAFC0C4989F34C9183416E1D0B3C58E718FD518765988",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/accessSession.ts",
+                      "exists":  true,
+                      "sha256":  "69895090B41932F87E8A4C4AFCE7F2479A3BD6DFED653BD5643FD79159A6DBDC",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/index.ts",
+                      "exists":  true,
+                      "sha256":  "6574268988F71A8EADBBABA40F9ACF36F3F0347C5238CB285CCB12E8FA8546E1",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/permissions.ts",
+                      "exists":  true,
+                      "sha256":  "78AA704DF5C0C9A4FD162CCFCC51113B390FECE8E7FD3282B31F092944F0F902",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceScheduleDetailDialog.tsx",
+                      "exists":  true,
+                      "sha256":  "1C50D05785EEBB5656B202EFEC36AFE0C11EEE331D4F2D83E080921C77398AD2",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceScheduleEditorDialog.tsx",
+                      "exists":  true,
+                      "sha256":  "3D7F69D375967307237E2B50BB7C293DD4CEBE5F1A0E35CD1EB22AA847F81A2B",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleSchema.ts",
+                      "exists":  true,
+                      "sha256":  "031B017A39B82DDA5C8144099758E781DB14EE27ADA810C2D0F614ADA0D095D4",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/attendanceSchedulesLiveService.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceSchedulesWorkspace.tsx",
+                      "exists":  true,
+                      "sha256":  "AE985EBB88389531C73DAF377979E9C6875861BE6471D5C9FB5928C36FEBADA4",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleTypes.ts",
+                      "exists":  true,
+                      "sha256":  "76E9BDEDA3DEAE991F3E56903D4B2A30A46412D7AEB6E42334E78577DA96FBD5",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/useAttendanceSchedulesController.ts",
+                      "exists":  true,
+                      "sha256":  "C69AA69896F1DD33C7314766583495694D40484EDDE9112A6DE084E78776382A",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-qr/catechistQrService.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-qr/CatechistQrWorkspace.tsx",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-qr/CatechistSelfQr.tsx",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-qr/index.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/qr-attendance/index.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/qr-attendance/qrAttendanceService.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/qr-attendance/QrAttendanceWorkspace.tsx",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/qr-attendance/useQrScanner.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/layouts/WorkspaceLayout.tsx",
+                      "exists":  true,
+                      "sha256":  "4F051811EB68591A50B2F8C242650096B7B7A071CEE24ED3E6C46452430B940B",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/CatechistQrManagementPage.tsx",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/QrAttendancePage.tsx",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/routes/index.tsx",
+                      "exists":  true,
+                      "sha256":  "D7D1CD91ADD2C98A0E7C23BE4C6ED822839725CA341E612325190428F35FB876",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/access/access.ts",
+                      "exists":  true,
+                      "sha256":  "6181CAF5A6E12E5B0EA930F25C46BD377669F1F2EB905B658DF345E420789170",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/catechist-qr/catechist-qr.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/lesson-schedules/lesson-schedules.ts",
+                      "exists":  true,
+                      "sha256":  "2580E623AE1F44941546019C78C91B48B25826844B03696DB92F3D96BE9E01EF",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistQrExportResponse.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistQrExportSkip.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistQrIssueResponse.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistQrIssueResult.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistQrRosterItem.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistQrSelectionRequest.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/catechistSelfQrResponse.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getApiAccessCatechistQrRosterParams.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getApiCatalogLessonSchedulesParams.ts",
+                      "exists":  true,
+                      "sha256":  "F77758C835CF20DCA8452E8383B39B6BD4226CDD1B3ADBD5D0349B208F224CB4",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/index.ts",
+                      "exists":  true,
+                      "sha256":  "3E9AB6F442961D58659BB2C910F81AF2030500928998A86510879391BF5CB486",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleDetail.ts",
+                      "exists":  true,
+                      "sha256":  "DFB518FABA9C41FA45323A53A881C1E2C0C5D299F6FB8B0C3A5A2B7CEE238DE2",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleFirstLesson.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleSummary.ts",
+                      "exists":  true,
+                      "sha256":  "AC115EC7347F38FFB997342E03A2F079DCF92C3988F4C518DB0AD815A2972EF1",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleUpsertRequest.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/pageFilteredOfCatechistQrRosterItem.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/qrAttendanceLessonsResponse.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/qrAttendanceReceipt.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/qrAttendanceScanRequest.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/qrAttendanceSummary.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/qrLesson.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/qr-attendance/qr-attendance.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/http.ts",
+                      "exists":  true,
+                      "sha256":  "465CD1307C962F7FC00BEF9EBB20DA6CB9C61F275A84CDB0259D89F4926F5639",
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
+                      "exists":  true,
+                      "sha256":  "DAB7ACF856F02E02EB73CBCDB6F9D459C5CEED613A7B83988CCED30F6892BCCA",
+                      "overlappingLocks":  [
+                                               "web-login-and-access"
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
+                      "exists":  true,
+                      "sha256":  "27701107DFA303A19A97EEEB7AFC8262F49C2C4C1DCBEC5FD52D6934A069364D",
+                      "overlappingLocks":  [
+                                               "web-login-and-access"
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+                                               "web-login-and-access"
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests-qr-attendance/playwright.config.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests-qr-attendance/qr-attendance.spec.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests-qr-attendance/qrFixture.ts",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleContractTests.cs",
+                      "exists":  true,
+                      "sha256":  "25646F6E299C140396756E7A458C695D598FE5BD51F63925C27D70ADE82A52BA",
+                      "overlappingLocks":  [
+                                               "current-academic-year",
+                                               "lesson-scheduling"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                      "exists":  true,
+                      "sha256":  "4C48DA578F7D0DEABFECF9E5D1240398B86C000A3CC116B99522B225E6E5FFD0",
+                      "overlappingLocks":  [
+                                               "current-academic-year",
+                                               "lesson-scheduling"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                      "exists":  true,
+                      "sha256":  "FCEE99C650924C64E8A867D8297734644C67E1E932CC75EBC86711F563AFAFF4",
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity",
+                                               "retire-legacy-access-login"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                      "exists":  true,
+                      "sha256":  "895A0DF4AF4D07E49F2A80853E6491F9DC4D2A8257915146F354723B346B9D35",
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                      "exists":  true,
+                      "sha256":  "699A83B845562DCDB7E2ECD404218C41E0FDFBC6B5B121D3E11F5D26AE089902",
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrAuthorizationTests.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrConcurrencyTests.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrDeploymentTests.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrLifecycleTests.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrScanTests.cs",
+                      "exists":  false,
+                      "sha256":  null,
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                      "exists":  true,
+                      "sha256":  "D32E2AA675E2F2942E3CDD47C55F4B25F41E2F85904E5EC6E4ABEBB0F424A355",
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                      "exists":  true,
+                      "sha256":  "84457337C5FCEDEF5944B4FE688B63433532287358836E658A7EBD77C6CC5602",
+                      "overlappingLocks":  [
+                                               "account-catechist-and-year-access",
+                                               "catalog-excel-openapi-followup",
+                                               "catechist-attendance",
+                                               "catechist-classroom-excel",
+                                               "current-academic-year",
+                                               "excel-import-export",
+                                               "jwt-identity"
+                                           ]
+                  },
+                  {
+                      "path":  "workflow.project.json",
+                      "exists":  true,
+                      "sha256":  "CC0926FE260DEC6CEBF52BEDB80754F30B0ECBDB34E0E19D5F9E6F1F25D961A7",
+                      "overlappingLocks":  [
+
+                                           ]
+                  }
+              ]
+}

@@ -102,6 +102,46 @@ export interface AttendanceSchedulePage {
   totalCount: number;
 }
 
+export interface AttendanceScheduleLiveSummary {
+  id: AttendanceScheduleId;
+  name: string;
+  note: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  weekdays: ScheduleWeekday[];
+  startTime: string; // HH:mm:ss or HH:mm:ss.fffffff
+  endTime: string; // HH:mm:ss or HH:mm:ss.fffffff
+  earlyMinutesText: string; // canonical decimal Int64 string
+  lateMinutesText: string; // canonical decimal Int64 string
+  status: AttendanceScheduleStatus;
+  sessionCount: number;
+  firstLesson: AttendanceScheduleSession | null;
+}
+
+export interface AttendanceScheduleLiveDetail
+  extends AttendanceScheduleLiveSummary {
+  lessons: readonly AttendanceScheduleSession[];
+}
+
+export interface AttendanceScheduleLiveDraft {
+  name: string;
+  note: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  weekdays: ScheduleWeekday[];
+  startTime: string; // HH:mm:ss or HH:mm:ss.fffffff
+  endTime: string; // HH:mm:ss or HH:mm:ss.fffffff
+  earlyMinutesText: string; // canonical decimal Int64 string
+  lateMinutesText: string; // canonical decimal Int64 string
+}
+
+export interface AttendanceScheduleLivePage {
+  items: AttendanceScheduleLiveSummary[];
+  page: number;
+  pageSize: AttendanceSchedulePageSize;
+  totalCount: number;
+}
+
 export class AttendanceScheduleRuleError extends Error {
   readonly field?: keyof AttendanceScheduleDraft;
   constructor(message: string, field?: keyof AttendanceScheduleDraft) {
@@ -109,6 +149,30 @@ export class AttendanceScheduleRuleError extends Error {
     this.name = "AttendanceScheduleRuleError";
     this.field = field;
   }
+}
+
+export interface AttendanceSchedulesLiveService {
+  list(
+    query: AttendanceScheduleListQuery,
+    signal?: AbortSignal,
+  ): Promise<AttendanceScheduleLivePage>;
+  get(
+    id: AttendanceScheduleId,
+    signal?: AbortSignal,
+  ): Promise<AttendanceScheduleLiveDetail>;
+  create(
+    input: AttendanceScheduleLiveDraft,
+  ): Promise<AttendanceScheduleLiveDetail>;
+  update(
+    id: AttendanceScheduleId,
+    input: AttendanceScheduleLiveDraft,
+  ): Promise<AttendanceScheduleLiveDetail>;
+  cancel(id: AttendanceScheduleId): Promise<void>;
+  canModify(
+    schedule: Pick<AttendanceScheduleLiveSummary, "status" | "firstLesson">,
+    at?: Date,
+  ): boolean;
+  now(): Date;
 }
 
 export interface AttendanceSchedulesDemoService {

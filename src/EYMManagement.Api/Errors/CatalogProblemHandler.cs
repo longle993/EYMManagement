@@ -10,6 +10,7 @@ namespace EYMManagement.Api.Errors;
 internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<CatalogProblemHandler> logger)
 {
     internal const string TraceItem = "LocalTraceId";
+    internal static readonly object QrBodyLimitItem = new();
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -27,6 +28,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
 
             var (status, code, fields) = error switch
             {
+                BadHttpRequestException { StatusCode: 413 } when context.Items.ContainsKey(QrBodyLimitItem)
+                    => (413, "request_too_large", null),
                 BadHttpRequestException { StatusCode: 415 } => (415, "unsupported_media_type", null),
                 BadHttpRequestException bad => (bad.StatusCode, "binding_failed", null),
                 CatalogException catalog => (CatalogStatus(catalog.Code), catalog.Code, catalog.Errors),
@@ -53,6 +56,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
             401 => "unauthenticated",
             403 => "forbidden",
             404 => "route_not_found",
+            413 when context.Items.ContainsKey(QrBodyLimitItem) => "request_too_large",
             415 => "unsupported_media_type",
             500 => "server_error",
             _ => "http_error"
@@ -63,14 +67,16 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
     private static int CatalogStatus(string code) => code switch
     {
         "binding_failed" or "validation_failed" or "invalid_excel_request" => 400,
-        "resource_not_found" or "template_not_found" or "current_academic_year_not_selected" => 404,
+        "resource_not_found" or "template_not_found" or "current_academic_year_not_selected"
+            or "qr_code_unusable" or "qr_not_issued" => 404,
         "forbidden" => 403,
         "import_preview_required" or "import_preview_stale" => 409,
         "lesson_schedule_started" or "lesson_schedule_cancelled" or "lesson_schedule_overlap" => 409,
-        "workbook_too_large" => 413,
+        "qr_reissue_requires_code" or "qr_lesson_unavailable" or "qr_window_closed" or "qr_already_checked_in" => 409,
+        "workbook_too_large" or "request_too_large" => 413,
         "unsupported_workbook_media_type" => 415,
         "export_capacity_exceeded" => 422,
-        "excel_busy" => 503,
+        "excel_busy" or "qr_render_unavailable" or "qr_write_unconfirmed" => 503,
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
             or "resource_in_use" or "duplicate_username" or "duplicate_role_name" or "duplicate_attendance" or "logout_unconfirmed" or "current_academic_year_requires_replacement" or "account_catechist_link_conflict" or "account_inactive" => 409,
         "invalid_credentials" => 401,
@@ -115,8 +121,17 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "import_preview_required" => "A matching import preview is required.",
                 "import_preview_stale" => "The import preview is no longer current.",
                 "workbook_too_large" => "The workbook is too large.",
+                "request_too_large" => "The request body is too large.",
                 "export_capacity_exceeded" => "The export cannot be represented.",
                 "excel_busy" => "Excel processing is busy. Try again.",
+                "qr_code_unusable" => "The QR code cannot be used.",
+                "qr_not_issued" => "No QR code has been issued.",
+                "qr_reissue_requires_code" => "A QR code must be issued before it can be reissued.",
+                "qr_lesson_unavailable" => "The selected lesson is not available for check-in.",
+                "qr_window_closed" => "Check-in is not open for the selected lesson.",
+                "qr_already_checked_in" => "This catechist is already checked in for the selected lesson.",
+                "qr_render_unavailable" => "QR code rendering is temporarily unavailable.",
+                "qr_write_unconfirmed" => "The QR code operation could not be confirmed.",
                 "storage_busy" => "The catalog is busy. Try again.",
                 _ => "The request could not be completed."
             }

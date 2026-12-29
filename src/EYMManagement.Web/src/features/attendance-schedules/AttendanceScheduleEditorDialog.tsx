@@ -1,24 +1,32 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
 import { FormDialog } from "@/components/dialogs/FormDialog";
+import { AsyncState } from "@/components/feedback/AsyncState";
 import { FormField } from "@/components/forms/FormField";
+import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/ui/date-field";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
 import { formatDisplayDate, parseDisplayDate } from "@/lib/date-only";
 import {
-  attendanceScheduleEditorSchema,
+  createAttendanceScheduleLiveEditorSchema,
+  formatTimeMinutes,
   type AttendanceScheduleEditorValues,
 } from "./attendanceScheduleSchema";
 import {
   AttendanceScheduleRuleError,
   scheduleWeekdayLabels,
   scheduleWeekdays,
-  type AttendanceSchedule,
-  type AttendanceScheduleDraft,
+  type AttendanceScheduleId,
+  type AttendanceScheduleLiveDetail,
+  type AttendanceScheduleLiveDraft,
+  type AttendanceScheduleLiveSummary,
   type ScheduleWeekday,
 } from "./attendanceScheduleTypes";
 import {
@@ -27,18 +35,18 @@ import {
   parseTimeToMinutes,
 } from "./scheduleRecurrence";
 
-export function AttendanceScheduleEditorDialog({
-  schedule,
+function AttendanceScheduleEditorForm({
+  detail,
   close,
   restoreFocus,
   save,
   open,
   onExited,
 }: {
-  schedule?: AttendanceSchedule;
+  detail?: AttendanceScheduleLiveDetail;
   close: () => void;
   restoreFocus: () => void;
-  save: (values: AttendanceScheduleDraft) => Promise<void>;
+  save: (values: AttendanceScheduleLiveDraft) => Promise<void>;
   open?: boolean;
   onExited?: () => void;
 }) {
@@ -49,40 +57,64 @@ export function AttendanceScheduleEditorDialog({
   const discardTrigger = useRef<HTMLElement | null>(null);
   const submitting = useRef(false);
 
+  const initialStartDisplay = detail
+    ? formatTimeMinutes(detail.startTime)
+    : "08:00";
+  const initialEndDisplay = detail
+    ? formatTimeMinutes(detail.endTime)
+    : "10:00";
+
+  const schema = useMemo(
+    () =>
+      createAttendanceScheduleLiveEditorSchema(
+        detail
+          ? {
+              initialStartDisplay,
+              persistedStartTime: detail.startTime,
+              initialEndDisplay,
+              persistedEndTime: detail.endTime,
+            }
+          : undefined,
+      ),
+    [detail, initialStartDisplay, initialEndDisplay],
+  );
+
   const {
     control,
     register,
     setError,
     handleSubmit,
     formState: { isDirty, isSubmitting, errors },
-  } = useForm<AttendanceScheduleEditorValues, unknown, AttendanceScheduleDraft>(
-    {
-      resolver: zodResolver(attendanceScheduleEditorSchema),
-      defaultValues: schedule
-        ? {
-            name: schedule.name,
-            note: schedule.note,
-            startDate: formatDisplayDate(schedule.startDate),
-            endDate: formatDisplayDate(schedule.endDate),
-            weekdays: [...schedule.weekdays],
-            startTime: schedule.startTime,
-            endTime: schedule.endTime,
-            earlyMinutes: String(schedule.earlyMinutes),
-            lateMinutes: String(schedule.lateMinutes),
-          }
-        : {
-            name: "",
-            note: "",
-            startDate: "",
-            endDate: "",
-            weekdays: [7],
-            startTime: "08:00",
-            endTime: "10:00",
-            earlyMinutes: "0",
-            lateMinutes: "0",
-          },
-    },
-  );
+  } = useForm<
+    AttendanceScheduleEditorValues,
+    unknown,
+    AttendanceScheduleLiveDraft
+  >({
+    resolver: zodResolver(schema),
+    defaultValues: detail
+      ? {
+          name: detail.name,
+          note: detail.note,
+          startDate: formatDisplayDate(detail.startDate),
+          endDate: formatDisplayDate(detail.endDate),
+          weekdays: [...detail.weekdays],
+          startTime: initialStartDisplay,
+          endTime: initialEndDisplay,
+          earlyMinutes: detail.earlyMinutesText,
+          lateMinutes: detail.lateMinutesText,
+        }
+      : {
+          name: "",
+          note: "",
+          startDate: "",
+          endDate: "",
+          weekdays: [7],
+          startTime: "08:00",
+          endTime: "10:00",
+          earlyMinutes: "0",
+          lateMinutes: "0",
+        },
+  });
 
   const watchedStartDate = useWatch({ control, name: "startDate" });
   const watchedEndDate = useWatch({ control, name: "endDate" });
@@ -96,10 +128,12 @@ export function AttendanceScheduleEditorDialog({
     if (!startIso || !endIso || endIso < startIso) return null;
     const days = watchedWeekdays ?? [];
     if (days.length === 0) return { count: 0 as const };
-    const startMin = parseTimeToMinutes(watchedStartTime ?? "");
-    const endMin = parseTimeToMinutes(watchedEndTime ?? "");
-    const startTime = startMin !== null ? watchedStartTime.trim() : "08:00";
-    const endTime = endMin !== null ? watchedEndTime.trim() : "10:00";
+    const startDisplay = formatTimeMinutes(watchedStartTime ?? "");
+    const endDisplay = formatTimeMinutes(watchedEndTime ?? "");
+    const startMin = parseTimeToMinutes(startDisplay);
+    const endMin = parseTimeToMinutes(endDisplay);
+    const startTime = startMin !== null ? startDisplay : "08:00";
+    const endTime = endMin !== null ? endDisplay : "10:00";
     const sessions = generateScheduleSessions({
       startDate: startIso,
       endDate: endIso,
@@ -176,9 +210,7 @@ export function AttendanceScheduleEditorDialog({
         open={open}
         onExited={onExited}
         id={id}
-        title={
-          schedule ? "Chỉnh sửa lịch điểm danh" : "Đăng ký lịch điểm danh"
-        }
+        title={detail ? "Chỉnh sửa lịch điểm danh" : "Đăng ký lịch điểm danh"}
         description="Thiết lập khoảng ngày, các thứ lặp lại, khung giờ và thời gian điểm danh sớm/trễ."
         close={requestClose}
         restoreFocus={restoreFocus}
@@ -347,7 +379,7 @@ export function AttendanceScheduleEditorDialog({
               placeholder="HH:mm"
               inputMode="numeric"
               autoComplete="off"
-              maxLength={5}
+              maxLength={16}
               required
               aria-invalid={errors.startTime ? true : undefined}
               aria-describedby={
@@ -367,7 +399,7 @@ export function AttendanceScheduleEditorDialog({
               placeholder="HH:mm"
               inputMode="numeric"
               autoComplete="off"
-              maxLength={5}
+              maxLength={16}
               required
               aria-invalid={errors.endTime ? true : undefined}
               aria-describedby={
@@ -454,5 +486,122 @@ export function AttendanceScheduleEditorDialog({
         />
       )}
     </>
+  );
+}
+
+export function AttendanceScheduleEditorDialog({
+  schedule,
+  loadDetail,
+  detailQueryKey,
+  close,
+  restoreFocus,
+  save,
+  open = true,
+  onExited,
+}: {
+  schedule?: AttendanceScheduleLiveSummary;
+  loadDetail?: (
+    id: AttendanceScheduleId,
+    signal?: AbortSignal,
+  ) => Promise<AttendanceScheduleLiveDetail>;
+  detailQueryKey?: readonly unknown[];
+  close: () => void;
+  restoreFocus: () => void;
+  save: (values: AttendanceScheduleLiveDraft) => Promise<void>;
+  open?: boolean;
+  onExited?: () => void;
+}) {
+  const id = useId();
+  const detailQuery = useQuery({
+    queryKey: detailQueryKey ?? ["attendance-schedules", "detail", schedule?.id],
+    queryFn: ({ signal }) => loadDetail!(schedule!.id, signal),
+    enabled: Boolean(schedule && loadDetail && open),
+    retry: false,
+  });
+
+  if (!schedule) {
+    return (
+      <AttendanceScheduleEditorForm
+        open={open}
+        onExited={onExited}
+        close={close}
+        restoreFocus={restoreFocus}
+        save={save}
+      />
+    );
+  }
+
+  if (detailQuery.isSuccess) {
+    return (
+      <AttendanceScheduleEditorForm
+        key={detailQuery.data.id}
+        detail={detailQuery.data}
+        open={open}
+        onExited={onExited}
+        close={close}
+        restoreFocus={restoreFocus}
+        save={save}
+      />
+    );
+  }
+
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) close();
+      }}
+    >
+      <DialogContent
+        width="md"
+        aria-describedby={`${id}-description`}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          restoreFocus();
+          onExited?.();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+          <div>
+            <Dialog.Title className="text-lg font-bold">
+              Chỉnh sửa lịch điểm danh
+            </Dialog.Title>
+            <Dialog.Description
+              id={`${id}-description`}
+              className="mt-1 text-sm text-muted"
+            >
+              Đang tải dữ liệu chi tiết của lịch điểm danh.
+            </Dialog.Description>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Đóng hộp thoại"
+            onClick={close}
+          >
+            <X aria-hidden className="size-4" />
+          </Button>
+        </div>
+        <div className="px-5 py-6">
+          {detailQuery.isPending ? (
+            <AsyncState state="loading" />
+          ) : (
+            <AsyncState
+              state="error"
+              message="Không thể tải chi tiết lịch điểm danh để chỉnh sửa."
+              retry={() => {
+                void detailQuery.refetch();
+              }}
+            />
+          )}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
+          <Button type="button" variant="outline" onClick={close}>
+            Đóng
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog.Root>
   );
 }

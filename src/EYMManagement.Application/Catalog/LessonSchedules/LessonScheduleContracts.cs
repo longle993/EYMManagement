@@ -1,6 +1,22 @@
+using System.Globalization;
 using EYMManagement.Domain.Catalog;
 
 namespace EYMManagement.Application.Catalog;
+
+public enum LessonScheduleSort
+{
+    NameAsc,
+    NameDesc,
+    StartDateAsc,
+    StartDateDesc,
+    StatusAsc,
+    StatusDesc
+}
+
+public sealed record LessonSchedulePageFilter(
+    string? Search = null,
+    LessonScheduleStatus? Status = null,
+    LessonScheduleSort? Sort = null);
 
 public record LessonScheduleSummary(
     Guid Id,
@@ -13,8 +29,13 @@ public record LessonScheduleSummary(
     TimeOnly EndTime,
     long EarlyAttendanceMinutes,
     long LateAttendanceMinutes,
-    string Status)
+    string Status,
+    int SessionCount,
+    LessonWindow? FirstLesson)
 {
+    public string EarlyAttendanceMinutesText => EarlyAttendanceMinutes.ToString(CultureInfo.InvariantCulture);
+    public string LateAttendanceMinutesText => LateAttendanceMinutes.ToString(CultureInfo.InvariantCulture);
+
     public static string StatusName(LessonScheduleStatus status) => status switch
     {
         LessonScheduleStatus.Active => "active",
@@ -38,7 +59,8 @@ public sealed record ScheduleAndFirstLesson(LessonSchedule Schedule, LessonWindo
 public interface ILessonScheduleStore
 {
     Task<LessonScheduleDetail?> GetAsync(Guid id, CancellationToken ct);
-    Task<PageFiltered<LessonScheduleSummary>> ListAsync(CatalogPage page, CancellationToken ct);
+    Task<PageFiltered<LessonScheduleSummary>> ListAsync(
+        CatalogPage page, LessonSchedulePageFilter filter, CancellationToken ct);
     Task<ILessonScheduleWrite> BeginWriteAsync(CancellationToken ct);
 }
 

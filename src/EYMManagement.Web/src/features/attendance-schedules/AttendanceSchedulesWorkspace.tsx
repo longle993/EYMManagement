@@ -17,21 +17,25 @@ import { formatDisplayDate } from "@/lib/date-only";
 import { AttendanceScheduleDetailDialog } from "./AttendanceScheduleDetailDialog";
 import { AttendanceScheduleEditorDialog } from "./AttendanceScheduleEditorDialog";
 import {
+  formatTimeMinutes,
+  parseVietnamInstantMs,
+} from "./attendanceScheduleSchema";
+import {
   AttendanceScheduleRuleError,
   attendanceScheduleSortColumns,
   attendanceScheduleSortKey,
   attendanceScheduleSortKeys,
   attendanceScheduleStatusLabels,
-  type AttendanceSchedule,
+  type AttendanceScheduleLiveSummary,
   type AttendanceScheduleStatus,
 } from "./attendanceScheduleTypes";
-import { formatWeekdays, getVietnamStartInstantMs } from "./scheduleRecurrence";
+import { formatWeekdays } from "./scheduleRecurrence";
 import { useAttendanceSchedulesController } from "./useAttendanceSchedulesController";
 
 type ScheduleDialog =
-  | { kind: "editor"; schedule?: AttendanceSchedule }
-  | { kind: "detail"; schedule: AttendanceSchedule }
-  | { kind: "cancel"; schedule: AttendanceSchedule };
+  | { kind: "editor"; schedule?: AttendanceScheduleLiveSummary }
+  | { kind: "detail"; schedule: AttendanceScheduleLiveSummary }
+  | { kind: "cancel"; schedule: AttendanceScheduleLiveSummary };
 
 const statusOptions = [
   { value: "", label: "Tất cả trạng thái" },
@@ -68,11 +72,11 @@ export function AttendanceSchedulesWorkspace() {
   // re-arming across setTimeout's 2^31-1 ms cap and re-checking when the tab resumes.
   useEffect(() => {
     if (!singleSelected || !canModifySelected) return;
-    const firstSession = singleSelected.sessions[0];
-    if (!firstSession) return;
-    const startMs = getVietnamStartInstantMs(
-      firstSession.date,
-      firstSession.startTime,
+    const firstLesson = singleSelected.firstLesson;
+    if (!firstLesson) return;
+    const startMs = parseVietnamInstantMs(
+      firstLesson.date,
+      firstLesson.startTime,
     );
     if (!Number.isFinite(startMs)) return;
 
@@ -143,7 +147,7 @@ export function AttendanceSchedulesWorkspace() {
     else title.current?.focus();
   }
 
-  const columns: ColumnDef<AttendanceSchedule>[] = [
+  const columns: ColumnDef<AttendanceScheduleLiveSummary>[] = [
     {
       id: "selection",
       enableHiding: false,
@@ -191,7 +195,8 @@ export function AttendanceSchedulesWorkspace() {
       header: "Khung giờ",
       cell: ({ row }) => (
         <span className="tabular-nums">
-          {row.original.startTime} – {row.original.endTime}
+          {formatTimeMinutes(row.original.startTime)} –{" "}
+          {formatTimeMinutes(row.original.endTime)}
         </span>
       ),
     },
@@ -199,7 +204,7 @@ export function AttendanceSchedulesWorkspace() {
       id: "sessionCount",
       header: "Số buổi",
       cell: ({ row }) => (
-        <span className="tabular-nums">{row.original.sessions.length}</span>
+        <span className="tabular-nums">{row.original.sessionCount}</span>
       ),
     },
     {
@@ -226,7 +231,7 @@ export function AttendanceSchedulesWorkspace() {
     open({ kind, schedule: singleSelected });
   }
 
-  async function confirmCancel(schedule: AttendanceSchedule) {
+  async function confirmCancel(schedule: AttendanceScheduleLiveSummary) {
     if (cancelling.current) return;
     cancelling.current = true;
     try {
@@ -266,9 +271,6 @@ export function AttendanceSchedulesWorkspace() {
             >
               Đăng ký lịch điểm danh
             </h1>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-muted">
-              Dữ liệu mẫu
-            </span>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
@@ -428,6 +430,12 @@ export function AttendanceSchedulesWorkspace() {
           open={!closing}
           onExited={finishClose}
           schedule={dialog.schedule}
+          loadDetail={controller.loadDetail}
+          detailQueryKey={
+            dialog.schedule
+              ? controller.detailQueryKey(dialog.schedule.id)
+              : undefined
+          }
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {
@@ -449,6 +457,8 @@ export function AttendanceSchedulesWorkspace() {
           open={!closing}
           onExited={finishClose}
           schedule={dialog.schedule}
+          loadDetail={controller.loadDetail}
+          detailQueryKey={controller.detailQueryKey(dialog.schedule.id)}
           close={close}
           restoreFocus={restoreFocus}
         />

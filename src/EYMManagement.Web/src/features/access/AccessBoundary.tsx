@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import { Button } from "@/components/ui/button";
 import { useAccessSession, useAccessState } from "./AccessProvider";
-import type { AccessRequirement } from "./accessTypes";
+import { meetsAccessRequirement, type AccessRequirement } from "./permissions";
 
 export function AccessBoundary({
   requirement,
@@ -113,11 +113,11 @@ export function AccessBoundary({
     return <AsyncState state="loading" />;
   }
 
-  const permitted =
-    requirement.kind === "session" ||
-    (requirement.kind === "administrator" && state.isAdministrator) ||
-    (requirement.kind === "catalog" &&
-      state.permissions.has(requirement.permission));
+  const permitted = meetsAccessRequirement(
+    requirement,
+    state.isAdministrator,
+    state.permissions,
+  );
 
   if (!permitted) {
     return (

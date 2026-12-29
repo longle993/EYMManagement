@@ -4,18 +4,26 @@
  * EYMManagement.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { LessonWindow } from './lessonWindow.ts';
 
 export interface LessonScheduleSummary {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   earlyAttendanceMinutes: number | string;
+  /** @nullable */
+  earlyAttendanceMinutesText?: string | null;
   endDate: string;
   endTime: string;
+  firstLesson: null | LessonWindow;
   id: string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   lateAttendanceMinutes: number | string;
+  /** @nullable */
+  lateAttendanceMinutesText?: string | null;
   name: string;
   /** @nullable */
   note: string | null;
+  /** @pattern ^-?(?:0|[1-9]\d*)$ */
+  sessionCount: number | string;
   startDate: string;
   startTime: string;
   status: string;

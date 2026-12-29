@@ -10,6 +10,57 @@ namespace EYMManagement.Api.LessonScheduling.Tests;
 public sealed class LessonScheduleContractTests
 {
     [Fact]
+    public async Task Live_schedule_pages_filter_and_sort_before_slicing_and_preserve_cancelled_details()
+    {
+        await using var fixture = new LessonSchedulingFixture();
+        await fixture.VerifyRoutesAsync();
+        await fixture.LoginAdminAsync();
+        var caller = await fixture.UserAsync("live-schedule", Actions);
+        var firstRule = Rule("A lịch", "2026-12-06", "2026-12-13", "08:00:00.0000001", "09:00:00.7654321");
+        firstRule["note"] = "Đọc nguyên dấu phần trăm %";
+        firstRule["earlyAttendanceMinutesText"] = "9223372036854775807";
+        firstRule["lateAttendanceMinutesText"] = "17";
+        var first = Id(await CreateDetailAsync(caller, firstRule));
+        var secondRule = Rule("B lịch", "2026-12-20", "2026-12-20");
+        secondRule["note"] = "DOC mẫu";
+        var second = Id(await CreateDetailAsync(caller, secondRule));
+        await CreateDetailAsync(caller, Rule("C không khớp", "2026-12-27", "2026-12-27"));
+
+        var firstPage = await ExpectJsonAsync(caller.GetAsync(
+            $"{SchedulePath}?q=doc&status=active&sort=name-desc&pageSize=1&page=1"), HttpStatusCode.OK);
+        var secondPage = await ExpectJsonAsync(caller.GetAsync(
+            $"{SchedulePath}?q=doc&status=active&sort=name-desc&pageSize=1&page=2"), HttpStatusCode.OK);
+        Assert.Equal(2, firstPage.GetProperty("totalCount").GetInt32());
+        Assert.Equal(second, Id(Assert.Single(firstPage.GetProperty("items").EnumerateArray())));
+        var item = Assert.Single(secondPage.GetProperty("items").EnumerateArray());
+        Assert.Equal(first, Id(item));
+        Assert.Equal(2, item.GetProperty("sessionCount").GetInt32());
+        var occurrence = item.GetProperty("firstLesson");
+        Assert.Equal("2026-12-06", occurrence.GetProperty("date").GetString());
+        Assert.Equal("08:00:00.0000001", occurrence.GetProperty("startTime").GetString());
+        Assert.Equal("09:00:00.7654321", occurrence.GetProperty("endTime").GetString());
+        Assert.Equal("9223372036854775807", item.GetProperty("earlyAttendanceMinutesText").GetString());
+
+        var literal = await ExpectJsonAsync(caller.GetAsync($"{SchedulePath}?q=%25"), HttpStatusCode.OK);
+        Assert.Equal(first, Id(Assert.Single(literal.GetProperty("items").EnumerateArray())));
+        firstRule["name"] = "A lịch đã sửa";
+        var reread = await ExpectJsonAsync(UpdateAsync(caller, first, firstRule), HttpStatusCode.OK);
+        Assert.Equal("9223372036854775807", reread.GetProperty("earlyAttendanceMinutesText").GetString());
+        using var cancelled = await CancelAsync(caller, first);
+        Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
+        var archived = await ExpectJsonAsync(caller.GetAsync($"{SchedulePath}?status=cancelled"), HttpStatusCode.OK);
+        Assert.Equal(first, Id(Assert.Single(archived.GetProperty("items").EnumerateArray())));
+        var detail = await GetDetailAsync(caller, first);
+        Assert.Equal(new[] { "2026-12-06", "2026-12-13" }, Dates(detail));
+        Assert.Equal("08:00:00.0000001", detail.GetProperty("lessons")[0].GetProperty("startTime").GetString());
+
+        var duplicate = new Dictionary<string, object?>(firstRule) { ["earlyAttendanceMinutes"] = 0 };
+        await ExpectProblemAsync(await UpdateAsync(caller, first, duplicate), HttpStatusCode.BadRequest);
+        using var invalidSort = await caller.GetAsync($"{SchedulePath}?sort=name");
+        Assert.Equal(HttpStatusCode.BadRequest, invalidSort.StatusCode);
+    }
+
+    [Fact]
     public async Task Each_action_requires_its_own_grant_for_a_schedule_created_by_someone_else()
     {
         await using var fixture = new LessonSchedulingFixture();

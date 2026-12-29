@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "/root/legacy_test_qa explicit fixture replacement approval",
-  "reviewedDigest": "DE3266AC1A618D3CC6D0067F84CEF0B88ECE4EA1793933DB3D19CA80D4E6C066",
-  "reason": "Align isolated renewable sign-in with the Kestrel target clock and migrate remaining fixture sign-ins while retaining transport assertions.",
+  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3A69825b71-e32e-486c-a335-735653cff303; docs/features/catechist-qr-attendance/test-review.en.md SHA-256 9B54A27A8BCAE69C794DBF1A4C9762F34B56189C741D1E9403F3B7CD25FD9DD9",
+  "reviewedDigest": "5E6A30C6E764AE1821B526093F656B7D35731336D2ACD279983FCA7E702AE002",
+  "reason": "QA-approved QR attendance tests update shared regression expectations and fixtures.",
   "evidence": {
-    "path": "docs/features/retire-legacy-access-login/test-fixture-replacement-evidence.en.md",
-    "sha256": "3777266A2FF3C23C64C14EF291BE9736467246EA35413930EA98E4BC4E140768"
+    "path": "docs/features/catechist-qr-attendance/handoff-test.md",
+    "sha256": "39AF749EC33A8C46F0AE0752003823B6D50C0464E963D30911B4C5D3E9A6D020"
   },
   "documents": [
     {
@@ -61,7 +61,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleContractTests.cs",
-        "sha256": "25646F6E299C140396756E7A458C695D598FE5BD51F63925C27D70ADE82A52BA"
+        "sha256": "F74729AAE90F134C9371B2B86AD08295FB1CBFC7380C7B8240EDA8669AF951D6"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
@@ -69,7 +69,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "4C48DA578F7D0DEABFECF9E5D1240398B86C000A3CC116B99522B225E6E5FFD0"
+        "sha256": "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",

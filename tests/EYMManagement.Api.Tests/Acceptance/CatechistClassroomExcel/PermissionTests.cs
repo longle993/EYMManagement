@@ -14,13 +14,13 @@ public sealed class PermissionTests
         using var host = new CatalogApiFactory();
         using var client = host.CreateAuthorizedClient();
         using var db = OpenCatalogConnection(host);
-        Assert.Equal(37, FeatureSql.Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
+        Assert.Equal(42, FeatureSql.Count(db, "SELECT COUNT(*) FROM [ActionInFunction]"));
         Assert.Equal(23, FeatureSql.Count(db, "SELECT COUNT(*) FROM [Permission]"));
         Assert.Equal(new[] { "CATECHIST:EXPORT", "CATECHIST:IMPORT", "CHILD:EXPORT", "CHILD:IMPORT", "CLASS:EXPORT", "CLASS:IMPORT" },
             CatalogSql.ReadStrings(db, """
                 SELECT CONCAT(f.Code, ':', a.Code) FROM [ActionInFunction] p
                 JOIN [Function] f ON f.Id = p.FunctionId JOIN [SystemAction] a ON a.Id = p.SystemActionId
-                WHERE a.Code IN ('IMPORT','EXPORT') ORDER BY f.Code, a.Code
+                WHERE f.Code IN ('CATECHIST','CHILD','CLASS') AND a.Code IN ('IMPORT','EXPORT') ORDER BY f.Code, a.Code
                 """));
     }
 

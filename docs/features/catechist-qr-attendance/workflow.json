@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 2,
+  "featureId": "catechist-qr-attendance",
+  "runtimeProfile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "routing": {
+    "reason": "A reusable personal QR code identifies a catechist during attendance. Issuing a replacement and accepting a scan must agree on which code is current.",
+    "scope": "Web and backend QR issuance, export, replacement, linked-account display, live schedule registration, current and upcoming lessons, camera check-in and the selected lesson's attendance list. Dashboard integration is deferred.",
+    "risks": [
+      "An account or operator may see another person's code without authority.",
+      "An exported copy may be shared or scanned after replacement.",
+      "Concurrent scans may create unintended records or target the wrong lesson.",
+      "The web registration screen currently uses demo schedules while attendance requires persisted lessons."
+    ],
+    "hardTriggers": [
+      "Authorization and identity validation",
+      "Sensitive reusable QR codes",
+      "Consistency across concurrent replacement and attendance operations",
+      "Cross-module rules for account links, catechists, schedules and attendance"
+    ]
+  },
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "independent-review",
+    "test-lock",
+    "acceptance",
+    "tests",
+    "diff-review"
+  ],
+  "escalationHistory": [],
+  "specification": {
+    "discoveryContext": "/root/specification",
+    "context": "/root/specification_draft",
+    "resumeNote": "The original specification session was no longer available in the active agent list. The drafting context resumes from the saved English interview and current sources at the same Git revision.",
+    "role": "specification",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium",
+    "methods": [
+      "pstack:principle-foundational-thinking",
+      "grilling"
+    ],
+    "discoveryRevision": "07a3061258b2494c71c10ddddd08f63711e3b721",
+    "discoveryNotes": "Scoped Graphify results were incomplete. Direct source inspection included existing uncommitted changes to account linking and year access. No approval or test lock is claimed.",
+    "interview": [
+      {
+        "round": 1,
+        "reference": "User reply after the first ten questions. The first answer was labelled q11, interpreted as Q1 because the remaining answers cover Q2 through Q10 in order.",
+        "decisions": {
+          "Q1": "Manual issuance, individually or in bulk for those without a code.",
+          "Q2": "The code belongs to the catechist regardless of account linkage or class assignment.",
+          "Q3": "No expiry. Reissue invalidates the previous code.",
+          "Q4": "PNG for one person and a printable PDF with names for a group.",
+          "Q5": "Separate view, issue, export, reissue and scan permissions, with personal self-view.",
+          "Q6": "Connect the existing schedule registration workspace to the live backend.",
+          "Q7": "Prioritize current lessons and show the next seven days.",
+          "Q8": "The backend enforces the configured early and late allowances.",
+          "Q9": "One QR check-in per person and lesson. An existing manual check-in prevents another QR check-in.",
+          "Q10": "Keep scanning after success. Show the name and check-in time and play a sound."
+        }
+      },
+      {
+        "round": 2,
+        "reference": "User reply to Q11 through Q20 accepting the recommendations except for the single-lesson expectation in Q12 and deferral in Q18.",
+        "decisions": {
+          "Q11": "Use inclusive Vietnam clock minutes. With zero allowances the lesson start minute alone qualifies.",
+          "Q12": "The user expects a single eligible lesson because overlapping class times are already prohibited. Clarify the separate attendance window overlap in Q21.",
+          "Q13": "Today plus seven subsequent dates. Exclude cancelled and finished lessons.",
+          "Q14": "After the last attendance record for that person and lesson is deleted, a fresh scan is allowed while the window remains open.",
+          "Q15": "Unlinking removes personal access only. Successful catechist deletion invalidates the code.",
+          "Q16": "Scan permission grants access to the necessary lessons and scanner independently of schedule management.",
+          "Q17": "Below the camera, show recent attendees with names and times and the lesson's total number of attendees.",
+          "Q18": "Leave the Dashboard calendar for later.",
+          "Q19": "Online only. Success requires backend confirmation.",
+          "Q20": "Show the catechist name for operator recognition without an additional confirmation step."
+        }
+      },
+      {
+        "round": 3,
+        "reference": "User selected the second option in Q21 after reviewing the consecutive lessons example.",
+        "decisions": {
+          "Q21": "Keep the current scheduling rules. Only require choosing a lesson when multiple check-in windows are open. This resolves Q12. For example, 08:00â€“08:30 with 20 minutes late and 08:30â€“09:00 with 15 minutes early both allow check-in at 08:15."
+        }
+      }
+    ],
+    "checkpoint": "Business approval recorded and verified in approval-business.json. The approved English spec includes the five proposals.",
+    "candidate": {
+      "path": "docs/features/catechist-qr-attendance/spec.business.en.md",
+      "fileSha256": "2185D6E00FAD7FAF8F912D6226FFA37A039BCDFCCFF54D7C7AFA58318DFDEECB",
+      "previewCommand": "& \"$env:TEMP/eym-workflow-pwsh/v7.7.1/pwsh.exe\" -NoProfile -File workflow/scripts/Verify-Workflow.ps1 PreviewBusiness catechist-qr-attendance",
+      "previewDigest": "F023C9E66EF8BE25EAE1CB04788555172BB1C4BED1355DAED5C84BD5115DED44",
+      "editorContext": "/root",
+      "status": "approved"
+    },
+    "planningNote": "After approval, evaluate reuse of the existing attendance operation through an application contract as requested. Keep technical contracts in the technical spec."
+  },
+  "planning": {
+    "method": "pstack:architect",
+    "phase": "complete",
+    "editor": "/root",
+    "independentReview": {
+      "context": "/root/plan_gate",
+      "role": "tech-lead",
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "high",
+      "initialDigest": "CC55CEA95A1AA4C56125881FE38A6D6EFBC98F4BA10E75144635AB1A5CB8547C",
+      "initialDecision": "Withheld for PLAN-01. Shared import keys could remain unencrypted or prevent rollback.",
+      "resolution": "Dedicated certificate-protected QR provider and separate directory. Rehearse cross-version workbook preview and confirmation and QR recovery. Independent reviewer explicitly approved the revised pair.",
+      "approvalRecord": "docs/features/catechist-qr-attendance/approval-plan.json",
+      "approvedDigest": "76B24359BB7B5DF5F08B2276D15C0A91156AC74A3CA16A076E35BB05B7A80BBD"
+    },
+    "verification": "CheckBusiness, PreviewPlan, RecordPlan and CheckApprovals passed. Checked 23 criteria against 10 contracts and 6 work packages and verified local document links. Application tests are planned for later stages.",
+    "author": {
+      "context": "/root/design_a",
+      "role": "tech-lead",
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "high"
+    },
+    "grounding": {
+      "contexts": [
+        "/root/ground_data",
+        "/root/ground_access",
+        "/root/ground_synthesis"
+      ],
+      "scope": "Scans identify the presented code holder. Only personal display follows the operator's account link. The graph located LessonScheduleWriter but missed SqlCatechistAttendanceStore. Current source was checked directly, including uncommitted account and year-access work.",
+      "methods": [
+        "pstack:how",
+        "pstack:arena"
+      ],
+      "criteria": [
+        "Transaction and manual attendance compatibility",
+        "Permission isolation",
+        "Key continuity and recovery",
+        "Maintainability and interface depth",
+        "Coverage of the approved web and backend scope"
+      ],
+      "candidates": [
+        {
+          "context": "/root/design_a",
+          "blindLabel": "Y",
+          "design": "Opaque token, protected recovery and shared attendance store",
+          "coordinatorScores": [
+            5,
+            5,
+            4,
+            5,
+            4
+          ],
+          "judgeScores": [
+            5,
+            5,
+            4,
+            5,
+            4
+          ]
+        },
+        {
+          "context": "/root/design_b",
+          "blindLabel": "X",
+          "design": "Signed handle and separate scan writer",
+          "coordinatorScores": [
+            5,
+            4,
+            3,
+            3,
+            4
+          ],
+          "judgeScores": [
+            5,
+            4,
+            3,
+            3,
+            4
+          ]
+        }
+      ],
+      "judge": "/root/design_judge",
+      "decision": "Keep Y and use a dedicated named policy for roster access. Keep the single Catalog permission rule and the existing attendance transaction."
+    },
+    "preflight": {
+      "action": "CheckTestLock for each existing feature with test-lock.json before any change to protected inputs",
+      "command": "foreach ($f in (Get-ChildItem docs/features -Filter test-lock.json -Recurse).Directory.Name) {try { & ./workflow/scripts/Verify-Workflow.ps1 CheckTestLock $f } catch {Write-Output \"$f - $($_.Exception.Message)\"}}",
+      "verified": [
+        "assign-catechist-to-account",
+        "catalog-excel-openapi-followup",
+        "catechist-attendance",
+        "catechist-classroom-excel",
+        "current-academic-year",
+        "excel-import-export",
+        "jwt-identity",
+        "lesson-scheduling",
+        "web-login-and-access"
+      ],
+      "preExistingMismatch": {
+        "feature": "retire-legacy-access-login",
+        "result": "Locked test scope or content changed. Return to Test.",
+        "file": "tests/EYMManagement.Api.Cutover.Tests/CutoverCatalogTests.cs",
+        "checkedOutCRLF": "84BB22D906A8ADE8BCF84598CB0FF47196967AD9B8A6A36149BACE49D5C69F29",
+        "expectedLF": "CCFE528308756BAB9F8E5E2B6CA8164F29A65FE495E6DD664088749686F08EEB",
+        "finding": "git ls-files --eol reported i/lf and w/crlf. Hashing the same text with LF in memory reproduced the expected digest. No protected inputs or locks changed."
+      }
+    },
+    "baseRevision": "07a3061258b2494c71c10ddddd08f63711e3b721",
+    "userReview": "The business approval reply explicitly requests a second user decision on the plan before proceeding.",
+    "userApproval": "approved",
+    "userReviewDigest": "76B24359BB7B5DF5F08B2276D15C0A91156AC74A3CA16A076E35BB05B7A80BBD",
+    "userDecision": {
+      "approver": "User",
+      "reference": "User replied â€œOk.â€ directly to the request to approve the linked English plan and technical specification in thread 56140dce-67ad-4375-90d1-6eef2434a87c, message 1667f5f4-49f7-4729-a148-90816306e2a6.",
+      "reviewedDigest": "76B24359BB7B5DF5F08B2276D15C0A91156AC74A3CA16A076E35BB05B7A80BBD",
+      "inputs": [
+        {
+          "path": "docs/features/catechist-qr-attendance/spec.business.en.md",
+          "sha256": "2185D6E00FAD7FAF8F912D6226FFA37A039BCDFCCFF54D7C7AFA58318DFDEECB"
+        },
+        {
+          "path": "docs/features/catechist-qr-attendance/spec.technical.en.md",
+          "sha256": "BC4AF0FABC098CCD23142F70BC4052F078317FD1CEFFB5B24437EB67C1974C1E"
+        },
+        {
+          "path": "docs/features/catechist-qr-attendance/plan.en.md",
+          "sha256": "C5DFAD29F2ED7BF2F9874D8DE9D14FC310620616E43A0BC73D7B55A067C13496"
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "context": "56140dce-67ad-4375-90d1-6eef2434a87c",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium",
+    "baseline": "e4c62d78fb8c7c8d4d8bba077b80bf104b037796"
+  },
+  "checklist": {
+    "round": 4,
+    "status": "pass",
+    "context": "mcp:launch:eed933419d698adbd46ef37c9f05dfd8cd3691f56d890d034a3ce9504d3e896c",
+    "handoffSha256": "9EE302EB557A53A2C4B44CB54D52CC17B55F256B52ECC701E0023910EC9A75CC",
+    "reportSha256": "BF0BCFACD76D3F3AEC4ED7154CEBA1A23E1E7C427DEE527341B4FF3E8E9124A5",
+    "generatedScopeFollowup": {
+      "status": "pass",
+      "context": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:46009751fef9ddc0de307b3d7d2023b5e8fc1467c3ac98b76b8c7a2dbe3ce871",
+      "model": "gemini-4-neon-medium",
+      "handoffSha256": "2B75D400AC1ECF7BD1A022F4C1758FB4EB7DBDEE36963768A9465B3DDBA5DC11",
+      "reportSha256": "18A2F46EC1D1A77FCBC4B4E88DB9C0F0339A9D0FA506F050992DD0D00A129108"
+    }
+  },
+  "test": {
+    "status": "approved",
+    "review": "docs/features/catechist-qr-attendance/test-review.en.md",
+    "reviewSha256": "9B54A27A8BCAE69C794DBF1A4C9762F34B56189C741D1E9403F3B7CD25FD9DD9",
+    "qaContext": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3A69825b71-e32e-486c-a335-735653cff303",
+    "reviewedDigest": "12B5A9DDA3C35AB7595444CDC5BBF17581D8D32428EBA1844C4FB7ABB21B047F",
+    "verification": "CheckApprovals and all 12 CheckTestLock calls passed after applying approved overlay and archiving 10 prior records.",
+    "replacement": {
+      "reason": "SQL Server chains indirect update-lock waiters",
+      "review": "docs/features/catechist-qr-attendance/test-review-barrier.en.md",
+      "reviewSha256": "978A8D938EA147E7972F16752ADAC9B9AD1A58288F81B49EB0728D824C58D69C",
+      "qaContext": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3Aeaa1236b-cd2f-4433-b445-4672e009a03f",
+      "reviewedDigest": "B748107E92568E4CA85B502CD4D22E5FB686651D5A46C2D181B5077D68D1F61B",
+      "affectedLocks": [
+        "catechist-qr-attendance",
+        "account-catechist-and-year-access",
+        "catalog-excel-openapi-followup",
+        "catechist-attendance",
+        "catechist-classroom-excel",
+        "current-academic-year",
+        "excel-import-export",
+        "jwt-identity"
+      ],
+      "verification": "Six QR concurrency tests passed independently. All twelve locks passed after replacement and archive checks."
+    }
+  },
+  "implementation": {
+    "status": "verified",
+    "coordinator": "56140dce-67ad-4375-90d1-6eef2434a87c",
+    "model": "gpt-6.2-sol",
+    "frontendAuthors": [
+      "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3A6daf185f-f173-4194-9282-d6bd08f7404b%3Adelegate-task%3A532006a2-cf30-4695-9444-9b71a59932d1",
+      "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3A6daf185f-f173-4194-9282-d6bd08f7404b%3Adelegate-task%3A2d00293b-d4e2-4810-9a75-5341f82577da",
+      "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3A6daf185f-f173-4194-9282-d6bd08f7404b%3Adelegate-task%3A017f2bd6-8bc5-4d39-8a33-5f852c89b3a0"
+    ],
+    "frontendModel": "gemini-4-neon-medium",
+    "evidence": "implementation-evidence.md",
+    "snapshotSha256": "93E05D04DD4BC41486E7300E11A0A5CC1B067DBBF2F8CB6FC6BF09ABE92EF342",
+    "preliminaryReview": {
+      "context": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3A6daf185f-f173-4194-9282-d6bd08f7404b%3Adelegate-task%3A60f50fae-aabd-4d2d-aae6-134420650d7b",
+      "beforeSnapshot": "98CBFA55AA472D5966A29635B55B321EE90AA2569E07657B88C7A9CCDDBEB669",
+      "corrections": [
+        "Indeterminate scan commit response",
+        "Scanner session-generation boundary",
+        "Cancelled lesson selection responses"
+      ]
+    },
+    "lockedCommand": "node scripts/verify-catechist-qr-attendance.mjs",
+    "exitCode": 0,
+    "runEvidence": ".artifacts/qr-final/converge-round-2/locked-result.en.md",
+    "runEvidenceSha256": "FD31BD699203EF6F4262F593082E5A5C12D2575354850E6CA43977E9E8630C86",
+    "logSha256": "5E2D7154E209A0A6131B78BD4C8420D84B262BABBF154244CB5A18BE926D3002"
+  },
+  "converge": {
+    "round": 2,
+    "status": "pass",
+    "previous": {
+      "round": 1,
+      "status": "fail",
+      "report": "converge-round-1.md",
+      "reportSha256": "55B530CC7BC722543A42EF134491F34E48D8CDB4DBB5B03CEFFC7DEE17C9B675",
+      "snapshotSha256": "7E4B04A57EDFE8540A9FA0E98892910E6099A356684B24B442DADC8C2E85C299",
+      "findings": [
+        "CV8-01",
+        "CV8-02"
+      ]
+    },
+    "reviewContext": "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:6d9287208a2a3cf47867d3d20bdcbe9c88aad33ac5afacbb1115ac9d24ddbb86",
+    "report": "converge-round-2.md",
+    "reportSha256": "92096D4DD3A6BB92CC70C376A6B01F8B70317B7C3562FD1E888BFC379CDF9DBA"
+  }
+}

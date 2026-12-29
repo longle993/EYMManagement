@@ -1,6 +1,7 @@
 using EYMManagement.Api.Security;
 using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
+using EYMManagement.Domain.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -15,7 +16,7 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
         var group = catalog.MapGroup(Collection).WithTags("LessonSchedules");
         group.MapGet("",
             [Permission(CatalogFunctions.LessonSchedule, CatalogActions.View)]
-            ([AsParameters] CatalogPageRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
+            ([AsParameters] LessonScheduleListRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
                 handler.List(request, ct))
             .CatalogProblems(400, 503);
         group.MapGet("/{id:guid}",
@@ -41,8 +42,43 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
             .CatalogProblems(404, 409, 503);
     }
 
-    public async Task<Ok<PageFiltered<LessonScheduleSummary>>> List(CatalogPageRequest request, CancellationToken ct) =>
-        TypedResults.Ok(await sender.Send(new ListLessonSchedulesQuery(request.Page, request.PageSize), ct));
+    public async Task<Ok<PageFiltered<LessonScheduleSummary>>> List(LessonScheduleListRequest request, CancellationToken ct)
+    {
+        var status = ParseStatus(request.Status);
+        var sort = ParseSort(request.Sort);
+        return TypedResults.Ok(await sender.Send(
+            new ListLessonSchedulesQuery(request.Page, request.PageSize, request.Q, status, sort), ct));
+    }
+
+    private static LessonScheduleStatus? ParseStatus(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        return value.Trim() switch
+        {
+            "active" => LessonScheduleStatus.Active,
+            "cancelled" => LessonScheduleStatus.Cancelled,
+            _ => throw CatalogException.Validation("status", "The status filter must be active or cancelled.")
+        };
+    }
+
+    private static LessonScheduleSort? ParseSort(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        return value.Trim() switch
+        {
+            "name-asc" => LessonScheduleSort.NameAsc,
+            "name-desc" => LessonScheduleSort.NameDesc,
+            "start-date-asc" => LessonScheduleSort.StartDateAsc,
+            "start-date-desc" => LessonScheduleSort.StartDateDesc,
+            "status-asc" => LessonScheduleSort.StatusAsc,
+            "status-desc" => LessonScheduleSort.StatusDesc,
+            _ => throw CatalogException.Validation("sort", "The sort option is not supported.")
+        };
+    }
 
     public async Task<Ok<LessonScheduleDetail>> Get(CatalogIdRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new GetLessonScheduleQuery(request.Id), ct));

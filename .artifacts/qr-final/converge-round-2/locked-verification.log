@@ -1,0 +1,220 @@
+Workflow-Snapshot-SHA256: 93E05D04DD4BC41486E7300E11A0A5CC1B067DBBF2F8CB6FC6BF09ABE92EF342
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Tests -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Tests\debug\EYMManagement.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   835, Skipped:     0, Total:   835, Duration: 17 m 47 s - EYMManagement.Api.Tests.dll (net10.0)
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.LessonScheduling.Tests -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.LessonScheduling.Tests\debug\EYMManagement.Api.LessonScheduling.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.LessonScheduling.Tests\debug\EYMManagement.Api.LessonScheduling.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 1 m 23 s - EYMManagement.Api.LessonScheduling.Tests.dll (net10.0)
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.Pagination.Tests -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Pagination.Tests\debug\EYMManagement.Api.Pagination.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.Pagination.Tests\debug\EYMManagement.Api.Pagination.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    18, Skipped:     0, Total:    18, Duration: 1 m 10 s - EYMManagement.Api.Pagination.Tests.dll (net10.0)
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EYMManagement.Domain -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Domain\debug\EYMManagement.Domain.dll
+  EYMManagement.Application -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Application\debug\EYMManagement.Application.dll
+  EYMManagement.Infrastructure -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Infrastructure\debug\EYMManagement.Infrastructure.dll
+  EYMManagement.Api -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api\debug\EYMManagement.Api.dll
+  EYMManagement.Api.CatalogBulkDelete.Tests -> D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.CatalogBulkDelete.Tests\debug\EYMManagement.Api.CatalogBulkDelete.Tests.dll
+Test run for D:\LongLe\Code\EYMManagement\.artifacts\bin\EYMManagement.Api.CatalogBulkDelete.Tests\debug\EYMManagement.Api.CatalogBulkDelete.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    23, Skipped:     0, Total:    23, Duration: 37 s - EYMManagement.Api.CatalogBulkDelete.Tests.dll (net10.0)
+
+> eymmanagement-web@0.0.0 test:acceptance D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> node -e "const {spawnSync}=require('node:child_process'); const run=(script)=>spawnSync(process.execPath,[process.env.npm_execpath,'run',script],{stdio:'inherit'}).status; const unit=run('test:unit'); const browser=run('test:e2e'); process.exitCode=unit===0 && browser===0 ? 0 : 1"
+
+
+> eymmanagement-web@0.0.0 test:unit D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> vitest run
+
+
+ RUN  v5.1.2 D:/LongLe/Code/EYMManagement/src/EYMManagement.Web
+
+
+ Test Files  33 passed (33)
+      Tests  139 passed (139)
+   Start at  23:32:48
+   Duration  32.08s (import 32%, tests 29%, environment 24%, setup 13%, transform 2%)
+
+    Isolate  33 workers spawned · ~1.94s startup each (spawn + environment, per file)
+             at least ~3.88s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> eymmanagement-web@0.0.0 test:e2e D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> playwright test
+
+
+[WebServer] (node:5884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:18196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 68 tests using 6 workers
+
+(node:27952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:35760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:7468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:22412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/68] tests\e2e\academic-years.spec.ts:9:1 › manages live academic years, preserves designation, protects years with classrooms, and propagates renames to /classrooms
+[2/68] tests\e2e\access-permissions.spec.ts:29:1 › CLASS:VIEW-only user sees classroom list without edit/create controls, and unauthorized leaves are denied (AC-07)
+[3/68] tests\e2e\access-admin.spec.ts:7:1 › denies non-administrator with catalog grants from Quản trị menu and direct admin URLs (AC-04)
+[4/68] tests\e2e\access-auth.spec.ts:11:1 › restores permitted deep link, denies forbidden deep link with home link, and falls back on unrecognized return destination (AC-01)
+[5/68] tests\e2e\access-redirect.spec.ts:49:3 › browser Fetch transport rejects 307 redirects on login and account-creation POSTs with zero request at receiver (AC-02, AC-05)
+[6/68] tests\e2e\attendance-schedules.spec.ts:5:1 › manages saved schedules, enforces cutoff and slot release, and keeps the Dashboard demo independent
+[7/68] tests\e2e\access-admin.spec.ts:47:1 › administrator creates account, assigns role idempotently, manages role matrix, and enforces unresolved-write read-only lock across role changes (AC-04, AC-05, AC-06)
+[8/68] tests\e2e\access-redirect.spec.ts:49:3 › browser Fetch transport rejects 308 redirects on login and account-creation POSTs with zero request at receiver (AC-02, AC-05)
+[9/68] tests\e2e\access-permissions.spec.ts:83:1 › multi-role revocation reflects on next successful web access refresh without re-login (AC-08)
+[10/68] tests\e2e\catechist-assignments.spec.ts:9:1 › fits approved viewports, uses 32px cumulative pagination, and scrolls on mobile (AC-01)
+[11/68] tests\e2e\access-auth.spec.ts:57:1 › zero-role account lands on safe home view with sign-out and no credential storage (AC-01, AC-03)
+[12/68] tests\e2e\catechists.spec.ts:8:1 › searches, filters dates, creates, deletes, and fits viewports on /catechists
+[13/68] tests\e2e\children.spec.ts:10:1 › paginates in one compact equal-height row under the actions and counts cumulative records
+[14/68] tests\e2e\classrooms.spec.ts:9:1 › filters, sorts, creates, edits, exports, and fits viewports on /classrooms
+[15/68] tests\e2e\access-redirect.spec.ts:174:1 › Vite dev proxy rejects upstream 307 and 308 redirects without forwarding Location or hitting redirect receiver (AC-02, AC-05)
+[16/68] tests\e2e\access-auth.spec.ts:86:1 › reload and same-origin tab restore renewable session, while independent browser context and Back after sign-out are denied (AC-03)
+[17/68] tests\e2e\dashboard.spec.ts:4:1 › dashboard shows live classroom count alongside sample widgets and restores an independently hidden grid
+[18/68] tests\e2e\catechist-assignments.spec.ts:115:1 › filters, restores URL, persists live assignments, and enforces live delete guards
+[19/68] tests\e2e\divisions.spec.ts:8:1 › manages live divisions, propagates renames to /classrooms, guards deletion, and fits viewports
+[20/68] tests\e2e\dashboard.spec.ts:58:1 › fits dashboard within non-mobile viewports without outer scroll and keeps mobile outer scroll
+[21/68] tests\e2e\children.spec.ts:113:1 › defaults invalid paging and restores search and size after reload (AC-04, AC-09)
+[22/68] tests\e2e\navigation.spec.ts:10:3 › workspace navigation and keyboard form at 375px (AC-01, AC-02, AC-14, AC-20)
+[23/68] tests\e2e\showcase.spec.ts:4:1 › development showcase identifies shared controls and all approved button patterns (AC-03, AC-06, AC-07, AC-12)
+[24/68] tests\e2e\navigation.spec.ts:10:3 › workspace navigation and keyboard form at 768px (AC-01, AC-02, AC-14, AC-20)
+[25/68] tests\e2e\access-auth.spec.ts:166:1 › shows retry/sign-out when /api/access/me fails after login and distinguishes 401 vs 403 (AC-03, AC-09)
+[26/68] tests\e2e\children.spec.ts:136:1 › validates, creates, retains on navigation and persists after reload (AC-05, AC-10, AC-11, AC-17, AC-18)
+[27/68] tests\e2e\access-auth.spec.ts:318:1 › signs out from provisional access_unavailable after /api/access/me 503 with durable pending attempt close and explicit retry (AC-03, AC-09)
+[28/68] tests\e2e\showcase.spec.ts:86:1 › showcase demonstrates searchable, compact and unavailable selections
+[29/68] tests\e2e\year-read-scope.spec.ts:238:1 › stale historical URL with restricted grants normalizes before first fetch on Classrooms and Assignments (TC-08, TC-09)
+[30/68] tests\e2e\navigation.spec.ts:10:3 › workspace navigation and keyboard form at 1024px (AC-01, AC-02, AC-14, AC-20)
+[31/68] tests\e2e\children.spec.ts:179:1 › row deletion identifies selected count, emits one batch, and supports safe cancellation (AC-08, AC-15, AC-16, AC-17)
+[32/68] tests\e2e\showcase.spec.ts:119:3 › date picker and dialog retain their behavior with no-preference
+[33/68] tests\e2e\navigation.spec.ts:10:3 › workspace navigation and keyboard form at 1440px (AC-01, AC-02, AC-14, AC-20)
+[34/68] tests\e2e\year-read-scope.spec.ts:339:1 › independent views without ACADEMIC_YEAR:VIEW skip year catalog calls on Classrooms, Dashboard, and Assignments (TC-07, TC-08)
+[35/68] tests\e2e\showcase.spec.ts:119:3 › date picker and dialog retain their behavior with reduce
+[36/68] tests\e2e\navigation.spec.ts:81:1 › desktop pointer can travel from the trigger into a submenu and switch groups
+[37/68] tests\e2e\children.spec.ts:244:1 › workbook import previews, cancels without mutation, confirms into live list, and exports a real file (AC-13)
+[38/68] tests\e2e\year-read-scope.spec.ts:425:1 › mixed-scope marker mismatch triggers recovery refresh, and Divisions distinguishes zero from unavailable counts (TC-09, TC-10)
+[39/68] tests\e2e\navigation.spec.ts:122:1 › unknown route displays Vietnamese recovery navigation (AC-11)
+[40/68] tests\e2e\children.spec.ts:302:1 › browser history cancels an outstanding search and restores all canonical controls (AC-04, AC-09, AC-12)
+[41/68] tests\e2e\year-read-scope.spec.ts:539:1 › bounded auto retry stops after repeated malformed scope marker with unchanged grants, then recovers on retry (TC-10)
+[42/68] tests\e2e\children.spec.ts:339:1 › table keeps its column headings visible and switches action labels at 1024px (AC-10, AC-20)
+[43/68] tests\e2e\children.spec.ts:379:1 › validates and updates the intended existing child with a Vietnamese toast (AC-05, AC-10, AC-11)
+[44/68] tests\e2e\year-read-scope.spec.ts:650:1 › held year lookup hides rows and totals and prevents early page clamp on /classrooms?page=2 (TC-09, TC-10)
+[45/68] tests\e2e\year-read-scope.spec.ts:712:1 › in-flight classroom export is discarded after search change with no browser download (TC-10)
+[46/68] tests\e2e\children.spec.ts:495:1 › long mobile form keeps the footer visible, traps Tab and submits with Enter (AC-17)
+[47/68] tests\e2e\year-read-scope.spec.ts:803:1 › stale edit and delete classroom dialogs close automatically on grant loss (TC-10)
+[48/68] tests\e2e\children.spec.ts:570:1 › committed sort and page-size choices restore from the URL across reload and history (AC-12)
+[49/68] tests\e2e\year-read-scope.spec.ts:882:1 › restricted Assignment URL preserves valid current classroom, removes invalid history, and resets page before reads (TC-08, TC-09)
+[50/68] tests\e2e\year-read-scope.spec.ts:1021:1 › boundary probe: classroom permitted year lookup 503 suppresses rows, totals, and page clamp (TC-10)
+[51/68] tests\e2e\children.spec.ts:597:1 › editor dialog stays in the viewport and Tab continues inside the form
+[52/68] tests\e2e\year-read-scope.spec.ts:1106:1 › boundary probe: stale classroom export is discarded when list verification is lost (TC-10)
+[53/68] tests\e2e\year-read-scope.spec.ts:1218:1 › boundary probe: assignment pending year lookup does not drop a saved valid classroom before marker agreement (TC-09, TC-10)
+[54/68] tests\e2e\year-read-scope.spec.ts:1336:1 › boundary probe: A->B switch before first Assignments response preserves saved classroom, page 2, and newer search across held access recovery (TC-08, TC-10)
+[55/68] tests\e2e\children.spec.ts:618:1 › row selection and toolbar geometry agree at desktop widths
+[56/68] tests\e2e\children.spec.ts:656:1 › each data header controls sort and history reveals an active hidden column
+[57/68] tests\e2e\year-read-scope.spec.ts:1641:1 › boundary probe: sustained assignment marker mismatch with held refreshed lookup triggers only one automatic /api/access/me (TC-10)
+[58/68] tests\e2e\children.spec.ts:687:3 › date filters preserve the canonical range in America/Los_Angeles
+[59/68] tests\e2e\year-read-scope.spec.ts:1740:1 › boundary probe: assignment permitted year lookup 503 refetch hides cached year labels during held retry and reconnects without extra /api/access/me (TC-08, TC-10)
+[60/68] tests\e2e\children.spec.ts:687:3 › date filters preserve the canonical range in Asia/Ho_Chi_Minh
+[61/68] tests\e2e\year-read-scope.spec.ts:1990:1 › invalid saved classroom: verified cleanup commits pending search before its debounce fires (TC-08, TC-09)
+[62/68] tests\e2e\children.spec.ts:724:1 › fits non-mobile viewports without outer page scroll while allowing internal table scroll and mobile outer scroll
+[63/68] tests\e2e\year-read-scope.spec.ts:2174:3 › reconnect freshness: Academic Years hides stale scope while academic-years is held (TC-10)
+[64/68] tests\e2e\year-read-scope.spec.ts:2174:3 › reconnect freshness: Academic Years hides stale scope while classrooms is held (TC-10)
+[65/68] tests\e2e\year-read-scope.spec.ts:2174:3 › reconnect freshness: Academic Years with year view only hides stale scope while academic-years is held (TC-10)
+[66/68] tests\e2e\year-read-scope.spec.ts:2174:3 › reconnect freshness: Dashboard hides stale scope while classrooms is held (TC-10)
+[67/68] tests\e2e\year-read-scope.spec.ts:2174:3 › reconnect freshness: Divisions hides stale scope while classrooms is held (TC-10)
+[68/68] tests\e2e\year-read-scope.spec.ts:2276:1 › settled mismatched Year and count markers suppress year B until recovery
+  68 passed (1.3m)
+
+> eymmanagement-web@0.0.0 build D:\LongLe\Code\EYMManagement\src\EYMManagement.Web
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 3645 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.47 kB │ gzip:   0.32 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff       6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff       6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff       6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff       6.89 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff        8.90 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-4Hjo2OtD.woff        9.18 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff        9.20 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff        9.22 kB
+dist/.vite/manifest.json                                            11.38 kB │ gzip:   0.95 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2     11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2     12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2     12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2     12.46 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2      13.05 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2      13.54 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2      13.60 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-C8_gqRu2.woff2      13.85 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff           16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff           16.90 kB
+dist/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff           16.99 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff           17.01 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2          21.16 kB
+dist/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2          21.89 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2          22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2          22.15 kB
+dist/assets/index-9yGqcE-5.css                                      43.45 kB │ gzip:   8.58 kB
+dist/assets/CatechistQrManagementPage-DdiAc3Ru.js                    0.19 kB │ gzip:   0.18 kB
+dist/assets/QrAttendancePage-DpTJ8x1e.js                           157.06 kB │ gzip:  56.08 kB
+dist/assets/index-CUiJQl1m.js                                    1,545.33 kB │ gzip: 453.22 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 894ms
+
+Running 2 tests using 1 worker
+
+(node:34148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/2] tests-qr-attendance\qr-attendance.spec.ts:16:1 › AC-01, AC-12–AC-13, AC-16–AC-18, AC-23: a live authenticated scanner owns its media, lesson and confirmed feedback
+[2/2] tests-qr-attendance\qr-attendance.spec.ts:208:1 › AC-08 and AC-22: authenticated registration creates, reloads, edits and cancels a persisted recurrence
+  2 passed (1.1m)
