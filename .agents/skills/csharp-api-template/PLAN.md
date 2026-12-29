@@ -42,4 +42,4 @@ For mixed requests, identify the behavior changes and the structural changes. Ch
 
 Trace the request from HTTP through Application, Domain, and Infrastructure to the response. Check dependency directions, communication through Contracts, ownership of predicates and saves, status and audit rules, action and resource permissions, and error status and body. Report verification results and any gaps.
 
-Use available skills for the task. `using-superpowers` selects a workflow, `test-driven-development` supports behavior changes, `csharp-refactoring` supports refactoring, and `verification-before-completion` supports handoff. When writing, editing, or running .NET tests, read the testing skill appropriate to the repository's test platform.
+Follow the project workflow and its Pstack bindings. Use `pstack:tdd` for behavior changes, `csharp-refactoring` for refactoring, and `pstack:principle-prove-it-works` for handoff. When writing, editing, or running .NET tests, read the testing skill appropriate to the repository's test platform.

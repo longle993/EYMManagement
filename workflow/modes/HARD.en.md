@@ -8,15 +8,15 @@ Use the workflow wrapper for the active [runtime profile](../PROFILES.md). The [
 
 | Stage | Owner and skills | Exit evidence |
 |---|---|---|
-| 1. Specify & Clarify | `specification` and user with `grilling` or `grill-me` | Capture actors, scope, business rules, examples, and numbered criteria in the English business spec. Resolve material ambiguity and obtain explicit approval of that version with `RecordBusiness`. |
+| 1. Specify & Clarify | `specification` and user with `pstack:principle-foundational-thinking` | Capture actors, scope, business rules, examples, and numbered criteria in the English business spec. Resolve material ambiguity and obtain explicit approval of that version with `RecordBusiness`. |
 | 2. Plan | Coordinator and `tech-lead` with `pstack:architect` | English `spec.technical.en.md` and `plan.en.md` traceable to the approved business spec. Obtain explicit approval of that exact pair from a Tech Lead who did not author it. |
 | 3. Analyze | Coordinator with `pstack:blast-radius` | `analysis.md` traces acceptance criteria through specs and plan to entry points, callers, dependencies, data, and tests. Verify consequential paths in the source. Use Graphify when a current graph is available and inspect source directly when it is unavailable. |
 | 4. Tasks | Coordinator with `pstack:principle-sequence-verifiable-units` | `tasks.md` lists verifiable units with dependencies, authorized paths, criterion IDs, and verification. Roughly 400 changed lines per PR is a planning guide. Size the unit to preserve coherence and reviewability. |
-| 5. Checklist | Independent `qa-test-engineer` | A passing `checklist-report.md` verifies scope, inputs, coverage, and test intent in the first fresh project chat. Tests protect meaningful behavior, state changes, or failure paths. |
+| 5. Checklist | Independent `qa-test-engineer` with `pstack:principle-test-behavior-not-implementation` | A passing `checklist-report.md` verifies scope, inputs, coverage, and test intent in the first fresh project chat. Tests protect meaningful behavior, state changes, or failure paths. |
 | 6. Test | Test-writing agent and `qa-test-engineer` with `pstack:tdd` | Review executable tests, criterion mapping, exact command, and expected failures for new behavior. Document already-correct behavior that passes. Record the approved QA lock with `LockTests`. |
 | 7. Implement | `senior-dev` with `pstack:poteto-mode` | Implement the approved units, run `CheckTestLock` before and after, execute the locked command, and record tested state, command, exit code, output, and paths in `implementation-evidence.md`. |
-| 8. Converge | Independent `reviewer` with `code-review` at medium or `thermo-nuclear-review` | `converge-report.md` identifies the exact reviewed diff and tested state in the second fresh project chat, rechecks criteria, and records verified fixes. Use `thermo-nuclear-review` for `VMM-` and `SEC-` tickets, migrations, and public API changes. |
-| 9. Afterwards | Coordinator with `commit-push` and `clean` | Report the verified result and carry out authorized publication and cleanup. |
+| 8. Converge | Independent `reviewer` with `pstack:blast-radius` and `pstack:principle-prove-it-works` | `converge-report.md` identifies the exact reviewed diff and tested state in the second fresh project chat, rechecks criteria, and records verified fixes. For `VMM-` and `SEC-` tickets, migrations, and public API changes, additionally trace trust boundaries, compatibility, and failure paths. Verify the highest-risk assumptions with executable evidence. |
+| 9. Afterwards | Coordinator with `pstack:poteto-mode` | Report the verified result and carry out authorized publication and cleanup. |
 
 ## Stage skill boundaries
 
@@ -78,6 +78,6 @@ Check patches and evidence for secrets and identifying data before saving or sha
 
 ## Afterwards
 
-Use `commit-push` and `clean` only for authorized publication and cleanup. Compare intended paths to the approved review state and inspect them for sensitive data before staging or pushing. Keep coordination files out of the source diff, preserve unrelated work, and remove only feature-owned temporary files or worktrees whose removal will preserve pending work.
+Apply the relevant `pstack:poteto-mode` guidance within the authorized publication and cleanup scope. Compare intended paths to the approved review state and inspect them for sensitive data before staging or pushing. Keep coordination files out of the source diff, preserve unrelated work, and remove only feature-owned temporary files or worktrees whose removal will preserve pending work.
 
 [Vietnamese quick reference](../WORKFLOW.vi.md)

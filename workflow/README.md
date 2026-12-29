@@ -4,6 +4,8 @@
 
 ## Start a feature
 
+Set up [Pstack](PROFILES.md#install-pstack) before starting a stage that uses it.
+
 1. Select the wrapper for your runtime in [Runtime profiles](PROFILES.md) and start in the project checkout. Include the ticket ID and the intended outcome in the request. For example, “Bắt đầu tính năng CIR-12345. Hãy hỏi tôi để chốt đặc tả nghiệp vụ.”
 2. For Standard and Hard, create the feature documents under `docs/features/<feature-id>/`. Preserve ticket ID casing. Find the business and technical context in [the project map](../MAP.md). Use English artifacts and present the exact English candidate and digest whenever approval applies.
 3. Set the actual test command and test paths in `workflow.project.json` before Hard Checklist or when the selected mode needs the configured suite. Record the [routing decision](ROUTING.en.md). Complete the selected mode and its applicable gates. Hard uses distinct fresh project chats for Checklist and Converge.

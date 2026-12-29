@@ -32,7 +32,7 @@ Run the workflow in the selected client. Both profiles use the same five named r
 
 The coordinator handles authorized Afterwards work unless it has been delegated. The selected mode determines which gates apply. Use the [session and independence rules](WORKFLOW.en.md#reuse-named-agents-and-sessions) for assignments and handoffs.
 
-For manual selection, use the active profile's role model where available. Use High for technical planning and analysis. Medium suits specification drafting, routine QA, development, evidence recording and standard review where the role and stage permit it. Use High for complex or high-risk assessments and apply the review skill required by the registry. Preserve all configured settings and mandatory reasoning floors. Request Medium for standard `code-review` when the client supports per-invocation effort, independently of the reviewer's session effort.
+For manual selection, use the active profile's role model where available. Use High for technical planning and analysis. Medium suits specification drafting, routine QA, development, evidence recording and standard review where the role and stage permit it. Use High for complex or high-risk assessments and apply the review skill required by the registry. Preserve all configured settings and mandatory reasoning floors. Use the Pstack review bindings from the registry within the assigned review context.
 
 Codex pins `gpt-6.2-sol` with High for `tech-lead` and Medium for the other named roles. Select GPT-6.2 Sol High for direct planning and GPT-6.2 Sol Medium for routine direct authoring, implementation, fixes and evidence recording. Claude Code uses Opus for specification, Opus High for the Tech Lead and Reviewer, and Sonnet High for QA and development. If the client cannot apply a profile default, record the actual model and effective effort. See [Codex subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents) and [Claude Code subagent configuration](https://code.claude.com/docs/en/sub-agents).
 
@@ -65,12 +65,23 @@ Use the client's delegation capability or an available, approved API or CLI inte
 
 ## Resolve required stage skills
 
-Find the required skill in the [stage registry](SKILLS.md), then match its ID to the active client's installed skill or plugin namespace. Select a listed alternative where the registry names one. For a P-Stack binding, use the matching installed P-Stack capability under the name the client exposes. Install P-Stack on clients assigned to stages that require it. A receiver reports a missing required skill to the coordinator, who can reassign the work in the mixed profile to an eligible client with that skill. If no eligible client has it, keep the stage pending. Use an equivalent capability only when the user explicitly authorizes it, and record the substitution and how its evidence satisfies the stage contract. Graphify is optional for Analyze. Inspect the source directly if a current graph is unavailable.
+Find the required skill in the [stage registry](SKILLS.md), then match its ID to the active client's installed skill or plugin namespace. Select a listed alternative where the registry names one. For a Pstack binding, use the matching installed capability under the name the client exposes. Use the [project-local Pstack copy](#project-local-pstack) when the runtime cannot expose the plugin. A receiver reports a missing required skill to the coordinator, who can reassign the work in the mixed profile to an eligible client with that skill. If no eligible client has it, keep the stage pending. Use an equivalent capability only when the user explicitly authorizes it, and record the substitution and how its evidence satisfies the stage contract. Graphify is optional for Analyze. Inspect the source directly if a current graph is unavailable.
 
-### Install P-Stack
+### Install Pstack
 
 | Client | Installation |
 |---|---|
 | Claude Code | In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Use the `pstack:` command namespace. [Upstream setup](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/01-setup.md) |
 | Cursor | In Cursor, use `/add-plugin pstack` or install P-Stack from the plugin marketplace. [Upstream setup](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/01-setup.md) |
 | Codex | The community port documents `codex plugin marketplace add theomilll/pstack-codex` followed by `codex plugin add pstack@pstack-codex` in the terminal. Use the skills exposed by that port. [Community port setup](https://github.com/theomilll/pstack-codex#installation) |
+
+#### Project-local Pstack
+
+From the repository root, create a local skill source for a runtime without the plugin or to use the pinned version. These commands use the ignored `.artifacts/` directory.
+
+```powershell
+git clone --no-checkout https://github.com/theomilll/pstack-codex.git .artifacts/pstack-codex
+git -C .artifacts/pstack-codex checkout --detach 270c71fa27e0f5128a073424e3e6fe3042606555
+```
+
+Resolve `pstack:<skill>` to `.artifacts/pstack-codex/plugins/pstack/skills/<skill>/SKILL.md` and follow relative links from that checkout. Use this copy as a source of skill instructions. The runtime profile and the current stage still control authority, handoffs, and evidence.

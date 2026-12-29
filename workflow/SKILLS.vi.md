@@ -1,7 +1,5 @@
-# Skill theo mode
+# Danh mục skill
 
-[Danh mục tiếng Anh](SKILLS.md) quy định skill và vai trò áp dụng. Bản này dùng để tra cứu.
+Dự án dùng Pstack cho các kỹ năng workflow. Xem [bảng kỹ năng theo giai đoạn](SKILLS.md) và [hướng dẫn cài đặt Pstack](PROFILES.md#install-pstack).
 
-- **Fast** có thể dùng `ponytail` và `verification-before-completion`.
-- **Standard** có thể dùng `brainstorming` hoặc `grilling` khi đặc tả, `writing-plans` khi lên kế hoạch và `test-driven-development` khi xây dựng. Dùng `requesting-code-review` khi cần review độc lập.
-- **Hard** dùng các binding cho chín bước của dự án. Xem [hướng dẫn profile](PROFILES.md) để tìm cách nạp P-Stack và chuyển giao giữa các công cụ.
+Các chế độ Fast, Standard và Hard dùng các skill Pstack được chỉ định cho từng giai đoạn. Checklist, Test Lock và Converge giữ các vai trò độc lập theo workflow của dự án. Các skill chuyên môn frontend và backend nằm trong [bảng tiếng Anh](SKILLS.md).

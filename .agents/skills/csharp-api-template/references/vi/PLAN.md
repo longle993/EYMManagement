@@ -42,4 +42,4 @@ Với yêu cầu hỗn hợp, ghi rõ phần đổi hành vi và phần đổi c
 
 Lần theo HTTP → Application → Domain và Infrastructure → response. Kiểm tra các chiều tham chiếu, giao tiếp qua Contracts, ai sở hữu predicate và lần lưu, quy tắc trạng thái và thông tin tạo/sửa, quyền theo action và tài nguyên, cùng status và body lỗi. Nêu kết quả kiểm chứng và phần chưa kiểm chứng.
 
-Dùng các skill đang có trong môi trường theo công việc. `using-superpowers` chọn quy trình, `test-driven-development` hỗ trợ thay đổi hành vi, `csharp-refactoring` hỗ trợ refactor và `verification-before-completion` hỗ trợ bàn giao. Khi viết, sửa hoặc chạy test .NET, đọc skill kiểm thử phù hợp với test platform của repo.
+Theo workflow của dự án và các skill Pstack được chỉ định. Dùng `pstack:tdd` khi thay đổi hành vi, `csharp-refactoring` khi refactor và `pstack:principle-prove-it-works` khi bàn giao. Khi viết, sửa hoặc chạy test .NET, đọc skill kiểm thử phù hợp với test platform của repo.
