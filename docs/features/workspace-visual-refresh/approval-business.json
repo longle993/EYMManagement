@@ -1,0 +1,13 @@
+{
+  "featureId": "workspace-visual-refresh",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply Ok to the request to approve the English workspace visual refresh spec and proceed to planning, in the same conversation.",
+  "reviewedDigest": "7D4B73A470BF2FF513F0D3F2446B58531C000878C024798AB53678F707EABCE5",
+  "inputs": [
+    {
+      "path": "docs/features/workspace-visual-refresh/spec.business.en.md",
+      "sha256": "9D4A12EF267EEB40FB8836F855A983EA08CAF41877FD86D3566C8A9944FAEA7E"
+    }
+  ]
+}

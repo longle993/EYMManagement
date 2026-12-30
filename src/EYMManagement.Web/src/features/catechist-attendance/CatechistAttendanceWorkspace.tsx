@@ -732,7 +732,7 @@ export function CatechistAttendanceWorkspace({
         ]}
       />
 
-      <section className="panel md:flex md:min-h-0 md:flex-1 md:flex-col">
+      <section className="panel overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col">
         <div className="shrink-0 border-b border-border">
           <div className="flex items-center gap-2 px-4 pt-3">
             <h1 className="text-xl font-bold sm:text-2xl">
@@ -954,18 +954,6 @@ export function CatechistAttendanceWorkspace({
               </div>
             )}
           </div>
-
-          {canView && (
-            <TablePagination
-              label="Phân trang sổ điểm danh"
-              page={query.page}
-              pages={totalPages}
-              pageSize={query.pageSize}
-              totalCount={listQuery.data?.totalCount}
-              onPageChange={(page) => changeQuery({ page })}
-              onPageSizeChange={(pageSize) => changeQuery({ pageSize, page: 1 })}
-            />
-          )}
         </div>
 
         {writeBlocked && !editorRecovery && (
@@ -1012,6 +1000,17 @@ export function CatechistAttendanceWorkspace({
             fillHeight
             selection={{ value: selection, onChange: setSelection }}
             rowClickSelection
+          />
+        )}
+        {canView && (
+          <TablePagination
+            label="Phân trang sổ điểm danh"
+            page={query.page}
+            pages={totalPages}
+            pageSize={query.pageSize}
+            totalCount={listQuery.data?.totalCount}
+            onPageChange={(page) => changeQuery({ page })}
+            onPageSizeChange={(pageSize) => changeQuery({ pageSize, page: 1 })}
           />
         )}
       </section>

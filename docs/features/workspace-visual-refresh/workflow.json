@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "featureId": "workspace-visual-refresh",
+  "profile": "codex",
+  "mode": "standard",
+  "phase": "verify",
+  "status": "pass",
+  "routing": {
+    "reason": "Shared visual changes span the workspace, lists, dashboard and login. The existing authentication, authorization, data and navigation contracts remain unchanged.",
+    "scope": "Specify leading menu icons, compact classroom controls, shared grid and pager styling, widget layouts, accent colors, login presentation and loading feedback.",
+    "risks": [
+      "Smaller controls can reduce usable target size or obscure Vietnamese labels.",
+      "Shared table and navigation styles can cause overflow on other routes.",
+      "Loading feedback can obscure a recovery action or interrupt keyboard focus."
+    ],
+    "hardTriggers": []
+  },
+  "requiredGates": ["business-approval", "acceptance", "tests", "diff-review"],
+  "escalationHistory": [],
+  "specification": {
+    "author": "Codex coordinator /root, GPT-6.3 Astra high",
+    "baseRevision": "b7d3898193670fe6f2381f7eec4551965e5bd28f",
+    "candidate": "spec.business.en.md",
+    "approval": "approval-business.json",
+    "research": "UI UX Pro Max project wrapper and temporary upstream copy c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6. Used Data-Dense Dashboard, Table Handling, Vietnamese Friendly, icon accessibility, Loading Indicators and Reduced Motion. The React loading search had no match. Loading behavior follows the UX guidance and existing EYM states."
+  },
+  "planning": {
+    "author": "Codex coordinator /root, GPT-6.2 Sol medium",
+    "artifact": "plan.en.md",
+    "designCandidates": ["/root/candidate_shared", "/root/candidate_page"],
+    "designComparison": "/root/design_judge"
+  }
+}

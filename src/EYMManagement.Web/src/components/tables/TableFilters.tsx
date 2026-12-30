@@ -23,19 +23,19 @@ export function TableFilters({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-wrap items-end gap-3",
-        compact && "lg:flex-nowrap lg:justify-end",
+        "flex min-w-0 flex-wrap items-end gap-2.5",
+        compact && "table-filters-compact lg:flex-nowrap lg:justify-end",
       )}
     >
       <label
         className={cn(
-          "relative block min-w-0 grow sm:grow-0",
-          compact ? "basis-44 xl:basis-64" : "sm:basis-72",
+          "relative flex min-w-0 grow items-center sm:grow-0",
+          compact ? "min-h-8 basis-44 xl:basis-60" : "min-h-10 sm:basis-72",
         )}
       >
         <Search
           aria-hidden
-          className="absolute left-3 top-3.5 size-4 text-muted"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted"
         />
         <span className="sr-only">{label}</span>
         <Input
@@ -43,13 +43,18 @@ export function TableFilters({
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           placeholder={label}
-          className="pl-9"
+          className="pl-8"
         />
       </label>
       {filters}
       {advanced && (
         <Popover.Root open={open} onOpenChange={setOpen}>
-          <Popover.Trigger className="flex min-h-11 shrink-0 items-center rounded-field border border-border px-3 text-sm font-medium whitespace-nowrap transition-colors hover:bg-accent">
+          <Popover.Trigger
+            className={cn(
+              "flex shrink-0 items-center rounded-field border border-border bg-surface px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-accent",
+              compact ? "min-h-8 text-[11px]" : "min-h-10 text-xs",
+            )}
+          >
             Bộ lọc nâng cao
           </Popover.Trigger>
           <Popover.Portal>

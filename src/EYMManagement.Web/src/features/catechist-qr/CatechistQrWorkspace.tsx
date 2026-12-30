@@ -803,7 +803,7 @@ export function CatechistQrWorkspace({
           { label: "Quản lý mã QR giáo lý viên" },
         ]}
       />
-      <section className="panel md:flex md:min-h-0 md:flex-1 md:flex-col">
+      <section className="panel overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col">
         <div className="shrink-0 border-b border-border">
           <div className="flex items-center gap-2 px-4 pt-3">
             <h1
@@ -934,15 +934,6 @@ export function CatechistQrWorkspace({
               }
             />
           </div>
-          <TablePagination
-            label="Phân trang mã QR giáo lý viên"
-            page={query.page}
-            pages={pages}
-            pageSize={query.pageSize}
-            totalCount={list.data?.totalCount}
-            onPageChange={(page) => changeQuery({ page })}
-            onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
-          />
         </div>
 
         {report && (
@@ -1028,6 +1019,15 @@ export function CatechistQrWorkspace({
               <AsyncState state="empty" />
             </div>
           ))}
+        <TablePagination
+          label="Phân trang mã QR giáo lý viên"
+          page={query.page}
+          pages={pages}
+          pageSize={query.pageSize}
+          totalCount={list.data?.totalCount}
+          onPageChange={(page) => changeQuery({ page })}
+          onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
+        />
       </section>
 
       {dialog?.kind === "view" && canView && (

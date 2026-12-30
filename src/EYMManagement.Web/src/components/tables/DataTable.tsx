@@ -11,10 +11,44 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table";
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowDownUp, ArrowUp, Columns3 } from "lucide-react";
-import { Popover } from "radix-ui";
-import { Button } from "@/components/ui/button";
+import { ColumnVisibilityControl } from "./ColumnVisibilityControl";
 import { cn } from "@/lib/cn";
+
+function SortIndicator({
+  direction,
+}: {
+  direction?: "ascending" | "descending";
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 10 14"
+      className="h-3.5 w-2.5 shrink-0"
+      fill="currentColor"
+    >
+      <path
+        d="M5 1.2L8.6 5.5H1.4L5 1.2Z"
+        className={
+          direction === "ascending"
+            ? "text-primary opacity-100"
+            : direction === "descending"
+              ? "text-muted opacity-25"
+              : "text-muted opacity-40"
+        }
+      />
+      <path
+        d="M5 12.8L1.4 8.5H8.6L5 12.8Z"
+        className={
+          direction === "descending"
+            ? "text-primary opacity-100"
+            : direction === "ascending"
+              ? "text-muted opacity-25"
+              : "text-muted opacity-40"
+        }
+      />
+    </svg>
+  );
+}
 
 interface DataTableProps<T, V> {
   label: string;
@@ -39,6 +73,7 @@ interface DataTableProps<T, V> {
     direction: "ascending" | "descending";
     onChange: (column: string) => void;
     onHideActive: () => void;
+    onClear?: () => void;
   };
 }
 
@@ -56,8 +91,22 @@ export function DataTable<T, V>({
   sort,
 }: DataTableProps<T, V>) {
   const [localVisibility, setVisibility] = useState<VisibilityState>({});
+  const [sortCleared, setSortCleared] = useState(false);
   const visibility = columnVisibility?.value ?? localVisibility;
-  const [showColumns, setShowColumns] = useState(false);
+  const activeSortColumn = sortCleared ? undefined : sort?.column;
+  const activeSortDirection = sortCleared ? undefined : sort?.direction;
+
+  function handleSortClick(columnId: string) {
+    if (!sort) return;
+    if (activeSortColumn === columnId && activeSortDirection === "descending") {
+      setSortCleared(true);
+      if (sort.onClear) sort.onClear();
+      else sort.onHideActive();
+      return;
+    }
+    setSortCleared(false);
+    sort.onChange(columnId);
+  }
   const table = useReactTable({
     data,
     columns,
@@ -77,50 +126,22 @@ export function DataTable<T, V>({
   return (
     <>
       {optionalColumns && (
-        <div className="flex shrink-0 justify-end border-b border-border px-3 py-1">
-          <Popover.Root open={showColumns} onOpenChange={setShowColumns}>
-            <Popover.Trigger asChild>
-              <Button variant="ghost" aria-expanded={showColumns}>
-                <Columns3 aria-hidden className="size-4" />
-                Hiển thị cột
-              </Button>
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content
-                inert={!showColumns}
-                aria-label="Hiển thị cột"
-                align="end"
-                sideOffset={4}
-                collisionPadding={8}
-                className="eym-popup panel z-50 grid min-w-40 gap-1 p-2 shadow-md"
-              >
-                {Object.entries(optionalColumns).map(([columnId, name]) => {
-                  const column = table.getColumn(columnId);
-                  return (
-                    column && (
-                      <label
-                        key={columnId}
-                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-field px-2 text-sm hover:bg-accent"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={column.getIsVisible()}
-                          onChange={(event) => {
-                            const checked = event.currentTarget.checked;
-                            column.toggleVisibility(checked);
-                            if (!checked && sort?.column === columnId)
-                              sort.onHideActive();
-                          }}
-                          className="accent-primary"
-                        />
-                        {name}
-                      </label>
-                    )
-                  );
-                })}
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
+        <div className="flex shrink-0 justify-end border-b border-border/70 bg-surface px-3 py-0.5">
+          <ColumnVisibilityControl
+            columns={Object.entries(optionalColumns).flatMap(([id, label]) => {
+              const column = table.getColumn(id);
+              return column
+                ? [{ id, label, visible: column.getIsVisible() }]
+                : [];
+            })}
+            onVisibilityChange={(id, visible) => {
+              table.getColumn(id)?.toggleVisibility(visible);
+              if (!visible && sort?.column === id) {
+                setSortCleared(false);
+                sort.onHideActive();
+              }
+            }}
+          />
         </div>
       )}
       <div
@@ -128,14 +149,14 @@ export function DataTable<T, V>({
         aria-label={label}
         tabIndex={0}
         className={cn(
-          "relative min-w-0 overflow-auto rounded-b-card",
+          "relative min-w-0 overflow-auto",
           fillHeight
             ? "max-h-[29rem] md:max-h-none md:min-h-0 md:flex-1"
             : "max-h-[29rem]",
         )}
       >
         <table className="w-full min-w-max table-auto border-separate border-spacing-0 text-left text-sm">
-          <thead className="sticky top-0 z-20 bg-secondary">
+          <thead className="sticky top-0 z-20 bg-surface">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => (
@@ -143,12 +164,12 @@ export function DataTable<T, V>({
                     key={header.id}
                     scope="col"
                     aria-sort={
-                      sort?.column === header.column.id
-                        ? sort.direction
+                      activeSortColumn === header.column.id
+                        ? activeSortDirection
                         : undefined
                     }
                     className={cn(
-                      "border-b border-border bg-secondary px-3 py-3 text-left font-semibold",
+                      "h-11 border-b-2 border-border bg-surface px-3 text-left text-[13px] font-semibold text-foreground whitespace-nowrap",
                       header.column.id === pinnedColumn && "sticky right-0",
                     )}
                   >
@@ -156,29 +177,22 @@ export function DataTable<T, V>({
                     !header.isPlaceholder ? (
                       <button
                         type="button"
-                        onClick={() => sort.onChange(header.column.id)}
-                        className="flex min-h-11 items-center gap-2 rounded-field hover:text-primary"
+                        onClick={() => handleSortClick(header.column.id)}
+                        className="flex min-h-9 w-full items-center justify-between gap-2 rounded-field font-semibold text-foreground transition-colors hover:text-primary"
                       >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        {sort.column !== header.column.id ? (
-                          <ArrowDownUp
-                            aria-hidden
-                            className="size-4 text-muted"
-                          />
-                        ) : sort.direction === "ascending" ? (
-                          <ArrowUp
-                            aria-hidden
-                            className="size-4 text-primary"
-                          />
-                        ) : (
-                          <ArrowDown
-                            aria-hidden
-                            className="size-4 text-primary"
-                          />
-                        )}
+                        <span>
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                        </span>
+                        <SortIndicator
+                          direction={
+                            activeSortColumn === header.column.id
+                              ? activeSortDirection
+                              : undefined
+                          }
+                        />
                       </button>
                     ) : header.isPlaceholder ? null : (
                       flexRender(
@@ -211,7 +225,7 @@ export function DataTable<T, V>({
                     : undefined
                 }
                 className={cn(
-                  "group/row bg-surface transition-colors hover:bg-secondary",
+                  "group/row bg-surface transition-colors hover:bg-background",
                   rowClickSelection && "cursor-pointer",
                   row.getIsSelected() && "bg-accent hover:bg-accent",
                 )}
@@ -220,7 +234,7 @@ export function DataTable<T, V>({
                   <td
                     key={cell.id}
                     className={cn(
-                      "border-b border-border px-3 py-1.5",
+                      "h-11 border-b border-border/60 px-3 text-[13.5px] text-foreground",
                       cell.column.id === pinnedColumn &&
                         "sticky right-0 bg-inherit",
                     )}
@@ -274,11 +288,17 @@ export function TableActions({
       className="flex flex-wrap items-center gap-1"
       data-compact={compact || undefined}
     >
-      <ActionButton action="create" display="responsive" onClick={onCreate} />
+      <ActionButton
+        action="create"
+        display="responsive"
+        size="sm"
+        onClick={onCreate}
+      />
       {onView && (
         <ActionButton
           action="view"
           display="responsive"
+          size="sm"
           variant="outline"
           disabled={!(viewEnabled ?? enabled.view)}
           onClick={onView}
@@ -288,6 +308,7 @@ export function TableActions({
         <ActionButton
           action="edit"
           display="responsive"
+          size="sm"
           disabled={!(editEnabled ?? enabled.edit)}
           onClick={onEdit}
         />
@@ -296,6 +317,7 @@ export function TableActions({
         <ActionButton
           action="delete"
           display="responsive"
+          size="sm"
           variant="outline"
           disabled={!(deleteEnabled ?? enabled.delete)}
           onClick={onDelete}
@@ -303,13 +325,23 @@ export function TableActions({
       )}
       {extraActions}
       {onImport && (
-        <ActionButton action="import" display="responsive" onClick={onImport} />
+        <ActionButton
+          action="import"
+          display="responsive"
+          size="sm"
+          onClick={onImport}
+        />
       )}
       {onExport && (
-        <ActionButton action="export" display="responsive" onClick={onExport} />
+        <ActionButton
+          action="export"
+          display="responsive"
+          size="sm"
+          onClick={onExport}
+        />
       )}
       {count > 0 && (
-        <span className="ml-1 text-sm text-muted" role="status">
+        <span className="ml-1 text-xs text-muted" role="status">
           Đã chọn {count}
         </span>
       )}

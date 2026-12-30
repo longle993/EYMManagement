@@ -16,9 +16,11 @@ import { FormField } from "@/components/forms/FormField";
 import { Breadcrumb } from "@/components/navigation/Breadcrumb";
 import { DataTable } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
+import { ColumnVisibilityControl } from "@/components/tables/ColumnVisibilityControl";
 import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
+import { divisionBadgeClass } from "@/lib/tones";
 import {
   MISSING_CURRENT_ACADEMIC_YEAR_MESSAGE,
   useAccessState,
@@ -71,7 +73,7 @@ function SelectionCheckbox({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { mixed?: boolean }) {
   const Mark = mixed ? Minus : Check;
   return (
-    <label className="relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-field hover:bg-accent">
+    <label className="relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-field align-middle hover:bg-accent">
       <input
         {...props}
         type="checkbox"
@@ -341,7 +343,9 @@ export function ClassroomsWorkspace({
           row.original.division === "—" ? (
             <span className="text-muted">—</span>
           ) : (
-            <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary">
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${divisionBadgeClass(row.original.division)}`}
+            >
               {row.original.division}
             </span>
           ),
@@ -467,28 +471,33 @@ export function ClassroomsWorkspace({
           { label: "Lớp học" },
         ]}
       />
-      <section className="panel md:flex md:min-h-0 md:flex-1 md:flex-col">
-        <div className="shrink-0 border-b border-border">
-          <div className="flex items-center gap-2 px-4 pt-3">
+      <section className="panel overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col">
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] border-b border-border">
+          <div className="col-start-1 row-start-1 flex items-center px-4 pt-2">
             <h1
               ref={title}
               tabIndex={-1}
-              className="text-xl font-bold sm:text-2xl"
+              className="text-xl leading-7 font-bold"
             >
               Lớp học
             </h1>
+            {list.isFetching && hasReliableListScope && (
+              <p role="status" className="ml-3 text-xs text-muted">
+                Đang cập nhật
+              </p>
+            )}
           </div>
           {(academicYearLookupMessage || divisionLookupMessage) && (
             <div
               role="status"
-              className="mx-4 mt-2 rounded-field bg-secondary px-3 py-2 text-xs text-muted"
+              className="col-span-2 row-start-2 mx-4 mt-2 rounded-field bg-secondary px-3 py-2 text-xs text-muted"
             >
               {[academicYearLookupMessage, divisionLookupMessage]
                 .filter(Boolean)
                 .join(" ")}
             </div>
           )}
-          <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
+          <div className="classroom-toolbar col-span-2 row-start-3 flex min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-2 px-4 pt-2.5 pb-2.5 xl:flex-nowrap">
             <div
               role="toolbar"
               aria-label="Thao tác danh sách"
@@ -499,6 +508,7 @@ export function ClassroomsWorkspace({
                 <ActionButton
                   action="create"
                   display="responsive"
+                  size="sm"
                   onClick={openCreate}
                 />
               )}
@@ -506,6 +516,7 @@ export function ClassroomsWorkspace({
                 <ActionButton
                   action="edit"
                   display="responsive"
+                  size="sm"
                   disabled={selectedClassrooms.length !== 1}
                   onClick={openEditSelected}
                 />
@@ -514,10 +525,14 @@ export function ClassroomsWorkspace({
                 <ActionButton
                   action="view"
                   display="responsive"
+                  size="sm"
                   disabled={selectedClassrooms.length !== 1}
                   onClick={() => {
                     if (selectedClassrooms.length === 1) {
-                      open({ kind: "detail", classroom: selectedClassrooms[0] });
+                      open({
+                        kind: "detail",
+                        classroom: selectedClassrooms[0],
+                      });
                     }
                   }}
                 />
@@ -526,6 +541,7 @@ export function ClassroomsWorkspace({
                 <ActionButton
                   action="delete"
                   display="responsive"
+                  size="sm"
                   variant="outline"
                   disabled={selectedClassrooms.length < 1}
                   onClick={openDeleteSelected}
@@ -535,6 +551,7 @@ export function ClassroomsWorkspace({
                 <ActionButton
                   action="import"
                   display="responsive"
+                  size="sm"
                   onClick={() => open({ kind: "import" })}
                 />
               )}
@@ -542,6 +559,7 @@ export function ClassroomsWorkspace({
                 <ActionButton
                   action="export"
                   display="responsive"
+                  size="sm"
                   disabled={!canExportWorkbook}
                   loading={controller.exportWorkbook.isPending}
                   onClick={() => {
@@ -550,7 +568,7 @@ export function ClassroomsWorkspace({
                 />
               )}
               {selectedClassrooms.length > 0 && (
-                <span className="ml-1 text-sm text-muted" role="status">
+                <span className="ml-1 text-xs text-muted" role="status">
                   Đã chọn {selectedClassrooms.length}
                 </span>
               )}
@@ -594,7 +612,7 @@ export function ClassroomsWorkspace({
                     <FormField id={`${id}-year`} label="Năm học">
                       <div
                         id={`${id}-year`}
-                        className="flex h-10 items-center rounded-field border border-border bg-secondary px-3 text-sm text-foreground"
+                        className="flex h-9 items-center rounded-field border border-border bg-secondary px-3 text-[13px] text-foreground"
                       >
                         {currentAcademicYear
                           ? currentAcademicYear.name
@@ -637,15 +655,31 @@ export function ClassroomsWorkspace({
               }
             />
           </div>
-          <TablePagination
-            label="Phân trang lớp học"
-            page={query.page}
-            pages={pages}
-            pageSize={query.pageSize}
-            totalCount={displayedTotalCount}
-            onPageChange={(page) => changeQuery({ page })}
-            onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
-          />
+          {hasReliableListScope && rows.length > 0 && (
+            <div className="col-start-2 row-start-1 self-center pr-3">
+              <ColumnVisibilityControl
+                columns={Object.entries({
+                  academicYearName: "Năm học",
+                  division: "Ngành",
+                }).map(([id, label]) => ({
+                  id,
+                  label,
+                  visible:
+                    id === classroomSortColumns[classroomSortKey(query.sort)] ||
+                    visibility[id] !== false,
+                }))}
+                onVisibilityChange={(id, visible) => {
+                  setVisibility((previous) => ({ ...previous, [id]: visible }));
+                  if (
+                    !visible &&
+                    id === classroomSortColumns[classroomSortKey(query.sort)]
+                  ) {
+                    changeQuery({ sort: "code-asc" });
+                  }
+                }}
+              />
+            </div>
+          )}
         </div>
         {(isWaitingForScopedGroup || (canViewClassrooms && list.isPending)) && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
@@ -710,10 +744,6 @@ export function ClassroomsWorkspace({
               columns={columns}
               rowId={(classroom) => classroom.id}
               fillHeight
-              optionalColumns={{
-                academicYearName: "Năm học",
-                division: "Ngành",
-              }}
               selection={{
                 value: selection,
                 onChange: controller.setSelection,
@@ -743,6 +773,15 @@ export function ClassroomsWorkspace({
               <AsyncState state="empty" />
             </div>
           ))}
+        <TablePagination
+          label="Phân trang lớp học"
+          page={query.page}
+          pages={pages}
+          pageSize={query.pageSize}
+          totalCount={displayedTotalCount}
+          onPageChange={(page) => changeQuery({ page })}
+          onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
+        />
       </section>
       {dialog?.kind === "detail" && (
         <ClassroomDetailDialog

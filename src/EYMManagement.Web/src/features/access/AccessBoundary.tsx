@@ -110,7 +110,16 @@ export function AccessBoundary({
     state.status === "verifying" ||
     admittedKey !== currentKey
   ) {
-    return <AsyncState state="loading" />;
+    return (
+      <AsyncState
+        state="loading"
+        presentation={
+          state.status === "verifying" && admittedKey === null
+            ? "blocking"
+            : "region"
+        }
+      />
+    );
   }
 
   const permitted = meetsAccessRequirement(

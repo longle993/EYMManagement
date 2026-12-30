@@ -66,7 +66,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: 0 1px 3px rgb(31 41 55 / 6%);
+  box-shadow:
+    0 5px 15px rgb(31 41 55 / 5%),
+    0 1px 2px rgb(31 41 55 / 4%);
 }
 
 @keyframes eym-overlay-enter {
@@ -150,4 +152,117 @@
   [data-compact] button .lg\:inline {
     display: none;
   }
+}
+
+.pager-arrow::before,
+.pager-size > button::before {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+.pager-size > button {
+  position: relative;
+}
+.pager-size > button::before {
+  inset-inline: 0;
+}
+.table-filters-compact .field {
+  min-height: 32px;
+  height: 32px;
+  font-size: 0.75rem;
+}
+.table-filters-compact label {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.table-filters-compact .space-y-1\.5 {
+  margin-bottom: 0.25rem;
+  gap: 0.25rem;
+}
+@media (width < 40rem) {
+  .classroom-toolbar > div:last-child > label:first-child {
+    flex-basis: 100%;
+  }
+}
+
+.loading-ripple {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  color: var(--color-primary);
+}
+.loading-ripple::before,
+.loading-ripple::after {
+  position: absolute;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  content: "";
+  opacity: 1;
+  animation: loading-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+.loading-ripple::after {
+  animation-delay: -0.5s;
+}
+.loading-state[data-presentation="blocking"] {
+  min-height: 12rem;
+  background: var(--color-surface);
+}
+.loading-state[data-presentation="blocking"] .loading-ripple {
+  width: 80px;
+  height: 80px;
+  animation: show-loading 200ms step-end both;
+}
+.loading-state[data-presentation="blocking"] .loading-ripple::before,
+.loading-state[data-presentation="blocking"] .loading-ripple::after {
+  border-width: 4px;
+}
+@keyframes loading-ripple {
+  0% {
+    inset: 50%;
+    opacity: 0;
+  }
+  4.9% {
+    inset: 50%;
+    opacity: 0;
+  }
+  5% {
+    inset: 50%;
+    opacity: 1;
+  }
+  100% {
+    inset: 0;
+    opacity: 0;
+  }
+}
+@keyframes show-loading {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-ripple::before,
+  .loading-ripple::after {
+    animation: none !important;
+  }
+  .loading-ripple::after {
+    display: none;
+  }
+  .loading-state[data-presentation="blocking"] .loading-ripple {
+    animation-duration: 200ms !important;
+  }
+}
+
+.login-mesh-bg {
+  background-color: #7d4a58;
+  background-image:
+    radial-gradient(at 10% 12%, #d9383a 0px, transparent 52%),
+    radial-gradient(at 52% 8%, #f2c14e 0px, transparent 52%),
+    radial-gradient(at 88% 22%, #c96b2c 0px, transparent 50%),
+    radial-gradient(at 12% 62%, #2c9f62 0px, transparent 52%),
+    radial-gradient(at 35% 88%, #d65a9a 0px, transparent 54%),
+    radial-gradient(at 84% 86%, #1f66b8 0px, transparent 56%);
 }

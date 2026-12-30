@@ -1,8 +1,8 @@
-import { AlertCircle, Inbox, LoaderCircle } from "lucide-react";
+import { AlertCircle, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type AsyncStateProps =
-  | { state: "loading" }
+  | { state: "loading"; presentation?: "region" | "blocking" }
   | { state: "empty"; message?: string }
   | { state: "error"; message?: string; retry?: () => void };
 
@@ -12,18 +12,11 @@ export function AsyncState(props: AsyncStateProps) {
       <div
         role="status"
         aria-label="Đang tải"
-        className="space-y-3 px-5 py-8 text-muted"
+        className="loading-state grid flex-1 place-content-center justify-items-center gap-2 px-3 py-2 text-center text-sm text-muted"
+        data-presentation={props.presentation ?? "region"}
       >
-        <p className="flex items-center gap-2">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" /> Đang tải
-          dữ liệu
-        </p>
-        {[1, 2, 3].map((line) => (
-          <div
-            key={line}
-            className="h-5 animate-pulse rounded-field bg-secondary"
-          />
-        ))}
+        <span className="loading-ripple" aria-hidden="true" />
+        <span>Đang tải dữ liệu</span>
       </div>
     );
   }

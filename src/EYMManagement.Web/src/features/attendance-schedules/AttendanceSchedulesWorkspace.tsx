@@ -262,7 +262,7 @@ export function AttendanceSchedulesWorkspace() {
           { label: "Đăng ký lịch điểm danh" },
         ]}
       />
-      <section className="panel md:flex md:min-h-0 md:flex-1 md:flex-col">
+      <section className="panel overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col">
         <div className="shrink-0 border-b border-border">
           <div className="flex items-center gap-2 px-4 pt-3">
             <h1
@@ -352,15 +352,6 @@ export function AttendanceSchedulesWorkspace() {
               }
             />
           </div>
-          <TablePagination
-            label="Phân trang lịch điểm danh"
-            page={query.page}
-            pages={pages}
-            pageSize={query.pageSize}
-            totalCount={list.data?.totalCount}
-            onPageChange={(page) => changeQuery({ page })}
-            onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
-          />
         </div>
         {list.isPending && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
@@ -425,6 +416,15 @@ export function AttendanceSchedulesWorkspace() {
               <AsyncState state="empty" />
             </div>
           ))}
+        <TablePagination
+          label="Phân trang lịch điểm danh"
+          page={query.page}
+          pages={pages}
+          pageSize={query.pageSize}
+          totalCount={list.data?.totalCount}
+          onPageChange={(page) => changeQuery({ page })}
+          onPageSizeChange={(pageSize) => changeQuery({ pageSize })}
+        />
       </section>
       {dialog?.kind === "editor" && (
         <AttendanceScheduleEditorDialog

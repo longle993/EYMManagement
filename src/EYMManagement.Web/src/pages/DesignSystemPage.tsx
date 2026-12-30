@@ -280,6 +280,16 @@ export function DesignSystemPage() {
           onImport={() => showAction("import")}
           onExport={() => showAction("export")}
         />
+        <DataTable
+          label="Danh sách mẫu"
+          data={exampleRows.filter((row) =>
+            row.name.toLowerCase().includes(search.toLowerCase()),
+          )}
+          columns={exampleColumns}
+          rowId={(row) => row.id}
+          optionalColumns={{ division: "Ngành" }}
+          selection={{ value: selection, onChange: setSelection }}
+        />
         <TablePagination
           label="Phân trang mẫu"
           page={samplePage}
@@ -291,16 +301,6 @@ export function DesignSystemPage() {
             setSamplePageSize(size);
             setSamplePage(1);
           }}
-        />
-        <DataTable
-          label="Danh sách mẫu"
-          data={exampleRows.filter((row) =>
-            row.name.toLowerCase().includes(search.toLowerCase()),
-          )}
-          columns={exampleColumns}
-          rowId={(row) => row.id}
-          optionalColumns={{ division: "Ngành" }}
-          selection={{ value: selection, onChange: setSelection }}
         />
       </Example>
       <Example name="Ngày tháng và ô chọn">
@@ -354,6 +354,9 @@ export function DesignSystemPage() {
       </Example>
       <Example name="Phản hồi">
         <AsyncState state="loading" />
+        <div className="max-h-40 overflow-auto">
+          <AsyncState state="loading" presentation="blocking" />
+        </div>
         <AsyncState state="empty" />
         <AsyncState state="error" retry={() => toast.info("Đang thử lại")} />
       </Example>

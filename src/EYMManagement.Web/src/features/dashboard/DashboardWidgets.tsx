@@ -1,4 +1,5 @@
 import { CalendarMonthNavigation } from "@/components/ui/calendar-month-navigation";
+import { cn } from "@/lib/cn";
 import { formatDisplayDate } from "@/lib/date-only";
 import {
   eachDayOfInterval,
@@ -9,26 +10,87 @@ import {
 } from "date-fns";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
+import { accentBarColors, divisionTone } from "@/lib/tones";
 import {
   lessonCalendar,
   recentActivity,
   type RecentActivityItem,
 } from "@/data/mocks/dashboardFixtures";
 
+const metricTones = {
+  blue: {
+    icon: "bg-widget-blue-surface text-widget-blue",
+    badge: "bg-widget-blue-surface text-widget-blue",
+    bar: "bg-widget-blue",
+  },
+  teal: {
+    icon: "bg-widget-teal-surface text-widget-teal",
+    badge: "bg-widget-teal-surface text-widget-teal",
+    bar: "bg-widget-teal",
+  },
+  violet: {
+    icon: "bg-widget-violet-surface text-widget-violet",
+    badge: "bg-widget-violet-surface text-widget-violet",
+    bar: "bg-widget-violet",
+  },
+  orange: {
+    icon: "bg-widget-orange-surface text-widget-orange",
+    badge: "bg-widget-orange-surface text-widget-orange",
+    bar: "bg-widget-orange",
+  },
+} as const;
+
 export function Metric({
   count,
   icon: Icon,
+  tone,
+  badge,
+  progress = 78,
 }: {
   count: number;
   icon: LucideIcon;
+  tone: keyof typeof metricTones;
+  badge?: string;
+  progress?: number;
 }) {
+  const palette = metricTones[tone];
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-10 place-items-center rounded-field bg-accent text-primary">
+      <span
+        className={cn(
+          "grid size-11 shrink-0 place-items-center rounded-full",
+          palette.icon,
+        )}
+      >
         <Icon aria-hidden className="size-5" />
       </span>
-      <span className="text-2xl font-bold tabular-nums">{count}</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold tracking-tight tabular-nums text-foreground">
+            {count}
+          </span>
+          {badge && (
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap",
+                palette.badge,
+              )}
+            >
+              {badge}
+            </span>
+          )}
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-secondary"
+        >
+          <span
+            className={cn("block h-full rounded-full", palette.bar)}
+            style={{ width: `${Math.max(12, Math.min(100, progress))}%` }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -64,10 +126,17 @@ export function DivisionChart({
           />
           <Bar
             dataKey="count"
-            fill="var(--color-primary)"
+            fill="var(--color-widget-blue)"
             radius={[5, 5, 0, 0]}
             isAnimationActive={false}
-          />
+          >
+            {data.map((entry) => (
+              <Cell
+                key={entry.name}
+                fill={accentBarColors[divisionTone(entry.name)]}
+              />
+            ))}
+          </Bar>
         </BarChart>
       </div>
       <table
@@ -138,7 +207,7 @@ export function LessonCalendar({
             <span
               key={key}
               aria-label={formatDisplayDate(key)}
-              className={`grid min-h-8 place-items-center rounded-field tabular-nums ${lesson ? "bg-accent font-semibold text-primary" : ""}`}
+              className={`grid min-h-8 place-items-center rounded-field tabular-nums ${lesson ? "bg-widget-blue-surface font-semibold text-widget-blue" : ""}`}
             >
               {date.getDate()}
             </span>
@@ -152,7 +221,10 @@ export function LessonCalendar({
               key={lesson.id ?? `${lesson.date}-${index}`}
               className="flex gap-2 py-1.5"
             >
-              <time dateTime={lesson.date} className="font-medium text-primary">
+              <time
+                dateTime={lesson.date}
+                className="font-medium text-widget-blue"
+              >
                 {formatDisplayDate(lesson.date)}
               </time>
               {lesson.title}
@@ -166,22 +238,37 @@ export function LessonCalendar({
   );
 }
 
+const activityDotTones = [
+  "before:bg-widget-blue",
+  "before:bg-widget-teal",
+  "before:bg-widget-violet",
+  "before:bg-widget-orange",
+] as const;
+
 export function ActivityList({
   items = recentActivity,
 }: {
   items?: readonly RecentActivityItem[];
 } = {}) {
   return (
-    <ul className="divide-y divide-border text-sm">
-      {items.map((activity) => (
-        <li key={activity.date} className="flex items-start gap-3 py-2">
+    <ul className="ml-2 border-l-2 border-border/70 pl-4 text-sm">
+      {items.map((activity, index) => (
+        <li
+          key={activity.date}
+          className={cn(
+            "relative flex flex-col gap-0.5 py-2 before:absolute before:top-3 before:-left-[22px] before:size-2.5 before:rounded-full before:ring-3 before:ring-surface",
+            activityDotTones[index % activityDotTones.length],
+          )}
+        >
           <time
             dateTime={activity.date}
-            className="whitespace-nowrap font-medium text-primary"
+            className="text-[11px] font-semibold whitespace-nowrap text-primary"
           >
             {formatDisplayDate(activity.date)}
           </time>
-          <span>{activity.label}</span>
+          <span className="text-xs font-medium text-foreground">
+            {activity.label}
+          </span>
         </li>
       ))}
     </ul>

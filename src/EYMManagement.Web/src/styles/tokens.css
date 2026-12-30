@@ -5,6 +5,7 @@
   --color-foreground: #1f2937;
   --color-muted: #545d6a;
   --color-border: #e5e7eb;
+  --color-control-border: #7a8491;
   --color-primary: #790b13;
   --color-primary-foreground: #fff;
   --color-accent: #fff0dc;
@@ -17,6 +18,14 @@
   --color-warning-surface: #fffbeb;
   --color-information: #1e40af;
   --color-information-surface: #eff6ff;
+  --color-widget-blue: #1e40af;
+  --color-widget-blue-surface: #eff6ff;
+  --color-widget-teal: #0f766e;
+  --color-widget-teal-surface: #f0fdfa;
+  --color-widget-violet: #6d28d9;
+  --color-widget-violet-surface: #f5f3ff;
+  --color-widget-orange: #9a3412;
+  --color-widget-orange-surface: #fff7ed;
   --radius-field: 8px;
   --radius-card: 12px;
   --radius-dialog: 16px;
