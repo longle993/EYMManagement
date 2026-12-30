@@ -82,7 +82,7 @@ interface DashboardWidget {
 export function DashboardWorkspace({
   classroomsService: injectedClassroomsService,
 }: {
-  classroomsService?: Pick<ClassroomsLiveService, "listAllForCounts">;
+  classroomsService?: Pick<ClassroomsLiveService, "count">;
 } = {}) {
   const session = useAccessSession();
   const access = useAccessState();
@@ -96,7 +96,7 @@ export function DashboardWorkspace({
   const canViewSchedule = access.permissions.has("LESSON_SCHEDULE:VIEW");
   const canViewDivisionChart = canViewChild && canViewDivision;
 
-  const isLiveClassrooms = Boolean(injectedClassroomsService?.listAllForCounts);
+  const isLiveClassrooms = Boolean(injectedClassroomsService?.count);
   const classroomQueryScope = useMemo(
     () => buildYearReadQueryScope(access, DASHBOARD_CLASSROOM_PERMISSIONS),
     [access],
@@ -144,12 +144,12 @@ export function DashboardWorkspace({
   });
   const liveClassroomSummary = useQuery({
     queryKey: liveClassroomsCountsKey(classroomQueryScope),
-    queryFn: ({ signal }) =>
-      injectedClassroomsService!.listAllForCounts!(signal),
+    queryFn: () =>
+      injectedClassroomsService!.count!(undefined),
     enabled: canViewClassroom && isLiveClassrooms,
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnMount: "always",
+    staleTime: 1_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
     retry: false,
   });
 

@@ -150,39 +150,36 @@ async function readBrowserApiLog(page: Page): Promise<BrowserApiLogEntry[]> {
   );
 }
 
-// First /catechist-assignments read must come after a lookup (academic-years) response AND a classroom
-// response whose year-scope markers agree on the expected current-year marker.
-function expectFirstAssignmentReadAfterMarkerAgreement(
-  log: BrowserApiLogEntry[],
-  expectedMarker: string,
-): BrowserApiLogEntry {
-  const readIndex = log.findIndex(
-    (e) =>
-      (e.phase === "request" || e.phase === "preaborted") &&
-      e.method === "GET" &&
-      e.path === "/api/catalog/catechist-assignments",
-  );
-  expect(readIndex, "an assignment read must be observed").toBeGreaterThanOrEqual(0);
-  const before = log.slice(0, readIndex);
-  const agreeing = (path: string) =>
-    before.findIndex(
-      (e) =>
-        e.phase === "response" &&
-        e.method === "GET" &&
-        e.path === path &&
-        e.status === 200 &&
-        e.marker === expectedMarker,
-    );
-  expect(
-    agreeing("/api/catalog/academic-years"),
-    "agreeing lookup marker response must precede the first assignment read",
-  ).toBeGreaterThanOrEqual(0);
-  expect(
-    agreeing("/api/catalog/classrooms"),
-    "agreeing classroom marker response must precede the first assignment read",
-  ).toBeGreaterThanOrEqual(0);
-  expect(log[readIndex].phase).toBe("request");
-  return log[readIndex];
+const yearsPagePath = "/api/catalog/academic-years/paged";
+const currentYearPath = "/api/catalog/academic-years/current";
+const classroomsPagePath = "/api/catalog/classrooms/paged";
+
+function assignmentPage(yearId: string) {
+  return "/api/catalog/academic-years/" + yearId + "/catechist-assignments/paged";
+}
+
+function isAssignmentPage(path: string | undefined) {
+  return path !== undefined && /^\/api\/catalog\/academic-years\/[^/]+\/catechist-assignments\/paged$/.test(path);
+}
+
+function gate() {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  return { pending, release };
+}
+
+const assignmentGrants = [
+  { function: "ACADEMIC_YEAR", action: "VIEW" },
+  { function: "CLASS", action: "VIEW" },
+  { function: "CATECHIST", action: "VIEW" },
+  { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
+];
+
+async function reconnect(page: Page) {
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("offline"));
+    window.dispatchEvent(new Event("online"));
+  });
 }
 
 type RequestAttemptOutcome = "pending" | "completed" | "aborted" | "failed";
@@ -304,7 +301,7 @@ test("stale historical URL with restricted grants normalizes before first fetch 
     catalog.computeYearScopeMarker(currentYearId),
   );
 
-  // Navigate to Assignments with stale historical year + classroom filter
+  // An obsolete URL must never dispatch an assignment request for the historical year or classroom.
   catalog.trace.length = 0;
   await page.goto(
     `/catechist-assignments?academicYearId=${historicalYearId}&classroomId=${historicalClassroomId}`,
@@ -312,24 +309,13 @@ test("stale historical URL with restricted grants normalizes before first fetch 
   await expect(
     page.getByRole("heading", { name: "Phân công giáo lý viên", exact: true }),
   ).toBeVisible();
-  await expect(page).not.toHaveURL(/academicYearId=/);
-  await expect(page).not.toHaveURL(/classroomId=/);
-  await expect(page.getByLabel("Năm học", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("2026–2027", { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("cell", { name: "AN-01", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: /CC-2501/ })).toHaveCount(0);
 
-  // Must use implicit /api/catalog/catechist-assignments and never call the historical year route
-  expect(
-    catalog.trace.some(
-      (entry) =>
-        entry.method === "GET" &&
-        entry.pathname === "/api/catalog/catechist-assignments",
-    ),
-  ).toBe(true);
   expect(
     catalog.trace.some((entry) =>
-      entry.pathname.includes(`/academic-years/${historicalYearId}/`),
+      isAssignmentPage(entry.pathname) &&
+        (entry.pathname === assignmentPage(historicalYearId) ||
+          new URLSearchParams(entry.search).get("classroomId") === historicalClassroomId),
     ),
   ).toBe(false);
 
@@ -359,10 +345,10 @@ test("independent views without ACADEMIC_YEAR:VIEW skip year catalog calls on Cl
       page.getByRole("button", { name: "Năm học", exact: true }),
     ).toHaveCount(0);
     expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/academic-years"),
+      catalog.trace.some((e) => e.pathname.startsWith("/api/catalog/academic-years")),
     ).toBe(false);
     expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/divisions"),
+      catalog.trace.some((e) => e.pathname.startsWith("/api/catalog/divisions")),
     ).toBe(false);
 
     // Dashboard shows restricted current-year classroom count (10, not 32) without year lookup
@@ -373,7 +359,7 @@ test("independent views without ACADEMIC_YEAR:VIEW skip year catalog calls on Cl
     });
     await expect(classroomsWidget).toContainText("10");
     expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/academic-years"),
+      catalog.trace.some((e) => e.pathname.startsWith("/api/catalog/academic-years")),
     ).toBe(false);
 
     assertBrowser();
@@ -381,7 +367,7 @@ test("independent views without ACADEMIC_YEAR:VIEW skip year catalog calls on Cl
     await classContext.close();
   }
 
-  // 2) CATECHIST_ASSIGNMENT:VIEW alone: renders live assignments with zero catalog lookup requests
+  // 2) An assignment viewer without a permitted year gets guidance without a collection read.
   const assignmentContext = await browser.newContext();
   try {
     const page = await assignmentContext.newPage();
@@ -397,24 +383,12 @@ test("independent views without ACADEMIC_YEAR:VIEW skip year catalog calls on Cl
     await expect(
       page.getByRole("heading", { name: "Phân công giáo lý viên", exact: true }),
     ).toBeVisible();
-    const paging = page.getByRole("navigation", {
-      name: "Phân trang phân công giáo lý viên",
-    });
-    await expect(paging.getByText("7/7 Bản ghi")).toBeVisible();
-
-    // Must NOT call academic-years, classrooms, divisions, or catechists lookups
-    expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/academic-years"),
-    ).toBe(false);
-    expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/classrooms"),
-    ).toBe(false);
-    expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/divisions"),
-    ).toBe(false);
-    expect(
-      catalog.trace.some((e) => e.pathname === "/api/catalog/catechists"),
-    ).toBe(false);
+    await expect(page.locator("main").getByText(/không thể xác định.*năm học|không có quyền xem năm học|mở.*lớp học/i).first()).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    expect(catalog.trace.filter(({ pathname }) =>
+      /\/api\/catalog\/(?:academic-years|classrooms|divisions|catechists)(?:\/|$)/.test(pathname) ||
+      pathname === "/api/catalog/catechist-assignments",
+    )).toEqual([]);
 
     assertBrowser();
   } finally {
@@ -470,7 +444,7 @@ test("mixed-scope marker mismatch triggers recovery refresh, and Divisions disti
     await mixedContext.close();
   }
 
-  // 2) Divisions without CLASS:VIEW shows global rows with '—' unavailable counts (zero classroom calls)
+  // 2) A division viewer may open details without requesting a denied classroom count.
   const divisionsOnlyContext = await browser.newContext();
   try {
     const page = await divisionsOnlyContext.newPage();
@@ -485,7 +459,10 @@ test("mixed-scope marker mismatch triggers recovery refresh, and Divisions disti
 
     const auNhiRow = page.getByRole("row", { name: /Ấu nhi/ });
     await expect(auNhiRow).toBeVisible();
-    await expect(auNhiRow.getByRole("cell", { name: "—", exact: true })).toBeVisible();
+    await expect(auNhiRow.getByRole("cell", { name: "—", exact: true })).toHaveCount(0);
+    await auNhiRow.click();
+    await page.getByRole("button", { name: "Xem", exact: true }).click();
+    await expect(page.getByRole("dialog").getByText("Ấu nhi", { exact: true })).toBeVisible();
     expect(
       catalog.trace.some((e) => e.pathname.startsWith("/api/catalog/classrooms")),
     ).toBe(false);
@@ -658,7 +635,7 @@ test("held year lookup hides rows and totals and prevents early page clamp on /c
 
   const catalog = await stubCatalogApi(page);
   catalog.setBeforeRespond(async ({ method, pathname }) => {
-    if (method === "GET" && pathname === "/api/catalog/academic-years") {
+    if (method === "GET" && pathname === currentYearPath) {
       await yearLookupGate;
     }
   });
@@ -833,8 +810,8 @@ test("stale edit and delete classroom dialogs close automatically on grant loss 
         count: 1,
       },
       {
-        method: "POST",
-        pathname: "/api/catalog/classrooms/bulk-delete",
+        method: "DELETE",
+        pathname: `/api/catalog/classrooms/${targetClassroom.id}`,
         status: 403,
         count: 1,
       },
@@ -879,143 +856,47 @@ test("stale edit and delete classroom dialogs close automatically on grant loss 
   assertBrowser();
 });
 
-test("restricted Assignment URL preserves valid current classroom, removes invalid history, and resets page before reads (TC-08, TC-09)", async ({
-  page,
-}) => {
-  const catalog = await stubCatalogApi(page);
-  const historicalYearId = catalog.academicYears[0].id;
-  const currentYearId = catalog.academicYears[1].id;
-  const currentClassroomId = catalog.classrooms.find(
-    (c) => c.academicYearId === currentYearId && c.classCode === "AN-01",
-  )!.id;
-  const historicalClassroomId = catalog.classrooms.find(
-    (c) => c.academicYearId === historicalYearId,
-  )!.id;
-  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-  const expectedMarker = catalog.computeYearScopeMarker(currentYearId);
-
-  // Ordered page-side log (per document): request-time page URL + exact API query for every /api fetch
-  // and every lookup/classroom response with its year-scope marker.
+test("restricted Assignment URL verifies its current classroom and omits obsolete filters (TC-02, TC-10)", async ({ page }) => {
   await installBrowserApiLog(page);
-  const networkAssignmentReads: string[] = [];
-  page.on("request", (req) => {
-    if (
-      req.method().toUpperCase() === "GET" &&
-      new URL(req.url()).pathname === "/api/catalog/catechist-assignments"
-    ) {
-      networkAssignmentReads.push(req.url());
+  const catalog = await stubCatalogApi(page);
+  const [oldYear, year] = catalog.academicYears;
+  const room = catalog.classrooms.find((item) => item.academicYearId === year.id && item.classCode === "AN-01")!;
+  const delayed = gate();
+  let requested = false;
+  catalog.setBeforeRespond(async ({ method, pathname }) => {
+    if (method === "GET" && pathname === currentYearPath) {
+      requested = true;
+      await delayed.pending;
     }
   });
-
-  // 1) Valid current classroom is preserved while historical year is stripped and page resets before reads
-  await openApp(
-    page,
-    `/catechist-assignments?academicYearId=${historicalYearId}&classroomId=${currentClassroomId}&page=2&q=AN`,
-    {
-      username: "restricted.assignurl",
-      isAdministrator: false,
-      permissions: [
-        { function: "ACADEMIC_YEAR", action: "VIEW" },
-        { function: "CLASS", action: "VIEW" },
-        { function: "DIVISION", action: "VIEW" },
-        { function: "CATECHIST", action: "VIEW" },
-        { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-      ],
-    },
-  );
-
-  await expect(page).not.toHaveURL(/academicYearId=/);
-  await expect(page).not.toHaveURL(/page=2/);
-  await expect(page).toHaveURL(new RegExp(`classroomId=${currentClassroomId}`));
-  await expect(page).toHaveURL(/q=AN/);
-  await expect(
-    page.getByRole("cell", { name: "AN-01", exact: true }),
-  ).toBeVisible();
+  const query = new URLSearchParams({
+    academicYearId: oldYear.id, classroomId: room.id, page: "2",
+    q: "obsolete", sort: "unsupported",
+  });
+  try {
+    await openApp(page, "/catechist-assignments?" + query, {
+      username: "restricted.assignurl", isAdministrator: false, permissions: assignmentGrants,
+    });
+    await expect.poll(() => requested).toBe(true);
+    expect((await readBrowserApiLog(page)).filter(({ path }) => isAssignmentPage(path))).toEqual([]);
+  } finally {
+    delayed.release();
+  }
+  await expect(page.getByRole("cell", { name: room.classCode, exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "CC-01", exact: true })).toHaveCount(0);
-
-  const validLog = await readBrowserApiLog(page);
-  await test.info().attach("assignment-url-valid-browser-api-log", {
-    body: JSON.stringify(validLog, null, 2),
-    contentType: "application/json",
-  });
-  const validRead = expectFirstAssignmentReadAfterMarkerAgreement(
-    validLog,
-    expectedMarker,
-  );
-  // Request-time page URL: historical year and page already stripped, valid classroom and search kept
-  const validPageUrl = new URL(validRead.pageUrl!);
-  expect(validPageUrl.pathname).toBe("/catechist-assignments");
-  expect(validPageUrl.searchParams.get("academicYearId")).toBeNull();
-  expect(validPageUrl.searchParams.get("classroomId")).toBe(currentClassroomId);
-  expect(validPageUrl.searchParams.get("page")).toBeNull();
-  expect(validPageUrl.searchParams.get("q")).toBe("AN");
-  // Actual API query carries the expected classroom filter and never the historical year
-  const validApiQuery = new URLSearchParams(validRead.search);
-  expect(validApiQuery.get("academicYearId")).toBeNull();
-  expect(validApiQuery.get("classroomId")).toBe(currentClassroomId);
-  expect(networkAssignmentReads[0]).toBeDefined();
-  expect(new URL(networkAssignmentReads[0]).search).toBe(validRead.search);
-
-  const validReadCalls = catalog.trace.filter(
-    (entry) =>
-      entry.method === "GET" &&
-      entry.pathname === "/api/catalog/catechist-assignments",
-  );
-  expect(validReadCalls.length).toBeGreaterThanOrEqual(1);
-  expect(validReadCalls[0].search).toContain(`classroomId=${currentClassroomId}`);
-  expect(
-    catalog.trace.some((entry) =>
-      entry.pathname.includes(`/academic-years/${historicalYearId}/`),
-    ),
-  ).toBe(false);
-
-  // 2) Invalid historical classroom stays safely unfiltered on first read and is removed from URL once all markers agree
-  catalog.trace.length = 0;
-  networkAssignmentReads.length = 0;
-  await page.goto(
-    `/catechist-assignments?academicYearId=${historicalYearId}&classroomId=${historicalClassroomId}&page=2`,
-  );
-  await expect(page).not.toHaveURL(/academicYearId=/);
-  await expect(page).not.toHaveURL(/classroomId=/);
-  await expect(page).not.toHaveURL(/page=2/);
-  await expect(
-    page.getByRole("cell", { name: "AN-01", exact: true }),
-  ).toBeVisible();
-
-  // New document => fresh page-side log containing only this navigation
-  const invalidLog = await readBrowserApiLog(page);
-  await test.info().attach("assignment-url-invalid-browser-api-log", {
-    body: JSON.stringify(invalidLog, null, 2),
-    contentType: "application/json",
-  });
-  const invalidRead = expectFirstAssignmentReadAfterMarkerAgreement(
-    invalidLog,
-    expectedMarker,
-  );
-  const invalidPageUrl = new URL(invalidRead.pageUrl!);
-  expect(invalidPageUrl.pathname).toBe("/catechist-assignments");
-  expect(invalidPageUrl.searchParams.get("academicYearId")).toBeNull();
-  expect(invalidPageUrl.searchParams.get("classroomId")).toBe(
-    historicalClassroomId,
-  );
-  expect(invalidPageUrl.searchParams.get("page")).toBeNull();
-  const invalidApiQuery = new URLSearchParams(invalidRead.search);
-  expect(invalidApiQuery.get("academicYearId")).toBeNull();
-  expect(invalidApiQuery.get("classroomId")).toBeNull();
-  expect(invalidApiQuery.get("page")).toBeNull();
-  expect(networkAssignmentReads[0]).toBeDefined();
-  expect(new URL(networkAssignmentReads[0]).search).toBe(invalidRead.search);
-
-  expect(
-    catalog.trace.some(
-      (entry) =>
-        entry.method === "GET" &&
-        entry.pathname === "/api/catalog/catechist-assignments" &&
-        entry.search.includes(`classroomId=${historicalClassroomId}`),
-    ),
-  ).toBe(false);
-
-  assertBrowser();
+  await expect(page.getByRole("searchbox", { name: "Tìm kiếm phân công" })).toHaveCount(0);
+  const log = await readBrowserApiLog(page);
+  const first = log.findIndex((entry) => entry.phase === "request" && isAssignmentPage(entry.path));
+  expect(first).toBeGreaterThan(0);
+  expect(log.slice(0, first)).toContainEqual(expect.objectContaining({
+    phase: "response", path: currentYearPath, status: 200,
+  }));
+  expect(log[first].path).toBe(assignmentPage(year.id));
+  const params = new URLSearchParams(log[first].search);
+  expect(params.get("classroomId")).toBe(room.id);
+  expect(params.get("page")).toBe("1");
+  expect(params.has("q")).toBe(false);
+  expect(params.has("sort")).toBe(false);
 });
 
 test("boundary probe: classroom permitted year lookup 503 suppresses rows, totals, and page clamp (TC-10)", async ({
@@ -1033,7 +914,7 @@ test("boundary probe: classroom permitted year lookup 503 suppresses rows, total
     if (
       failYearLookup &&
       method === "GET" &&
-      pathname === "/api/catalog/academic-years"
+      pathname === currentYearPath
     ) {
       await yearLookupGate;
       return { status: 503 };
@@ -1044,7 +925,7 @@ test("boundary probe: classroom permitted year lookup 503 suppresses rows, total
     expectedHttpErrors: [
       {
         method: "GET",
-        pathname: "/api/catalog/academic-years",
+        pathname: currentYearPath,
         status: 503,
         count: 1,
       },
@@ -1061,7 +942,7 @@ test("boundary probe: classroom permitted year lookup 503 suppresses rows, total
   const year503Response = page.waitForResponse(
     (res) =>
       res.request().method() === "GET" &&
-      new URL(res.url()).pathname === "/api/catalog/academic-years" &&
+      new URL(res.url()).pathname === currentYearPath &&
       res.status() === 503,
   );
 
@@ -1188,7 +1069,7 @@ test("boundary probe: stale classroom export is discarded when list verification
   // Trigger a list invalidation whose refetch fails (503) so list verification is lost while export is in flight
   failNextClassroomList = true;
   const toolbar = page.getByRole("toolbar", { name: "Thao tác danh sách" });
-  await page.getByRole("row", { name: /CC-01/ }).click();
+  await page.getByRole("row", { name: /CC-02/ }).click();
   await toolbar.getByRole("button", { name: "Xóa", exact: true }).click();
   const deleteDialog = page.getByRole("dialog");
   await deleteDialog.getByRole("button", { name: "Xóa", exact: true }).click();
@@ -1215,1091 +1096,327 @@ test("boundary probe: stale classroom export is discarded when list verification
   assertBrowser();
 });
 
-test("boundary probe: assignment pending year lookup does not drop a saved valid classroom before marker agreement (TC-09, TC-10)", async ({
-  page,
-}) => {
+test("a saved classroom survives a delayed current-year verification (TC-02, TC-10)", async ({ page }) => {
   await installUrlHistoryTracker(page);
-  await installBrowserApiLog(page);
-  let notifyYearRequested!: () => void;
-  const yearRequested = new Promise<void>((resolve) => {
-    notifyYearRequested = resolve;
-  });
-  let releaseYearLookup!: () => void;
-  const yearLookupGate = new Promise<void>((resolve) => {
-    releaseYearLookup = resolve;
-  });
-
   const catalog = await stubCatalogApi(page);
-  const oldYearId = catalog.academicYears[0].id;
-  const currentYearId = catalog.academicYears[1].id;
-  const validCurrentClassroomId = catalog.classrooms.find(
-    (c) => c.academicYearId === currentYearId && c.classCode === "AN-01",
-  )!.id;
-
-  // Simulate current year transitioning from oldYearId -> currentYearId while /academic-years is still pending:
-  // First /classrooms returns stale oldYearId marker/items; /academic-years is held and resolves with currentYearId.
-  let holdYearLookup = true;
+  const [oldYear, year] = catalog.academicYears;
+  const room = catalog.classrooms.find((item) => item.academicYearId === year.id && item.classCode === "AN-01")!;
+  catalog.setCurrentAcademicYearId(oldYear.id);
+  const delayed = gate();
+  let requested = false;
   catalog.setBeforeRespond(async ({ method, pathname }) => {
-    if (
-      holdYearLookup &&
-      method === "GET" &&
-      pathname === "/api/catalog/academic-years"
-    ) {
-      notifyYearRequested();
-      await yearLookupGate;
+    if (method === "GET" && pathname === currentYearPath) {
+      requested = true;
+      await delayed.pending;
     }
   });
-  // Start with oldYearId designated so the first /classrooms response lacks validCurrentClassroomId
-  catalog.setCurrentAcademicYearId(oldYearId);
+  try {
+    await openApp(page, "/catechist-assignments?classroomId=" + room.id, {
+      username: "restricted.pendingyear", isAdministrator: false, permissions: assignmentGrants,
+    });
+    await expect.poll(() => requested).toBe(true);
+    await expect(page).toHaveURL(new RegExp("classroomId=" + room.id));
+    expect(catalog.trace.filter(({ pathname }) => isAssignmentPage(pathname))).toEqual([]);
+    catalog.setCurrentAcademicYearId(year.id);
+  } finally {
+    delayed.release();
+  }
+  await expect(page.getByRole("cell", { name: room.classCode, exact: true })).toBeVisible();
+  const request = catalog.trace.find(({ pathname }) => isAssignmentPage(pathname))!;
+  expect(request.pathname).toBe(assignmentPage(year.id));
+  expect(new URLSearchParams(request.search).get("classroomId")).toBe(room.id);
+  const entries = (await readTrackedUrlHistory(page)).map((entry) => new URL(entry))
+    .filter((url) => url.pathname === "/catechist-assignments");
+  expect(entries.length).toBeGreaterThan(0);
+  expect(entries.every((url) => url.searchParams.get("classroomId") === room.id)).toBe(true);
+});
 
-  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
+test("an old assignment page settling after a year change stays hidden (TC-02, TC-10)", async ({ page }) => {
+  const catalog = await stubCatalogApi(page);
+  const [oldYear, year] = catalog.academicYears;
+  const oldAssignment = catalog.assignments.find((item) => item.academicYearId === oldYear.id)!;
+  const oldRoom = catalog.classrooms.find((item) => item.id === oldAssignment.classroomId)!;
+  const delayed = gate();
+  const oldRequested = gate();
+  let settleOldPage!: Promise<RequestSettlement>;
+  catalog.setCurrentAcademicYearId(oldYear.id);
+  await page.route((url) => url.pathname === assignmentPage(oldYear.id), async (route) => {
+    settleOldPage = trackRequestSettlement(page, route.request());
+    oldRequested.release();
+    await delayed.pending;
+    await route.fulfill({
+      headers: { "EYM-Year-Scope": catalog.computeYearScopeMarker(oldYear.id) },
+      json: { items: [oldAssignment], page: 1, pageSize: 25, totalCount: 1 },
+    });
+  });
+  try {
+    await openApp(page, "/catechist-assignments", {
+      username: "restricted.assignment.switch", isAdministrator: false, permissions: assignmentGrants,
+    });
+    await oldRequested.pending;
+    catalog.setCurrentAcademicYearId(year.id);
+    await reconnect(page);
+    await expect(page.getByRole("cell", { name: "AN-01", exact: true })).toBeVisible();
+    expect(catalog.trace.some(({ pathname, yearScopeHeader }) =>
+      pathname === assignmentPage(year.id) && yearScopeHeader === catalog.computeYearScopeMarker(year.id),
+    )).toBe(true);
+  } finally {
+    delayed.release();
+  }
+  const settlement = await settleOldPage;
+  expect(settlement.kind === "finished" || /ERR_ABORTED/.test(settlement.errorText)).toBe(true);
+  await expect(page.getByRole("cell", { name: oldRoom.classCode, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: "AN-01", exact: true })).toBeVisible();
+});
 
-  const oldClassroomsMarker = catalog.computeYearScopeMarker(oldYearId);
-  const oldClassroomsResponse = page.waitForResponse(
-    (res) =>
-      res.request().method() === "GET" &&
-      new URL(res.url()).pathname === "/api/catalog/classrooms" &&
-      res.status() === 200 &&
-      res.headers()["eym-year-scope"] === oldClassroomsMarker,
-  );
-
-  await openApp(
-    page,
-    `/catechist-assignments?classroomId=${validCurrentClassroomId}`,
-    {
-      username: "restricted.pendingyear",
-      isAdministrator: false,
-      permissions: [
-        { function: "ACADEMIC_YEAR", action: "VIEW" },
-        { function: "CLASS", action: "VIEW" },
-        { function: "DIVISION", action: "VIEW" },
-        { function: "CATECHIST", action: "VIEW" },
-        { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-      ],
-    },
-  );
-
-  await yearRequested;
-  // Synchronize on browser receiving the old classroom marker while /academic-years is still held
-  await oldClassroomsResponse;
-  await expect(page).toHaveURL(
-    new RegExp(`classroomId=${validCurrentClassroomId}`),
-  );
-  expect(
-    catalog.trace.some(
-      (entry) =>
-        entry.method === "GET" &&
-        entry.pathname === "/api/catalog/catechist-assignments",
-    ),
-  ).toBe(false);
-
-  // Switch server designation to currentYearId and release /academic-years so mismatch triggers recovery
-  catalog.setCurrentAcademicYearId(currentYearId);
-  holdYearLookup = false;
-  releaseYearLookup();
-
-  // After recovery settles on currentYearId, the saved valid current classroomId MUST still be preserved
-  await expect(
-    page.getByRole("cell", { name: "AN-01", exact: true }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(
-    new RegExp(`classroomId=${validCurrentClassroomId}`),
-  );
-  await expect(page.getByRole("cell", { name: "CC-01", exact: true })).toHaveCount(0);
-
+test("a sustained assignment page marker mismatch triggers one automatic access refresh (TC-10)", async ({ page }) => {
+  await installBrowserApiLog(page);
+  const catalog = await stubCatalogApi(page);
+  const [otherYear, year] = catalog.academicYears;
+  const path = assignmentPage(year.id);
+  const mismatchedMarker = catalog.computeYearScopeMarker(otherYear.id);
+  catalog.setYearScopeHeaderOverride(({ pathname }) => pathname === path ? mismatchedMarker : undefined);
+  await openApp(page, "/catechist-assignments", {
+    username: "restricted.assignment.marker", isAdministrator: false, permissions: assignmentGrants,
+  });
+  await expect(page.getByText(/phạm vi năm học đã thay đổi/i)).toBeVisible();
   const log = await readBrowserApiLog(page);
-  await test.info().attach("assignment-pending-browser-api-log", {
-    body: JSON.stringify(log, null, 2),
-    contentType: "application/json",
-  });
-  const firstRead = expectFirstAssignmentReadAfterMarkerAgreement(
-    log,
-    catalog.computeYearScopeMarker(currentYearId),
-  );
-  expect(new URL(firstRead.pageUrl!).searchParams.get("classroomId")).toBe(validCurrentClassroomId);
-  expect(new URLSearchParams(firstRead.search).get("classroomId")).toBe(validCurrentClassroomId);
-
-  // Verify classroomId filter was never dropped throughout hold or recovery
-  const assignmentUrls = (await readTrackedUrlHistory(page)).filter(
-    (entry) => new URL(entry).pathname === "/catechist-assignments",
-  );
-  expect(assignmentUrls.length).toBeGreaterThanOrEqual(1);
-  for (const entry of assignmentUrls) {
-    expect(new URL(entry).searchParams.get("classroomId")).toBe(
-      validCurrentClassroomId,
-    );
-  }
-
-  assertBrowser();
+  const firstPage = log.findIndex((entry) => entry.phase === "request" && entry.path === path);
+  expect(firstPage).toBeGreaterThanOrEqual(0);
+  expect(log.slice(firstPage).filter(({ phase, path }) =>
+    phase === "request" && path === "/api/access/me",
+  )).toHaveLength(1);
+  expect(catalog.trace.filter(({ pathname, yearScopeHeader }) =>
+    pathname === path && yearScopeHeader === mismatchedMarker,
+  ).length).toBeGreaterThanOrEqual(1);
+  await expect(page.getByRole("cell", { name: "AN-01", exact: true })).toHaveCount(0);
+  const retry = page.getByRole("button", { name: "Thử lại", exact: true });
+  await expect(retry).toBeVisible();
+  catalog.setYearScopeHeaderOverride(undefined);
+  await retry.click();
+  await expect(page.getByRole("cell", { name: "AN-01", exact: true })).toBeVisible();
 });
 
-test("boundary probe: A->B switch before first Assignments response preserves saved classroom, page 2, and newer search across held access recovery (TC-08, TC-10)", async ({
-  browser,
-}) => {
-  // Part 1: observe both A lookup responses before releasing B assignment response; preserve classroomId + page=2.
-  const page2Context = await browser.newContext();
-  try {
-    const page = await page2Context.newPage();
-    await installUrlHistoryTracker(page);
-    await installBrowserApiLog(page);
-    const catalog = await stubCatalogApi(page);
-    const yearAId = catalog.academicYears[0].id;
-    const yearBId = catalog.academicYears[1].id;
-    const yearAMarker = catalog.computeYearScopeMarker(yearAId);
-    const yearBMarker = catalog.computeYearScopeMarker(yearBId);
-    const classroomInBId = catalog.classrooms.find(
-      (c) => c.academicYearId === yearBId && c.classCode === "AN-01",
-    )!.id;
-
-    // Seed 26 total assignments in classroomInBId so page 2 is valid at default pageSize=25.
-    const existingInClassroom = catalog.assignments.filter(
-      (a) => a.academicYearId === yearBId && a.classroomId === classroomInBId,
-    ).length;
-    for (let i = existingInClassroom; i < 26; i += 1) {
-      const catechistId = `69000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
-      catalog.catechists.push({
-        id: catechistId,
-        saintName: "Giuse",
-        surnameAndMiddleName: "Nguyễn Văn",
-        givenName: `Mở Rộng ${String(i + 1).padStart(2, "0")}`,
-        dateOfBirth: "1998-01-01",
-      });
-      catalog.assignments.push({
-        academicYearId: yearBId,
-        classroomId: classroomInBId,
-        catechistId,
-      });
-    }
-
-    catalog.setCurrentAcademicYearId(yearAId);
-
-    let notifyFirstAssignment!: (search: string) => void;
-    const firstAssignmentRequested = new Promise<string>((resolve) => {
-      notifyFirstAssignment = resolve;
-    });
-    let releaseFirstAssignment!: () => void;
-    const firstAssignmentGate = new Promise<void>((resolve) => {
-      releaseFirstAssignment = resolve;
-    });
-
-    let holdFirstAssignment = true;
-    catalog.setBeforeRespond(async ({ method, pathname, search }) => {
-      if (
-        holdFirstAssignment &&
-        method === "GET" &&
-        pathname === "/api/catalog/catechist-assignments"
-      ) {
-        holdFirstAssignment = false;
-        notifyFirstAssignment(search);
-        await firstAssignmentGate;
-      }
-    });
-
-    const yearALookupYear = page.waitForResponse(
-      (res) =>
-        res.request().method() === "GET" &&
-        new URL(res.url()).pathname === "/api/catalog/academic-years" &&
-        res.status() === 200 &&
-        res.headers()["eym-year-scope"] === yearAMarker,
-    );
-    const yearALookupClassrooms = page.waitForResponse(
-      (res) =>
-        res.request().method() === "GET" &&
-        new URL(res.url()).pathname === "/api/catalog/classrooms" &&
-        res.status() === 200 &&
-        res.headers()["eym-year-scope"] === yearAMarker,
-    );
-
-    const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-
-    await openApp(
-      page,
-      `/catechist-assignments?classroomId=${classroomInBId}&page=2`,
-      {
-        username: "restricted.ab.page2",
-        isAdministrator: false,
-        permissions: [
-          { function: "ACADEMIC_YEAR", action: "VIEW" },
-          { function: "CLASS", action: "VIEW" },
-          { function: "DIVISION", action: "VIEW" },
-          { function: "CATECHIST", action: "VIEW" },
-          { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-        ],
-      },
-    );
-
-    await Promise.all([yearALookupYear, yearALookupClassrooms]);
-    const firstSearch = await firstAssignmentRequested;
-    expect(new URLSearchParams(firstSearch).get("classroomId")).toBeNull();
-    await expect(page).toHaveURL(
-      new RegExp(`classroomId=${classroomInBId}.*page=2|page=2.*classroomId=${classroomInBId}`),
-    );
-
-    catalog.setCurrentAcademicYearId(yearBId);
-    releaseFirstAssignment();
-
-    await expect(page).toHaveURL(
-      new RegExp(`classroomId=${classroomInBId}`),
-    );
-    await expect(page).toHaveURL(/page=2/);
-    await expect(
-      page.getByRole("navigation", { name: "Phân trang phân công giáo lý viên" }).getByText("26/26 Bản ghi"),
-    ).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Đến trang" })).toHaveValue("2");
-
-    // Verify filtered year-B assignment request followed agreeing year-B lookup responses.
-    const log = await readBrowserApiLog(page);
-    const filteredReqIndex = log.findIndex(
-      (e) =>
-        e.phase === "request" &&
-        e.method === "GET" &&
-        e.path === "/api/catalog/catechist-assignments" &&
-        new URLSearchParams(e.search).get("classroomId") === classroomInBId,
-    );
-    expect(filteredReqIndex).toBeGreaterThanOrEqual(0);
-    const beforeFiltered = log.slice(0, filteredReqIndex);
-    expect(
-      beforeFiltered.some(
-        (e) =>
-          e.phase === "response" &&
-          e.path === "/api/catalog/academic-years" &&
-          e.status === 200 &&
-          e.marker === yearBMarker,
-      ),
-    ).toBe(true);
-    expect(
-      beforeFiltered.some(
-        (e) =>
-          e.phase === "response" &&
-          e.path === "/api/catalog/classrooms" &&
-          e.status === 200 &&
-          e.marker === yearBMarker,
-      ),
-    ).toBe(true);
-
-    // Saved classroomId and page=2 were never stripped during the A->B switch.
-    const assignmentUrls = (await readTrackedUrlHistory(page)).filter(
-      (entry) => new URL(entry).pathname === "/catechist-assignments",
-    );
-    for (const entry of assignmentUrls) {
-      const parsed = new URL(entry);
-      expect(parsed.searchParams.get("classroomId")).toBe(classroomInBId);
-      expect(parsed.searchParams.get("page")).toBe("2");
-    }
-
-    assertBrowser();
-  } finally {
-    await page2Context.close();
-  }
-
-  // Part 2: hold recovery /api/access/me while user edits search; newer search must not be overwritten.
-  const searchContext = await browser.newContext();
-  try {
-    const page = await searchContext.newPage();
-    await installBrowserApiLog(page);
-    const catalog = await stubCatalogApi(page);
-    const yearAId = catalog.academicYears[0].id;
-    const yearBId = catalog.academicYears[1].id;
-    const yearAMarker = catalog.computeYearScopeMarker(yearAId);
-    const yearBMarker = catalog.computeYearScopeMarker(yearBId);
-    const classroomInBId = catalog.classrooms.find(
-      (c) => c.academicYearId === yearBId && c.classCode === "AN-01",
-    )!.id;
-
-    catalog.setCurrentAcademicYearId(yearAId);
-
-    let notifyFirstAssignment!: () => void;
-    const firstAssignmentRequested = new Promise<void>((resolve) => {
-      notifyFirstAssignment = resolve;
-    });
-    let releaseFirstAssignment!: () => void;
-    const firstAssignmentGate = new Promise<void>((resolve) => {
-      releaseFirstAssignment = resolve;
-    });
-
-    let holdFirstAssignment = true;
-    catalog.setBeforeRespond(async ({ method, pathname }) => {
-      if (
-        holdFirstAssignment &&
-        method === "GET" &&
-        pathname === "/api/catalog/catechist-assignments"
-      ) {
-        holdFirstAssignment = false;
-        notifyFirstAssignment();
-        await firstAssignmentGate;
-      }
-    });
-
-    let holdNextMe = false;
-    let notifyRecoveryMe!: () => void;
-    const recoveryMeRequested = new Promise<void>((resolve) => {
-      notifyRecoveryMe = resolve;
-    });
-    let releaseRecoveryMe!: () => void;
-    const recoveryMeGate = new Promise<void>((resolve) => {
-      releaseRecoveryMe = resolve;
-    });
-
-    const yearALookupYear = page.waitForResponse(
-      (res) =>
-        res.request().method() === "GET" &&
-        new URL(res.url()).pathname === "/api/catalog/academic-years" &&
-        res.status() === 200 &&
-        res.headers()["eym-year-scope"] === yearAMarker,
-    );
-    const yearALookupClassrooms = page.waitForResponse(
-      (res) =>
-        res.request().method() === "GET" &&
-        new URL(res.url()).pathname === "/api/catalog/classrooms" &&
-        res.status() === 200 &&
-        res.headers()["eym-year-scope"] === yearAMarker,
-    );
-
-    const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-
-    await openApp(
-      page,
-      `/catechist-assignments?classroomId=${classroomInBId}`,
-      {
-        username: "restricted.ab.search",
-        isAdministrator: false,
-        permissions: [
-          { function: "ACADEMIC_YEAR", action: "VIEW" },
-          { function: "CLASS", action: "VIEW" },
-          { function: "DIVISION", action: "VIEW" },
-          { function: "CATECHIST", action: "VIEW" },
-          { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-        ],
-      },
-    );
-
-    // Intercept subsequent /api/access/me (recovery) after openApp has registered its access stub.
-    await page.route("**/api/access/me", async (route) => {
-      if (holdNextMe) {
-        holdNextMe = false;
-        notifyRecoveryMe();
-        await recoveryMeGate;
-      }
-      await route.fallback();
-    });
-
-    await Promise.all([yearALookupYear, yearALookupClassrooms]);
-    await firstAssignmentRequested;
-
-    holdNextMe = true;
-    catalog.setCurrentAcademicYearId(yearBId);
-    releaseFirstAssignment();
-    await recoveryMeRequested;
-
-    // While recovery /api/access/me is held, user enters a new search query.
-    const searchBox = page.getByRole("searchbox", { name: "Tìm kiếm phân công" });
-    await searchBox.fill("An 01");
-    await expect(page).toHaveURL(/q=An(\+|%20)01/);
-
-    releaseRecoveryMe();
-
-    await expect(
-      page.getByRole("cell", { name: "AN-01", exact: true }),
-    ).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`classroomId=${classroomInBId}`));
-    await expect(page).toHaveURL(/q=An(\+|%20)01/);
-    await expect(searchBox).toHaveValue("An 01");
-
-    const log = await readBrowserApiLog(page);
-    const filteredReqIndex = log.findIndex(
-      (e) =>
-        e.phase === "request" &&
-        e.method === "GET" &&
-        e.path === "/api/catalog/catechist-assignments" &&
-        new URLSearchParams(e.search).get("classroomId") === classroomInBId,
-    );
-    expect(filteredReqIndex).toBeGreaterThanOrEqual(0);
-    const beforeFiltered = log.slice(0, filteredReqIndex);
-    expect(
-      beforeFiltered.some(
-        (e) =>
-          e.phase === "response" &&
-          e.path === "/api/catalog/academic-years" &&
-          e.marker === yearBMarker,
-      ),
-    ).toBe(true);
-    expect(
-      beforeFiltered.some(
-        (e) =>
-          e.phase === "response" &&
-          e.path === "/api/catalog/classrooms" &&
-          e.marker === yearBMarker,
-      ),
-    ).toBe(true);
-
-    assertBrowser();
-  } finally {
-    await searchContext.close();
-  }
-});
-
-test("boundary probe: sustained assignment marker mismatch with held refreshed lookup triggers only one automatic /api/access/me (TC-10)", async ({
-  page,
-}) => {
-  await installBrowserApiLog(page);
+test("a failed current-year reconnect hides cached assignments until an authorized retry (TC-02, TC-10)", async ({ page }) => {
   const catalog = await stubCatalogApi(page);
-  const yearAId = catalog.academicYears[0].id;
-  const yearBId = catalog.academicYears[1].id;
-  const yearAMarker = catalog.computeYearScopeMarker(yearAId);
-  const yearBMarker = catalog.computeYearScopeMarker(yearBId);
-  const classroomInBId = catalog.classrooms.find(
-    (c) => c.academicYearId === yearBId && c.classCode === "AN-01",
-  )!.id;
-
-  catalog.setCurrentAcademicYearId(yearAId);
-  // Sustained mismatch: lookups always report year A while assignments always report year B.
-  catalog.setYearScopeHeaderOverride(({ pathname }) => {
-    if (pathname === "/api/catalog/catechist-assignments") return yearBMarker;
-    if (
-      pathname === "/api/catalog/academic-years" ||
-      pathname === "/api/catalog/classrooms"
-    ) {
-      return yearAMarker;
-    }
-    return undefined;
-  });
-
-  let classroomsCount = 0;
-  let notifyHeldRefreshedClassrooms!: () => void;
-  const heldRefreshedClassrooms = new Promise<void>((resolve) => {
-    notifyHeldRefreshedClassrooms = resolve;
-  });
-  let releaseRefreshedClassrooms!: () => void;
-  const refreshedClassroomsGate = new Promise<void>((resolve) => {
-    releaseRefreshedClassrooms = resolve;
-  });
-
+  const heldFailure = gate();
+  const heldRetry = gate();
+  let state: "initial" | "fail" | "retry" = "initial";
+  let heldFailureStarted = false;
+  let heldRetryStarted = false;
   catalog.setBeforeRespond(async ({ method, pathname }) => {
-    if (method === "GET" && pathname === "/api/catalog/classrooms") {
-      classroomsCount += 1;
-      if (classroomsCount === 2) {
-        notifyHeldRefreshedClassrooms();
-        await refreshedClassroomsGate;
-      }
+    if (method !== "GET" || pathname !== currentYearPath) return;
+    if (state === "fail") {
+      heldFailureStarted = true;
+      await heldFailure.pending;
+      return { status: 503 };
+    }
+    if (state === "retry") {
+      heldRetryStarted = true;
+      await heldRetry.pending;
     }
   });
-
-  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-
-  await openApp(
-    page,
-    `/catechist-assignments?classroomId=${classroomInBId}`,
-    {
-      username: "restricted.sustained.mismatch",
-      isAdministrator: false,
-      permissions: [
-        { function: "ACADEMIC_YEAR", action: "VIEW" },
-        { function: "CLASS", action: "VIEW" },
-        { function: "DIVISION", action: "VIEW" },
-        { function: "CATECHIST", action: "VIEW" },
-        { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-      ],
-    },
-  );
-
-  // Wait for the refreshed /classrooms lookup to be held after the single automatic recovery, then release it.
-  await heldRefreshedClassrooms;
-  releaseRefreshedClassrooms();
-
-  // Recovery settles in mismatch error state without issuing a second automatic /api/access/me.
-  await expect(
-    page.getByText(
-      "Phạm vi năm học đã thay đổi trong khi tải dữ liệu. Vui lòng thử lại.",
-    ),
-  ).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`classroomId=${classroomInBId}`));
-  // Wait briefly to confirm no second automatic /api/access/me is fired.
-  await page.waitForTimeout(300);
-
-  const browserLog = await readBrowserApiLog(page);
-  const firstAssignmentIdx = browserLog.findIndex(
-    (e) =>
-      e.phase === "request" &&
-      e.method === "GET" &&
-      e.path === "/api/catalog/catechist-assignments",
-  );
-  expect(firstAssignmentIdx).toBeGreaterThanOrEqual(0);
-  const automaticRecoveryMeRequests = browserLog
-    .slice(firstAssignmentIdx)
-    .filter(
-      (e) =>
-        e.phase === "request" &&
-        e.method === "GET" &&
-        e.path === "/api/access/me",
-    );
-  expect(automaticRecoveryMeRequests).toHaveLength(1);
-
-  assertBrowser();
-});
-
-test("boundary probe: assignment permitted year lookup 503 refetch hides cached year labels during held retry and reconnects without extra /api/access/me (TC-08, TC-10)", async ({
-  page,
-}) => {
-  await installBrowserApiLog(page);
-  const catalog = await stubCatalogApi(page);
-  let yearLookupMode: "ok" | "hold-fail-503" | "hold-retry-ok" = "ok";
-  let notifyHeldFailure!: () => void;
-  const heldFailureRequested = new Promise<void>((resolve) => {
-    notifyHeldFailure = resolve;
-  });
-  let releaseHeldFailure!: () => void;
-  const heldFailureGate = new Promise<void>((resolve) => {
-    releaseHeldFailure = resolve;
-  });
-  let notifyHeldRetry!: () => void;
-  const heldRetryRequested = new Promise<void>((resolve) => {
-    notifyHeldRetry = resolve;
-  });
-  let releaseHeldRetry!: () => void;
-  const heldRetryGate = new Promise<void>((resolve) => {
-    releaseHeldRetry = resolve;
-  });
-
-  catalog.setBeforeRespond(async ({ method, pathname }) => {
-    if (method === "GET" && pathname === "/api/catalog/academic-years") {
-      if (yearLookupMode === "hold-fail-503") {
-        yearLookupMode = "ok";
-        notifyHeldFailure();
-        await heldFailureGate;
-        return { status: 503 };
-      }
-      if (yearLookupMode === "hold-retry-ok") {
-        yearLookupMode = "ok";
-        notifyHeldRetry();
-        await heldRetryGate;
-      }
-    }
-  });
-
-  let meCount = 0;
-  page.on("request", (req) => {
-    if (
-      req.method().toUpperCase() === "GET" &&
-      new URL(req.url()).pathname === "/api/access/me"
-    ) {
-      meCount += 1;
-    }
-  });
-
   const assertBrowser = observeBrowser(page, {
     allowCatalogApi: true,
-    expectedHttpErrors: [
-      {
-        method: "GET",
-        pathname: "/api/catalog/academic-years",
-        status: 503,
-        count: 1,
-      },
-    ],
+    expectedHttpErrors: [{ method: "GET", pathname: currentYearPath, status: 503, count: 1 }],
   });
-
+  const access = await stubAccessApi(page);
   await openApp(page, "/catechist-assignments", {
-    username: "restricted.year503.heldretry",
-    isAdministrator: false,
-    permissions: [
-      { function: "ACADEMIC_YEAR", action: "VIEW" },
-      { function: "CLASS", action: "VIEW" },
-      { function: "DIVISION", action: "VIEW" },
-      { function: "CATECHIST", action: "VIEW" },
-      { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-    ],
+    username: "restricted.assignment.retry", isAdministrator: false, permissions: assignmentGrants,
   });
-
-  await expect(
-    page.getByRole("cell", { name: "AN-01", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("2026–2027", { exact: true }).first(),
-  ).toBeVisible();
-  const meCountAfterInitialLoad = meCount;
-
-  // Baseline: verified rows, year label, and totals are all visible before the reconnect refetch.
-  const paging = page.getByRole("navigation", {
-    name: "Phân trang phân công giáo lý viên",
-  });
-  await expect(paging).toContainText("Bản ghi");
-  await expect(page.getByRole("table")).toBeVisible();
-
-  // Trigger same-session reconnect refetch -> hold the initial failing /academic-years response.
-  const lookupRequestsBeforeReconnect = (await readBrowserApiLog(page)).filter(
-    (e) =>
-      e.phase === "request" &&
-      e.method === "GET" &&
-      e.path === "/api/catalog/academic-years",
-  ).length;
-  yearLookupMode = "hold-fail-503";
-  const year503Promise = page.waitForResponse(
-    (res) =>
-      res.request().method() === "GET" &&
-      new URL(res.url()).pathname === "/api/catalog/academic-years" &&
-      res.status() === 503,
-  );
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event("offline"));
-    window.dispatchEvent(new Event("online"));
-  });
-  await heldFailureRequested;
-
-  // Browser-observed: the reconnect lookup request is in flight and has not received any response yet.
-  const heldLog = await readBrowserApiLog(page);
-  const lookupRequests = heldLog.filter(
-    (e) =>
-      e.phase === "request" &&
-      e.method === "GET" &&
-      e.path === "/api/catalog/academic-years",
-  );
-  expect(lookupRequests).toHaveLength(lookupRequestsBeforeReconnect + 1);
-  const heldLookupSeq = lookupRequests[lookupRequests.length - 1].seq;
-  expect(
-    heldLog.some((e) => e.seq === heldLookupSeq && e.phase !== "request"),
-    "the reconnect year lookup must still be unanswered while held",
-  ).toBe(false);
-
-  // While the failing lookup is held (loading): totals, year label, and rows are hidden.
-  await expect(page.getByRole("table")).toHaveCount(0);
-  await expect(page.getByText("2026–2027")).toHaveCount(0);
-  await expect(paging).not.toContainText("Bản ghi");
-
-  // Release the held 503 -> failure state also keeps totals, year label, and rows hidden.
-  releaseHeldFailure();
-  await year503Promise;
-
-  await expect(
-    page.getByText("Không thể tải danh sách phân công giáo lý viên."),
-  ).toBeVisible();
-  await expect(page.getByRole("table")).toHaveCount(0);
-  await expect(page.getByText("2026–2027")).toHaveCount(0);
-  await expect(paging).not.toContainText("Bản ghi");
-
-  // Click Retry while retried /academic-years 200 response is held -> cached rows/year labels remain hidden.
-  yearLookupMode = "hold-retry-ok";
-  await page.getByRole("button", { name: "Thử lại", exact: true }).click();
-  await heldRetryRequested;
-  await expect(page.getByRole("table")).toHaveCount(0);
-  await expect(page.getByText("2026–2027")).toHaveCount(0);
-  await expect(paging).not.toContainText("Bản ghi");
-
-  // Release retried 200 -> data and year labels return with zero additional /api/access/me calls.
-  releaseHeldRetry();
-  await expect(
-    page.getByRole("cell", { name: "AN-01", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("2026–2027", { exact: true }).first(),
-  ).toBeVisible();
-  await expect(paging).toContainText("Bản ghi");
-  expect(meCount).toBe(meCountAfterInitialLoad);
-
+  const row = page.getByRole("cell", { name: "AN-01", exact: true });
+  await expect(row).toBeVisible();
+  const before = access.trace.filter(({ endpoint }) => endpoint === "me").length;
+  try {
+    state = "fail";
+    await reconnect(page);
+    await expect.poll(() => heldFailureStarted).toBe(true);
+    await expect(row).toHaveCount(0);
+    heldFailure.release();
+    const retry = page.getByRole("button", { name: "Thử lại", exact: true });
+    await expect(retry).toBeVisible();
+    await expect(row).toHaveCount(0);
+    state = "retry";
+    await retry.click();
+    await expect.poll(() => heldRetryStarted).toBe(true);
+    await expect(row).toHaveCount(0);
+  } finally {
+    heldFailure.release();
+    heldRetry.release();
+  }
+  await expect(row).toBeVisible();
+  expect(access.trace.filter(({ endpoint }) => endpoint === "me")).toHaveLength(before);
   assertBrowser();
 });
 
-interface DebounceGateState {
-  armed: number;
-  pending: number;
-  elapsedWhileHeld: number;
-  cleared: number;
-  fired: number;
-}
-
-interface DebounceGateWindow {
-  __eymDebounceGate?: {
-    hold(): void;
-    release(): void;
-    state(): DebounceGateState;
-  };
-}
-
-// Page-side coordination for the 300 ms list search debounce (useListUrlState). While held, a debounce
-// timer that elapses is parked instead of committing q to the URL; release() runs the parked callbacks.
-// Clearing a timer (the app cancelling its debounce) removes it, so a lost debounce is observable.
-async function installSearchDebounceGate(page: Page) {
-  await page.addInitScript(() => {
-    const nativeSetTimeout = window.setTimeout.bind(window);
-    const nativeClearTimeout = window.clearTimeout.bind(window);
-    let holding = false;
-    let armed = 0;
-    let elapsedWhileHeld = 0;
-    let cleared = 0;
-    let fired = 0;
-    const pending = new Set<number>();
-    const parked = new Map<number, () => void>();
-    (window as unknown as DebounceGateWindow).__eymDebounceGate = {
-      hold() {
-        holding = true;
-      },
-      release() {
-        holding = false;
-        for (const [handle, run] of [...parked]) {
-          parked.delete(handle);
-          pending.delete(handle);
-          fired += 1;
-          run();
-        }
-      },
-      state: () => ({
-        armed,
-        pending: pending.size,
-        elapsedWhileHeld,
-        cleared,
-        fired,
-      }),
-    };
-    window.setTimeout = ((
-      handler: TimerHandler,
-      timeout?: number,
-      ...args: unknown[]
-    ) => {
-      if (!holding || typeof handler !== "function" || timeout !== 300) {
-        return nativeSetTimeout(handler, timeout, ...args);
-      }
-      armed += 1;
-      const handle: number = nativeSetTimeout(() => {
-        if (holding) {
-          elapsedWhileHeld += 1;
-          parked.set(handle, () => handler(...args));
-          return;
-        }
-        pending.delete(handle);
-        fired += 1;
-        handler(...args);
-      }, timeout);
-      pending.add(handle);
-      return handle;
-    }) as typeof window.setTimeout;
-    window.clearTimeout = ((handle?: number) => {
-      if (handle !== undefined) {
-        if (pending.delete(handle)) cleared += 1;
-        parked.delete(handle);
-      }
-      nativeClearTimeout(handle);
-    }) as typeof window.clearTimeout;
-  });
-}
-
-async function readSearchDebounceGate(page: Page): Promise<DebounceGateState> {
-  return page.evaluate(
-    () => (window as unknown as DebounceGateWindow).__eymDebounceGate!.state(),
-  );
-}
-
-test("invalid saved classroom: verified cleanup commits pending search before its debounce fires (TC-08, TC-09)", async ({
-  page,
-}) => {
-  await installUrlHistoryTracker(page);
-  await installBrowserApiLog(page);
-  await installSearchDebounceGate(page);
+test("a paged assignment filter resolves authorized labels without obsolete search (TC-01, TC-02)", async ({ page }) => {
   const catalog = await stubCatalogApi(page);
-  const currentYearId = catalog.academicYears[1].id;
-  const historicalClassroomId = catalog.classrooms.find(
-    (c) => c.academicYearId === catalog.academicYears[0].id,
-  )!.id;
-  // Seed 26 current-year assignments so the saved page=2 stays valid for the unfiltered read
-  // (no list clamp can mask the classroom normalization).
-  const currentClassroomId = catalog.classrooms.find(
-    (c) => c.academicYearId === currentYearId && c.classCode === "AN-01",
-  )!.id;
-  const existingInClassroom = catalog.assignments.filter(
-    (a) => a.academicYearId === currentYearId,
-  ).length;
-  for (let i = existingInClassroom; i < 26; i += 1) {
-    const catechistId = `69000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
+  const year = catalog.academicYears[1];
+  const room = catalog.classrooms.find((item) => item.academicYearId === year.id && item.classCode === "AN-01")!;
+  const initial = catalog.assignments.find((item) => item.classroomId === room.id)!;
+  for (let index = 1; index < 26; index += 1) {
+    const id = "69000000-0000-4000-8000-" + String(index).padStart(12, "0");
     catalog.catechists.push({
-      id: catechistId,
-      saintName: "Giuse",
-      surnameAndMiddleName: "Nguyễn Văn",
-      givenName: `Mở Rộng ${String(i + 1).padStart(2, "0")}`,
+      id, saintName: null, surnameAndMiddleName: "Routed", givenName: "Catechist " + index,
       dateOfBirth: "1998-01-01",
     });
-    catalog.assignments.push({
-      academicYearId: currentYearId,
-      classroomId: currentClassroomId,
-      catechistId,
-    });
+    catalog.assignments.push({ ...initial, catechistId: id });
   }
-  catalog.setCurrentAcademicYearId(currentYearId);
-
-  let releaseAssignmentRead!: () => void;
-  const assignmentReadGate = new Promise<void>((resolve) => {
-    releaseAssignmentRead = resolve;
+  const query = new URLSearchParams({ classroomId: room.id, page: "2", q: "obsolete", sort: "descending" });
+  await openApp(page, "/catechist-assignments?" + query, {
+    username: "restricted.assignment.paged", isAdministrator: false, permissions: assignmentGrants,
   });
-  catalog.setBeforeRespond(async ({ method, pathname }) => {
-    if (method === "GET" && pathname === "/api/catalog/catechist-assignments") {
-      await assignmentReadGate;
-    }
+  await expect(page.getByRole("navigation", { name: "Phân trang phân công giáo lý viên" })).toContainText("26/26");
+  await expect(page.getByRole("cell", { name: "AN-01", exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "CC-01", exact: true })).toHaveCount(0);
+  const reads = catalog.trace.filter(({ pathname }) => isAssignmentPage(pathname));
+  expect(reads[0].pathname).toBe(assignmentPage(year.id));
+  const params = new URLSearchParams(reads[0].search);
+  expect(params.get("page")).toBe("2");
+  expect(params.get("classroomId")).toBe(room.id);
+  expect(params.has("q")).toBe(false);
+  expect(params.has("sort")).toBe(false);
+});
+
+test("a late catechist option reply cannot restore a replaced assignment search (TC-01, TC-10)", async ({ page }) => {
+  const catalog = await stubCatalogApi(page);
+  const [earlier, later] = catalog.catechists;
+  earlier.givenName = "Delayed option";
+  later.givenName = "New option";
+  const held = gate();
+  const seen = gate();
+  let settle!: Promise<RequestSettlement>;
+  await page.route((url) =>
+    url.pathname === "/api/catalog/catechists/paged" &&
+    url.searchParams.get("q") === earlier.givenName,
+  async (route) => {
+    settle = trackRequestSettlement(page, route.request());
+    seen.release();
+    await held.pending;
+    await route.fulfill({ json: { items: [earlier], page: 1, pageSize: 25, totalCount: 1 } });
   });
-  const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-
-  await openApp(
-    page,
-    `/catechist-assignments?classroomId=${historicalClassroomId}&page=2`,
-    {
-      username: "restricted.invalid.debounce",
-      isAdministrator: false,
-      permissions: [
-        { function: "ACADEMIC_YEAR", action: "VIEW" },
-        { function: "CLASS", action: "VIEW" },
-        { function: "DIVISION", action: "VIEW" },
-        { function: "CATECHIST", action: "VIEW" },
-        { function: "CATECHIST_ASSIGNMENT", action: "VIEW" },
-      ],
-    },
-  );
-
-  // Browser-observed: the unfiltered assignment read is in flight and unanswered.
-  await page.waitForFunction(() =>
-    (
-      (window as unknown as { __eymApiLog?: { phase: string; path?: string }[] })
-        .__eymApiLog ?? []
-    ).some(
-      (e) =>
-        e.phase === "request" && e.path === "/api/catalog/catechist-assignments",
-    ),
-  );
-  const heldLog = await readBrowserApiLog(page);
-  const heldRead = heldLog.find(
-    (e) =>
-      e.phase === "request" &&
-      e.method === "GET" &&
-      e.path === "/api/catalog/catechist-assignments",
-  )!;
-  expect(new URLSearchParams(heldRead.search).get("classroomId")).toBeNull();
-  expect(
-    heldLog.some(
-      (e) =>
-        e.path === "/api/catalog/catechist-assignments" &&
-        e.phase !== "request",
-    ),
-    "the assignment read must still be unanswered when the user types",
-  ).toBe(false);
-
-  // Type the new search and keep its debounce commit parked until the normalization has happened.
-  const searchBox = page.getByRole("searchbox", { name: "Tìm kiếm phân công" });
-  await page.evaluate(() =>
-    (window as unknown as DebounceGateWindow).__eymDebounceGate!.hold(),
-  );
-  await searchBox.fill("An 01");
-  await expect(searchBox).toHaveValue("An 01");
-  await page.waitForFunction(
-    () =>
-      (window as unknown as DebounceGateWindow).__eymDebounceGate!.state()
-        .armed >= 1,
-  );
-  const debounceBeforeResponse = await readSearchDebounceGate(page);
-  expect(debounceBeforeResponse.pending).toBeGreaterThan(0);
-  expect(debounceBeforeResponse.fired).toBe(0);
-  const pendingUrl = new URL(page.url());
-  expect(pendingUrl.searchParams.get("classroomId")).toBe(historicalClassroomId);
-  expect(pendingUrl.searchParams.get("page")).toBe("2");
-  expect(pendingUrl.searchParams.get("q")).toBeNull();
-  releaseAssignmentRead();
-  await page.waitForFunction(() =>
-    (
-      (window as unknown as { __eymApiLog?: { phase: string; path?: string; status?: number }[] })
-        .__eymApiLog ?? []
-    ).some(
-      (e) =>
-        e.phase === "response" &&
-        e.path === "/api/catalog/catechist-assignments" &&
-        e.status === 200,
-    ),
-  );
-
-  // Normalization removes the genuinely invalid classroom and resets the saved page...
-  await expect(page).not.toHaveURL(/classroomId=/);
-  await expect(page).not.toHaveURL(/page=/);
-  // ...and the app has committed that location: it cancelled the debounce timer of the pre-normalization
-  // render (page-observed clearTimeout), so the next read of the search box is post-commit.
-  await expect
-    .poll(async () => (await readSearchDebounceGate(page)).cleared)
-    .toBeGreaterThan(debounceBeforeResponse.cleared);
-  // ...without discarding the text the user typed.
-  await expect(searchBox).toHaveValue("An 01");
-  // The URL cleanup itself must commit q while the debounce callback is still held.
-  await expect(page).toHaveURL(/q=An(\+|%20)01/);
-  expect((await readSearchDebounceGate(page)).fired).toBe(0);
-  const committed = new URL(page.url());
-  expect(committed.searchParams.get("q")).toBe("An 01");
-  expect(committed.searchParams.get("classroomId")).toBeNull();
-  expect(committed.searchParams.get("page")).toBeNull();
-  await page.evaluate(() =>
-    (window as unknown as DebounceGateWindow).__eymDebounceGate!.release(),
-  );
-  await expect(searchBox).toHaveValue("An 01");
-  await expect(
-    page.getByRole("cell", { name: "AN-01", exact: true }).first(),
-  ).toBeVisible();
-
-  await expect(
-    page.getByRole("textbox", { name: "Đến trang" }),
-  ).toHaveValue("1");
-
-  // The invalid classroom never reached the server and never returned to the URL.
-  const log = await readBrowserApiLog(page);
-  for (const entry of log.filter(
-    (e) =>
-      e.phase === "request" &&
-      e.method === "GET" &&
-      e.path === "/api/catalog/catechist-assignments",
-  )) {
-    expect(new URLSearchParams(entry.search).get("classroomId")).toBeNull();
+  await openApp(page, "/catechist-assignments");
+  const picker = page.getByRole("button", { name: "Giáo lý viên", exact: true });
+  await picker.click();
+  const search = page.getByRole("combobox", { name: "Tìm lựa chọn" });
+  const option = page.getByRole("option", { name: /New option/ });
+  try {
+    await search.fill(earlier.givenName);
+    await seen.pending;
+    await search.fill(later.givenName);
+    await expect(option).toBeVisible();
+  } finally {
+    held.release();
   }
-  const afterNormalization = (await readTrackedUrlHistory(page)).filter(
-    (entry) => new URL(entry).pathname === "/catechist-assignments",
-  );
-  const stripIndex = afterNormalization.findIndex(
-    (entry) => new URL(entry).searchParams.get("classroomId") === null,
-  );
-  expect(stripIndex).toBeGreaterThanOrEqual(0);
-  for (const entry of afterNormalization.slice(stripIndex)) {
-    expect(new URL(entry).searchParams.get("classroomId")).toBeNull();
-  }
-
-  assertBrowser();
+  const settlement = await settle;
+  expect(settlement.kind === "finished" || /ERR_ABORTED/.test(settlement.errorText)).toBe(true);
+  await expect(page.getByRole("option", { name: /Delayed option/ })).toHaveCount(0);
+  await option.click();
+  await expect(page).toHaveURL(new RegExp("catechistId=" + later.id));
+  await expect.poll(() => {
+    const pageRead = catalog.trace.filter(({ pathname }) => isAssignmentPage(pathname)).at(-1);
+    return pageRead ? new URLSearchParams(pageRead.search).get("catechistId") : null;
+  }).toBe(later.id);
 });
 
 const reconnectCases = [
-  { view: "Academic Years", path: "/academic-years", held: "academic-years" },
-  { view: "Academic Years", path: "/academic-years", held: "classrooms" },
-  { view: "Academic Years with year view only", path: "/academic-years", held: "academic-years" },
-  { view: "Dashboard", path: "/", held: "classrooms" },
-  { view: "Divisions", path: "/divisions", held: "classrooms" },
+  { name: "Academic Years with year view only", route: "/academic-years", dependency: yearsPagePath },
+  { name: "Academic Years with classroom view", route: "/academic-years", dependency: yearsPagePath },
+  { name: "Dashboard", route: "/", dependency: classroomsPagePath },
+  { name: "Division detail", route: "/divisions", dependency: classroomsPagePath },
 ] as const;
 
-for (const { view, path, held } of reconnectCases) {
-  test(`reconnect freshness: ${view} hides stale scope while ${held} is held (TC-10)`, async ({ page }) => {
+for (const scenario of reconnectCases) {
+  test(scenario.name + " hides old scope while its paged read reconnects (TC-03, TC-10)", async ({ page }) => {
     const catalog = await stubCatalogApi(page);
-    const yearA = catalog.academicYears[1];
-    const yearB = catalog.academicYears[0];
+    const [newYear, oldYear] = catalog.academicYears;
     const division = catalog.divisions[0];
-    const yearViewOnly = view === "Academic Years with year view only";
-    const readsYears = path === "/academic-years";
-    const readsBoth = readsYears && !yearViewOnly;
-    const divisionRow = page.getByRole("row").filter({
-      has: page.getByRole("cell", { name: division.name, exact: true }),
+    const years = scenario.route === "/academic-years";
+    const dashboard = scenario.route === "/";
+    await openApp(page, scenario.route, {
+      username: "restricted.reconnect", isAdministrator: false,
+      permissions: years
+        ? [
+            { function: "ACADEMIC_YEAR", action: "VIEW" },
+            ...(scenario.name === "Academic Years with classroom view" ? [{ function: "CLASS", action: "VIEW" }] : []),
+          ]
+        : [
+            { function: "CLASS", action: "VIEW" },
+            ...(!dashboard ? [{ function: "DIVISION", action: "VIEW" }] : []),
+          ],
     });
-    const metric = page.getByRole("region", { name: "Lớp học", exact: true });
-    const yearRow = (name: string) =>
-      page.getByRole("row").filter({
-        has: page.getByRole("checkbox", { name: `Chọn ${name}`, exact: true }),
-      });
-    const oldValue = readsYears
-      ? yearRow(yearA.name)
-      : path === "/"
-        ? metric.getByText("10", { exact: true })
-        : divisionRow.getByRole("cell", { name: "2", exact: true });
-    const newValue = readsYears
-      ? yearRow(yearB.name)
-      : path === "/"
-        ? metric.getByText("12", { exact: true })
-        : divisionRow.getByRole("cell", { name: "3", exact: true });
-
-    await openApp(page, path, {
-      username: "restricted.reconnect",
-      isAdministrator: false,
-      permissions: [
-        ...(readsYears ? [{ function: "ACADEMIC_YEAR", action: "VIEW" }] : []),
-        ...(!yearViewOnly ? [{ function: "CLASS", action: "VIEW" }] : []),
-        ...(path === "/divisions" ? [{ function: "DIVISION", action: "VIEW" }] : []),
-      ],
-    });
-    await expect(oldValue).toBeVisible();
-    if (readsBoth) {
-      await expect(oldValue.getByRole("cell", { name: "10", exact: true })).toBeVisible();
+    if (scenario.route === "/divisions") {
+      const row = page.getByRole("row").filter({ hasText: division.name });
+      await expect(row.getByRole("cell", { name: "2", exact: true })).toHaveCount(0);
+      await row.click();
+      await page.getByRole("button", { name: "Xem", exact: true }).click();
     }
+    const content = dashboard
+      ? page.getByRole("region", { name: "Lớp học", exact: true })
+      : page.getByRole("dialog");
+    const oldValue = years
+      ? page.getByRole("row").filter({ hasText: oldYear.name })
+      : content.getByText(dashboard ? "10" : "2", { exact: true });
+    const newValue = years
+      ? page.getByRole("row").filter({ hasText: newYear.name })
+      : content.getByText(dashboard ? "12" : "3", { exact: true });
+    await expect(oldValue).toBeVisible();
 
-    const heldPath = `/api/catalog/${held}`;
-    const otherPath = `/api/catalog/${held === "academic-years" ? "classrooms" : "academic-years"}`;
-    const heldStarted = page.waitForRequest(
-      (request) => request.method() === "GET" && new URL(request.url()).pathname === heldPath,
-    );
-    const markerB = catalog.computeYearScopeMarker(yearB.id);
-    const otherSettled = readsBoth
-      ? page.waitForResponse(
-          (response) =>
-            new URL(response.url()).pathname === otherPath &&
-            response.headers()["eym-year-scope"] === markerB,
-        )
-      : Promise.resolve(null);
-    let releaseOther!: () => void;
-    const otherGate = new Promise<void>((resolve) => {
-      releaseOther = resolve;
-    });
-    let release!: () => void;
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const requested = gate();
+    const delayed = gate();
     catalog.setBeforeRespond(async ({ method, pathname }) => {
-      if (method !== "GET") return;
-      if (pathname === heldPath) await gate;
-      if (readsBoth && pathname === otherPath) await otherGate;
-    });
-    catalog.setCurrentAcademicYearId(yearB.id);
-    try {
-      await page.evaluate(() => {
-        window.dispatchEvent(new Event("offline"));
-        window.dispatchEvent(new Event("online"));
-      });
-      await heldStarted;
-      await expect(oldValue).toHaveCount(0, { timeout: 1500 });
-      releaseOther();
-      const otherResponse = await otherSettled;
-      if (otherResponse) {
-        expect(await otherResponse.finished()).toBeNull();
-        await expect(page.getByRole("status", { name: "Đang tải" })).toBeVisible();
-        await expect(oldValue).toHaveCount(0);
-        await expect(newValue).toHaveCount(0);
+      if (method === "GET" && pathname === scenario.dependency) {
+        requested.release();
+        await delayed.pending;
       }
-      if (path === "/divisions") await expect(divisionRow).toBeVisible();
+    });
+    catalog.setCurrentAcademicYearId(newYear.id);
+    try {
+      await reconnect(page);
+      await requested.pending;
+      await expect(oldValue).toHaveCount(0);
+      await expect(newValue).toHaveCount(0);
     } finally {
-      releaseOther();
-      release();
+      delayed.release();
     }
     await expect(newValue).toBeVisible();
     await expect(oldValue).toHaveCount(0);
-    if (readsBoth) {
-      await expect(newValue.getByRole("cell", { name: "12", exact: true })).toBeVisible();
-    }
-    if (!readsYears) {
-      expect(catalog.trace.some((request) => request.pathname === "/api/catalog/academic-years")).toBe(false);
-    }
-    if (yearViewOnly) {
-      expect(catalog.trace.some((request) => request.pathname === "/api/catalog/classrooms")).toBe(false);
+    expect(catalog.trace.filter(({ pathname }) => pathname === scenario.dependency).at(-1)?.yearScopeHeader)
+      .toBe(catalog.computeYearScopeMarker(newYear.id));
+    if (years) {
+      expect(catalog.trace.filter(({ pathname }) => pathname === classroomsPagePath)).toEqual([]);
+    } else {
+      expect(catalog.trace.filter(({ pathname }) => pathname.startsWith("/api/catalog/academic-years"))).toEqual([]);
     }
   });
 }
 
-test("settled mismatched Year and count markers suppress year B until recovery", async ({ page }) => {
+test("a mismatched academic-year detail count stays hidden until its scope is verified (TC-03, TC-10)", async ({ page }) => {
   const catalog = await stubCatalogApi(page);
-  const yearA = catalog.academicYears[1];
-  const yearB = catalog.academicYears[0];
-  const yearRow = (name: string) => page.getByRole("row").filter({ has: page.getByRole("checkbox", { name: `Chọn ${name}`, exact: true }) });
+  const [otherYear, year] = catalog.academicYears;
+  const wrongMarker = catalog.computeYearScopeMarker(otherYear.id);
+  catalog.setYearScopeHeaderOverride(({ pathname }) => pathname === classroomsPagePath ? wrongMarker : undefined);
   await openApp(page, "/academic-years", {
-    username: "restricted.mismatch",
-    isAdministrator: false,
-    permissions: [
-      { function: "ACADEMIC_YEAR", action: "VIEW" },
-      { function: "CLASS", action: "VIEW" },
-    ],
+    username: "restricted.detail.marker", isAdministrator: false,
+    permissions: [{ function: "ACADEMIC_YEAR", action: "VIEW" }, { function: "CLASS", action: "VIEW" }],
   });
-  await expect(yearRow(yearA.name).getByRole("cell", { name: "10", exact: true })).toBeVisible();
-  const markerA = catalog.computeYearScopeMarker(yearA.id);
-  catalog.setCurrentAcademicYearId(yearB.id);
-  catalog.setYearScopeHeaderOverride(({pathname}) => pathname === "/api/catalog/classrooms" ? markerA : undefined);
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event("offline"));
-    window.dispatchEvent(new Event("online"));
-  });
-  const retry = page.getByRole("button", { name: "Thử lại", exact: true });
+  const row = page.getByRole("row").filter({ hasText: year.name });
+  await expect(row.getByRole("cell", { name: "10", exact: true })).toHaveCount(0);
+  await row.click();
+  await page.getByRole("button", { name: "Xem", exact: true }).click();
+  const detail = page.getByRole("dialog");
+  const retry = detail.getByRole("button", { name: "Thử lại", exact: true });
   await expect(retry).toBeVisible();
-  await expect(yearRow(yearA.name)).toHaveCount(0);
-  await expect(yearRow(yearB.name)).toHaveCount(0);
+  await expect(detail.getByText("10", { exact: true })).toHaveCount(0);
+  expect(catalog.trace.some(({ pathname, yearScopeHeader }) =>
+    pathname === classroomsPagePath && yearScopeHeader === wrongMarker,
+  )).toBe(true);
   catalog.setYearScopeHeaderOverride(undefined);
   await retry.click();
-  await expect(yearRow(yearB.name).getByRole("cell", { name: "12", exact: true })).toBeVisible();
+  await expect(detail.getByText("10", { exact: true })).toBeVisible();
+  const count = catalog.trace.filter(({ pathname }) => pathname === classroomsPagePath).at(-1)!;
+  expect(Object.fromEntries(new URLSearchParams(count.search))).toMatchObject({
+    page: "1", pageSize: "1", academicYearId: year.id,
+  });
+  expect(count.yearScopeHeader).toBe(catalog.computeYearScopeMarker(year.id));
 });
-

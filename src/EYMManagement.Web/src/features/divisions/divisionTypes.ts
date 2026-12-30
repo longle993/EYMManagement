@@ -95,10 +95,13 @@ export interface DivisionsDemoService {
 }
 
 export interface DivisionsLiveService {
-  list(signal?: AbortSignal): Promise<readonly Division[]>;
-  listClassroomCounts(
+  list(signal?: AbortSignal): Promise<Division[]>;
+  listClassroomCounts(signal?: AbortSignal): Promise<ScopedDivisionClassroomCounts>;
+  page(
+    paging: Pick<DivisionListQuery, "page" | "pageSize">,
     signal?: AbortSignal,
-  ): Promise<ScopedDivisionClassroomCounts>;
+  ): Promise<DivisionTablePage>;
+  get(id: DivisionId, signal?: AbortSignal): Promise<Division>;
   create(input: DivisionDraft): Promise<Division>;
   update(id: DivisionId, input: DivisionDraft): Promise<Division>;
   remove(id: DivisionId): Promise<void>;

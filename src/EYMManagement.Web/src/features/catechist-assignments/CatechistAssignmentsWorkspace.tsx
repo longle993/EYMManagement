@@ -59,6 +59,8 @@ export function CatechistAssignmentsWorkspace({
   const {
     isLive,
     query,
+    verifiedAcademicYearId,
+    contextResolution,
     listIdentity,
     dialogScopeKey,
     activeScopeMarker,
@@ -66,6 +68,17 @@ export function CatechistAssignmentsWorkspace({
     currentAcademicYear,
     classrooms,
     catechists,
+    hasMoreYears,
+    loadingMoreYears,
+    loadMoreYears,
+    hasMoreClassrooms,
+    loadingMoreClassrooms,
+    loadMoreClassrooms,
+    hasMoreCatechists,
+    loadingMoreCatechists,
+    loadMoreCatechists,
+    catechistSearch,
+    setCatechistSearch,
     canViewAssignments,
     canViewAcademicYears,
     isRestrictedYearScope,
@@ -150,12 +163,17 @@ export function CatechistAssignmentsWorkspace({
     controller.remove,
   ]);
 
-  const yearOptions = [
-    { value: "", label: "Tất cả các năm học" },
-    ...academicYears.map((year) => ({ value: year.id, label: year.name })),
-  ];
-  const scopedClassrooms = query.academicYearId
-    ? classrooms.filter((item) => item.academicYearId === query.academicYearId)
+  const yearOptions = isLive
+    ? academicYears.map((year) => ({ value: year.id, label: year.name }))
+    : [
+        { value: "", label: "Tất cả các năm học" },
+        ...academicYears.map((year) => ({ value: year.id, label: year.name })),
+      ];
+  const effectiveYearFilterId = isLive
+    ? (verifiedAcademicYearId ?? query.academicYearId ?? "")
+    : (query.academicYearId ?? "");
+  const scopedClassrooms = effectiveYearFilterId
+    ? classrooms.filter((item) => item.academicYearId === effectiveYearFilterId)
     : classrooms;
   const classroomOptions = [
     { value: "", label: "Tất cả các lớp học" },
@@ -395,47 +413,57 @@ export function CatechistAssignmentsWorkspace({
                 )}
               </div>
             )}
-            <TableFilters
-              compact
-              label="Tìm kiếm phân công"
-              search={controller.search}
-              onSearch={controller.setSearch}
-              filters={
-                canSelectYearFilter ? (
-                  <FormField id={`${id}-year`} label="Năm học">
-                    <SelectField
-                      id={`${id}-year`}
-                      options={yearOptions}
-                      value={
-                        academicYearLookupUnavailable
-                          ? ""
-                          : (query.academicYearId ?? "")
-                      }
-                      onValueChange={(nextYear) => {
-                        const academicYearId = nextYear || null;
-                        let classroomId = query.classroomId;
-                        if (academicYearId && classroomId) {
-                          const chosen = classrooms.find(
-                            (item) => item.id === classroomId,
-                          );
-                          if (
-                            !chosen ||
-                            chosen.academicYearId !== academicYearId
-                          ) {
-                            classroomId = null;
-                          }
+            {isLive ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {canSelectYearFilter ? (
+                  <div className="flex items-center gap-1.5">
+                    <label
+                      htmlFor={`${id}-year`}
+                      className="text-xs font-medium text-muted"
+                    >
+                      Năm học
+                    </label>
+                    <div className="w-36">
+                      <SelectField
+                        id={`${id}-year`}
+                        size="sm"
+                        options={yearOptions}
+                        value={
+                          academicYearLookupUnavailable
+                            ? ""
+                            : (query.academicYearId ?? "")
                         }
-                        changeQuery({ academicYearId, classroomId });
-                      }}
-                      disabled={academicYearLookupUnavailable}
-                      searchable
-                    />
-                  </FormField>
+                        placeholder={
+                          yearOptions.find(
+                            (opt) => opt.value === effectiveYearFilterId,
+                          )?.label ?? "Chọn năm học"
+                        }
+                        onValueChange={(nextYear) => {
+                          const academicYearId = nextYear || null;
+                          changeQuery({
+                            academicYearId,
+                            classroomId: null,
+                            page: 1,
+                          });
+                        }}
+                        onLoadMore={hasMoreYears ? loadMoreYears : undefined}
+                        loadingMore={loadingMoreYears}
+                        disabled={academicYearLookupUnavailable}
+                        searchable
+                      />
+                    </div>
+                  </div>
                 ) : isRestrictedYearScope && canViewAcademicYears ? (
-                  <FormField id={`${id}-year`} label="Năm học">
+                  <div className="flex items-center gap-1.5">
+                    <label
+                      htmlFor={`${id}-year`}
+                      className="text-xs font-medium text-muted"
+                    >
+                      Năm học
+                    </label>
                     <div
                       id={`${id}-year`}
-                      className="flex h-10 items-center rounded-field border border-border bg-secondary px-3 text-sm text-foreground"
+                      className="flex h-8 items-center rounded-field border border-border bg-secondary px-2.5 text-xs text-foreground"
                     >
                       {currentAcademicYear
                         ? currentAcademicYear.name
@@ -443,14 +471,19 @@ export function CatechistAssignmentsWorkspace({
                           ? "Không khả dụng"
                           : "Đang tải..."}
                     </div>
-                  </FormField>
-                ) : undefined
-              }
-              advanced={
-                <div className="grid gap-3">
-                  <FormField id={`${id}-classroom`} label="Lớp học">
+                  </div>
+                ) : null}
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor={`${id}-classroom`}
+                    className="text-xs font-medium text-muted"
+                  >
+                    Lớp học
+                  </label>
+                  <div className="w-44">
                     <SelectField
                       id={`${id}-classroom`}
+                      size="sm"
                       options={classroomOptions}
                       value={
                         classroomLookupUnavailable
@@ -461,15 +494,28 @@ export function CatechistAssignmentsWorkspace({
                             )?.value ?? "")
                       }
                       onValueChange={(value) =>
-                        changeQuery({ classroomId: value || null })
+                        changeQuery({ classroomId: value || null, page: 1 })
                       }
+                      onLoadMore={
+                        hasMoreClassrooms ? loadMoreClassrooms : undefined
+                      }
+                      loadingMore={loadingMoreClassrooms}
                       disabled={classroomLookupUnavailable}
                       searchable
                     />
-                  </FormField>
-                  <FormField id={`${id}-catechist`} label="Giáo lý viên">
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor={`${id}-catechist`}
+                    className="text-xs font-medium text-muted"
+                  >
+                    Giáo lý viên
+                  </label>
+                  <div className="w-44">
                     <SelectField
                       id={`${id}-catechist`}
+                      size="sm"
                       options={catechistOptions}
                       value={
                         catechistLookupUnavailable
@@ -477,15 +523,92 @@ export function CatechistAssignmentsWorkspace({
                           : (query.catechistId ?? "")
                       }
                       onValueChange={(value) =>
-                        changeQuery({ catechistId: value || null })
+                        changeQuery({ catechistId: value || null, page: 1 })
                       }
+                      onLoadMore={
+                        hasMoreCatechists ? loadMoreCatechists : undefined
+                      }
+                      loadingMore={loadingMoreCatechists}
                       disabled={catechistLookupUnavailable}
                       searchable
+                      searchQuery={catechistSearch}
+                      onSearchQueryChange={setCatechistSearch}
                     />
-                  </FormField>
+                  </div>
                 </div>
-              }
-            />
+              </div>
+            ) : (
+              <TableFilters
+                compact
+                label="Tìm kiếm phân công"
+                search={controller.search}
+                onSearch={controller.setSearch}
+                filters={
+                  canSelectYearFilter ? (
+                    <FormField id={`${id}-year`} label="Năm học">
+                      <SelectField
+                        id={`${id}-year`}
+                        options={yearOptions}
+                        value={
+                          academicYearLookupUnavailable
+                            ? ""
+                            : effectiveYearFilterId
+                        }
+                        onValueChange={(nextYear) => {
+                          const academicYearId = nextYear || null;
+                          changeQuery({
+                            academicYearId,
+                            classroomId: null,
+                            page: 1,
+                          });
+                        }}
+                        disabled={academicYearLookupUnavailable}
+                        searchable
+                      />
+                    </FormField>
+                  ) : undefined
+                }
+                advanced={
+                  <div className="grid gap-3">
+                    <FormField id={`${id}-classroom`} label="Lớp học">
+                      <SelectField
+                        id={`${id}-classroom`}
+                        options={classroomOptions}
+                        value={
+                          classroomLookupUnavailable
+                            ? ""
+                            : (classroomOptions.find(
+                                (option) =>
+                                  option.value === (query.classroomId ?? ""),
+                              )?.value ?? "")
+                        }
+                        onValueChange={(value) =>
+                          changeQuery({ classroomId: value || null, page: 1 })
+                        }
+                        disabled={classroomLookupUnavailable}
+                        searchable
+                      />
+                    </FormField>
+                    <FormField id={`${id}-catechist`} label="Giáo lý viên">
+                      <SelectField
+                        id={`${id}-catechist`}
+                        options={catechistOptions}
+                        value={
+                          catechistLookupUnavailable
+                            ? ""
+                            : (query.catechistId ?? "")
+                        }
+                        onValueChange={(value) =>
+                          changeQuery({ catechistId: value || null, page: 1 })
+                        }
+                        disabled={catechistLookupUnavailable}
+                        searchable
+                      />
+                    </FormField>
+                  </div>
+                }
+              />
+            )}
           </div>
           <TablePagination
             label="Phân trang phân công giáo lý viên"
@@ -543,6 +666,19 @@ export function CatechistAssignmentsWorkspace({
           !isMissingCurrentYear &&
           !scopeInconsistent &&
           canViewAssignments &&
+          (contextResolution.state === "invalid" ||
+            contextResolution.state === "no-context") && (
+            <div className="md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:overflow-auto">
+              <AsyncState
+                state="error"
+                message={contextResolution.message}
+              />
+            </div>
+          )}
+        {!isRecoveringScope &&
+          !isMissingCurrentYear &&
+          !scopeInconsistent &&
+          canViewAssignments &&
           list.isError && (
             <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
               <AsyncState
@@ -577,26 +713,32 @@ export function CatechistAssignmentsWorkspace({
               }}
               rowClickSelection
               columnVisibility={{ value: visibility, onChange: setVisibility }}
-              sort={{
-                columns: Object.values(catechistAssignmentSortColumns),
-                column:
-                  catechistAssignmentSortColumns[
-                    catechistAssignmentSortKey(query.sort)
-                  ],
-                direction: query.sort.endsWith("-desc")
-                  ? "descending"
-                  : "ascending",
-                onChange: (column) => {
-                  const key = catechistAssignmentSortKeys.find(
-                    (item) => catechistAssignmentSortColumns[item] === column,
-                  );
-                  if (key)
-                    changeQuery({
-                      sort: `${key}-${query.sort === `${key}-asc` ? "desc" : "asc"}`,
-                    });
-                },
-                onHideActive: () => changeQuery({ sort: "class-code-asc" }),
-              }}
+              sort={
+                isLive
+                  ? undefined
+                  : {
+                      columns: Object.values(catechistAssignmentSortColumns),
+                      column:
+                        catechistAssignmentSortColumns[
+                          catechistAssignmentSortKey(query.sort)
+                        ],
+                      direction: query.sort.endsWith("-desc")
+                        ? "descending"
+                        : "ascending",
+                      onChange: (column) => {
+                        const key = catechistAssignmentSortKeys.find(
+                          (item) =>
+                            catechistAssignmentSortColumns[item] === column,
+                        );
+                        if (key)
+                          changeQuery({
+                            sort: `${key}-${query.sort === `${key}-asc` ? "desc" : "asc"}`,
+                          });
+                      },
+                      onHideActive: () =>
+                        changeQuery({ sort: "class-code-asc" }),
+                    }
+              }
             />
           ) : (
             <div className="md:flex md:min-h-0 md:flex-1 md:items-center md:justify-center md:overflow-auto">

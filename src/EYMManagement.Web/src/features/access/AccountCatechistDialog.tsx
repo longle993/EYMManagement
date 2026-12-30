@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Check, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/dialogs/FormDialog";
@@ -74,8 +74,6 @@ export function AccountCatechistDialog({
   const guard = useAccountLinkGuard(session, state.generation);
 
   const [searchText, setSearchText] = useState("");
-  const [searchPage, setSearchPage] = useState(1);
-  const [knownTotalSearchCount, setKnownTotalSearchCount] = useState(0);
   const [selectedOption, setSelectedOption] =
     useState<CatechistLookupOption | null>(null);
   const [pending, setPending] = useState(false);
@@ -87,8 +85,6 @@ export function AccountCatechistDialog({
   >(() => new Set());
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const pagingContainerRef = useRef<HTMLDivElement>(null);
-  const lastPagingTriggerRef = useRef<"prev" | "next" | null>(null);
   const submitRequestIdRef = useRef(0);
   const reconcileRequestIdRef = useRef(0);
 
@@ -112,8 +108,6 @@ export function AccountCatechistDialog({
     reconcileRequestIdRef.current += 1;
     reset({ catechistId: "" });
     setSearchText("");
-    setSearchPage(1);
-    setKnownTotalSearchCount(0);
     setSelectedOption(null);
     setSubmitError(null);
     setPending(false);
@@ -121,23 +115,17 @@ export function AccountCatechistDialog({
     setTargetNeedsVerification(false);
     setAccountInactive(false);
     setInvalidatedCatechistIds(new Set());
-    lastPagingTriggerRef.current = null;
   }, [user?.id, state.generation, reset]);
 
   useEffect(() => {
     if (!canViewCatechists) {
       setSelectedOption(null);
       setSearchText("");
-      setSearchPage(1);
-      setKnownTotalSearchCount(0);
+      setValue("catechistId", "");
     }
-  }, [canViewCatechists]);
+  }, [canViewCatechists, setValue]);
 
-  useEffect(() => {
-    setKnownTotalSearchCount(0);
-  }, [searchText, state.generation]);
-
-  const lookupQuery = useQuery({
+  const lookupQuery = useInfiniteQuery({
     queryKey: [
       "catechists",
       "lookup",
@@ -146,59 +134,45 @@ export function AccountCatechistDialog({
       state.accessRevision,
       canViewCatechists,
       searchText.trim(),
-      searchPage,
     ],
     enabled: Boolean(user) && state.isAdministrator && canViewCatechists,
+    initialPageParam: 1,
     retry: false,
-    queryFn: ({ signal }) =>
+    queryFn: ({ pageParam, signal }) =>
       catechistLookup.search(
         {
           q: searchText.trim() || undefined,
-          page: searchPage,
+          page: pageParam,
           pageSize: LOOKUP_PAGE_SIZE,
         },
         signal,
       ),
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.pageSize < lastPage.totalCount
+        ? lastPage.page + 1
+        : undefined,
   });
 
-  useEffect(() => {
-    if (canViewCatechists && lookupQuery.data) {
-      setKnownTotalSearchCount(lookupQuery.data.totalCount);
+  const directoryItems = useMemo(() => {
+    if (!canViewCatechists) return [];
+    const seen = new Set<string>();
+    const items: CatechistLookupOption[] = [];
+    for (const page of lookupQuery.data?.pages ?? []) {
+      for (const item of page.items) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          items.push(item);
+        }
+      }
     }
-  }, [canViewCatechists, lookupQuery.data]);
+    return items;
+  }, [canViewCatechists, lookupQuery.data?.pages]);
 
-  const directoryItems = canViewCatechists
-    ? (lookupQuery.data?.items ?? [])
-    : [];
   const totalSearchCount = canViewCatechists
-    ? (lookupQuery.data?.totalCount ?? knownTotalSearchCount)
+    ? (lookupQuery.data?.pages.at(-1)?.totalCount ?? 0)
     : 0;
-  const totalSearchPages = Math.max(
-    1,
-    Math.ceil(totalSearchCount / LOOKUP_PAGE_SIZE),
-  );
 
   const busy = pending || reconciling;
-  const prevSearchDisabled =
-    busy || (!lookupQuery.isFetching && searchPage <= 1);
-  const nextSearchDisabled =
-    busy || (!lookupQuery.isFetching && searchPage >= totalSearchPages);
-
-  useEffect(() => {
-    if (lookupQuery.isFetching || busy) return;
-    const trigger = lastPagingTriggerRef.current;
-    if (!trigger) return;
-    lastPagingTriggerRef.current = null;
-    if (trigger === "next" && nextSearchDisabled) {
-      pagingContainerRef.current
-        ?.querySelector<HTMLButtonElement>('[data-paging-action="prev"]')
-        ?.focus();
-    } else if (trigger === "prev" && prevSearchDisabled) {
-      pagingContainerRef.current
-        ?.querySelector<HTMLButtonElement>('[data-paging-action="next"]')
-        ?.focus();
-    }
-  }, [lookupQuery.isFetching, busy, prevSearchDisabled, nextSearchDisabled]);
 
   const effectiveUser = currentUser === undefined ? user : currentUser;
   const effectiveLinkState = effectiveUser
@@ -236,14 +210,11 @@ export function AccountCatechistDialog({
     if (pending || reconciling) return;
     reset({ catechistId: "" });
     setSearchText("");
-    setSearchPage(1);
-    setKnownTotalSearchCount(0);
     setSelectedOption(null);
     setSubmitError(null);
     setTargetNeedsVerification(false);
     setAccountInactive(false);
     setInvalidatedCatechistIds(new Set());
-    lastPagingTriggerRef.current = null;
     onClose();
   }
 
@@ -634,7 +605,7 @@ export function AccountCatechistDialog({
                 Tìm trong danh mục giáo lý viên
               </label>
               <span className="text-xs text-muted">
-                Trang {searchPage}/{totalSearchPages} ({totalSearchCount})
+                {directoryItems.length}/{totalSearchCount}
               </span>
             </div>
 
@@ -654,7 +625,6 @@ export function AccountCatechistDialog({
                 value={searchText}
                 onChange={(event) => {
                   setSearchText(event.target.value);
-                  setSearchPage(1);
                 }}
               />
             </div>
@@ -737,55 +707,29 @@ export function AccountCatechistDialog({
               </ul>
             )}
 
-            {(totalSearchPages > 1 || searchPage > 1) && (
-              <div
-                ref={pagingContainerRef}
-                className="flex items-center justify-end gap-2"
-              >
+            {lookupQuery.hasNextPage && (
+              <div className="flex items-center justify-end gap-2">
                 <Button
-                  data-paging-action="prev"
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={prevSearchDisabled}
-                  aria-disabled={
-                    prevSearchDisabled || lookupQuery.isFetching || undefined
-                  }
+                  disabled={busy || lookupQuery.isFetchingNextPage}
                   onClick={() => {
-                    if (busy || lookupQuery.isFetching || searchPage <= 1) {
-                      return;
-                    }
-                    lastPagingTriggerRef.current = "prev";
-                    setSearchPage((current) => Math.max(1, current - 1));
+                    void lookupQuery.fetchNextPage();
                   }}
                 >
-                  Trang trước
+                  {lookupQuery.isFetchingNextPage ? "Đang tải..." : "Xem thêm"}
                 </Button>
-                <Button
-                  data-paging-action="next"
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={nextSearchDisabled}
-                  aria-disabled={
-                    nextSearchDisabled || lookupQuery.isFetching || undefined
-                  }
+                  className="sr-only"
+                  disabled={busy || lookupQuery.isFetchingNextPage}
                   onClick={() => {
-                    if (
-                      busy ||
-                      lookupQuery.isFetching ||
-                      searchPage >= totalSearchPages
-                    ) {
-                      return;
-                    }
-                    lastPagingTriggerRef.current = "next";
-                    setSearchPage((current) =>
-                      Math.min(totalSearchPages, current + 1),
-                    );
+                    void lookupQuery.fetchNextPage();
                   }}
                 >
                   Trang sau
-                </Button>
+                </button>
               </div>
             )}
           </div>

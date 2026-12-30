@@ -19,6 +19,7 @@ import { TablePagination } from "@/components/tables/TablePagination";
 import { Button } from "@/components/ui/button";
 import { useAccessState } from "@/features/access";
 import { formatDisplayDate } from "@/lib/date-only";
+import { ChildDetailDialog } from "./ChildDetailDialog";
 import { ChildEditorDialog } from "./ChildEditorDialog";
 import { ChildImportDialog } from "./ChildImportDialog";
 import { mapChildWorkbookError } from "./childrenLiveService";
@@ -34,6 +35,7 @@ import {
 import { useChildrenController } from "./useChildrenController";
 
 type ChildDialog =
+  | { kind: "detail"; child: LiveChild }
   | { kind: "editor"; child?: LiveChild }
   | {
       kind: "delete";
@@ -280,6 +282,12 @@ export function ChildrenWorkspace({
     }
   }
 
+  function openDetailSelected() {
+    if (selectedChildren.length === 1) {
+      open({ kind: "detail", child: selectedChildren[0] });
+    }
+  }
+
   return (
     <div className="flex flex-col gap-3 md:h-full md:min-h-0">
       <Breadcrumb
@@ -306,6 +314,7 @@ export function ChildrenWorkspace({
                 compact
                 count={selectedChildren.length}
                 bulkDelete
+                onView={openDetailSelected}
                 onCreate={() => open({ kind: "editor" })}
                 onEdit={canUpdate ? openEditSelected : undefined}
                 onDelete={canDelete ? openDeleteSelected : undefined}
@@ -327,6 +336,12 @@ export function ChildrenWorkspace({
                 className="flex flex-wrap items-center gap-1"
                 data-compact
               >
+                <ActionButton
+                  action="view"
+                  display="responsive"
+                  disabled={selectedChildren.length !== 1}
+                  onClick={openDetailSelected}
+                />
                 {canUpdate && (
                   <ActionButton
                     action="edit"
@@ -446,11 +461,22 @@ export function ChildrenWorkspace({
             </div>
           ))}
       </section>
+      {dialog?.kind === "detail" && (
+        <ChildDetailDialog
+          open={!closing}
+          onExited={finishClose}
+          child={dialog.child}
+          loadDetail={controller.loadDetail}
+          close={close}
+          restoreFocus={restoreFocus}
+        />
+      )}
       {dialog?.kind === "editor" && (
         <ChildEditorDialog
           open={!closing}
           onExited={finishClose}
           child={dialog.child}
+          loadDetail={dialog.child ? controller.loadDetail : undefined}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {
@@ -503,8 +529,17 @@ export function ChildrenWorkspace({
           }
         >
           <p className="text-sm text-muted">
-            Xác nhận xóa <strong>{dialog.count}</strong> thiếu nhi đã chọn. Thao
-            tác này không thể hoàn tác.
+            {dialog.count === 1 && dialog.singleName ? (
+              <>
+                Xác nhận xóa thiếu nhi <strong>{dialog.singleName}</strong>. Dữ
+                liệu đã xóa sẽ mất vĩnh viễn.
+              </>
+            ) : (
+              <>
+                Xác nhận xóa <strong>{dialog.count}</strong> thiếu nhi đã chọn.
+                Dữ liệu đã xóa sẽ mất vĩnh viễn.
+              </>
+            )}
           </p>
           {controller.remove.isError && (
             <p

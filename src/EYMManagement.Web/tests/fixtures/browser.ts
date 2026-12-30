@@ -56,6 +56,7 @@ export interface StubAccessOptions {
   familyTtlSeconds?: number;
   token?: string;
   resetSession?: boolean;
+  now?: () => number;
 }
 
 export interface SessionTraceEntry {
@@ -83,6 +84,7 @@ interface ContextSessionState {
   expiresIn: number;
   familyTtlSeconds: number;
   baseToken: string;
+  now: () => number;
   activeSessionId: string | null;
   activeToken: string | null;
   activeExpiresAtIso: string | null;
@@ -186,6 +188,7 @@ function getOrCreateContextSession(
       expiresIn: options.expiresIn ?? 900,
       familyTtlSeconds: options.familyTtlSeconds ?? 28_800,
       baseToken: options.token ?? TEST_CREDENTIALS.token,
+      now: options.now ?? Date.now,
       activeSessionId: null,
       activeToken: null,
       activeExpiresAtIso: null,
@@ -208,6 +211,7 @@ function getOrCreateContextSession(
     state.familyTtlSeconds = options.familyTtlSeconds;
   }
   if (options.token !== undefined) state.baseToken = options.token;
+  if (options.now !== undefined) state.now = options.now;
   if (options.resetSession) {
     state.activeSessionId = null;
     state.activeToken = null;
@@ -328,7 +332,7 @@ export async function stubAccessApi(
 
       const sessionId = randomUUID();
       const expiresAtIso = new Date(
-        Date.now() + state.familyTtlSeconds * 1000,
+        state.now() + state.familyTtlSeconds * 1000,
       ).toISOString();
       state.activeSessionId = sessionId;
       state.activeToken = state.baseToken;
@@ -373,7 +377,7 @@ export async function stubAccessApi(
 
       const isExpired =
         state.activeExpiresAtIso !== null &&
-        Date.now() >= Date.parse(state.activeExpiresAtIso);
+        state.now() >= Date.parse(state.activeExpiresAtIso);
 
       const sessionMatches =
         state.activeSessionId !== null &&
@@ -585,6 +589,59 @@ export async function openApp(
     await expect(page).not.toHaveURL(/\/login(\?|$)/);
   }
   await expect(page.locator("main h1").first()).toBeVisible();
+}
+
+export async function routeSecureApp(page: Page, viteOrigin: string) {
+  const origin = "https://eym-operations.localhost";
+  await page.route(`${origin}/**`, async (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    if (pathname.startsWith("/api/")) {
+      await route.fulfill({ status: 501, json: { code: "fixture_route_missing" } });
+      return;
+    }
+    const response = await page.request.get(`${viteOrigin}${pathname}${search}`);
+    try {
+      await route.fulfill({ response });
+    } finally {
+      await response.dispose();
+    }
+  });
+  return origin;
+}
+
+export async function stubResetAccountList(page: Page, username = "fixture.reset.target") {
+  const account = {
+    id: "91600000-0000-4000-8000-000000000001",
+    username,
+    roles: [],
+    catechistId: null,
+  };
+  await page.route((url) => url.pathname === "/api/access/users", (route) =>
+    route.fulfill({ json: { items: [account], page: 1, pageSize: 25, totalCount: 1 } }),
+  );
+  return account;
+}
+
+export async function openResetForm(page: Page, username: string) {
+  const row = page.getByRole("row").filter({ hasText: username });
+  await expect(row).toBeVisible();
+  const action = row.getByRole("button", { name: /Đặt lại mật khẩu/ });
+  await expect(action).toBeVisible();
+  await action.click();
+  const form = page.getByRole("dialog");
+  return {
+    form,
+    password: form.getByLabel(/Mật khẩu mới/, { exact: true }),
+    confirmPassword: form.getByLabel(/^(Xác nhận|Nhập lại) mật khẩu/),
+    submit: form.getByRole("button", { name: /Lưu|Đặt lại mật khẩu|Tiếp tục/ }),
+  };
+}
+
+export async function confirmResetPassword(page: Page, username: string) {
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm).toContainText(username);
+  await expect(confirm).toContainText(/phiên đăng nhập/i);
+  await confirm.getByRole("button", { name: /Xác nhận|Đặt lại mật khẩu/ }).click();
 }
 
 export interface LiveAcademicYearDto {
@@ -1157,11 +1214,28 @@ export async function stubCatalogApi(
         });
       };
 
+      const missingResource = async () => {
+        recordTrustedFixtureHttpError(page, method, url, 404);
+        await json(404, { status: 404, code: "resource_not_found" });
+      };
+      const paginate = <T,>(items: readonly T[]) => {
+        const page = Number(url.searchParams.get("page") ?? 1);
+        const pageSize = Number(url.searchParams.get("pageSize") ?? 25);
+        return { items: items.slice((page - 1) * pageSize, page * pageSize), page, pageSize, totalCount: items.length };
+      };
+
       // Academic Years endpoints
-      if (method === "GET" && pathname === "/api/catalog/academic-years") {
+      if (method === "GET" && /^\/api\/catalog\/academic-years(?:\/[^/]+)?$/.test(pathname)) {
         if (denyAcademicYearLookup) {
           recordTrustedFixtureHttpError(page, method, url, 403);
           await json(403, { type: "about:blank", title: "Forbidden", status: 403, code: "forbidden" });
+          return;
+        }
+        const suffix = pathname.slice("/api/catalog/academic-years".length);
+        if (suffix === "/current") {
+          const year = catalog.academicYears.find((item) => item.isCurrent);
+          if (year) await json(200, year);
+          else await missingCurrentYear();
           return;
         }
         const scope = resolveYearScope();
@@ -1173,7 +1247,37 @@ export async function stubCatalogApi(
           scope.kind === "all"
             ? catalog.academicYears
             : catalog.academicYears.filter((y) => y.id === scope.academicYearId);
-        await json(200, visibleYears, scopeHeadersFor(scope.marker));
+        if (suffix === "/paged") {
+          const sorted = [...visibleYears].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+          await json(200, paginate(sorted), scopeHeadersFor(scope.marker));
+        } else if (suffix) {
+          const item = visibleYears.find(({ id }) => id === suffix.slice(1));
+          if (item) await json(200, item);
+          else await missingResource();
+        } else {
+          await json(200, visibleYears, scopeHeadersFor(scope.marker));
+        }
+        return;
+      }
+
+      const personPath = /^\/api\/catalog\/(children|catechists)\/([0-9a-f-]{36})$/i.exec(pathname);
+      if (personPath && (method === "GET" || method === "DELETE")) {
+        const [, collection, id] = personPath;
+        const records = collection === "children" ? catalog.children : catalog.catechists;
+        const index = records.findIndex((person) => person.id === id);
+        if (index < 0) {
+          await missingResource();
+        } else if (method === "GET") {
+          await json(200, records[index]);
+        } else if (collection === "catechists" && (
+          catalog.inUseCatechistIds.has(id) || catalog.assignments.some((assignment) => assignment.catechistId === id)
+        )) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { status: 409, code: "resource_in_use" });
+        } else {
+          records.splice(index, 1);
+          await noContent();
+        }
         return;
       }
 
@@ -1296,13 +1400,23 @@ export async function stubCatalogApi(
       }
 
       // Divisions endpoints (global catalog)
-      if (method === "GET" && pathname === "/api/catalog/divisions") {
+      if (method === "GET" && /^\/api\/catalog\/divisions(?:\/[^/]+)?$/.test(pathname)) {
         if (denyDivisionLookup) {
           recordTrustedFixtureHttpError(page, method, url, 403);
           await json(403, { type: "about:blank", title: "Forbidden", status: 403, code: "forbidden" });
           return;
         }
-        await json(200, catalog.divisions);
+        const suffix = pathname.slice("/api/catalog/divisions".length);
+        if (suffix === "/paged") {
+          const sorted = [...catalog.divisions].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+          await json(200, paginate(sorted));
+        } else if (suffix) {
+          const item = catalog.divisions.find(({ id }) => id === suffix.slice(1));
+          if (item) await json(200, item);
+          else await missingResource();
+        } else {
+          await json(200, catalog.divisions);
+        }
         return;
       }
 
@@ -1392,13 +1506,14 @@ export async function stubCatalogApi(
       }
 
       const yearAssignmentsMatch =
-        /^\/api\/catalog\/academic-years\/([^/]+)\/catechist-assignments(?:\/([^/]+)\/([^/]+))?$/.exec(
+        /^\/api\/catalog\/academic-years\/([^/]+)\/catechist-assignments(?:(\/paged)|\/([^/]+)\/([^/]+))?$/.exec(
           pathname,
         );
       if (yearAssignmentsMatch) {
         const yearId = yearAssignmentsMatch[1];
-        const classroomIdParam = yearAssignmentsMatch[2];
-        const catechistIdParam = yearAssignmentsMatch[3];
+        const isPaged = Boolean(yearAssignmentsMatch[2]);
+        const classroomIdParam = yearAssignmentsMatch[3];
+        const catechistIdParam = yearAssignmentsMatch[4];
 
         if (method === "GET" && !classroomIdParam) {
           const scope = resolveYearScope();
@@ -1420,7 +1535,11 @@ export async function stubCatalogApi(
           let list = catalog.assignments.filter((a) => a.academicYearId === yearId);
           if (classroomId) list = list.filter((a) => a.classroomId === classroomId);
           if (catechistId) list = list.filter((a) => a.catechistId === catechistId);
-          await json(200, list, scopeHeadersFor(scope.marker));
+          if (isPaged) {
+            const codes = new Map(catalog.classrooms.map((item) => [item.id, item.classCode]));
+            list.sort((a, b) => (codes.get(a.classroomId) ?? "").localeCompare(codes.get(b.classroomId) ?? ""));
+          }
+          await json(200, isPaged ? paginate(list) : list, scopeHeadersFor(scope.marker));
           return;
         }
 
@@ -1804,6 +1923,36 @@ export async function stubCatalogApi(
         };
         catalog.classrooms.unshift(created);
         await json(201, created);
+        return;
+      }
+
+      if ((method === "GET" || method === "DELETE") && /^\/api\/catalog\/classrooms\/[^/]+$/.test(pathname)) {
+        const grants = contextSessions.get(page.context())?.permissions ?? ALL_TEST_PERMISSIONS;
+        const action = method === "GET" ? "VIEW" : "DELETE";
+        if (!grants.some((entry) => entry.function === "CLASS" && entry.action === action)) {
+          recordTrustedFixtureHttpError(page, method, url, 403);
+          await json(403, { status: 403, code: "forbidden" });
+          return;
+        }
+        const scope = resolveYearScope();
+        if (scope.kind === "missing-current") {
+          await missingCurrentYear();
+          return;
+        }
+        const id = pathname.split("/").pop()!;
+        const index = catalog.classrooms.findIndex((room) =>
+          room.id === id && (scope.kind === "all" || scope.academicYearId === room.academicYearId));
+        if (index < 0) {
+          await missingResource();
+        } else if (method === "GET") {
+          await json(200, catalog.classrooms[index]);
+        } else if (catalog.inUseClassroomIds.has(id) || catalog.assignments.some((assignment) => assignment.classroomId === id)) {
+          recordTrustedFixtureHttpError(page, method, url, 409);
+          await json(409, { status: 409, code: "resource_in_use" });
+        } else {
+          catalog.classrooms.splice(index, 1);
+          await noContent();
+        }
         return;
       }
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAccessSession, useAccessState } from "@/features/access";
+import { qrAttendanceQueryKeys } from "@/features/qr-attendance";
 import { useClampListPage, useListUrlState } from "@/hooks/useListUrlState";
 import {
   parseAttendanceScheduleListQuery,
@@ -16,6 +17,8 @@ import type {
   AttendanceScheduleId,
   AttendanceScheduleLiveDraft,
   AttendanceScheduleLiveSummary,
+  AttendanceScheduleSession,
+  LessonOccurrenceHours,
 } from "./attendanceScheduleTypes";
 
 const attendanceScheduleDetailRootKey = [
@@ -75,7 +78,7 @@ export function useAttendanceSchedulesController() {
       client.invalidateQueries({ queryKey: attendanceScheduleListKey }),
       client.invalidateQueries({ queryKey: attendanceScheduleSummaryKey }),
       client.invalidateQueries({ queryKey: attendanceScheduleDetailRootKey }),
-      client.invalidateQueries({ queryKey: ["qr-attendance"] }),
+      client.invalidateQueries({ queryKey: qrAttendanceQueryKeys.all }),
     ]);
   }, [client]);
 
@@ -83,11 +86,18 @@ export function useAttendanceSchedulesController() {
     mutationFn: ({
       id,
       draft,
+      recurrenceChanged,
     }: {
       id?: AttendanceScheduleId;
       draft: AttendanceScheduleLiveDraft;
-    }) => (id ? service.update(id, draft) : service.create(draft)),
-    onSuccess: refresh,
+      recurrenceChanged: boolean;
+    }) => (id ? service.update(id, draft, recurrenceChanged) : service.create(draft)),
+    onSuccess: async (_result, variables) => {
+      if (variables.id) {
+        setSelection({});
+      }
+      await refresh();
+    },
   });
 
   const cancel = useMutation({
@@ -105,6 +115,31 @@ export function useAttendanceSchedulesController() {
       [...attendanceScheduleDetailRootKey, id, access.generation] as const,
     [access.generation],
   );
+
+  const writeOccurrence = useMutation({
+    mutationFn: ({
+      id,
+      lesson,
+      hours,
+    }: {
+      id: AttendanceScheduleId;
+      lesson: AttendanceScheduleSession;
+      hours: LessonOccurrenceHours;
+    }) => service.updateOccurrence(id, lesson, hours),
+    onSuccess: async (detail) => {
+      const key = detailQueryKey(detail.id);
+      await client.cancelQueries({ queryKey: key });
+      client.setQueryData(key, detail);
+      await Promise.all([
+        client.invalidateQueries({ queryKey: attendanceScheduleListKey }),
+        client.invalidateQueries({ queryKey: attendanceScheduleSummaryKey }),
+        client.invalidateQueries({ queryKey: qrAttendanceQueryKeys.all }),
+      ]);
+    },
+    onError: async (_, { id }) => {
+      await client.invalidateQueries({ queryKey: detailQueryKey(id) });
+    },
+  });
 
   const canModify = useCallback(
     (
@@ -127,6 +162,7 @@ export function useAttendanceSchedulesController() {
     setSelection,
     selectedSchedules,
     write,
+    writeOccurrence,
     cancel,
     loadDetail,
     detailQueryKey,

@@ -17,6 +17,7 @@ import { formatDisplayDate, parseDisplayDate } from "@/lib/date-only";
 import {
   createAttendanceScheduleLiveEditorSchema,
   formatTimeMinutes,
+  scheduleRecurrenceChanged,
   type AttendanceScheduleEditorValues,
 } from "./attendanceScheduleSchema";
 import {
@@ -46,15 +47,18 @@ function AttendanceScheduleEditorForm({
   detail?: AttendanceScheduleLiveDetail;
   close: () => void;
   restoreFocus: () => void;
-  save: (values: AttendanceScheduleLiveDraft) => Promise<void>;
+  save: (values: AttendanceScheduleLiveDraft, recurrenceChanged: boolean) => Promise<void>;
   open?: boolean;
   onExited?: () => void;
 }) {
   const id = useId();
   const [discard, setDiscard] = useState(false);
   const [discardClosing, setDiscardClosing] = useState(false);
+  const [replacement, setReplacement] = useState<AttendanceScheduleLiveDraft | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const discardTrigger = useRef<HTMLElement | null>(null);
+  const replacementTrigger = useRef<HTMLElement | null>(null);
   const submitting = useRef(false);
 
   const initialStartDisplay = detail
@@ -65,18 +69,8 @@ function AttendanceScheduleEditorForm({
     : "10:00";
 
   const schema = useMemo(
-    () =>
-      createAttendanceScheduleLiveEditorSchema(
-        detail
-          ? {
-              initialStartDisplay,
-              persistedStartTime: detail.startTime,
-              initialEndDisplay,
-              persistedEndTime: detail.endTime,
-            }
-          : undefined,
-      ),
-    [detail, initialStartDisplay, initialEndDisplay],
+    () => createAttendanceScheduleLiveEditorSchema(detail),
+    [detail],
   );
 
   const {
@@ -169,10 +163,10 @@ function AttendanceScheduleEditorForm({
     setDiscard(true);
   }
 
-  const submit = handleSubmit(async (values) => {
+  async function saveDraft(values: AttendanceScheduleLiveDraft, recurrenceChanged: boolean) {
     setServerError(null);
     try {
-      await save(values);
+      await save(values, recurrenceChanged);
     } catch (error) {
       if (error instanceof AttendanceScheduleRuleError && error.field) {
         setError(error.field, { message: error.message });
@@ -182,7 +176,31 @@ function AttendanceScheduleEditorForm({
         setServerError("Không thể lưu lịch điểm danh. Vui lòng thử lại.");
       }
     }
+  }
+
+  const submit = handleSubmit(async (values) => {
+    if (detail && scheduleRecurrenceChanged(detail, values)) {
+      replacementTrigger.current = document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+      setReplacement(values);
+      return;
+    }
+    await saveDraft(values, false);
   });
+
+  async function confirmReplacement() {
+    if (!replacement || submitting.current) return;
+    submitting.current = true;
+    setConfirming(true);
+    try {
+      await saveDraft(replacement, true);
+      setReplacement(null);
+    } finally {
+      submitting.current = false;
+      setConfirming(false);
+    }
+  }
 
   function attemptSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -202,7 +220,7 @@ function AttendanceScheduleEditorForm({
   const endTimeId = `${id}-endTime`;
   const earlyId = `${id}-earlyMinutes`;
   const lateId = `${id}-lateMinutes`;
-  const busy = isSubmitting;
+  const busy = isSubmitting || confirming;
 
   return (
     <>
@@ -466,6 +484,21 @@ function AttendanceScheduleEditorForm({
           </div>
         )}
       </FormDialog>
+      {replacement && (
+        <ConfirmationDialog
+          title="Thay thế các buổi học?"
+          text="Thay đổi lịch lặp sẽ tạo lại các buổi học và thay thế giờ đã chỉnh riêng cho từng buổi."
+          safeLabel="Quay lại"
+          actionLabel="Thay thế và lưu"
+          pending={confirming}
+          onCancel={() => setReplacement(null)}
+          onConfirm={() => void confirmReplacement()}
+          restoreFocus={() => {
+            if (open !== false && replacementTrigger.current?.isConnected)
+              replacementTrigger.current.focus();
+          }}
+        />
+      )}
       {discard && (
         <ConfirmationDialog
           open={!discardClosing && open !== false}
@@ -507,7 +540,7 @@ export function AttendanceScheduleEditorDialog({
   detailQueryKey?: readonly unknown[];
   close: () => void;
   restoreFocus: () => void;
-  save: (values: AttendanceScheduleLiveDraft) => Promise<void>;
+  save: (values: AttendanceScheduleLiveDraft, recurrenceChanged: boolean) => Promise<void>;
   open?: boolean;
   onExited?: () => void;
 }) {
@@ -516,6 +549,7 @@ export function AttendanceScheduleEditorDialog({
     queryKey: detailQueryKey ?? ["attendance-schedules", "detail", schedule?.id],
     queryFn: ({ signal }) => loadDetail!(schedule!.id, signal),
     enabled: Boolean(schedule && loadDetail && open),
+    refetchOnMount: "always",
     retry: false,
   });
 
@@ -531,7 +565,7 @@ export function AttendanceScheduleEditorDialog({
     );
   }
 
-  if (detailQuery.isSuccess) {
+  if (detailQuery.isSuccess && detailQuery.isFetchedAfterMount) {
     return (
       <AttendanceScheduleEditorForm
         key={detailQuery.data.id}
@@ -584,7 +618,7 @@ export function AttendanceScheduleEditorDialog({
           </Button>
         </div>
         <div className="px-5 py-6">
-          {detailQuery.isPending ? (
+          {detailQuery.isFetching ? (
             <AsyncState state="loading" />
           ) : (
             <AsyncState

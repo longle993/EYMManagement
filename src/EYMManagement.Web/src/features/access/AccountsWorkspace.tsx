@@ -1,5 +1,5 @@
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link2, Plus, Search, Unlink2, UserPlus } from "lucide-react";
+import { KeyRound, Link2, Plus, Search, Unlink2, UserMinus, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
@@ -29,13 +29,14 @@ import {
   type UncertainAccountLinkOp,
 } from "./accountLinkGuard";
 import { AssignRoleDialog } from "./AssignRoleDialog";
-import { getAccountCatechistLinkState } from "./accessSchema";
+import { ResetPasswordDialog } from "./ResetPasswordDialog";
+import { getAccountCatechistLinkState, sameAccessName } from "./accessSchema";
 import {
   AccessServiceError,
   defaultAccessService,
   type AccessService,
 } from "./accessService";
-import type { AccessUserSummary } from "./accessTypes";
+import type { AccessRoleSummary, AccessUserSummary } from "./accessTypes";
 import { hasCatechistViewPermission } from "./permissions";
 
 const PAGE_SIZE = 25;
@@ -45,6 +46,15 @@ interface UnlinkTarget {
   readonly username: string;
   readonly catechistId: string;
 }
+
+type AccountAction = {
+  account: AccessUserSummary;
+  generation: number;
+  trigger: HTMLButtonElement;
+} & (
+  | { kind: "reset" | "retire" }
+  | { kind: "remove-role"; role: AccessRoleSummary }
+);
 
 interface UsersQueryResult {
   readonly items: readonly AccessUserSummary[];
@@ -95,6 +105,11 @@ export function AccountsWorkspace({
   const [page, setPage] = useState(1);
   const [knownTotalCount, setKnownTotalCount] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
+  const [accountAction, setAccountAction] = useState<AccountAction | null>(null);
+  const [actionError, setActionError] = useState<string>();
+  const [actionUnconfirmed, setActionUnconfirmed] = useState(false);
+  const [actionPending, setActionPending] = useState(false);
+  const pendingAction = useRef<AccountAction | null>(null);
   const [assignTarget, setAssignTarget] = useState<AccessUserSummary | null>(
     null,
   );
@@ -273,6 +288,9 @@ export function AccountsWorkspace({
   );
   const totalCount = usersQuery.data?.totalCount ?? knownTotalCount;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  useEffect(() => {
+    if (usersQuery.data && page > totalPages) setPage(totalPages);
+  }, [page, totalPages, usersQuery.data]);
   const prevPageDisabled = !usersQuery.isFetching && page <= 1;
   const nextPageDisabled = !usersQuery.isFetching && page >= totalPages;
 
@@ -338,6 +356,81 @@ export function AccountsWorkspace({
 
   async function refreshUsers() {
     await queryClient.invalidateQueries({ queryKey: ["access", "users"] });
+  }
+
+  function openAccountAction(action: AccountAction) {
+    setActionError(undefined);
+    setActionUnconfirmed(false);
+    setActionPending(false);
+    setAccountAction(action);
+  }
+
+  async function confirmAccountAction(action: AccountAction) {
+    if (pendingAction.current || actionUnconfirmed || action.kind === "reset") return;
+    const { account, generation } = action;
+    const self = sameAccessName(session.state().username, account.username);
+    pendingAction.current = action;
+    setActionPending(true);
+    setActionError(undefined);
+    try {
+      await session.withToken((token, signal) => {
+        const live = session.state();
+        if (live.generation !== generation || !live.isAdministrator) {
+          throw new AccessServiceError("cancelled");
+        }
+        if (action.kind === "remove-role" && service.removeRole) {
+          return service.removeRole(token, account.id, action.role.id, { signal });
+        }
+        if (action.kind === "retire" && service.retireAccount) {
+          return service.retireAccount(token, account.id, { signal });
+        }
+        throw new AccessServiceError("unavailable");
+      });
+      if (session.state().generation !== generation) return;
+      setAccountAction(null);
+      if (self && action.kind === "retire") {
+        void session.signOut(generation);
+        return;
+      }
+      const reverified = self && action.kind === "remove-role"
+        ? session.reverifyAfterAccessWrite?.(generation)
+        : undefined;
+      await queryClient.invalidateQueries({ queryKey: ["access"] });
+      await reverified;
+      if (session.state().generation === generation) {
+        toast.success(action.kind === "retire" ? "Đã ngừng sử dụng tài khoản." : "Đã gỡ vai trò.");
+      }
+    } catch (error) {
+      if (session.state().generation !== generation) return;
+      if (
+        error instanceof AccessServiceError &&
+        error.kind === "last_active_administrator"
+      ) {
+        setAccountAction(null);
+        setActionError(undefined);
+        toast.error(error.message);
+        return;
+      }
+      const unknown = !(error instanceof AccessServiceError) ||
+        error.kind === "unavailable" || error.kind === "cancelled";
+      setActionError(
+        unknown ? "Chưa thể xác nhận thay đổi. Vui lòng tải lại và kiểm tra tài khoản."
+          : error.message,
+      );
+      if (unknown) {
+        setActionUnconfirmed(true);
+        if (self) {
+          toast.warning("Chưa thể xác nhận thay đổi. Đang xác minh lại quyền truy cập.");
+          await session.reverifyAfterAccessWrite?.(generation);
+        }
+        if (session.state().generation === generation && session.state().isAdministrator) {
+          await refreshUsersWithResult(generation);
+        }
+      }
+    } finally {
+      pendingAction.current = null;
+      setActionPending(false);
+    }
   }
 
   async function refreshUsersWithResult(
@@ -1084,11 +1177,23 @@ export function AccountsWorkspace({
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
                             {account.roles.map((role) => (
-                              <span
-                                key={role.id}
-                                className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary"
-                              >
-                                {role.name}
+                              <span key={role.id} className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-primary">
+                                <span>{role.name}</span>
+                                {canManageAccounts && service.removeRole && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Gỡ vai trò ${role.name}`}
+                                    title={`Gỡ vai trò ${role.name}`}
+                                    onClick={(event) => openAccountAction({
+                                      kind: "remove-role", account, role,
+                                      generation: state.generation, trigger: event.currentTarget,
+                                    })}
+                                  >
+                                    <X aria-hidden className="size-4" />
+                                  </Button>
+                                )}
                               </span>
                             ))}
                           </div>
@@ -1165,6 +1270,32 @@ export function AccountsWorkspace({
                               <UserPlus aria-hidden className="mr-1.5 size-4" />
                               Gán vai trò
                             </Button>
+                            {service.resetPassword && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={(event) => openAccountAction({
+                                  kind: "reset", account, generation: state.generation, trigger: event.currentTarget,
+                                })}
+                              >
+                                <KeyRound aria-hidden className="mr-1.5 size-4" />
+                                Đặt lại mật khẩu
+                              </Button>
+                            )}
+                            {service.retireAccount && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={(event) => openAccountAction({
+                                  kind: "retire", account, generation: state.generation, trigger: event.currentTarget,
+                                })}
+                              >
+                                <UserMinus aria-hidden className="mr-1.5 size-4" />
+                                Ngừng sử dụng
+                              </Button>
+                            )}
                           </div>
                         )}
                       </td>
@@ -1190,6 +1321,43 @@ export function AccountsWorkspace({
           void refreshUsers();
         }}
       />
+
+      {accountAction && accountAction.generation === state.generation && canManageAccounts && (
+        accountAction.kind === "reset" ? (
+          <ResetPasswordDialog
+            user={accountAction.account}
+            service={service}
+            onClose={() => setAccountAction(null)}
+            onReset={() => {
+              setAccountAction(null);
+              toast.success("Đặt lại mật khẩu thành công.");
+              void refreshUsers();
+            }}
+            restoreFocus={() => accountAction.trigger.focus()}
+          />
+        ) : (
+          <ConfirmationDialog
+            title={accountAction.kind === "retire" ? "Ngừng sử dụng tài khoản" : "Gỡ vai trò"}
+            text={
+              accountAction.kind === "remove-role"
+                ? `Gỡ vai trò ${accountAction.role.name} khỏi tài khoản ${accountAction.account.username}? Quyền của tài khoản sẽ được cập nhật.`
+                : `Ngừng sử dụng tài khoản ${accountAction.account.username} sẽ kết thúc các phiên đăng nhập hiện tại.${sameAccessName(state.username, accountAction.account.username) ? " Bạn sẽ cần đăng nhập lại." : ""}`
+            }
+            safeLabel="Hủy"
+            actionLabel={accountAction.kind === "retire" ? "Ngừng sử dụng" : "Gỡ vai trò"}
+            destructive
+            pending={actionPending}
+            confirmDisabled={actionUnconfirmed}
+            error={actionError}
+            onCancel={() => setAccountAction(null)}
+            onConfirm={() => { void confirmAccountAction(accountAction); }}
+            restoreFocus={() => {
+              if (accountAction.trigger.isConnected) accountAction.trigger.focus();
+              else restoreRowTriggerFocus(accountAction.account.id);
+            }}
+          />
+        )
+      )}
 
       <AssignRoleDialog
         user={assignTarget}

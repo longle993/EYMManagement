@@ -1,6 +1,9 @@
 import {
+  deleteApiAccessRolesByRoleId,
   deleteApiAccessRolesByRoleIdPermissionsByFunctionByAction,
+  deleteApiAccessUsersByUserId,
   deleteApiAccessUsersByUserIdCatechistsByCatechistId,
+  deleteApiAccessUsersByUserIdRolesByRoleId,
   getApiAccessMe,
   getApiAccessRoles,
   getApiAccessRolesByRoleId,
@@ -12,6 +15,7 @@ import {
   postApiAccessSessionLogout,
   postApiAccessSessionRefresh,
   postApiAccessUsers,
+  postApiAccessUsersByUserIdResetPassword,
   putApiAccessRolesByRoleIdPermissionsByFunctionByAction,
   putApiAccessUsersByUserIdCatechistsByCatechistId,
   putApiAccessUsersByUserIdRolesByRoleId,
@@ -102,6 +106,11 @@ const ERROR_MESSAGES: Record<AccessErrorKind, string> = {
     "Không thể liên kết vì tài khoản hoặc giáo lý viên này đã có liên kết khác. Danh sách sẽ được cập nhật lại.",
   account_inactive:
     "Không thể thay đổi liên kết vì tài khoản này không còn hoạt động.",
+  administrator_role_protected:
+    "Không thể ngừng sử dụng vai trò quản trị viên được bảo vệ.",
+  last_active_administrator:
+    "Không thể thay đổi quản trị viên cuối cùng đang hoạt động.",
+  https_required: "Cần kết nối HTTPS để đặt lại mật khẩu.",
   not_found: "Không tìm thấy dữ liệu yêu cầu.",
   unauthenticated: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   forbidden: "Bạn không có quyền truy cập chức năng này.",
@@ -129,7 +138,22 @@ export interface AccessLoginOptions {
   priorSessionId?: string;
 }
 
-export interface AccessTransport {
+interface AccessRetirementOperations {
+  resetPassword?(
+    token: string, userId: string, password: string, options?: { signal?: AbortSignal },
+  ): Promise<void>;
+  retireAccount?(
+    token: string, userId: string, options?: { signal?: AbortSignal },
+  ): Promise<void>;
+  retireRole?(
+    token: string, roleId: string, options?: { signal?: AbortSignal },
+  ): Promise<void>;
+  removeRole?(
+    token: string, userId: string, roleId: string, options?: { signal?: AbortSignal },
+  ): Promise<void>;
+}
+
+export interface AccessTransport extends AccessRetirementOperations {
   prepareLoginAttempt?(options?: { signal?: AbortSignal }): Promise<unknown>;
   closeLoginAttempt?(
     attemptId: string,
@@ -207,7 +231,7 @@ export interface AccessTransport {
   ): Promise<void>;
 }
 
-export interface AccessService {
+export interface AccessService extends AccessRetirementOperations {
   prepareLoginAttempt?(options?: {
     signal?: AbortSignal;
   }): Promise<AccessPrepareAttemptResult>;
@@ -285,6 +309,21 @@ export interface AccessService {
     action: string,
     options?: { signal?: AbortSignal },
   ): Promise<void>;
+}
+
+async function confirmedWrite(
+  token: string,
+  signal: AbortSignal | undefined,
+  send: (options: import("@/services/http").HttpOptions) => Promise<void>,
+): Promise<void> {
+  let status: number | undefined;
+  await send({
+    bearerToken: token,
+    signal,
+    rejectRedirects: true,
+    onResponseMeta: (meta) => { status = meta.status; },
+  });
+  if (status !== 204) throw new AccessServiceError("unavailable");
 }
 
 const defaultTransport: AccessTransport = {
@@ -424,6 +463,22 @@ const defaultTransport: AccessTransport = {
       signal: options?.signal,
       rejectRedirects: true,
     }),
+  resetPassword: (token, userId, password, options) =>
+    confirmedWrite(token, options?.signal, (request) =>
+      postApiAccessUsersByUserIdResetPassword(userId, { password }, request),
+    ),
+  retireAccount: (token, userId, options) =>
+    confirmedWrite(token, options?.signal, (request) =>
+      deleteApiAccessUsersByUserId(userId, request),
+    ),
+  retireRole: (token, roleId, options) =>
+    confirmedWrite(token, options?.signal, (request) =>
+      deleteApiAccessRolesByRoleId(roleId, request),
+    ),
+  removeRole: (token, userId, roleId, options) =>
+    confirmedWrite(token, options?.signal, (request) =>
+      deleteApiAccessUsersByUserIdRolesByRoleId(userId, roleId, request),
+    ),
   assignCatechist: (token, userId, catechistId, options) =>
     putApiAccessUsersByUserIdCatechistsByCatechistId(userId, catechistId, {
       bearerToken: token,
@@ -487,6 +542,12 @@ function mapError(
       }
       if (error.problemCode === "account_inactive") {
         return new AccessServiceError("account_inactive", 409);
+      }
+      if (
+        error.problemCode === "administrator_role_protected" ||
+        error.problemCode === "last_active_administrator"
+      ) {
+        return new AccessServiceError(error.problemCode, 409);
       }
       return new AccessServiceError("duplicate", 409);
     }
@@ -702,6 +763,45 @@ export function createAccessService(
     async assignRole(token, userId, roleId, options) {
       try {
         await transport.assignRole(token, userId, roleId, options);
+      } catch (error) {
+        throw mapError(error, "authenticated");
+      }
+    },
+    async resetPassword(token, userId, password, options) {
+      if (globalThis.location?.protocol !== "https:") {
+        throw new AccessServiceError("https_required");
+      }
+      if (password.length < 15 || password.length > 128) {
+        throw new AccessServiceError("validation");
+      }
+      try {
+        if (!transport.resetPassword) throw new AccessServiceError("unavailable");
+        await transport.resetPassword(token, userId, password, options);
+      } catch (error) {
+        const safe = mapError(error, "authenticated");
+        throw new AccessServiceError(safe.kind, safe.status);
+      }
+    },
+    async retireAccount(token, userId, options) {
+      try {
+        if (!transport.retireAccount) throw new AccessServiceError("unavailable");
+        await transport.retireAccount(token, userId, options);
+      } catch (error) {
+        throw mapError(error, "authenticated");
+      }
+    },
+    async retireRole(token, roleId, options) {
+      try {
+        if (!transport.retireRole) throw new AccessServiceError("unavailable");
+        await transport.retireRole(token, roleId, options);
+      } catch (error) {
+        throw mapError(error, "authenticated");
+      }
+    },
+    async removeRole(token, userId, roleId, options) {
+      try {
+        if (!transport.removeRole) throw new AccessServiceError("unavailable");
+        await transport.removeRole(token, userId, roleId, options);
       } catch (error) {
         throw mapError(error, "authenticated");
       }

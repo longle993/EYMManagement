@@ -684,6 +684,12 @@ describe("AccountsWorkspace", () => {
 
     expect(await screen.findByText("Giuse Nguyễn Văn An")).toBeVisible();
 
+    const unlinkedRow = screen.getByRole("row", { name: /unlinked\.user/ });
+    await user.click(within(unlinkedRow).getByRole("button", { name: /Liên kết GLV/i }));
+    const openDialog = await screen.findByRole("dialog");
+    await user.click(await within(openDialog).findByRole("button", { name: /Maria Trần Bình/ }));
+    expect(within(openDialog).getByLabelText(/Mã giáo lý viên/i)).toHaveValue(CATECHIST_B);
+
     vi.mocked(catechistLookup.getById).mockClear();
     vi.mocked(catechistLookup.search).mockClear();
 
@@ -698,16 +704,14 @@ describe("AccountsWorkspace", () => {
     });
     expect(screen.getByText(CATECHIST_A)).toBeVisible();
 
-    await user.click(
-      within(screen.getByRole("row", { name: /unlinked\.user/ })).getByRole(
-        "button",
-        { name: /Liên kết GLV/i },
-      ),
-    );
+    if (!screen.queryByRole("dialog")) {
+      await user.click(within(unlinkedRow).getByRole("button", { name: /Liên kết GLV/i }));
+    }
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).queryByRole("searchbox", { name: /Tìm giáo lý viên/i }),
     ).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Mã giáo lý viên/i)).toHaveValue("");
     expect(catechistLookup.getById).not.toHaveBeenCalled();
     expect(catechistLookup.search).not.toHaveBeenCalled();
   });

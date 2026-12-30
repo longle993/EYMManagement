@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AsyncState } from "@/components/feedback/AsyncState";
+import { Button } from "@/components/ui/button";
 import { useAccessSession, useAccessState } from "./AccessProvider";
 import {
   AccessServiceError,
@@ -20,9 +21,11 @@ import {
 export function RolePermissionsPanel({
   roleId,
   service = defaultAccessService,
+  onRequestRetire,
 }: {
   roleId: string;
   service?: AccessService;
+  onRequestRetire?: () => void;
 }) {
   const session = useAccessSession();
   const state = useAccessState();
@@ -55,6 +58,8 @@ export function RolePermissionsPanel({
   }
 
   const detail = detailQuery.data;
+  const isProtectedAdminRole =
+    detail.name.trim().toLowerCase() === "administrator";
   const grantedSet = new Set(detail.grantedPermissions.map(toPermissionKey));
   const supportedByFunction = new Map<string, string[]>();
 
@@ -120,6 +125,18 @@ export function RolePermissionsPanel({
             Chỉ hiển thị các cặp chức năng/thao tác được hệ thống hỗ trợ.
           </p>
         </div>
+        {onRequestRetire && (
+          <Button
+            id="retire-role-trigger"
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={locked || isProtectedAdminRole}
+            onClick={onRequestRetire}
+          >
+            Ngừng sử dụng
+          </Button>
+        )}
       </div>
 
       {locked && (

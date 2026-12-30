@@ -357,6 +357,92 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("Children", (string)null);
                 });
 
+            modelBuilder.Entity("EYMManagement.Domain.Catalog.ChildEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AcademicYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClassroomId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("ChildId", "AcademicYearId")
+                        .HasName("AK_ChildEnrollments_ChildId_AcademicYearId");
+
+                    b.HasIndex("ClassroomId", "AcademicYearId");
+
+                    b.ToTable("ChildEnrollments", (string)null);
+                });
+
+            modelBuilder.Entity("EYMManagement.Domain.Catalog.ChildEnrollmentHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AcademicYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClassroomId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EnrolledBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ChildEnrollmentHistory", (string)null);
+                });
+
             modelBuilder.Entity("EYMManagement.Domain.Catalog.Classroom", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1250,6 +1336,22 @@ namespace EYMManagement.Infrastructure.Persistence.Migrations
                         .HasConstraintName("FK_CatechistAssignments_Classrooms_ClassroomId");
 
                     b.Navigation("Classroom");
+                });
+
+            modelBuilder.Entity("EYMManagement.Domain.Catalog.ChildEnrollment", b =>
+                {
+                    b.HasOne("EYMManagement.Domain.Catalog.Child", null)
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EYMManagement.Domain.Catalog.Classroom", null)
+                        .WithMany()
+                        .HasForeignKey("ClassroomId", "AcademicYearId")
+                        .HasPrincipalKey("Id", "AcademicYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EYMManagement.Domain.Catalog.Classroom", b =>

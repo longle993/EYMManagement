@@ -201,6 +201,11 @@ export interface ClassroomsLiveService {
   listAllForCounts?(
     signal?: AbortSignal,
   ): Promise<ScopedClassroomCountsResult>;
+  get?(id: ClassroomId, signal?: AbortSignal): Promise<LiveClassroomRecord>;
+  count?(
+    filters?: { academicYearId?: string; divisionId?: string },
+    signal?: AbortSignal,
+  ): Promise<{ totalCount: number; scopeMarker: YearScopeMarker }>;
   listAcademicYears(
     signal?: AbortSignal,
   ): Promise<readonly AcademicYear[] | ScopedAcademicYearsResult>;

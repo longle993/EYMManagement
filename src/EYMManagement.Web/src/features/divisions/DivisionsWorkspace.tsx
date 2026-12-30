@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -8,9 +9,9 @@ import { Breadcrumb } from "@/components/navigation/Breadcrumb";
 import { DataTable, TableActions } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAccessState } from "@/features/access";
+import { DivisionDetailDialog } from "./DivisionDetailDialog";
 import { DivisionEditorDialog } from "./DivisionEditorDialog";
 import {
   DivisionRuleError,
@@ -24,6 +25,7 @@ import { useDivisionsController } from "./useDivisionsController";
 
 type DivisionDialog =
   | { kind: "editor"; division?: DivisionTableRow }
+  | { kind: "view"; division: DivisionTableRow }
   | { kind: "delete"; division: DivisionTableRow };
 
 export function DivisionsWorkspace({
@@ -32,6 +34,7 @@ export function DivisionsWorkspace({
   service?: DivisionsLiveService;
 } = {}) {
   const access = useAccessState();
+  const canView = access.permissions.has("DIVISION:VIEW");
   const canCreate = access.permissions.has("DIVISION:CREATE");
   const canUpdate = access.permissions.has("DIVISION:UPDATE");
   const canDelete = access.permissions.has("DIVISION:DELETE");
@@ -45,10 +48,18 @@ export function DivisionsWorkspace({
     pages,
     changeQuery,
     canSortByClassroomCount,
-    classroomCountsMessage,
-    retryClassroomCounts,
   } = controller;
   const [dialog, setDialog] = useState<DivisionDialog | null>(null);
+  const target = dialog?.kind === "editor" || dialog?.kind === "view" ? dialog.division : undefined;
+  const detail = useQuery({
+    queryKey: ["live", "divisions", "detail", controller.queryScope, target?.id, dialog?.kind],
+    queryFn: ({ signal }) => service!.get(target!.id, signal),
+    enabled: Boolean(service && target && canView),
+    gcTime: 0,
+    retry: false,
+    refetchOnMount: "always",
+    refetchOnReconnect: "always",
+  });
   const [closing, setClosing] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const title = useRef<HTMLHeadingElement>(null);
@@ -65,12 +76,13 @@ export function DivisionsWorkspace({
       setClosing(false);
       return;
     }
+    if (dialog.kind === "view" && !canView) setDialog(null);
     if (dialog.kind === "delete" && !canDelete) {
       setDialog(null);
       setClosing(false);
       controller.remove.reset();
     }
-  }, [dialog, canCreate, canUpdate, canDelete, controller.remove]);
+  }, [dialog, canView, canCreate, canUpdate, canDelete, controller.remove]);
 
   const allowedSortColumns = useMemo(
     () =>
@@ -83,6 +95,7 @@ export function DivisionsWorkspace({
   function open(next: DivisionDialog) {
     if (next.kind === "editor" && next.division && !canUpdate) return;
     if (next.kind === "editor" && !next.division && !canCreate) return;
+    if (next.kind === "view" && !canView) return;
     if (next.kind === "delete" && !canDelete) return;
     trigger.current =
       document.activeElement instanceof HTMLElement
@@ -134,7 +147,7 @@ export function DivisionsWorkspace({
         <span className="font-medium">{row.original.name}</span>
       ),
     },
-    {
+    ...(!isLive ? [({
       accessorKey: "classroomCount",
       header: "Số lớp học",
       cell: ({ row }) =>
@@ -143,10 +156,9 @@ export function DivisionsWorkspace({
         ) : (
           <span className="tabular-nums">{row.original.classroomCount}</span>
         ),
-    },
-  ];
+    } satisfies ColumnDef<DivisionTableRow>)] : []),  ];
 
-  function openSelected(kind: "editor" | "delete") {
+  function openSelected(kind: "editor" | "delete" | "view") {
     if (selectedDivisions.length !== 1) return;
     const [division] = selectedDivisions;
     open({ kind, division });
@@ -198,24 +210,6 @@ export function DivisionsWorkspace({
               </span>
             )}
           </div>
-          {classroomCountsMessage && (
-            <div
-              role="status"
-              className="mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-field bg-secondary px-3 py-2 text-xs text-muted"
-            >
-              <span>{classroomCountsMessage}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  void retryClassroomCounts();
-                }}
-              >
-                Thử lại
-              </Button>
-            </div>
-          )}
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
               <TableActions
@@ -223,6 +217,7 @@ export function DivisionsWorkspace({
                 count={selectedDivisions.length}
                 bulkDelete={false}
                 onCreate={() => open({ kind: "editor" })}
+                onView={canView ? () => openSelected("view") : undefined}
                 onEdit={canUpdate ? () => openSelected("editor") : undefined}
                 onDelete={canDelete ? () => openSelected("delete") : undefined}
               />
@@ -233,6 +228,9 @@ export function DivisionsWorkspace({
                 className="flex flex-wrap items-center gap-1"
                 data-compact
               >
+                {canView && (
+                  <ActionButton action="view" display="responsive" disabled={selectedDivisions.length !== 1} onClick={() => openSelected("view")} />
+                )}
                 {canUpdate && (
                   <ActionButton
                     action="edit"
@@ -252,12 +250,12 @@ export function DivisionsWorkspace({
                 )}
               </div>
             )}
-            <TableFilters
+            {!isLive && <TableFilters
               compact
               label="Tìm kiếm ngành"
               search={controller.search}
               onSearch={controller.setSearch}
-            />
+            />}
           </div>
           <TablePagination
             label="Phân trang ngành"
@@ -294,16 +292,16 @@ export function DivisionsWorkspace({
               columns={columns}
               rowId={(division) => division.id}
               fillHeight
-              optionalColumns={{
-                classroomCount: "Số lớp học",
-              }}
+              optionalColumns={
+                isLive ? undefined : { classroomCount: "Số lớp học" }
+              }
               selection={{
                 value: selection,
                 onChange: controller.setSelection,
               }}
               rowClickSelection
               columnVisibility={{ value: visibility, onChange: setVisibility }}
-              sort={{
+              sort={isLive ? undefined : {
                 columns: allowedSortColumns,
                 column: divisionSortColumns[divisionSortKey(query.sort)],
                 direction: query.sort.endsWith("-desc")
@@ -327,11 +325,28 @@ export function DivisionsWorkspace({
             </div>
           ))}
       </section>
-      {dialog?.kind === "editor" && (
+      {(dialog?.kind === "view" || (dialog?.kind === "editor" && !(!isLive || !dialog.division || (detail.isSuccess && !detail.isFetching)))) && (
+        <DivisionDetailDialog
+          open={!closing}
+          close={() => {
+            if (dialog.kind === "view") controller.setSelection({});
+            close();
+          }}
+          onExited={finishClose}
+          restoreFocus={restoreFocus}
+          record={isLive ? detail.data : dialog.division}
+          pending={isLive && (detail.isFetching || detail.isPending)}
+          failed={isLive && detail.isError}
+          retry={() => void detail.refetch()}
+          scope={controller.queryScope}
+          showCount={dialog.kind === "view" && isLive && access.permissions.has("CLASS:VIEW")}
+        />
+      )}
+      {dialog?.kind === "editor" && (!isLive || !dialog.division || (detail.isSuccess && !detail.isFetching)) && (
         <DivisionEditorDialog
           open={!closing}
           onExited={finishClose}
-          division={dialog.division}
+          division={isLive && dialog.division ? detail.data : dialog.division}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {

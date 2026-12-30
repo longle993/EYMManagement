@@ -18,7 +18,7 @@ internal sealed class SqlQrAttendanceReader(CatalogDbContext db, TimeProvider cl
             var vietnamNow = QrAttendanceWindow.NowVietnam(clock);
             var serverNow = QrAttendanceWindow.ToVietnamOffset(vietnamNow);
             var today = DateOnly.FromDateTime(vietnamNow);
-            var endDate = today.AddDays(QrAttendanceWindow.HorizonDays);
+            var endDate = QrAttendanceWindow.HorizonEnd(today);
 
             var rows = new List<(QrLesson Lesson, bool Started, DateOnly Date, TimeOnly Start, TimeOnly End)>();
 

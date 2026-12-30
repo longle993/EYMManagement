@@ -71,7 +71,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
             or "qr_code_unusable" or "qr_not_issued" => 404,
         "forbidden" => 403,
         "import_preview_required" or "import_preview_stale" => 409,
-        "lesson_schedule_started" or "lesson_schedule_cancelled" or "lesson_schedule_overlap" => 409,
+        "administrator_role_protected" or "last_active_administrator" => 409,
+        "lesson_schedule_started" or "lesson_schedule_cancelled" or "lesson_schedule_overlap" or "lesson_occurrence_started" => 409,
         "qr_reissue_requires_code" or "qr_lesson_unavailable" or "qr_window_closed" or "qr_already_checked_in" => 409,
         "workbook_too_large" or "request_too_large" => 413,
         "unsupported_workbook_media_type" => 415,
@@ -111,7 +112,10 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "current_academic_year_requires_replacement" => "Select a replacement current academic year first.",
                 "account_catechist_link_conflict" => "The account and catechist link conflicts with an existing link.",
                 "account_inactive" => "The account is inactive.",
+                "administrator_role_protected" => "The built-in Administrator role cannot be retired.",
+                "last_active_administrator" => "At least one active Administrator must remain.",
                 "lesson_schedule_started" => "The first lesson in this schedule has started.",
+                "lesson_occurrence_started" => "The selected lesson or its check-in window has already started.",
                 "lesson_schedule_cancelled" => "The lesson schedule is already cancelled.",
                 "lesson_schedule_overlap" => "A proposed lesson overlaps an active lesson.",
                 "unsupported_media_type" => "The request requires JSON.",
@@ -143,6 +147,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         if (conflict is { } window)
             problem.Extensions["conflict"] = window;
 
+        if (status is StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden)
+            context.Response.Headers.CacheControl = "no-store";
         context.Response.StatusCode = status;
         return context.Response.WriteAsJsonAsync(problem, options: null,
             contentType: "application/problem+json", cancellationToken: context.RequestAborted);

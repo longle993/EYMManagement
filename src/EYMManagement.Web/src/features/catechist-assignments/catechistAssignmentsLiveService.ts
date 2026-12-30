@@ -9,6 +9,7 @@ import { getApiCatalogAcademicYears } from "@/services/generated/academic-years/
 import {
   deleteApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsByClassroomIdByCatechistId,
   getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignments,
+  getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsPaged,
   getApiCatalogCatechistAssignments,
   postApiCatalogAcademicYearsByAcademicYearIdCatechistAssignments,
 } from "@/services/generated/catechist-assignments/catechist-assignments";
@@ -39,6 +40,13 @@ const assignmentKeySchema = z.object({
 });
 
 const assignmentListSchema = z.array(assignmentKeySchema);
+
+const assignmentPageSchema = z.object({
+  items: assignmentListSchema,
+  page: z.coerce.number().int().positive(),
+  pageSize: z.coerce.number().int().positive(),
+  totalCount: z.coerce.number().int().nonnegative(),
+});
 
 const academicYearItemSchema = z.object({
   id: z.uuid(),
@@ -158,6 +166,47 @@ export function createCatechistAssignmentsLiveService(
   session: WebAccessSession,
 ): CatechistAssignmentsLiveService {
   return {
+    async page(academicYearId, filter, paging, signal) {
+      const classroomId = normalizeOptionalId(filter.classroomId);
+      const catechistId = normalizeOptionalId(filter.catechistId);
+      let rawMarker: string | undefined;
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogAcademicYearsByAcademicYearIdCatechistAssignmentsPaged(
+          academicYearId,
+          {
+            page: paging.page,
+            pageSize: paging.pageSize,
+            ...(classroomId ? { classroomId } : {}),
+            ...(catechistId ? { catechistId } : {}),
+          },
+          {
+            bearerToken: token,
+            signal: combineSignals(signal, sessionSignal),
+            onResponseMeta: (meta) => {
+              rawMarker = meta.headers.yearScope;
+            },
+          },
+        ),
+      );
+      const parsed = assignmentPageSchema.safeParse(raw);
+      if (
+        !parsed.success ||
+        parsed.data.page !== paging.page ||
+        parsed.data.pageSize !== paging.pageSize ||
+        parsed.data.items.length >
+          Math.min(paging.pageSize, parsed.data.totalCount)
+      ) {
+        throw new HttpError("invalid-response");
+      }
+      return {
+        items: parsed.data.items.map(toLiveAssignment),
+        page: parsed.data.page,
+        pageSize: paging.pageSize,
+        totalCount: parsed.data.totalCount,
+        scopeMarker: requireYearScopeMarker(rawMarker),
+      };
+    },
+
     async list(
       filter?: CatechistAssignmentCollectionFilter,
       signal?: AbortSignal,

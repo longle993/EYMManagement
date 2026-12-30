@@ -53,13 +53,17 @@ test("manages live academic years, preserves designation, protects years with cl
     0,
   );
 
-  // Verify live classroom counts and current-year designation badge
+  // Verify live classroom counts in details and the current-year designation.
   const currentRow = page.getByRole("row", { name: /2026–2027/ });
   await expect(currentRow.getByText("Hiện tại", { exact: true })).toBeVisible();
-  await expect(currentRow.getByRole("cell", { name: "10", exact: true })).toBeVisible();
+  await expect(currentRow.getByRole("cell", { name: "10", exact: true })).toHaveCount(0);
+  await currentRow.click();
+  await toolbar.getByRole("button", { name: "Xem", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("10", { exact: true })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Đóng", exact: true }).click();
 
   const emptyRow = page.getByRole("row", { name: /2028–2029/ });
-  await expect(emptyRow.getByRole("cell", { name: "0", exact: true })).toBeVisible();
+  await expect(emptyRow.getByRole("cell", { name: "0", exact: true })).toHaveCount(0);
 
   // Deleting a year with classrooms is refused by live API (409 resource_in_use)
   await page.getByRole("row", { name: /2025–2026/ }).click();

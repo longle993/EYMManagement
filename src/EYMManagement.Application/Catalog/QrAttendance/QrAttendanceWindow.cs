@@ -26,6 +26,9 @@ public static class QrAttendanceWindow
     public static DateTimeOffset ToVietnamOffset(DateTime vietnamLocal) =>
         new(DateTime.SpecifyKind(vietnamLocal, DateTimeKind.Unspecified), VietnamOffset);
 
+    public static DateOnly HorizonEnd(DateOnly today) =>
+        DateOnly.FromDayNumber(Math.Min(today.DayNumber + HorizonDays, DateOnly.MaxValue.DayNumber));
+
     public static QrWindowBounds ComputeBounds(
         DateOnly lessonDate, TimeOnly startTime, TimeOnly endTime, long earlyMinutes, long lateMinutes)
     {
@@ -40,8 +43,13 @@ public static class QrAttendanceWindow
         var lastMinute = startMinute + (int)Math.Min(clampedLate, 1439L - startMinute);
 
         var opensAt = ToVietnamOffset(lessonDate.ToDateTime(new TimeOnly(firstMinute / 60, firstMinute % 60)));
-        var minuteAfterLast = ToVietnamOffset(lessonDate.ToDateTime(TimeOnly.MinValue).AddMinutes(lastMinute + 1));
-        var closesAt = minuteAfterLast < endsAt ? minuteAfterLast : endsAt;
+        var closesAt = endsAt;
+        if (lastMinute < 1439)
+        {
+            var minuteAfterLast = ToVietnamOffset(lessonDate.ToDateTime(TimeOnly.MinValue).AddMinutes(lastMinute + 1));
+            if (minuteAfterLast < endsAt)
+                closesAt = minuteAfterLast;
+        }
 
         return new QrWindowBounds(startsAt, endsAt, opensAt, closesAt);
     }
@@ -57,7 +65,7 @@ public static class QrAttendanceWindow
     {
         bounds = ComputeBounds(lessonDate, startTime, endTime, earlyMinutes, lateMinutes);
         var today = DateOnly.FromDateTime(vietnamNow);
-        if (lessonDate < today || lessonDate > today.AddDays(HorizonDays))
+        if (lessonDate < today || lessonDate > HorizonEnd(today))
             return QrWindowEvaluation.Unavailable;
 
         var nowOffset = ToVietnamOffset(vietnamNow);

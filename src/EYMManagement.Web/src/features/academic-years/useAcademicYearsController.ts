@@ -1,12 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useDemoAcademicYears } from "@/context/DemoDataContext";
 import {
   buildYearReadQueryScope,
   isMissingCurrentAcademicYearError,
-  isYearScopeMarkerConsistent,
-  parseYearScopeMarker,
-  useAccessSession,
   useAccessState,
   YearScopeError,
   type YearReadQueryScope,
@@ -17,27 +14,20 @@ import {
   liveClassroomListKey,
 } from "@/features/classrooms/classroomsQueryKeys";
 import { useClampListPage, useListUrlState } from "@/hooks/useListUrlState";
-import { normalizeVietnamese, viCollator } from "@/lib/vietnamese";
 import {
   parseAcademicYearListQuery,
+  parseLiveAcademicYearListQuery,
   serializeAcademicYearListQuery,
 } from "./academicYearsListQuery";
 import {
   academicYearListKey,
   academicYearSummaryKey,
   academicYearsListKey,
-  liveAcademicYearClassroomCountsKey,
   liveAcademicYearListKey,
-  liveAcademicYearsClassroomCountsKey,
-  liveAcademicYearsListKey,
 } from "./academicYearsQueryKeys";
 import {
-  academicYearSortColumns,
-  academicYearSortKey,
   type AcademicYearDraft,
   type AcademicYearId,
-  type AcademicYearPage,
-  type AcademicYearRow,
   type AcademicYearsLiveService,
 } from "./academicYearsTypes";
 
@@ -63,10 +53,8 @@ function isSameScope(candidate: unknown, current: YearReadQueryScope): boolean {
 export function useAcademicYearsController(
   injectedService?: AcademicYearsLiveService,
 ) {
-  const session = useAccessSession();
   const access = useAccessState();
   const canViewAcademicYears = access.permissions.has("ACADEMIC_YEAR:VIEW");
-  const canViewClassrooms = access.permissions.has("CLASS:VIEW");
   const queryScope = useMemo(
     () => buildYearReadQueryScope(access, ACADEMIC_YEAR_RELEVANT_PERMISSIONS),
     [access],
@@ -77,7 +65,7 @@ export function useAcademicYearsController(
   const client = useQueryClient();
   const { query, changeQuery, search, setSearch, selection, setSelection } =
     useListUrlState({
-      parse: parseAcademicYearListQuery,
+      parse: isLive ? parseLiveAcademicYearListQuery : parseAcademicYearListQuery,
       serialize: serializeAcademicYearListQuery,
     });
 
@@ -106,321 +94,37 @@ export function useAcademicYearsController(
     queryFn: ({ signal }) => demoService.list(query, signal),
     enabled: !isLive,
   });
-
-  const liveYearsQuery = useQuery({
-    queryKey: liveAcademicYearsListKey(queryScope),
-    queryFn: ({ signal }) => injectedService!.list(signal),
+  const liveList = useQuery({
+    queryKey: [...liveAcademicYearListKey, queryScope, query.page, query.pageSize],
+    queryFn: async () => {
+      const page = await injectedService!.page(query);
+      if ((page.scopeMarker === "all") !== (queryScope.yearScopeMode === "all-years")) {
+        throw new YearScopeError("scope-mismatch");
+      }
+      return page;
+    },
     enabled: isLive && canViewAcademicYears,
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnMount: "always",
+    staleTime: 1_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
     retry: false,
   });
+  const list = isLive && (liveList.isFetching || !canViewAcademicYears)
+    ? { ...liveList, data: undefined, isPending: true, isError: false, isSuccess: false }
+    : isLive ? liveList : demoList;
 
-  const liveClassroomCountsQuery = useQuery({
-    queryKey: liveAcademicYearsClassroomCountsKey(queryScope),
-    queryFn: ({ signal }) => injectedService!.listClassroomCounts(signal),
-    enabled: isLive && canViewAcademicYears && canViewClassrooms,
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnMount: "always",
+  const currentYear = useQuery({
+    queryKey: ["live", "academic-years", "current", queryScope],
+    queryFn: () => injectedService!.getCurrent(),
+    enabled: isLive && canViewAcademicYears,
+    staleTime: 1_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
     retry: false,
   });
-
-  const validYearsScopeMarker = parseYearScopeMarker(
-    liveYearsQuery.data?.scopeMarker,
-  );
-  const validClassroomCountsScopeMarker = parseYearScopeMarker(
-    liveClassroomCountsQuery.data?.scopeMarker,
-  );
-
-  const hasScopeError =
-    isLive &&
-    ((canViewAcademicYears &&
-      !liveYearsQuery.isFetching &&
-      liveYearsQuery.error instanceof YearScopeError &&
-      liveYearsQuery.error.kind !== "missing-current-year") ||
-      (canViewAcademicYears &&
-        canViewClassrooms &&
-        !liveClassroomCountsQuery.isFetching &&
-        liveClassroomCountsQuery.error instanceof YearScopeError &&
-        liveClassroomCountsQuery.error.kind !== "missing-current-year"));
-
-  const hasInvalidMarker =
-    isLive &&
-    ((canViewAcademicYears &&
-      liveYearsQuery.isSuccess &&
-      !liveYearsQuery.isFetching &&
-      validYearsScopeMarker === null) ||
-      (canViewAcademicYears &&
-        canViewClassrooms &&
-        liveClassroomCountsQuery.isSuccess &&
-        !liveClassroomCountsQuery.isFetching &&
-        validClassroomCountsScopeMarker === null));
-
-  const hasMarkerMismatch =
-    isLive &&
-    canViewAcademicYears &&
-    canViewClassrooms &&
-    liveYearsQuery.isSuccess &&
-    !liveYearsQuery.isFetching &&
-    liveClassroomCountsQuery.isSuccess &&
-    !liveClassroomCountsQuery.isFetching &&
-    validYearsScopeMarker !== null &&
-    validClassroomCountsScopeMarker !== null &&
-    !isYearScopeMarkerConsistent([
-      validYearsScopeMarker,
-      validClassroomCountsScopeMarker,
-    ]);
-
-  const scopeInconsistent =
-    hasScopeError || hasInvalidMarker || hasMarkerMismatch;
-
-  const isMissingCurrentYear =
-    isLive &&
-    ((canViewAcademicYears &&
-      !liveYearsQuery.isFetching &&
-      isMissingCurrentAcademicYearError(liveYearsQuery.error)) ||
-      (canViewAcademicYears &&
-        canViewClassrooms &&
-        !liveClassroomCountsQuery.isFetching &&
-        isMissingCurrentAcademicYearError(liveClassroomCountsQuery.error)));
-
-  const consumedRecoveryAccessKeyRef = useRef<string | null>(null);
-  const recoveringRef = useRef(false);
-  const isMountedRef = useRef(true);
-  const [isRecoveringScope, setIsRecoveringScope] = useState(false);
-
-  const isWaitingForScopedGroup =
-    isLive &&
-    (isRecoveringScope ||
-      (canViewAcademicYears &&
-        (liveYearsQuery.isPending || liveYearsQuery.isFetching)) ||
-      (canViewAcademicYears &&
-        canViewClassrooms &&
-        (liveClassroomCountsQuery.isPending ||
-          liveClassroomCountsQuery.isFetching)));
-
-  const hasVerifiedYears =
-    canViewAcademicYears &&
-    liveYearsQuery.isSuccess &&
-    !liveYearsQuery.isFetching &&
-    validYearsScopeMarker !== null;
-
-  const hasVerifiedClassroomCounts =
-    canViewClassrooms &&
-    liveClassroomCountsQuery.isSuccess &&
-    !liveClassroomCountsQuery.isFetching &&
-    validClassroomCountsScopeMarker !== null;
-
-  const hasReliableClassroomCounts =
-    hasVerifiedYears &&
-    hasVerifiedClassroomCounts &&
-    isYearScopeMarkerConsistent([
-      validYearsScopeMarker,
-      validClassroomCountsScopeMarker,
-    ]);
-
-  const hasReliableListScope =
-    isLive &&
-    hasVerifiedYears &&
-    !isWaitingForScopedGroup &&
-    !scopeInconsistent &&
-    !isMissingCurrentYear &&
-    (!canViewClassrooms ||
-      !liveClassroomCountsQuery.isSuccess ||
-      hasReliableClassroomCounts);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isRecoveringScope || recoveringRef.current) return;
-    if (
-      consumedRecoveryAccessKeyRef.current !== null &&
-      consumedRecoveryAccessKeyRef.current !== currentScopeKey
-    ) {
-      consumedRecoveryAccessKeyRef.current = null;
-    }
-  }, [isRecoveringScope, currentScopeKey]);
-
-  useEffect(() => {
-    if (
-      isLive &&
-      !isRecoveringScope &&
-      !recoveringRef.current &&
-      !scopeInconsistent &&
-      !isMissingCurrentYear &&
-      hasVerifiedYears &&
-      (!canViewClassrooms || hasReliableClassroomCounts)
-    ) {
-      consumedRecoveryAccessKeyRef.current = null;
-    }
-  }, [
-    isLive,
-    isRecoveringScope,
-    scopeInconsistent,
-    isMissingCurrentYear,
-    hasVerifiedYears,
-    canViewClassrooms,
-    hasReliableClassroomCounts,
-  ]);
-
-  const runScopeRecovery = useCallback(async () => {
-    if (recoveringRef.current) return;
-    recoveringRef.current = true;
-    setIsRecoveringScope(true);
-    try {
-      const before = session.state();
-      const beforeScope = buildYearReadQueryScope(
-        before,
-        ACADEMIC_YEAR_RELEVANT_PERMISSIONS,
-      );
-      const beforeAccessKey = `${beforeScope.generation}:${beforeScope.accessRevision}:${beforeScope.permissions}:${beforeScope.yearScopeMode}`;
-      consumedRecoveryAccessKeyRef.current = beforeAccessKey;
-
-      await Promise.all([
-        client.cancelQueries({ queryKey: liveAcademicYearListKey }),
-        client.cancelQueries({ queryKey: liveAcademicYearClassroomCountsKey }),
-      ]);
-
-      const refreshed = await session.refreshAccess();
-      const after = session.state();
-      const afterScope = buildYearReadQueryScope(
-        after,
-        ACADEMIC_YEAR_RELEVANT_PERMISSIONS,
-      );
-      const afterAccessKey = `${afterScope.generation}:${afterScope.accessRevision}:${afterScope.permissions}:${afterScope.yearScopeMode}`;
-
-      if (after.generation === before.generation) {
-        consumedRecoveryAccessKeyRef.current = afterAccessKey;
-      } else {
-        consumedRecoveryAccessKeyRef.current = null;
-      }
-
-      if (refreshed && after.generation === before.generation) {
-        if (after.accessRevision === before.accessRevision) {
-          await Promise.all([
-            canViewAcademicYears ? liveYearsQuery.refetch() : Promise.resolve(),
-            canViewAcademicYears && canViewClassrooms
-              ? liveClassroomCountsQuery.refetch()
-              : Promise.resolve(),
-          ]);
-        } else {
-          const matchObsolete = (q: { queryKey: readonly unknown[] }) =>
-            q.queryKey[0] === "live" &&
-            q.queryKey[1] === "academic-years" &&
-            !isSameScope(q.queryKey[3], afterScope);
-          client.removeQueries({ predicate: matchObsolete });
-        }
-      }
-    } finally {
-      recoveringRef.current = false;
-      if (isMountedRef.current) {
-        setIsRecoveringScope(false);
-      }
-    }
-  }, [
-    client,
-    session,
-    canViewAcademicYears,
-    canViewClassrooms,
-    liveYearsQuery,
-    liveClassroomCountsQuery,
-  ]);
-
-  useEffect(() => {
-    if (
-      !isLive ||
-      !scopeInconsistent ||
-      isRecoveringScope ||
-      recoveringRef.current
-    ) {
-      return;
-    }
-    if (consumedRecoveryAccessKeyRef.current === currentScopeKey) return;
-    void runScopeRecovery();
-  }, [
-    isLive,
-    scopeInconsistent,
-    isRecoveringScope,
-    currentScopeKey,
-    runScopeRecovery,
-  ]);
-
-  const retryScopeRecovery = useCallback(async () => {
-    await runScopeRecovery();
-  }, [runScopeRecovery]);
-
-  const livePage: AcademicYearPage | undefined = useMemo(() => {
-    if (!hasReliableListScope || !liveYearsQuery.data) {
-      return undefined;
-    }
-    const countsByYear =
-      hasReliableClassroomCounts && liveClassroomCountsQuery.data
-        ? liveClassroomCountsQuery.data.countsByAcademicYear
-        : null;
-    const term = normalizeVietnamese(query.q);
-    const matching = liveYearsQuery.data.items.filter(
-      (year) => !term || normalizeVietnamese(year.name).includes(term),
-    );
-    const direction = query.sort.endsWith("-desc") ? -1 : 1;
-    const column = academicYearSortColumns[academicYearSortKey(query.sort)];
-    const sorted = [...matching].sort((a, b) => {
-      const order =
-        column === "name"
-          ? viCollator.compare(a.name, b.name)
-          : a[column].localeCompare(b[column]);
-      return direction * order || a.id.localeCompare(b.id);
-    });
-    const offset = (query.page - 1) * query.pageSize;
-    const items: AcademicYearRow[] = sorted
-      .slice(offset, offset + query.pageSize)
-      .map((year) => ({
-        ...year,
-        classroomCount:
-          countsByYear !== null ? (countsByYear[year.id] ?? 0) : null,
-      }));
-    return {
-      items,
-      page: query.page,
-      pageSize: query.pageSize,
-      totalCount: sorted.length,
-    };
-  }, [
-    hasReliableListScope,
-    liveYearsQuery.data,
-    hasReliableClassroomCounts,
-    liveClassroomCountsQuery.data,
-    query,
-  ]);
-
-  const list = isLive
-    ? {
-        data: livePage,
-        isPending: isWaitingForScopedGroup,
-        isError:
-          !isWaitingForScopedGroup &&
-          (isMissingCurrentYear || scopeInconsistent || liveYearsQuery.isError),
-        isSuccess: hasReliableListScope,
-        refetch: async () => {
-          if (scopeInconsistent || isMissingCurrentYear) {
-            await retryScopeRecovery();
-            return;
-          }
-          await Promise.all([
-            liveYearsQuery.refetch(),
-            canViewClassrooms
-              ? liveClassroomCountsQuery.refetch()
-              : Promise.resolve(),
-          ]);
-        },
-      }
-    : demoList;
+  const scopeInconsistent = liveList.error instanceof YearScopeError &&
+    liveList.error.kind !== "missing-current-year";
+  const isMissingCurrentYear = isMissingCurrentAcademicYearError(liveList.error);
 
   const clamp = useCallback(
     (page: number) => changeQuery({ page }, true),
@@ -440,10 +144,7 @@ export function useAcademicYearsController(
     await Promise.all([
       client.invalidateQueries({ queryKey: academicYearListKey }),
       client.invalidateQueries({ queryKey: academicYearSummaryKey }),
-      client.invalidateQueries({ queryKey: liveAcademicYearListKey }),
-      client.invalidateQueries({
-        queryKey: liveAcademicYearClassroomCountsKey,
-      }),
+      client.invalidateQueries({ queryKey: ["live", "academic-years"] }),
       client.invalidateQueries({ queryKey: liveClassroomListKey }),
       client.invalidateQueries({ queryKey: liveClassroomCountsKey }),
       client.invalidateQueries({ queryKey: classroomAcademicYearsLookupKey }),
@@ -496,6 +197,9 @@ export function useAcademicYearsController(
     selectedYears,
     isMissingCurrentYear,
     scopeInconsistent,
+    currentYear,
+    queryScope,
+    pageMarker: list.isSuccess ? liveList.data?.scopeMarker : undefined,
     write,
     remove,
   };

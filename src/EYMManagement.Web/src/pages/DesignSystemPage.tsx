@@ -90,6 +90,10 @@ export function DesignSystemPage() {
   const [selection, setSelection] = useState<RowSelectionState>({});
   const [widget, setWidget] = useState(true);
   const [sampleDivision, setSampleDivision] = useState<string | null>(null);
+  const [samplePagedCount, setSamplePagedCount] = useState(2);
+  const [samplePagedOption, setSamplePagedOption] = useState<string | null>(
+    null,
+  );
   const [sampleOrder, setSampleOrder] = useState("Tên A–Z");
   const [samplePage, setSamplePage] = useState(1);
   const [samplePageSize, setSamplePageSize] = useState<StandardPageSize>(25);
@@ -233,6 +237,26 @@ export function DesignSystemPage() {
               aria-invalid={sampleDivision === null || undefined}
               aria-describedby={
                 sampleDivision === null ? `${formId}-required-error` : undefined
+              }
+            />
+          </FormField>
+          <FormField
+            id={`${formId}-paged-options`}
+            label="Lựa chọn tải thêm"
+          >
+            <SelectField
+              id={`${formId}-paged-options`}
+              options={exampleDivisions.slice(0, samplePagedCount)}
+              value={samplePagedOption}
+              onValueChange={setSamplePagedOption}
+              placeholder="Chọn ngành (tải theo trang)"
+              onLoadMore={
+                samplePagedCount < exampleDivisions.length
+                  ? () =>
+                      setSamplePagedCount((count) =>
+                        Math.min(exampleDivisions.length, count + 2),
+                      )
+                  : undefined
               }
             />
           </FormField>

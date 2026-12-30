@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { parseDisplayDate } from "@/lib/date-only";
 import {
+  type AttendanceScheduleLiveSummary,
+  type LessonOccurrenceHours,
   type ScheduleWeekday,
 } from "./attendanceScheduleTypes";
 import {
@@ -214,6 +216,90 @@ const liveTimeSchema = z
     "Nhập giờ hợp lệ theo HH:mm.",
   );
 
+function preserveLessonTime(value: string, persisted?: string): string {
+  return persisted && value === formatTimeMinutes(persisted)
+    ? persisted
+    : normalizeApiTime(value);
+}
+
+export function createLessonOccurrenceSchema(persisted: LessonOccurrenceHours) {
+  return z
+    .object({ startTime: liveTimeSchema, endTime: liveTimeSchema })
+    .transform(({ startTime, endTime }) => ({
+      startTime: preserveLessonTime(startTime, persisted.startTime),
+      endTime: preserveLessonTime(endTime, persisted.endTime),
+    }))
+    .refine(({ startTime, endTime }) => orderedLessonHours(startTime, endTime), {
+      path: ["endTime"],
+      message: "Giờ kết thúc phải sau giờ bắt đầu trong cùng ngày.",
+    });
+}
+
+function orderedLessonHours(startTime: string, endTime: string): boolean {
+  const start = parseTimeToTicks(startTime);
+  const end = parseTimeToTicks(endTime);
+  return start !== null && end !== null && start < end;
+}
+
+type ScheduleRecurrence = Pick<
+  AttendanceScheduleLiveSummary,
+  "startDate" | "endDate" | "weekdays" | "startTime" | "endTime"
+>;
+
+export function scheduleRecurrenceChanged(
+  previous: ScheduleRecurrence,
+  next: ScheduleRecurrence,
+): boolean {
+  return (
+    previous.startDate !== next.startDate ||
+    previous.endDate !== next.endDate ||
+    normalizeWeekdays(previous.weekdays).join() !== normalizeWeekdays(next.weekdays).join() ||
+    parseTimeToTicks(previous.startTime) !== parseTimeToTicks(next.startTime) ||
+    parseTimeToTicks(previous.endTime) !== parseTimeToTicks(next.endTime)
+  );
+}
+
+const TICKS_PER_MINUTE = 600_000_000n;
+const TICKS_PER_MILLISECOND = 10_000n;
+
+export function lessonQrWindow(
+  hours: LessonOccurrenceHours,
+  schedule: Pick<AttendanceScheduleLiveSummary, "earlyMinutesText" | "lateMinutesText">,
+): { opens: bigint; closes: bigint } | null {
+  const start = parseTimeToTicks(hours.startTime);
+  const end = parseTimeToTicks(hours.endTime);
+  if (start === null || end === null || start >= end) return null;
+
+  const startMinute = start / TICKS_PER_MINUTE;
+  const openingMinute = startMinute - BigInt(schedule.earlyMinutesText);
+  const afterLateMinute = startMinute + BigInt(schedule.lateMinutesText) + 1n;
+  const opens = openingMinute < 0n ? 0n : openingMinute * TICKS_PER_MINUTE;
+  const closeCandidate = afterLateMinute * TICKS_PER_MINUTE;
+  return { opens, closes: closeCandidate < end ? closeCandidate : end };
+}
+
+export function formatLessonQrTime(ticks: bigint): string {
+  const seconds = Number(ticks / 10_000_000n);
+  const hh = String(Math.floor(seconds / 3600)).padStart(2, "0");
+  const mm = String(Math.floor(seconds / 60) % 60).padStart(2, "0");
+  const ss = String(seconds % 60).padStart(2, "0");
+  const fraction = String(ticks % 10_000_000n).padStart(7, "0").replace(/0+$/, "");
+  return ss === "00" && !fraction
+    ? `${hh}:${mm}`
+    : `${hh}:${mm}:${ss}${fraction ? `.${fraction}` : ""}`;
+}
+
+export function lessonEditCutoff(
+  date: string,
+  hours: LessonOccurrenceHours,
+  schedule: Pick<AttendanceScheduleLiveSummary, "earlyMinutesText" | "lateMinutesText">,
+): number {
+  const window = lessonQrWindow(hours, schedule);
+  if (!window) return Number.NaN;
+  const midnight = parseVietnamInstantMs(date, "00:00");
+  return midnight + Number(window.opens / TICKS_PER_MILLISECOND);
+}
+
 const liveAllowanceInputSchema = z.string().transform((text, context) => {
   const trimmed = text.trim();
   if (trimmed === "") return "0";
@@ -235,15 +321,8 @@ const liveAllowanceInputSchema = z.string().transform((text, context) => {
   return value.toString();
 });
 
-export interface LiveScheduleTimePreservation {
-  readonly initialStartDisplay: string;
-  readonly persistedStartTime: string;
-  readonly initialEndDisplay: string;
-  readonly persistedEndTime: string;
-}
-
 export function createAttendanceScheduleLiveEditorSchema(
-  preserved?: LiveScheduleTimePreservation,
+  preserved?: LessonOccurrenceHours,
 ) {
   return z
     .object({
@@ -265,22 +344,14 @@ export function createAttendanceScheduleLiveEditorSchema(
       lateMinutes: liveAllowanceInputSchema,
     })
     .transform((data) => {
-      const resolvedStartTime =
-        preserved && data.startTime === preserved.initialStartDisplay
-          ? preserved.persistedStartTime
-          : normalizeApiTime(data.startTime);
-      const resolvedEndTime =
-        preserved && data.endTime === preserved.initialEndDisplay
-          ? preserved.persistedEndTime
-          : normalizeApiTime(data.endTime);
       return {
         name: data.name,
         note: data.note,
         startDate: data.startDate,
         endDate: data.endDate,
         weekdays: data.weekdays,
-        startTime: resolvedStartTime,
-        endTime: resolvedEndTime,
+        startTime: preserveLessonTime(data.startTime, preserved?.startTime),
+        endTime: preserveLessonTime(data.endTime, preserved?.endTime),
         earlyMinutesText: data.earlyMinutes,
         lateMinutesText: data.lateMinutes,
       };
@@ -294,9 +365,7 @@ export function createAttendanceScheduleLiveEditorSchema(
         });
         return;
       }
-      const startTicks = parseTimeToTicks(data.startTime);
-      const endTicks = parseTimeToTicks(data.endTime);
-      if (startTicks !== null && endTicks !== null && endTicks <= startTicks) {
+      if (!orderedLessonHours(data.startTime, data.endTime)) {
         context.addIssue({
           code: "custom",
           path: ["endTime"],

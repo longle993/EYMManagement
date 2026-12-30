@@ -6,10 +6,12 @@ import {
 import {
   deleteApiCatalogAcademicYearsById,
   getApiCatalogAcademicYears,
+  getApiCatalogAcademicYearsById,
+  getApiCatalogAcademicYearsPaged,
+  getApiCatalogAcademicYearsCurrent,
   postApiCatalogAcademicYears,
   putApiCatalogAcademicYearsById,
 } from "@/services/generated/academic-years/academic-years";
-import { getApiCatalogClassrooms } from "@/services/generated/classrooms/classrooms";
 import { HttpError } from "@/services/http";
 import { academicYearDraftSchema } from "./academicYearsSchema";
 import {
@@ -18,8 +20,6 @@ import {
   type AcademicYearDraft,
   type AcademicYearId,
   type AcademicYearsLiveService,
-  type ScopedAcademicYearClassroomCounts,
-  type ScopedAcademicYearList,
 } from "./academicYearsTypes";
 
 const academicYearDtoSchema = z.object({
@@ -30,9 +30,11 @@ const academicYearDtoSchema = z.object({
   isCurrent: z.boolean(),
 });
 
-const classroomRefSchema = z.object({
-  id: z.uuid(),
-  academicYearId: z.uuid(),
+const pageSchema = z.object({
+  items: z.array(academicYearDtoSchema),
+  page: z.coerce.number().int().positive(),
+  pageSize: z.coerce.number().int().positive(),
+  totalCount: z.coerce.number().int().nonnegative(),
 });
 
 function combineSignals(
@@ -94,61 +96,76 @@ export function createAcademicYearsLiveService(
   session: WebAccessSession,
 ): AcademicYearsLiveService {
   return {
-    async list(signal?: AbortSignal): Promise<ScopedAcademicYearList> {
-      let rawYearScope: string | undefined;
+    async list(signal) {
+      let marker: string | undefined;
       const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogAcademicYears({
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
           onResponseMeta: (meta) => {
-            rawYearScope = meta.headers.yearScope;
+            marker = meta.headers.yearScope;
           },
         }),
       );
-      const scopeMarker = requireYearScopeMarker(rawYearScope);
       const parsed = z.array(academicYearDtoSchema).safeParse(raw);
-      if (!parsed.success) {
-        throw new HttpError("invalid-response");
-      }
+      if (!parsed.success) throw new HttpError("invalid-response");
       return {
-        items: parsed.data.map((item) => ({
-          id: item.id,
-          name: item.name,
-          startDate: item.startDate,
-          endDate: item.endDate,
-          isCurrent: item.isCurrent,
-        })),
-        scopeMarker,
+        items: parsed.data,
+        scopeMarker: requireYearScopeMarker(marker),
       };
     },
 
-    async listClassroomCounts(
-      signal?: AbortSignal,
-    ): Promise<ScopedAcademicYearClassroomCounts> {
-      let rawYearScope: string | undefined;
+    async page(paging, signal) {
+      let marker: string | undefined;
       const raw = await session.withToken((token, sessionSignal) =>
-        getApiCatalogClassrooms(undefined, {
+        getApiCatalogAcademicYearsPaged({ page: paging.page, pageSize: paging.pageSize }, {
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
-          onResponseMeta: (meta) => {
-            rawYearScope = meta.headers.yearScope;
-          },
+          onResponseMeta: (meta) => { marker = meta.headers.yearScope; },
         }),
       );
-      const scopeMarker = requireYearScopeMarker(rawYearScope);
-      const parsed = z.array(classroomRefSchema).safeParse(raw);
-      if (!parsed.success) {
+      const result = pageSchema.safeParse(raw);
+      if (!result.success || result.data.page !== paging.page ||
+        result.data.pageSize !== paging.pageSize ||
+        result.data.items.length > Math.min(paging.pageSize, result.data.totalCount)) {
         throw new HttpError("invalid-response");
       }
-      const countsByAcademicYear: Record<string, number> = {};
-      for (const item of parsed.data) {
-        countsByAcademicYear[item.academicYearId] =
-          (countsByAcademicYear[item.academicYearId] ?? 0) + 1;
-      }
       return {
-        countsByAcademicYear,
-        scopeMarker,
+        ...result.data,
+        pageSize: paging.pageSize,
+        items: result.data.items.map((item) => ({ ...item, classroomCount: null })),
+        scopeMarker: requireYearScopeMarker(marker),
       };
+    },
+
+    async get(id, signal) {
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogAcademicYearsById(id, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        }),
+      );
+      const result = academicYearDtoSchema.safeParse(raw);
+      if (!result.success || result.data.id !== id) throw new HttpError("invalid-response");
+      return result.data;
+    },
+
+    async getCurrent(signal) {
+      try {
+        const raw = await session.withToken((token, sessionSignal) =>
+          getApiCatalogAcademicYearsCurrent({
+            bearerToken: token,
+            signal: combineSignals(signal, sessionSignal),
+          }),
+        );
+        const result = academicYearDtoSchema.safeParse(raw);
+        if (!result.success) throw new HttpError("invalid-response");
+        return result.data;
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 404 &&
+          error.problemCode === "current_academic_year_not_selected") return null;
+        throw error;
+      }
     },
 
     async create(input: AcademicYearDraft): Promise<AcademicYear> {

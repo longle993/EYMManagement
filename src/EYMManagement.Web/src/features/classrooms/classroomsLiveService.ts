@@ -8,7 +8,9 @@ import {
 import type { Division } from "@/features/divisions/divisionTypes";
 import { getApiCatalogAcademicYears } from "@/services/generated/academic-years/academic-years";
 import {
+  deleteApiCatalogClassroomsById,
   getApiCatalogClassrooms,
+  getApiCatalogClassroomsById,
   getApiCatalogClassroomsPaged,
   postApiCatalogClassrooms,
   postApiCatalogClassroomsBulkDelete,
@@ -41,7 +43,6 @@ import {
   type DownloadedClassroomWorkbook,
   type LiveClassroomRecord,
   type ScopedAcademicYearsResult,
-  type ScopedClassroomCountsResult,
   type SelectedClassroomIds,
 } from "./classroomsTypes";
 
@@ -230,6 +231,24 @@ export function mapClassroomWorkbookError(error: unknown): string {
 export function createClassroomsLiveService(
   session: WebAccessSession,
 ): ClassroomsLiveService {
+  async function get(id: string, signal?: AbortSignal) {
+    const raw = await session.withToken((token, sessionSignal) =>
+      getApiCatalogClassroomsById(id, { bearerToken: token, signal: combineSignals(signal, sessionSignal) }),
+    );
+    const result = classroomItemSchema.safeParse(raw);
+    if (!result.success || result.data.id !== id) throw new HttpError("invalid-response");
+    return result.data;
+  }
+
+  async function verifyTargets(ids: readonly string[]) {
+    const before = session.state();
+    await Promise.all(ids.map((id) => get(id)));
+    const after = session.state();
+    if (before.generation !== after.generation || before.accessRevision !== after.accessRevision) {
+      throw new YearScopeError("scope-mismatch");
+    }
+  }
+
   return {
     async list(query: ClassroomListQuery, signal: AbortSignal) {
       const params: GetApiCatalogClassroomsPagedParams = {
@@ -270,24 +289,21 @@ export function createClassroomsLiveService(
       };
     },
 
-    async listAllForCounts(
-      signal?: AbortSignal,
-    ): Promise<ScopedClassroomCountsResult> {
-      let rawYearScope: string | undefined;
+    get,
+
+    async listAllForCounts(signal) {
+      let marker: string | undefined;
       const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogClassrooms(undefined, {
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
           onResponseMeta: (meta) => {
-            rawYearScope = meta.headers.yearScope;
+            marker = meta.headers.yearScope;
           },
         }),
       );
-      const scopeMarker = requireYearScopeMarker(rawYearScope);
       const parsed = z.array(classroomItemSchema).safeParse(raw);
-      if (!parsed.success) {
-        throw new HttpError("invalid-response");
-      }
+      if (!parsed.success) throw new HttpError("invalid-response");
       const items = parsed.data.map(toLiveClassroom);
       const countsByAcademicYear: Record<string, number> = {};
       const countsByDivision: Record<string, number> = {};
@@ -302,8 +318,25 @@ export function createClassroomsLiveService(
         totalCount: items.length,
         countsByAcademicYear,
         countsByDivision,
-        scopeMarker,
+        scopeMarker: requireYearScopeMarker(marker),
       };
+    },
+
+    async count(filters, signal) {
+      let marker: string | undefined;
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogClassroomsPaged({ page: 1, pageSize: 1, ...filters }, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+          onResponseMeta: (meta) => { marker = meta.headers.yearScope; },
+        }),
+      );
+      const parsed = pageSchema.safeParse(raw);
+      if (!parsed.success || parsed.data.page !== 1 || parsed.data.pageSize !== 1 ||
+        parsed.data.items.length > Math.min(1, parsed.data.totalCount)) {
+        throw new HttpError("invalid-response");
+      }
+      return { totalCount: parsed.data.totalCount, scopeMarker: requireYearScopeMarker(marker) };
     },
 
     async listAcademicYears(
@@ -376,6 +409,7 @@ export function createClassroomsLiveService(
     async update(id, input: ClassroomDraft) {
       const parsed = classroomDraftSchema.parse(input);
       try {
+        await verifyTargets([id]);
         const updated = await session.withToken((token, signal) =>
           putApiCatalogClassroomsById(
             id,
@@ -400,8 +434,11 @@ export function createClassroomsLiveService(
         );
       }
       try {
+        await verifyTargets(ids);
         await session.withToken((token, signal) =>
-          postApiCatalogClassroomsBulkDelete(
+          ids.length === 1
+            ? deleteApiCatalogClassroomsById(ids[0], { bearerToken: token, signal })
+            : postApiCatalogClassroomsBulkDelete(
             { ids: [...ids] },
             { bearerToken: token, signal },
           ),

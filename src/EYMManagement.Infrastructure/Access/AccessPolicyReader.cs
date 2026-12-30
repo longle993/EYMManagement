@@ -1,4 +1,6 @@
+using EYMManagement.Application.Abstractions;
 using EYMManagement.Application.Access;
+using EYMManagement.Application.Catalog;
 using EYMManagement.Domain.Access;
 using EYMManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -8,13 +10,29 @@ namespace EYMManagement.Infrastructure.Access;
 internal sealed class AccessPolicyReader(CatalogDbContext db) : IAccessPolicyReader
 {
     public Task<bool> IsAdministratorAsync(Guid accountId, CancellationToken ct) =>
-        db.Set<AccessUserRole>().AsNoTracking().AnyAsync(membership =>
-            membership.UserId == accountId &&
-            membership.RoleId == AccessIds.Administrator &&
+        ActiveAdministrators().AnyAsync(id => id == accountId, ct);
+
+    internal async Task RequireAdministratorAsync(ICurrentActor actor, CancellationToken ct)
+    {
+        if (!Guid.TryParse(actor.Id, out var accountId) || !await IsAdministratorAsync(accountId, ct))
+            throw new CatalogException("forbidden");
+    }
+
+    internal async Task RequireAnotherAdministratorAsync(Guid removedAccount, CancellationToken ct)
+    {
+        if (!await ActiveAdministrators().AnyAsync(id => id != removedAccount, ct))
+            throw new CatalogException("last_active_administrator");
+    }
+
+    private IQueryable<Guid> ActiveAdministrators() =>
+        from membership in db.Set<AccessUserRole>().AsNoTracking()
+        join user in db.Set<AccessUser>().AsNoTracking() on membership.UserId equals user.Id
+        join role in db.Set<Roles>().AsNoTracking() on membership.RoleId equals role.Id
+        where role.Id == AccessIds.Administrator &&
+            role.Status == AccessStatus.Active &&
             membership.Status == AccessStatus.Active &&
-            db.Set<AccessUser>().Any(user => user.Id == accountId && user.Status == AccessStatus.Active) &&
-            db.Set<Roles>().Any(role => role.Id == AccessIds.Administrator && role.Status == AccessStatus.Active),
-            ct);
+            user.Status == AccessStatus.Active
+        select user.Id;
 
     public Task<bool> HasGrantAsync(Guid accountId, string function, string action, CancellationToken ct) =>
         EffectiveGrantPairs(db, accountId, function, action).AnyAsync(ct);

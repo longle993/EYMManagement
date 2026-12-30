@@ -6,6 +6,7 @@ public static class CatalogFunctions
     public const string Class = "CLASS";
     public const string Division = "DIVISION";
     public const string Child = "CHILD";
+    public const string ChildEnrollment = "CHILD_ENROLLMENT";
     public const string Catechist = "CATECHIST";
     public const string CatechistAssignment = "CATECHIST_ASSIGNMENT";
     public const string LessonSchedule = "LESSON_SCHEDULE";
@@ -50,6 +51,7 @@ public static class CatalogPermissionKeys
     public static IReadOnlyList<string> Functions { get; } =
     [
         ..ResourceFunctions,
+        CatalogFunctions.ChildEnrollment,
         CatalogFunctions.CatechistAssignment,
         CatalogFunctions.LessonSchedule,
         CatalogFunctions.CatechistAttendance,
@@ -83,6 +85,7 @@ public static class CatalogPermissionKeys
         ..BootstrapGrants,
         new PermissionKey(CatalogFunctions.Child, CatalogActions.Import),
         new PermissionKey(CatalogFunctions.Child, CatalogActions.Export),
+        ..ResourceActions.Select(action => new PermissionKey(CatalogFunctions.ChildEnrollment, action)),
         new PermissionKey(CatalogFunctions.Catechist, CatalogActions.Import),
         new PermissionKey(CatalogFunctions.Catechist, CatalogActions.Export),
         new PermissionKey(CatalogFunctions.Class, CatalogActions.Import),

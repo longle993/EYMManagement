@@ -10,7 +10,12 @@ test("fits approved viewports, uses 32px cumulative pagination, and scrolls on m
   page,
 }) => {
   const assertBrowser = observeBrowser(page, { allowCatalogApi: true });
-  await stubCatalogApi(page);
+  const catalog = await stubCatalogApi(page);
+  const currentYear = catalog.getCurrentAcademicYearId()!;
+  const classroom = catalog.classrooms.find((item) => item.academicYearId === currentYear)!;
+  for (const catechist of catalog.catechists.slice(10, 16)) {
+    catalog.assignments.push({ academicYearId: currentYear, classroomId: classroom.id, catechistId: catechist.id });
+  }
   await page.setViewportSize({ width: 1024, height: 760 });
   await openApp(page, "/catechist-assignments");
 
@@ -117,6 +122,12 @@ test("filters, restores URL, persists live assignments, and enforces live delete
 }) => {
   const catalog = await stubCatalogApi(page);
   const year2026Id = catalog.academicYears[1].id;
+  const lockedCatechist = catalog.catechists.find(
+    (c) => c.surnameAndMiddleName === "Bùi Thu" && c.givenName === "Lan 01",
+  )!;
+  const lockedClassroom = catalog.classrooms.find(
+    (c) => c.classCode === "HS-02" && c.academicYearId === year2026Id,
+  )!;
   const assertBrowser = observeBrowser(page, {
     allowCatalogApi: true,
     expectedHttpErrors: [
@@ -127,25 +138,19 @@ test("filters, restores URL, persists live assignments, and enforces live delete
         count: 1,
       },
       {
-        method: "POST",
-        pathname: "/api/catalog/catechists/bulk-delete",
+        method: "DELETE",
+        pathname: `/api/catalog/catechists/${lockedCatechist.id}`,
         status: 409,
         count: 1,
       },
       {
-        method: "POST",
-        pathname: "/api/catalog/classrooms/bulk-delete",
+        method: "DELETE",
+        pathname: `/api/catalog/classrooms/${lockedClassroom.id}`,
         status: 409,
         count: 1,
       },
     ],
   });
-  const lockedCatechist = catalog.catechists.find(
-    (c) => c.surnameAndMiddleName === "Bùi Thu" && c.givenName === "Lan 01",
-  )!;
-  const lockedClassroom = catalog.classrooms.find(
-    (c) => c.classCode === "HS-02" && c.academicYearId === year2026Id,
-  )!;
   catalog.inUseCatechistIds.add(lockedCatechist.id);
   catalog.inUseClassroomIds.add(lockedClassroom.id);
 
@@ -259,12 +264,11 @@ test("filters, restores URL, persists live assignments, and enforces live delete
     .getByRole("link", { name: "Phân công giáo lý viên", exact: true })
     .click();
   await expect(page).toHaveURL(/\/catechist-assignments$/);
-  await page
-    .getByRole("searchbox", { name: "Tìm kiếm phân công" })
-    .fill("HS-02");
+  await page.getByRole("button", { name: "Lớp học", exact: true }).click();
+  await page.getByRole("option", { name: /HS-02.*Hiệp sĩ 2/ }).click();
   await expect
-    .poll(() => new URL(page.url()).searchParams.get("q"))
-    .toBe("HS-02");
+    .poll(() => new URL(page.url()).searchParams.get("classroomId"))
+    .toBe(lockedClassroom.id);
   await page.getByRole("row", { name: /HS-02.*Lan 01/ }).click();
   await page.getByRole("button", { name: "Xóa", exact: true }).click();
   const unassignDialog = page.getByRole("alertdialog");

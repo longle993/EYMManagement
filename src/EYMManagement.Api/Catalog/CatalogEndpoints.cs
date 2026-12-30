@@ -1,5 +1,6 @@
 using EYMManagement.Api.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.OpenApi;
 
 namespace EYMManagement.Api.Catalog;
 
@@ -17,6 +18,7 @@ internal static class CatalogEndpoints
         services.AddScoped<ClassroomEndpoints>();
         services.AddScoped<DivisionEndpoints>();
         services.AddScoped<ChildEndpoints>();
+        services.AddScoped<ChildEnrollmentEndpoints>();
         services.AddScoped<ImportEndpoints>();
         services.AddScoped<ExportEndpoints>();
         services.AddScoped<CatechistEndpoints>();
@@ -34,6 +36,7 @@ internal static class CatalogEndpoints
         ClassroomEndpoints.Map(catalog);
         DivisionEndpoints.Map(catalog);
         ChildEndpoints.Map(catalog);
+        ChildEnrollmentEndpoints.Map(catalog);
         ImportEndpoints.Map(catalog);
         ExportEndpoints.Map(catalog);
         CatechistEndpoints.Map(catalog);
@@ -52,4 +55,17 @@ internal static class CatalogEndpoints
             builder.ProducesProblem(status);
         return builder;
     }
+
+    public static RouteHandlerBuilder WithBearerContract(this RouteHandlerBuilder builder) =>
+        builder.AddOpenApiOperationTransformer((operation, context, _) =>
+        {
+            operation.Security =
+            [
+                new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
+                }
+            ];
+            return Task.CompletedTask;
+        });
 }

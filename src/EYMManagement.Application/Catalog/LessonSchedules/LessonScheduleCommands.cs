@@ -31,6 +31,22 @@ public sealed record UpdateLessonScheduleCommand(Guid Id, LessonScheduleInput In
 
 public sealed record CancelLessonScheduleCommand(Guid Id) : IRequest;
 
+public sealed record UpdateLessonOccurrenceCommand(Guid Id, DateOnly LessonDate, TimeOnly? StartTime, TimeOnly? EndTime)
+    : IRequest<LessonScheduleDetail>;
+
+internal sealed class UpdateLessonOccurrenceValidator : AbstractValidator<UpdateLessonOccurrenceCommand>
+{
+    public UpdateLessonOccurrenceValidator()
+    {
+        RuleFor(x => x.StartTime).NotNull().WithMessage("A start time is required.").OverridePropertyName("startTime");
+        RuleFor(x => x.EndTime).Cascade(CascadeMode.Stop)
+            .NotNull().WithMessage("An end time is required.")
+            .Must((x, time) => x.StartTime is null || time > x.StartTime)
+            .WithMessage("The end time must be later than the start time.")
+            .OverridePropertyName("endTime");
+    }
+}
+
 internal abstract class LessonScheduleInputValidator<T> : AbstractValidator<T> where T : ILessonScheduleCommand
 {
     protected LessonScheduleInputValidator()

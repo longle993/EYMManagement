@@ -26,7 +26,8 @@ public sealed class PersistenceTests
         "20261227000000_AddAccountCatechistLinks",
         CurrentAcademicYearMigrationTests.Migration,
         "20261228000000_AddCatechistAttendance",
-        "20261229000000_AddCatechistQrCodes"
+        "20261229000000_AddCatechistQrCodes",
+        "20261230000000_AddChildEnrollments"
     ];
 
     [Fact]

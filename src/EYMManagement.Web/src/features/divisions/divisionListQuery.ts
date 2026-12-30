@@ -40,3 +40,10 @@ export function serializeDivisionListQuery(
   }
   return params;
 }
+
+export function parseLiveDivisionListQuery(params: URLSearchParams) {
+  const paging = new URLSearchParams(params);
+  paging.delete("q");
+  paging.delete("sort");
+  return parseDivisionListQuery(paging);
+}

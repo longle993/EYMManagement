@@ -20,7 +20,8 @@ import type {
   PostApiAccessSessionLogin200,
   PostApiAccessSessionRefresh200,
   PostApiAccessUsers201,
-  RegisterUserBody
+  RegisterUserBody,
+  ResetPasswordBody
 } from '../models';
 
 import { request } from '../../http.ts';
@@ -79,6 +80,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       {url: `/api/access/roles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createRoleBody
+    },
+      options);
+    }
+  export const deleteApiAccessRolesByRoleId = (
+    roleId: string,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/roles/${roleId}`, method: 'DELETE'
     },
       options);
     }
@@ -186,6 +195,14 @@ export const postApiAccessSessionRefresh = (
     },
       options);
     }
+  export const deleteApiAccessUsersByUserId = (
+    userId: string,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/users/${userId}`, method: 'DELETE'
+    },
+      options);
+    }
   export const deleteApiAccessUsersByUserIdCatechistsByCatechistId = (
     userId: string,
     catechistId: string,
@@ -204,6 +221,26 @@ export const postApiAccessSessionRefresh = (
     },
       options);
     }
+  export const postApiAccessUsersByUserIdResetPassword = (
+    userId: string,
+    resetPasswordBody: ResetPasswordBody,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/users/${userId}/reset-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resetPasswordBody
+    },
+      options);
+    }
+  export const deleteApiAccessUsersByUserIdRolesByRoleId = (
+    userId: string,
+    roleId: string,
+ options?: SecondParameter<typeof request<void>>,) => {
+      return request<void>(
+      {url: `/api/access/users/${userId}/roles/${roleId}`, method: 'DELETE'
+    },
+      options);
+    }
   export const putApiAccessUsersByUserIdRolesByRoleId = (
     userId: string,
     roleId: string,
@@ -219,6 +256,7 @@ export type GetApiAccessMeCatechistQrResult = NonNullable<Awaited<ReturnType<typ
 export type GetApiAccessMeCatechistQrImageResult = NonNullable<Awaited<ReturnType<typeof getApiAccessMeCatechistQrImage>>>
 export type GetApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRoles>>>
 export type PostApiAccessRolesResult = NonNullable<Awaited<ReturnType<typeof postApiAccessRoles>>>
+export type DeleteApiAccessRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessRolesByRoleId>>>
 export type GetApiAccessRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof getApiAccessRolesByRoleId>>>
 export type DeleteApiAccessRolesByRoleIdPermissionsByFunctionByActionResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessRolesByRoleIdPermissionsByFunctionByAction>>>
 export type PutApiAccessRolesByRoleIdPermissionsByFunctionByActionResult = NonNullable<Awaited<ReturnType<typeof putApiAccessRolesByRoleIdPermissionsByFunctionByAction>>>
@@ -229,6 +267,9 @@ export type PostApiAccessSessionLogoutResult = NonNullable<Awaited<ReturnType<ty
 export type PostApiAccessSessionRefreshResult = NonNullable<Awaited<ReturnType<typeof postApiAccessSessionRefresh>>>
 export type GetApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof getApiAccessUsers>>>
 export type PostApiAccessUsersResult = NonNullable<Awaited<ReturnType<typeof postApiAccessUsers>>>
+export type DeleteApiAccessUsersByUserIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessUsersByUserId>>>
 export type DeleteApiAccessUsersByUserIdCatechistsByCatechistIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessUsersByUserIdCatechistsByCatechistId>>>
 export type PutApiAccessUsersByUserIdCatechistsByCatechistIdResult = NonNullable<Awaited<ReturnType<typeof putApiAccessUsersByUserIdCatechistsByCatechistId>>>
+export type PostApiAccessUsersByUserIdResetPasswordResult = NonNullable<Awaited<ReturnType<typeof postApiAccessUsersByUserIdResetPassword>>>
+export type DeleteApiAccessUsersByUserIdRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccessUsersByUserIdRolesByRoleId>>>
 export type PutApiAccessUsersByUserIdRolesByRoleIdResult = NonNullable<Awaited<ReturnType<typeof putApiAccessUsersByUserIdRolesByRoleId>>>

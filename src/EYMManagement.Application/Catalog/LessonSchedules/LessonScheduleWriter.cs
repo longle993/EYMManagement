@@ -6,6 +6,7 @@ namespace EYMManagement.Application.Catalog;
 internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvider clock)
     : IRequestHandler<CreateLessonScheduleCommand, LessonScheduleDetail>,
       IRequestHandler<UpdateLessonScheduleCommand, LessonScheduleDetail>,
+      IRequestHandler<UpdateLessonOccurrenceCommand, LessonScheduleDetail>,
       IRequestHandler<CancelLessonScheduleCommand>
 {
     public Task<LessonScheduleDetail> Handle(CreateLessonScheduleCommand command, CancellationToken ct) =>
@@ -13,6 +14,35 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
 
     public Task<LessonScheduleDetail> Handle(UpdateLessonScheduleCommand command, CancellationToken ct) =>
         SaveAsync(command.Id, command.Input, ct);
+
+    public async Task<LessonScheduleDetail> Handle(UpdateLessonOccurrenceCommand command, CancellationToken ct)
+    {
+        await using var write = await store.BeginWriteAsync(ct);
+        var active = await LoadActiveAsync(write, command.Id, ct);
+        var occurrence = await write.LoadOccurrenceAsync(command.Id, command.LessonDate, ct)
+            ?? throw new CatalogException("resource_not_found");
+        if (await write.HasAttendanceAsync(command.Id, command.LessonDate, ct))
+            throw new CatalogException("resource_in_use");
+
+        var current = new LessonWindow(occurrence.LessonDate, occurrence.StartTime, occurrence.EndTime);
+        var proposed = new LessonWindow(command.LessonDate, command.StartTime!.Value, command.EndTime!.Value);
+        if (await write.FindOccurrenceOverlapAsync(command.Id, proposed, ct) is { } conflict)
+            throw CatalogException.LessonOverlap(conflict);
+
+        var currentBounds = QrAttendanceWindow.ComputeBounds(current.Date, current.StartTime, current.EndTime,
+            active.Schedule.EarlyAttendanceMinutes, active.Schedule.LateAttendanceMinutes);
+        var proposedBounds = QrAttendanceWindow.ComputeBounds(proposed.Date, proposed.StartTime, proposed.EndTime,
+            active.Schedule.EarlyAttendanceMinutes, active.Schedule.LateAttendanceMinutes);
+        RequireOccurrenceFuture(currentBounds, proposedBounds);
+        occurrence.SetTimes(proposed.StartTime, proposed.EndTime);
+        await write.SaveOccurrenceAsync(ct);
+        var result = await write.GetAsync(command.Id, ct) ??
+            throw new InvalidOperationException("The saved schedule could not be loaded.");
+
+        RequireOccurrenceFuture(currentBounds, proposedBounds);
+        await write.CommitAsync(ct);
+        return result;
+    }
 
     public async Task Handle(CancelLessonScheduleCommand command, CancellationToken ct)
     {
@@ -41,9 +71,10 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
         var replaceLessons = schedule is null || schedule.GetRecurrence() != recurrence;
         if (schedule is not null && replaceLessons)
             await RequireNoAttendanceAsync(write, schedule.Id, ct);
-        RequireFuture(current, proposedFirst, CatalogVietnamTime.Now(clock));
+        LessonWindow? replacementFirst = replaceLessons ? proposedFirst : null;
+        RequireFuture(current, replacementFirst, CatalogVietnamTime.Now(clock));
 
-        if (await write.FindOverlapAsync(recurrence, id, ct) is { } conflict)
+        if (replaceLessons && await write.FindOverlapAsync(recurrence, id, ct) is { } conflict)
             throw CatalogException.LessonOverlap(conflict);
 
         var earlyMinutes = input.EarlyAttendanceMinutes.Minutes ?? schedule?.EarlyAttendanceMinutes ?? 0;
@@ -57,7 +88,7 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
         var result = await write.GetAsync(schedule.Id, ct) ??
             throw new InvalidOperationException("The saved schedule could not be loaded.");
 
-        RequireFuture(current, proposedFirst, CatalogVietnamTime.Now(clock));
+        RequireFuture(current, replacementFirst, CatalogVietnamTime.Now(clock));
         await write.CommitAsync(ct);
         return result;
     }
@@ -74,8 +105,15 @@ internal sealed class LessonScheduleWriter(ILessonScheduleStore store, TimeProvi
 
     private static async Task RequireNoAttendanceAsync(ILessonScheduleWrite write, Guid scheduleId, CancellationToken ct)
     {
-        if (await write.HasAttendanceAsync(scheduleId, ct))
+        if (await write.HasAttendanceAsync(scheduleId, date: null, ct))
             throw new CatalogException("resource_in_use");
+    }
+
+    private void RequireOccurrenceFuture(QrWindowBounds current, QrWindowBounds proposed)
+    {
+        var now = QrAttendanceWindow.ToVietnamOffset(CatalogVietnamTime.Now(clock));
+        if (now >= current.CheckInOpensAt || now >= proposed.CheckInOpensAt)
+            throw new CatalogException("lesson_occurrence_started");
     }
 
     private static void RequireFuture(ScheduleAndFirstLesson? current, LessonWindow? proposed, DateTime now)

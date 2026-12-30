@@ -140,6 +140,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.Use(async (context, next) =>
 {
+    if (!context.Request.IsHttps && context.GetEndpoint()?.Metadata.GetMetadata<HttpsRequiredBeforeBodyBinding>() is not null)
+        throw new CatalogException("forbidden");
+
     const long maxQrJsonBodyBytes = 8 * 1024;
     if (QrJsonWriteRoute(context.Request.Path.Value?.TrimEnd('/') ?? "", context.Request.Method))
     {

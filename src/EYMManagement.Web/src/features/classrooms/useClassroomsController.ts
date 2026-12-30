@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   useDemoAcademicYears,
@@ -13,6 +19,7 @@ import {
   isMissingCurrentAcademicYearError,
   isYearScopeMarkerConsistent,
   parseYearScopeMarker,
+  requireYearScopeMarker,
   useAccessSession,
   useAccessState,
   YearScopeError,
@@ -23,8 +30,18 @@ import type {
   AcademicYear,
   AcademicYearsDemoService,
 } from "@/features/academic-years/academicYearsTypes";
-import type { DivisionsDemoService } from "@/features/divisions/divisionTypes";
+import type { Division, DivisionsDemoService } from "@/features/divisions/divisionTypes";
 import { useClampListPage, useListUrlState } from "@/hooks/useListUrlState";
+import {
+  getApiCatalogAcademicYearsById,
+  getApiCatalogAcademicYearsCurrent,
+  getApiCatalogAcademicYearsPaged,
+} from "@/services/generated/academic-years/academic-years";
+import {
+  getApiCatalogDivisionsById,
+  getApiCatalogDivisionsPaged,
+} from "@/services/generated/divisions/divisions";
+import { HttpError } from "@/services/http";
 import {
   parseClassroomListQuery,
   serializeClassroomListQuery,
@@ -326,28 +343,189 @@ export function useClassroomsController(
     previousScopeKeyRef.current = currentScopeKey;
   }, [currentScopeKey, isLive, client, queryScope, setSelection]);
 
-  const academicYearsQuery = useQuery({
-    queryKey: isLive
-      ? liveClassroomAcademicYearsLookupKey(queryScope)
-      : demoClassroomAcademicYearsLookupKey,
+  const demoAcademicYearsQuery = useQuery({
+    queryKey: demoClassroomAcademicYearsLookupKey,
     queryFn: ({ signal }) => service.listAcademicYears(signal),
-    enabled: canViewAcademicYears,
-    staleTime: isLive ? 0 : undefined,
-    gcTime: isLive ? 0 : undefined,
-    refetchOnMount: isLive ? "always" : undefined,
-    retry: isLive ? false : undefined,
+    enabled: !isLive && canViewAcademicYears,
   });
 
-  const divisionsQuery = useQuery({
-    queryKey: isLive
-      ? liveClassroomDivisionsLookupKey(queryScope)
-      : demoClassroomDivisionsLookupKey,
-    queryFn: ({ signal }) => service.listDivisions(signal),
-    enabled: canViewDivisions,
-    staleTime: isLive ? 0 : undefined,
-    gcTime: isLive ? 0 : undefined,
-    refetchOnMount: isLive ? "always" : undefined,
+  const liveAcademicYearsQuery = useInfiniteQuery({
+    queryKey: liveClassroomAcademicYearsLookupKey(queryScope),
+    enabled: isLive && canViewAcademicYears,
+    initialPageParam: 1,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    retry: false,
+    queryFn: async ({ pageParam, signal }) => {
+      let rawMarker: string | undefined;
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogAcademicYearsPaged(
+          { page: pageParam, pageSize: 25 },
+          {
+            bearerToken: token,
+            signal: signal ?? sessionSignal,
+            onResponseMeta: (meta) => {
+              rawMarker = meta.headers.yearScope;
+            },
+          },
+        ),
+      );
+      const scopeMarker = requireYearScopeMarker(rawMarker);
+      return {
+        items: raw.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          startDate: item.startDate,
+          endDate: item.endDate,
+          isCurrent: item.isCurrent,
+        })),
+        page: Number(raw.page),
+        pageSize: Number(raw.pageSize),
+        totalCount: Number(raw.totalCount),
+        scopeMarker,
+      };
+    },
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.pageSize < lastPage.totalCount
+        ? lastPage.page + 1
+        : undefined,
   });
+
+  const currentAcademicYearQuery = useQuery({
+    queryKey: ["live", "classrooms", "current-academic-year", queryScope],
+    enabled: isLive && canViewAcademicYears,
+    staleTime: 1_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
+    retry: false,
+    queryFn: async () => {
+      try {
+        const raw = await session.withToken((token, sessionSignal) =>
+          getApiCatalogAcademicYearsCurrent({
+            bearerToken: token,
+            signal: sessionSignal,
+          }),
+        );
+        return {
+          id: raw.id,
+          name: raw.name,
+          startDate: raw.startDate,
+          endDate: raw.endDate,
+          isCurrent: raw.isCurrent,
+        } satisfies AcademicYear;
+      } catch (error) {
+        if (
+          error instanceof HttpError &&
+          error.status === 404 &&
+          error.problemCode === "current_academic_year_not_selected"
+        ) {
+          return null;
+        }
+        throw error;
+      }
+    },
+  });
+
+  const academicYearsQuery = useMemo(
+    () =>
+      isLive
+        ? {
+            data: liveAcademicYearsQuery.data
+              ? ({
+                  items: (() => {
+                    const seen = new Set<string>();
+                    const result: AcademicYear[] = [];
+                    for (const page of liveAcademicYearsQuery.data.pages) {
+                      for (const item of page.items) {
+                        if (!seen.has(item.id)) {
+                          seen.add(item.id);
+                          result.push(item);
+                        }
+                      }
+                    }
+                    return result;
+                  })(),
+                  scopeMarker:
+                    liveAcademicYearsQuery.data.pages.at(-1)?.scopeMarker ??
+                    ("all" as YearScopeMarker),
+                } satisfies ScopedAcademicYearsResult)
+              : undefined,
+            isPending: liveAcademicYearsQuery.isPending,
+            isFetching: liveAcademicYearsQuery.isFetching,
+            isSuccess: liveAcademicYearsQuery.isSuccess,
+            isError: liveAcademicYearsQuery.isError,
+            error: liveAcademicYearsQuery.error,
+            refetch: liveAcademicYearsQuery.refetch,
+          }
+        : demoAcademicYearsQuery,
+    [
+      isLive,
+      liveAcademicYearsQuery.data,
+      liveAcademicYearsQuery.isPending,
+      liveAcademicYearsQuery.isFetching,
+      liveAcademicYearsQuery.isSuccess,
+      liveAcademicYearsQuery.isError,
+      liveAcademicYearsQuery.error,
+      liveAcademicYearsQuery.refetch,
+      demoAcademicYearsQuery,
+    ],
+  );
+
+  const demoDivisionsQuery = useQuery({
+    queryKey: demoClassroomDivisionsLookupKey,
+    queryFn: ({ signal }) => service.listDivisions(signal),
+    enabled: !isLive && canViewDivisions,
+  });
+
+  const liveDivisionsQuery = useInfiniteQuery({
+    queryKey: liveClassroomDivisionsLookupKey(queryScope),
+    enabled: isLive && canViewDivisions,
+    initialPageParam: 1,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    retry: false,
+    queryFn: async ({ pageParam, signal }) => {
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogDivisionsPaged(
+          { page: pageParam, pageSize: 25 },
+          { bearerToken: token, signal: signal ?? sessionSignal },
+        ),
+      );
+      return {
+        items: raw.items.map((item) => ({ id: item.id, name: item.name })),
+        page: Number(raw.page),
+        pageSize: Number(raw.pageSize),
+        totalCount: Number(raw.totalCount),
+      };
+    },
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.pageSize < lastPage.totalCount
+        ? lastPage.page + 1
+        : undefined,
+  });
+
+  const divisionsQuery = isLive
+    ? {
+        data: liveDivisionsQuery.data
+          ? (() => {
+              const seen = new Set<string>();
+              const result: Division[] = [];
+              for (const page of liveDivisionsQuery.data.pages) {
+                for (const item of page.items) {
+                  if (!seen.has(item.id)) {
+                    seen.add(item.id);
+                    result.push(item);
+                  }
+                }
+              }
+              return result;
+            })()
+          : undefined,
+        isError: liveDivisionsQuery.isError,
+      }
+    : demoDivisionsQuery;
 
   const list = useQuery({
     queryKey: isLive
@@ -563,8 +741,18 @@ export function useClassroomsController(
     await Promise.all([
       canViewClassrooms ? list.refetch() : Promise.resolve(),
       canViewAcademicYears ? academicYearsQuery.refetch() : Promise.resolve(),
+      isLive && canViewAcademicYears
+        ? currentAcademicYearQuery.refetch()
+        : Promise.resolve(),
     ]);
-  }, [canViewClassrooms, canViewAcademicYears, list, academicYearsQuery]);
+  }, [
+    canViewClassrooms,
+    canViewAcademicYears,
+    isLive,
+    list,
+    academicYearsQuery,
+    currentAcademicYearQuery,
+  ]);
 
   const hasVerifiedAcademicYears =
     !canViewAcademicYears ||
@@ -572,7 +760,9 @@ export function useClassroomsController(
       ? academicYearsQuery.isSuccess
       : academicYearsQuery.isSuccess &&
         !academicYearsQuery.isFetching &&
-        validAcademicYearScopeMarker !== null);
+        validAcademicYearScopeMarker !== null &&
+        currentAcademicYearQuery.isSuccess &&
+        !currentAcademicYearQuery.isFetching);
 
   const hasVerifiedList =
     canViewClassrooms &&
@@ -604,7 +794,7 @@ export function useClassroomsController(
   ]);
 
   const currentAcademicYear = useMemo(() => {
-    if (!isRestrictedYearScope || !canViewAcademicYears) return null;
+    if (!canViewAcademicYears) return null;
     if (
       isLive &&
       (scopeInconsistent ||
@@ -614,19 +804,19 @@ export function useClassroomsController(
     ) {
       return null;
     }
-    return (
-      rawAcademicYears.find((item) => item.isCurrent) ??
-      rawAcademicYears[0] ??
-      null
-    );
+    if (isLive && currentAcademicYearQuery.isSuccess) {
+      return currentAcademicYearQuery.data;
+    }
+    return rawAcademicYears.find((item) => item.isCurrent) ?? null;
   }, [
-    isRestrictedYearScope,
     canViewAcademicYears,
     isLive,
     scopeInconsistent,
     isRecoveringScope,
     isMissingCurrentYear,
     hasVerifiedAcademicYears,
+    currentAcademicYearQuery.isSuccess,
+    currentAcademicYearQuery.data,
     rawAcademicYears,
   ]);
 
@@ -645,7 +835,10 @@ export function useClassroomsController(
       (canViewClassrooms && (list.isPending || list.isFetching)) ||
       (canViewClassrooms &&
         canViewAcademicYears &&
-        (academicYearsQuery.isPending || academicYearsQuery.isFetching)));
+        (academicYearsQuery.isPending ||
+          academicYearsQuery.isFetching ||
+          currentAcademicYearQuery.isPending ||
+          currentAcademicYearQuery.isFetching)));
 
   const hasScopedDependencyError =
     isLive &&
@@ -653,7 +846,9 @@ export function useClassroomsController(
     !isMissingCurrentYear &&
     !scopeInconsistent &&
     canViewClassrooms &&
-    (list.isError || (canViewAcademicYears && academicYearsQuery.isError));
+    (list.isError ||
+      (canViewAcademicYears &&
+        (academicYearsQuery.isError || currentAcademicYearQuery.isError)));
 
   const hasReliableListScope =
     hasVerifiedList &&
@@ -698,14 +893,127 @@ export function useClassroomsController(
     [canViewDivisions, divisionsQuery.data],
   );
 
-  const yearNameById = useMemo(
-    () => new Map(rawAcademicYears.map((item) => [item.id, item.name])),
+  const loadedYearIds = useMemo(
+    () => new Set(rawAcademicYears.map((item) => item.id)),
     [rawAcademicYears],
   );
-  const divisionNameById = useMemo(
-    () => new Map(divisions.map((item) => [item.id, item.name])),
+  const loadedDivisionIds = useMemo(
+    () => new Set(divisions.map((item) => item.id)),
     [divisions],
   );
+
+  const missingYearIds = useMemo(() => {
+    if (!isLive || !canViewAcademicYears || !hasReliableListScope) return [];
+    const ids = new Set<string>();
+    for (const item of list.data?.items ?? []) {
+      if (!loadedYearIds.has(item.academicYearId)) {
+        ids.add(item.academicYearId);
+      }
+    }
+    if (
+      effectiveQuery.academicYearId &&
+      !loadedYearIds.has(effectiveQuery.academicYearId)
+    ) {
+      ids.add(effectiveQuery.academicYearId);
+    }
+    return [...ids];
+  }, [
+    isLive,
+    canViewAcademicYears,
+    hasReliableListScope,
+    list.data?.items,
+    loadedYearIds,
+    effectiveQuery.academicYearId,
+  ]);
+
+  const missingDivisionIds = useMemo(() => {
+    if (!isLive || !canViewDivisions || !hasReliableListScope) return [];
+    const ids = new Set<string>();
+    for (const item of list.data?.items ?? []) {
+      if (!loadedDivisionIds.has(item.divisionId)) {
+        ids.add(item.divisionId);
+      }
+    }
+    if (
+      effectiveQuery.divisionId &&
+      !loadedDivisionIds.has(effectiveQuery.divisionId)
+    ) {
+      ids.add(effectiveQuery.divisionId);
+    }
+    return [...ids];
+  }, [
+    isLive,
+    canViewDivisions,
+    hasReliableListScope,
+    list.data?.items,
+    loadedDivisionIds,
+    effectiveQuery.divisionId,
+  ]);
+
+  const hydratedYearQueries = useQueries({
+    queries: missingYearIds.map((yearId) => ({
+      queryKey: ["live", "classrooms", "year-by-id", access.generation, yearId],
+      enabled: isLive && canViewAcademicYears,
+      retry: false,
+      queryFn: async ({ signal }: { signal: AbortSignal }) => {
+        const dto = await session.withToken((token, sessionSignal) =>
+          getApiCatalogAcademicYearsById(yearId, {
+            bearerToken: token,
+            signal: signal ?? sessionSignal,
+          }),
+        );
+        return {
+          id: dto.id,
+          name: dto.name,
+          startDate: dto.startDate,
+          endDate: dto.endDate,
+          isCurrent: dto.isCurrent,
+        } satisfies AcademicYear;
+      },
+    })),
+  });
+
+  const hydratedDivisionQueries = useQueries({
+    queries: missingDivisionIds.map((divisionId) => ({
+      queryKey: [
+        "live",
+        "classrooms",
+        "division-by-id",
+        access.generation,
+        divisionId,
+      ],
+      enabled: isLive && canViewDivisions,
+      retry: false,
+      queryFn: async ({ signal }: { signal: AbortSignal }) => {
+        const dto = await session.withToken((token, sessionSignal) =>
+          getApiCatalogDivisionsById(divisionId, {
+            bearerToken: token,
+            signal: signal ?? sessionSignal,
+          }),
+        );
+        return { id: dto.id, name: dto.name } satisfies Division;
+      },
+    })),
+  });
+
+  const yearNameById = useMemo(() => {
+    const map = new Map(rawAcademicYears.map((item) => [item.id, item.name]));
+    if (currentAcademicYear) {
+      map.set(currentAcademicYear.id, currentAcademicYear.name);
+    }
+    for (const q of hydratedYearQueries) {
+      if (q.data) map.set(q.data.id, q.data.name);
+    }
+    return map;
+  }, [rawAcademicYears, currentAcademicYear, hydratedYearQueries]);
+
+  const divisionNameById = useMemo(() => {
+    const map = new Map(divisions.map((item) => [item.id, item.name]));
+    for (const q of hydratedDivisionQueries) {
+      if (q.data) map.set(q.data.id, q.data.name);
+    }
+    return map;
+  }, [divisions, hydratedDivisionQueries]);
 
   const rows: ClassroomRow[] = useMemo(() => {
     if (!hasReliableListScope) {
@@ -1063,6 +1371,25 @@ export function useClassroomsController(
     academicYears: rawAcademicYears,
     currentAcademicYear,
     divisions,
+    yearNameById,
+    divisionNameById,
+    hasMoreYears: isLive ? Boolean(liveAcademicYearsQuery.hasNextPage) : false,
+    loadingMoreYears: isLive ? liveAcademicYearsQuery.isFetchingNextPage : false,
+    loadMoreYears: isLive
+      ? () => {
+          void liveAcademicYearsQuery.fetchNextPage();
+        }
+      : undefined,
+    hasMoreDivisions: isLive ? Boolean(liveDivisionsQuery.hasNextPage) : false,
+    loadingMoreDivisions: isLive ? liveDivisionsQuery.isFetchingNextPage : false,
+    loadMoreDivisions: isLive
+      ? () => {
+          void liveDivisionsQuery.fetchNextPage();
+        }
+      : undefined,
+    loadDetail: service.get
+      ? (id: ClassroomId, signal?: AbortSignal) => service.get!(id, signal)
+      : undefined,
     canViewClassrooms,
     canViewAcademicYears,
     canViewDivisions,

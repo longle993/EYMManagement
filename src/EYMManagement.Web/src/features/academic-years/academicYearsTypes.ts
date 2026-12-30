@@ -100,9 +100,12 @@ export interface AcademicYearsDemoService {
 
 export interface AcademicYearsLiveService {
   list(signal?: AbortSignal): Promise<ScopedAcademicYearList>;
-  listClassroomCounts(
+  page(
+    paging: Pick<AcademicYearListQuery, "page" | "pageSize">,
     signal?: AbortSignal,
-  ): Promise<ScopedAcademicYearClassroomCounts>;
+  ): Promise<AcademicYearPage & { scopeMarker: YearScopeMarker }>;
+  get(id: AcademicYearId, signal?: AbortSignal): Promise<AcademicYear>;
+  getCurrent(signal?: AbortSignal): Promise<AcademicYear | null>;
   create(input: AcademicYearDraft): Promise<AcademicYear>;
   update(id: AcademicYearId, input: AcademicYearDraft): Promise<AcademicYear>;
   remove(id: AcademicYearId): Promise<void>;

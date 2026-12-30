@@ -85,6 +85,7 @@ public static class DependencyInjection
             })
             .AddRoles<Roles>()
             .AddEntityFrameworkStores<CatalogDbContext>()
+            .AddTokenProvider<DataProtectorTokenProvider<AccessUser>>(TokenOptions.DefaultProvider)
             .AddSignInManager();
         services.AddScoped(typeof(ICatalogRepository<>), typeof(CatalogRepository<>));
         services.AddScoped<SqlServerUnitOfWork>();
@@ -100,7 +101,8 @@ public static class DependencyInjection
         services.AddScoped<ICatechistQrStore, SqlCatechistQrStore>();
         services.AddScoped<IAccessAccountStore, AccessAccountStore>();
         services.AddScoped<IAccessRoleStore, AccessRoleStore>();
-        services.AddScoped<IAccessPolicyReader, AccessPolicyReader>();
+        services.AddScoped<AccessPolicyReader>();
+        services.AddScoped<IAccessPolicyReader>(provider => provider.GetRequiredService<AccessPolicyReader>());
         services.AddScoped<IAccessReadStore, AccessReadStore>();
         services.TryAddSingleton<IAccessRenewalEpoch>(DisabledAccessRenewalEpoch.Instance);
         services.AddScoped<AccessSessionStore>();

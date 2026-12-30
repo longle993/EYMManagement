@@ -73,6 +73,26 @@ internal static class CatalogModel
         child.Property<byte[]>("Version").IsRequired().IsRowVersion();
         ConfigureAudit(child);
 
+        var enrollment = modelBuilder.Entity<ChildEnrollment>();
+        enrollment.ToTable("ChildEnrollments");
+        enrollment.Property(x => x.Id).ValueGeneratedNever();
+        enrollment.HasAlternateKey(x => new { x.ChildId, x.AcademicYearId })
+            .HasName("AK_ChildEnrollments_ChildId_AcademicYearId");
+        enrollment.HasOne<Child>().WithMany().HasForeignKey(x => x.ChildId)
+            .OnDelete(DeleteBehavior.Restrict);
+        enrollment.HasOne<Classroom>().WithMany()
+            .HasForeignKey(x => new { x.ClassroomId, x.AcademicYearId })
+            .HasPrincipalKey(x => new { x.Id, x.AcademicYearId })
+            .OnDelete(DeleteBehavior.Restrict);
+        ConfigureAudit(enrollment);
+
+        var enrollmentHistory = modelBuilder.Entity<ChildEnrollmentHistory>();
+        enrollmentHistory.ToTable("ChildEnrollmentHistory");
+        enrollmentHistory.Property(x => x.Id).ValueGeneratedNever();
+        enrollmentHistory.Property(x => x.EnrolledAt).HasColumnType("datetime2")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        ConfigureAudit(enrollmentHistory);
+
         var receipt = modelBuilder.Entity<ChildImportReceipt>();
         receipt.ToTable("ChildImportReceipts");
         receipt.HasKey(x => x.NonceHash);

@@ -146,15 +146,18 @@ test("manages live divisions, propagates renames to /classrooms, guards deletion
   await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(dialog.getByText(/Tên ngành đã tồn tại/)).toBeVisible();
 
-  // Create valid division (legitimate 0 classroom count)
+  // Create a division and verify its empty classroom total in detail.
   await nameInput.fill("Dự trưởng");
   await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/Thêm ngành thành công/)).toBeVisible();
   await expect(paging.getByText("6/6 Bản ghi")).toBeVisible();
-  await expect(
-    page.getByRole("row", { name: /Dự trưởng/ }).getByRole("cell", { name: "0", exact: true }),
-  ).toBeVisible();
+  const newRow = page.getByRole("row", { name: /Dự trưởng/ });
+  await expect(newRow.getByRole("cell", { name: "0", exact: true })).toHaveCount(0);
+  await newRow.click();
+  await toolbar.getByRole("button", { name: "Xem", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("0", { exact: true })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Đóng", exact: true }).click();
 
   // Rename Ấu nhi -> Ấu nhi E2E and verify live propagation to /classrooms
   await page.getByRole("row", { name: /Ấu nhi/ }).click();

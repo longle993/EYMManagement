@@ -54,7 +54,8 @@ export function AttendanceSchedulesWorkspace() {
   const controller = useAttendanceSchedulesController();
   const { query, list, selection, selectedSchedules, pages, changeQuery, now } =
     controller;
-  const [dialog, setDialog] = useState<ScheduleDialog | null>(null);
+  const [openedDialog, setDialog] = useState<(ScheduleDialog & { generation: number }) | null>(null);
+  const dialog = openedDialog?.generation === access.generation ? openedDialog : null;
   const [closing, setClosing] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const [, setCutoffTick] = useState(0);
@@ -131,7 +132,7 @@ export function AttendanceSchedulesWorkspace() {
         : null;
     controller.cancel.reset();
     setClosing(false);
-    setDialog(next);
+    setDialog({ ...next, generation: access.generation });
   }
 
   function close() {
@@ -438,10 +439,11 @@ export function AttendanceSchedulesWorkspace() {
           }
           close={close}
           restoreFocus={restoreFocus}
-          save={async (draft) => {
+          save={async (draft, recurrenceChanged) => {
             await controller.write.mutateAsync({
               id: dialog.schedule?.id,
               draft,
+              recurrenceChanged,
             });
             close();
             toast.success(
@@ -461,6 +463,11 @@ export function AttendanceSchedulesWorkspace() {
           detailQueryKey={controller.detailQueryKey(dialog.schedule.id)}
           close={close}
           restoreFocus={restoreFocus}
+          now={now}
+          saveOccurrence={canUpdate ? async (lesson, hours) => {
+            await controller.writeOccurrence.mutateAsync({ id: dialog.schedule.id, lesson, hours });
+            toast.success("Cập nhật giờ buổi học thành công.");
+          } : undefined}
         />
       )}
       {dialog?.kind === "cancel" && (

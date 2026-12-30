@@ -42,6 +42,17 @@ internal static class AccessApi
                     ("username", JsonSchemaType.String, null)));
                 return Task.CompletedTask;
             });
+        admin.MapPost("/users/{userId}/reset-password",
+                ([AsParameters] ResetPasswordRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                    handler.ResetPassword(request, ct))
+            .WithMetadata(new HttpsRequiredBeforeBodyBinding())
+            .WithBearerContract()
+            .CatalogProblems(400, 404, 409, 415, 503);
+        admin.MapDelete("/users/{userId}",
+                ([AsParameters] UserIdRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                    handler.RetireAccount(request, ct))
+            .WithBearerContract()
+            .CatalogProblems(400, 404, 409, 503);
         admin.MapPut("/users/{userId}/catechists/{catechistId}",
                 ([AsParameters] AccountCatechistLinkRequest request, AccessEndpoints handler, CancellationToken ct) =>
                     handler.AssignCatechist(request, ct))
@@ -66,9 +77,19 @@ internal static class AccessApi
                     ("name", JsonSchemaType.String, null)));
                 return Task.CompletedTask;
             });
+        admin.MapDelete("/roles/{roleId}",
+                ([AsParameters] RoleIdRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                    handler.RetireRole(request, ct))
+            .WithBearerContract()
+            .CatalogProblems(400, 404, 409, 503);
         admin.MapPut("/users/{userId}/roles/{roleId}", ([AsParameters] AssignRoleRequest request, AccessEndpoints handler, CancellationToken ct) =>
-                handler.Assign(request, ct))
+                handler.SetMembership(request, enabled: true, ct))
             .CatalogProblems(400, 404, 503);
+        admin.MapDelete("/users/{userId}/roles/{roleId}",
+                ([AsParameters] AssignRoleRequest request, AccessEndpoints handler, CancellationToken ct) =>
+                    handler.SetMembership(request, enabled: false, ct))
+            .WithBearerContract()
+            .CatalogProblems(400, 404, 409, 503);
         admin.MapPut("/roles/{roleId}/permissions/{function}/{action}",
                 ([AsParameters] GrantRequest request, AccessEndpoints handler, CancellationToken ct) => handler.Grant(request, ct))
             .CatalogProblems(400, 404, 503);
@@ -138,9 +159,27 @@ internal sealed class AccessEndpoints(AccessUseCases access, IHttpContextAccesso
         return TypedResults.Created((string?)null, new RoleResponse(role.Id, role.Name));
     }
 
-    public async Task<NoContent> Assign(AssignRoleRequest request, CancellationToken ct)
+    public async Task<NoContent> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
     {
-        await access.AssignAsync(request.UserId, request.RoleId, ct);
+        await access.ResetPasswordAsync(request.UserId, request.Body.Password, ct);
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> RetireAccount(UserIdRequest request, CancellationToken ct)
+    {
+        await access.RetireAccountAsync(request.UserId, ct);
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> RetireRole(RoleIdRequest request, CancellationToken ct)
+    {
+        await access.RetireRoleAsync(request.RoleId, ct);
+        return TypedResults.NoContent();
+    }
+
+    public async Task<NoContent> SetMembership(AssignRoleRequest request, bool enabled, CancellationToken ct)
+    {
+        await access.SetMembershipAsync(request.UserId, request.RoleId, enabled, ct);
         NoStore();
         return TypedResults.NoContent();
     }

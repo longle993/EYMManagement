@@ -168,9 +168,30 @@ internal sealed class SqlLessonScheduleStore(CatalogDbContext db, SqlServerUnitO
                 return new ScheduleAndFirstLesson(schedule, first);
             }, ct);
 
-        public Task<bool> HasAttendanceAsync(Guid scheduleId, CancellationToken ct) =>
+        public Task<LessonScheduleLesson?> LoadOccurrenceAsync(Guid scheduleId, DateOnly date, CancellationToken ct) =>
+            SqlServerUnitOfWork.MapAsync(() =>
+                db.Set<LessonScheduleLesson>().FindAsync([scheduleId, date], ct).AsTask(), ct);
+
+        public Task<bool> HasAttendanceAsync(Guid scheduleId, DateOnly? date, CancellationToken ct) =>
             SqlServerUnitOfWork.MapAsync(() => db.Set<AttendanceReference>()
-                .AnyAsync(reference => reference.ScheduleId == scheduleId, ct), ct);
+                .AnyAsync(reference => reference.ScheduleId == scheduleId &&
+                    (date == null || reference.LessonDate == date), ct), ct);
+
+        public Task<LessonWindow?> FindOccurrenceOverlapAsync(Guid scheduleId, LessonWindow proposed, CancellationToken ct) =>
+            SqlServerUnitOfWork.MapAsync<LessonWindow?>(async () =>
+            {
+                var overlapping = await (
+                    from lesson in db.Set<LessonScheduleLesson>().AsNoTracking()
+                    join schedule in db.Set<LessonSchedule>().AsNoTracking() on lesson.ScheduleId equals schedule.Id
+                    where lesson.LessonDate == proposed.Date && lesson.ScheduleId != scheduleId &&
+                        schedule.Status == LessonScheduleStatus.Active &&
+                        lesson.StartTime < proposed.EndTime && proposed.StartTime < lesson.EndTime
+                    orderby lesson.StartTime, lesson.EndTime, lesson.ScheduleId
+                    select lesson).FirstOrDefaultAsync(ct);
+                return overlapping is null
+                    ? null
+                    : new LessonWindow(overlapping.LessonDate, overlapping.StartTime, overlapping.EndTime);
+            }, ct);
 
         public Task<LessonWindow?> FindOverlapAsync(LessonRecurrence proposed, Guid? excludedId, CancellationToken ct) =>
             SqlServerUnitOfWork.MapAsync<LessonWindow?>(async () =>
@@ -232,6 +253,8 @@ internal sealed class SqlLessonScheduleStore(CatalogDbContext db, SqlServerUnitO
                     db.Entry(detail).State = EntityState.Detached;
             }
         }
+
+        public Task SaveOccurrenceAsync(CancellationToken ct) => unitOfWork.SaveChangesAsync(ct);
 
         public Task<LessonScheduleDetail?> GetAsync(Guid id, CancellationToken ct) => store.GetAsync(id, ct);
 

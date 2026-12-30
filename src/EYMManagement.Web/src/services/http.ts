@@ -10,18 +10,23 @@ export const ALLOWED_PROBLEM_CODES = [
   "duplicate_role_name",
   "account_catechist_link_conflict",
   "account_inactive",
+  "administrator_role_protected",
+  "last_active_administrator",
   "route_not_found",
   "resource_not_found",
   "current_academic_year_not_selected",
+  "current_academic_year_requires_replacement",
   "duplicate_name",
   "duplicate_class_code",
   "duplicate_assignment",
+  "duplicate_attendance",
   "overlapping_academic_year",
   "resource_in_use",
   "logout_unconfirmed",
   "lesson_schedule_started",
   "lesson_schedule_cancelled",
   "lesson_schedule_overlap",
+  "lesson_occurrence_started",
   "qr_code_unusable",
   "qr_not_issued",
   "qr_reissue_requires_code",
@@ -102,12 +107,19 @@ const messages: Record<ErrorKind, string> = {
   network: "Không thể kết nối với máy chủ.",
 };
 
+export interface SafeProblemConflict {
+  readonly date: string;
+  readonly startTime: string;
+  readonly endTime: string;
+}
+
 export class HttpError extends Error {
   constructor(
     readonly kind: ErrorKind,
     readonly status?: number,
     readonly problemCode?: AllowedProblemCode,
     readonly headers?: SafeResponseHeaders,
+    readonly conflict?: SafeProblemConflict,
   ) {
     super(messages[kind]);
     this.name = "HttpError";
@@ -199,6 +211,27 @@ function extractAllowedProblemCode(
   const candidate = (data as Record<string, unknown>).code;
   if (typeof candidate === "string" && ALLOWED_PROBLEM_CODE_SET.has(candidate)) {
     return candidate as AllowedProblemCode;
+  }
+  return undefined;
+}
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_ONLY_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,7})?)?$/;
+
+function extractSafeConflict(data: unknown): SafeProblemConflict | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  const candidate = (data as Record<string, unknown>).conflict;
+  if (!candidate || typeof candidate !== "object") return undefined;
+  const { date, startTime, endTime } = candidate as Record<string, unknown>;
+  if (
+    typeof date === "string" &&
+    DATE_ONLY_PATTERN.test(date) &&
+    typeof startTime === "string" &&
+    TIME_ONLY_PATTERN.test(startTime) &&
+    typeof endTime === "string" &&
+    TIME_ONLY_PATTERN.test(endTime)
+  ) {
+    return { date, startTime, endTime };
   }
   return undefined;
 }
@@ -327,11 +360,13 @@ async function fetchWithRedirectError<T>(
       parsedErrorBody = undefined;
     }
     const problemCode = extractAllowedProblemCode(parsedErrorBody);
+    const conflict = extractSafeConflict(parsedErrorBody);
     throw new HttpError(
       classifyStatus(response.status),
       response.status,
       problemCode,
       Object.keys(safeHeaders).length > 0 ? safeHeaders : undefined,
+      conflict,
     );
   }
 

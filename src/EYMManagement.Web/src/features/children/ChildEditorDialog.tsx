@@ -1,18 +1,22 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
 import { FormDialog } from "@/components/dialogs/FormDialog";
+import { AsyncState } from "@/components/feedback/AsyncState";
 import { FormField } from "@/components/forms/FormField";
 import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
+import { useAccessState } from "@/features/access";
 import { formatDisplayDate } from "@/lib/date-only";
 import { liveChildEditorSchema } from "./childrenSchema";
-import type { LiveChild, LiveChildDraft } from "./childrenTypes";
+import type { ChildId, LiveChild, LiveChildDraft } from "./childrenTypes";
 
 export function ChildEditorDialog({
   child,
+  loadDetail,
   close,
   restoreFocus,
   save,
@@ -20,6 +24,7 @@ export function ChildEditorDialog({
   onExited,
 }: {
   child?: LiveChild;
+  loadDetail?: (id: ChildId, signal?: AbortSignal) => Promise<LiveChild>;
   close: () => void;
   restoreFocus: () => void;
   save: (values: LiveChildDraft) => Promise<void>;
@@ -27,25 +32,35 @@ export function ChildEditorDialog({
   onExited?: () => void;
 }) {
   const id = useId();
+  const access = useAccessState();
   const [discard, setDiscard] = useState(false);
   const [discardClosing, setDiscardClosing] = useState(false);
   const [showError, setShowError] = useState(false);
   const discardTrigger = useRef<HTMLElement | null>(null);
   const submitting = useRef(false);
+  const needsFreshRead = Boolean(child && loadDetail);
+  const detailQuery = useQuery({
+    queryKey: ["children", "editor-detail", access.generation, child?.id],
+    queryFn: ({ signal }) => loadDetail!(child!.id, signal),
+    enabled: needsFreshRead && open !== false,
+    retry: false,
+  });
+  const effectiveChild = needsFreshRead ? detailQuery.data : child;
   const {
     control,
     register,
+    reset,
     handleSubmit,
     formState: { isDirty, isSubmitting, errors },
   } = useForm<LiveChildDraft>({
     resolver: zodResolver(liveChildEditorSchema),
-    defaultValues: child
+    defaultValues: effectiveChild
       ? {
-          saintName: child.saintName,
-          surnameAndMiddleName: child.surnameAndMiddleName,
-          givenName: child.givenName,
-          dateOfBirth: formatDisplayDate(child.dateOfBirth),
-          parentPhone: child.parentPhone,
+          saintName: effectiveChild.saintName,
+          surnameAndMiddleName: effectiveChild.surnameAndMiddleName,
+          givenName: effectiveChild.givenName,
+          dateOfBirth: formatDisplayDate(effectiveChild.dateOfBirth),
+          parentPhone: effectiveChild.parentPhone,
         }
       : {
           saintName: "",
@@ -55,6 +70,17 @@ export function ChildEditorDialog({
           parentPhone: "",
         },
   });
+
+  useEffect(() => {
+    if (!needsFreshRead || !detailQuery.data) return;
+    reset({
+      saintName: detailQuery.data.saintName,
+      surnameAndMiddleName: detailQuery.data.surnameAndMiddleName,
+      givenName: detailQuery.data.givenName,
+      dateOfBirth: formatDisplayDate(detailQuery.data.dateOfBirth),
+      parentPhone: detailQuery.data.parentPhone,
+    });
+  }, [needsFreshRead, detailQuery.data, reset]);
 
   function requestClose() {
     if (submitting.current) return;
@@ -93,7 +119,43 @@ export function ChildEditorDialog({
   const givenId = `${id}-givenName`;
   const birthId = `${id}-dateOfBirth`;
   const phoneId = `${id}-parentPhone`;
-  const busy = isSubmitting;
+  const busy = isSubmitting || (needsFreshRead && detailQuery.isPending);
+  const loadBlocked = needsFreshRead && (detailQuery.isPending || detailQuery.isError);
+
+  if (loadBlocked) {
+    return (
+      <FormDialog
+        open={open}
+        onExited={onExited}
+        id={id}
+        title="Chỉnh sửa thiếu nhi"
+        description="Đang tải thông tin thiếu nhi mới nhất."
+        close={close}
+        restoreFocus={restoreFocus}
+        onSubmit={(event) => event.preventDefault()}
+        pending={detailQuery.isPending}
+        footer={
+          <ActionButton
+            action="cancel"
+            label="Đóng"
+            onClick={close}
+          />
+        }
+      >
+        {detailQuery.isPending ? (
+          <AsyncState state="loading" />
+        ) : (
+          <AsyncState
+            state="error"
+            message="Không thể tải thông tin thiếu nhi. Không thể lưu chỉnh sửa."
+            retry={() => {
+              void detailQuery.refetch();
+            }}
+          />
+        )}
+      </FormDialog>
+    );
+  }
 
   return (
     <>

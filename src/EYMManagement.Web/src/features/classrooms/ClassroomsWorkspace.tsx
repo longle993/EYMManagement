@@ -25,6 +25,7 @@ import {
   YEAR_SCOPE_MISMATCH_MESSAGE,
   type YearScopeMarker,
 } from "@/features/access";
+import { ClassroomDetailDialog } from "./ClassroomDetailDialog";
 import { ClassroomEditorDialog } from "./ClassroomEditorDialog";
 import { ClassroomImportDialog } from "./ClassroomImportDialog";
 import { mapClassroomWorkbookError } from "./classroomsLiveService";
@@ -41,6 +42,7 @@ import {
 import { useClassroomsController } from "./useClassroomsController";
 
 type ClassroomDialog =
+  | { kind: "detail"; classroom: ClassroomRow }
   | {
       kind: "editor";
       classroom?: ClassroomRow;
@@ -107,6 +109,15 @@ export function ClassroomsWorkspace({
     academicYears,
     currentAcademicYear,
     divisions,
+    yearNameById,
+    divisionNameById,
+    hasMoreYears,
+    loadingMoreYears,
+    loadMoreYears,
+    hasMoreDivisions,
+    loadingMoreDivisions,
+    loadMoreDivisions,
+    loadDetail,
     canViewClassrooms,
     canViewAcademicYears,
     canViewDivisions,
@@ -195,6 +206,9 @@ export function ClassroomsWorkspace({
         yearChanged ||
         editTargetVanished
       ) {
+        if (dialog.scopeKey !== dialogScopeKey && dialog.classroom) {
+          toast.error("Không có quyền tải thông tin lớp học.");
+        }
         setDialog(null);
         setClosing(false);
       }
@@ -496,6 +510,18 @@ export function ClassroomsWorkspace({
                   onClick={openEditSelected}
                 />
               )}
+              {canViewClassrooms && (
+                <ActionButton
+                  action="view"
+                  display="responsive"
+                  disabled={selectedClassrooms.length !== 1}
+                  onClick={() => {
+                    if (selectedClassrooms.length === 1) {
+                      open({ kind: "detail", classroom: selectedClassrooms[0] });
+                    }
+                  }}
+                />
+              )}
               {canDelete && (
                 <ActionButton
                   action="delete"
@@ -541,6 +567,15 @@ export function ClassroomsWorkspace({
                       <SelectField
                         id={`${id}-year`}
                         options={yearOptions}
+                        selectedOption={
+                          query.academicYearId &&
+                          yearNameById.has(query.academicYearId)
+                            ? {
+                                value: query.academicYearId,
+                                label: yearNameById.get(query.academicYearId)!,
+                              }
+                            : undefined
+                        }
                         value={
                           academicYearLookupUnavailable
                             ? ""
@@ -549,6 +584,8 @@ export function ClassroomsWorkspace({
                         onValueChange={(value) =>
                           changeQuery({ academicYearId: value || null })
                         }
+                        onLoadMore={hasMoreYears ? loadMoreYears : undefined}
+                        loadingMore={loadingMoreYears}
                         disabled={academicYearLookupUnavailable}
                         searchable
                       />
@@ -571,6 +608,15 @@ export function ClassroomsWorkspace({
                     <SelectField
                       id={`${id}-division`}
                       options={divisionOptions}
+                      selectedOption={
+                        query.divisionId &&
+                        divisionNameById.has(query.divisionId)
+                          ? {
+                              value: query.divisionId,
+                              label: divisionNameById.get(query.divisionId)!,
+                            }
+                          : undefined
+                      }
                       value={
                         divisionLookupUnavailable
                           ? ""
@@ -579,6 +625,10 @@ export function ClassroomsWorkspace({
                       onValueChange={(value) =>
                         changeQuery({ divisionId: value || null })
                       }
+                      onLoadMore={
+                        hasMoreDivisions ? loadMoreDivisions : undefined
+                      }
+                      loadingMore={loadingMoreDivisions}
                       disabled={divisionLookupUnavailable}
                       searchable
                     />
@@ -694,15 +744,39 @@ export function ClassroomsWorkspace({
             </div>
           ))}
       </section>
+      {dialog?.kind === "detail" && (
+        <ClassroomDetailDialog
+          open={!closing}
+          onExited={finishClose}
+          classroom={dialog.classroom}
+          loadDetail={loadDetail}
+          resolveYearName={(yearId, fallback) =>
+            yearNameById.get(yearId) ?? fallback
+          }
+          resolveDivisionName={(divisionId, fallback) =>
+            divisionNameById.get(divisionId) ?? fallback
+          }
+          onEnrollmentMutated={() => controller.setSelection({})}
+          close={close}
+          restoreFocus={restoreFocus}
+        />
+      )}
       {dialog?.kind === "editor" && (
         <ClassroomEditorDialog
           open={!closing}
           onExited={finishClose}
           classroom={dialog.classroom}
+          loadDetail={dialog.classroom ? loadDetail : undefined}
           academicYears={academicYears}
           currentAcademicYear={currentAcademicYear}
           isRestrictedYearScope={isRestrictedYearScope}
           divisions={divisions}
+          yearNameById={yearNameById}
+          divisionNameById={divisionNameById}
+          onLoadMoreYears={hasMoreYears ? loadMoreYears : undefined}
+          loadingMoreYears={loadingMoreYears}
+          onLoadMoreDivisions={hasMoreDivisions ? loadMoreDivisions : undefined}
+          loadingMoreDivisions={loadingMoreDivisions}
           academicYearLookupUnavailable={academicYearLookupUnavailable}
           divisionLookupUnavailable={divisionLookupUnavailable}
           academicYearLookupMessage={academicYearLookupMessage}
@@ -741,7 +815,8 @@ export function ClassroomsWorkspace({
             }
             if (
               divisionLookupUnavailable ||
-              !divisions.some((division) => division.id === draft.division)
+              (!divisions.some((division) => division.id === draft.division) &&
+                !divisionNameById.has(draft.division))
             ) {
               throw new ClassroomRuleError(
                 "Ngành đã chọn không còn khả dụng. Vui lòng chọn lại.",

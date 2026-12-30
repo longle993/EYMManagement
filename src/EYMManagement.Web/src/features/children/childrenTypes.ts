@@ -195,6 +195,7 @@ export interface ChildrenDemoService {
 
 export interface ChildrenLiveService {
   list(query: ChildListQuery, signal: AbortSignal): Promise<LiveChildPage>;
+  get?(id: ChildId, signal?: AbortSignal): Promise<LiveChild>;
   create(input: LiveChildDraft): Promise<LiveChild>;
   update(id: ChildId, input: LiveChildDraft): Promise<LiveChild>;
   deleteSelected(ids: SelectedChildIds): Promise<void>;

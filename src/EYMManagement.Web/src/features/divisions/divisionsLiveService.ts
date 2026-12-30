@@ -7,6 +7,8 @@ import { getApiCatalogClassrooms } from "@/services/generated/classrooms/classro
 import {
   deleteApiCatalogDivisionsById,
   getApiCatalogDivisions,
+  getApiCatalogDivisionsById,
+  getApiCatalogDivisionsPaged,
   postApiCatalogDivisions,
   putApiCatalogDivisionsById,
 } from "@/services/generated/divisions/divisions";
@@ -18,7 +20,6 @@ import {
   type DivisionDraft,
   type DivisionId,
   type DivisionsLiveService,
-  type ScopedDivisionClassroomCounts,
 } from "./divisionTypes";
 
 const divisionDtoSchema = z.object({
@@ -26,9 +27,11 @@ const divisionDtoSchema = z.object({
   name: z.string(),
 });
 
-const classroomDivisionRefSchema = z.object({
-  id: z.uuid(),
-  divisionId: z.uuid(),
+const pageSchema = z.object({
+  items: z.array(divisionDtoSchema),
+  page: z.coerce.number().int().positive(),
+  pageSize: z.coerce.number().int().positive(),
+  totalCount: z.coerce.number().int().nonnegative(),
 });
 
 function combineSignals(
@@ -84,7 +87,7 @@ export function createDivisionsLiveService(
   session: WebAccessSession,
 ): DivisionsLiveService {
   return {
-    async list(signal?: AbortSignal): Promise<readonly Division[]> {
+    async list(signal) {
       const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogDivisions({
           bearerToken: token,
@@ -92,33 +95,25 @@ export function createDivisionsLiveService(
         }),
       );
       const parsed = z.array(divisionDtoSchema).safeParse(raw);
-      if (!parsed.success) {
-        throw new HttpError("invalid-response");
-      }
-      return parsed.data.map((item) => ({
-        id: item.id,
-        name: item.name,
-      }));
+      if (!parsed.success) throw new HttpError("invalid-response");
+      return parsed.data;
     },
 
-    async listClassroomCounts(
-      signal?: AbortSignal,
-    ): Promise<ScopedDivisionClassroomCounts> {
-      let rawYearScope: string | undefined;
+    async listClassroomCounts(signal) {
+      let marker: string | undefined;
       const raw = await session.withToken((token, sessionSignal) =>
         getApiCatalogClassrooms(undefined, {
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
           onResponseMeta: (meta) => {
-            rawYearScope = meta.headers.yearScope;
+            marker = meta.headers.yearScope;
           },
         }),
       );
-      const scopeMarker = requireYearScopeMarker(rawYearScope);
-      const parsed = z.array(classroomDivisionRefSchema).safeParse(raw);
-      if (!parsed.success) {
-        throw new HttpError("invalid-response");
-      }
+      const parsed = z
+        .array(z.object({ id: z.uuid(), divisionId: z.uuid() }))
+        .safeParse(raw);
+      if (!parsed.success) throw new HttpError("invalid-response");
       const countsByDivision: Record<string, number> = {};
       for (const item of parsed.data) {
         countsByDivision[item.divisionId] =
@@ -126,8 +121,40 @@ export function createDivisionsLiveService(
       }
       return {
         countsByDivision,
-        scopeMarker,
+        scopeMarker: requireYearScopeMarker(marker),
       };
+    },
+
+    async page(paging, signal) {
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogDivisionsPaged({ page: paging.page, pageSize: paging.pageSize }, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        }),
+      );
+      const result = pageSchema.safeParse(raw);
+      if (!result.success || result.data.page !== paging.page ||
+        result.data.pageSize !== paging.pageSize ||
+        result.data.items.length > Math.min(paging.pageSize, result.data.totalCount)) {
+        throw new HttpError("invalid-response");
+      }
+      return {
+        ...result.data,
+        pageSize: paging.pageSize,
+        items: result.data.items.map((item) => ({ ...item, classroomCount: null })),
+      };
+    },
+
+    async get(id, signal) {
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogDivisionsById(id, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        }),
+      );
+      const result = divisionDtoSchema.safeParse(raw);
+      if (!result.success || result.data.id !== id) throw new HttpError("invalid-response");
+      return result.data;
     },
 
     async create(input: DivisionDraft): Promise<Division> {

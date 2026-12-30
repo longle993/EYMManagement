@@ -41,3 +41,10 @@ export function serializeAcademicYearListQuery(
   }
   return params;
 }
+
+export function parseLiveAcademicYearListQuery(params: URLSearchParams) {
+  const paging = new URLSearchParams(params);
+  paging.delete("q");
+  paging.delete("sort");
+  return parseAcademicYearListQuery(paging);
+}

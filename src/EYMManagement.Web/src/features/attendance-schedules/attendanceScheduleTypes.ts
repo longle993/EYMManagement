@@ -135,6 +135,11 @@ export interface AttendanceScheduleLiveDraft {
   lateMinutesText: string; // canonical decimal Int64 string
 }
 
+export type LessonOccurrenceHours = Pick<
+  AttendanceScheduleSession,
+  "startTime" | "endTime"
+>;
+
 export interface AttendanceScheduleLivePage {
   items: AttendanceScheduleLiveSummary[];
   page: number;
@@ -166,6 +171,12 @@ export interface AttendanceSchedulesLiveService {
   update(
     id: AttendanceScheduleId,
     input: AttendanceScheduleLiveDraft,
+    recurrenceChanged: boolean,
+  ): Promise<AttendanceScheduleLiveDetail>;
+  updateOccurrence(
+    id: AttendanceScheduleId,
+    lesson: AttendanceScheduleSession,
+    hours: LessonOccurrenceHours,
   ): Promise<AttendanceScheduleLiveDetail>;
   cancel(id: AttendanceScheduleId): Promise<void>;
   canModify(

@@ -176,7 +176,7 @@ test("validates, creates, retains on navigation and persists after reload (AC-05
   assertBrowser();
 });
 
-test("row deletion identifies selected count, emits one batch, and supports safe cancellation (AC-08, AC-15, AC-16, AC-17)", async ({
+test("row deletion names the selected child, sends one individual request, and supports safe cancellation (AC-08, AC-15, AC-16, AC-17)", async ({
   page,
 }) => {
   const catalog = await stubCatalogApi(page);
@@ -201,7 +201,7 @@ test("row deletion identifies selected count, emits one batch, and supports safe
     .getByRole("button", { name: labels.delete, exact: true })
     .click();
   const prompt = page.getByRole("dialog");
-  await expect(prompt).toContainText("1");
+  await expect(prompt).toContainText(name);
   const cancel = prompt.getByRole("button", {
     name: labels.cancel,
     exact: true,
@@ -210,7 +210,10 @@ test("row deletion identifies selected count, emits one batch, and supports safe
   await cancel.click();
   await expect(target).toHaveCount(1);
   expect(
-    catalog.trace.filter((e) => e.pathname === "/api/catalog/children/bulk-delete"),
+    catalog.trace.filter((e) =>
+      e.pathname === "/api/catalog/children/bulk-delete" ||
+      (e.method === "DELETE" && e.pathname.startsWith("/api/catalog/children/")),
+    ),
   ).toHaveLength(0);
 
   await page
@@ -224,14 +227,14 @@ test("row deletion identifies selected count, emits one batch, and supports safe
   await expect(target).toHaveCount(0);
   await expect(rows.filter({ hasText: otherName })).toHaveCount(1);
   await expect(page.getByText(/Xóa thiếu nhi thành công/)).toBeVisible();
-  const bulkDeletes = catalog.trace.filter(
+  const deletes = catalog.trace.filter(
     (e) =>
-      e.method === "POST" &&
-      e.pathname === "/api/catalog/children/bulk-delete" &&
+      e.method === "DELETE" &&
+      e.pathname === `/api/catalog/children/${targetChild!.id}` &&
       e.status === 204,
   );
-  expect(bulkDeletes).toHaveLength(1);
-  expect(bulkDeletes[0]?.body).toEqual({ ids: [targetChild!.id] });
+  expect(deletes).toHaveLength(1);
+  expect(catalog.trace.some((e) => e.pathname === "/api/catalog/children/bulk-delete")).toBe(false);
   expect(
     catalog.children.some((child) => child.id === targetChild!.id),
   ).toBe(false);

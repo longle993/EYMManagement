@@ -12,7 +12,9 @@ namespace EYMManagement.Infrastructure.Access;
 internal sealed class AccessRoleStore(
     CatalogDbContext db,
     IUnitOfWork unitOfWork,
-    RoleManager<Roles> roles) : IAccessRoleStore
+    RoleManager<Roles> roles,
+    AccessPolicyReader policy,
+    ICurrentActor actor) : IAccessRoleStore
 {
     public async Task<CreatedRole> CreateAsync(string name, CancellationToken ct)
     {
@@ -38,16 +40,17 @@ internal sealed class AccessRoleStore(
         return new CreatedRole(role.Id, role.Name ?? name);
     }
 
-    public async Task AssignAsync(Guid userId, Guid roleId, CancellationToken ct)
+    public async Task SetMembershipAsync(Guid userId, Guid roleId, bool enabled, CancellationToken ct)
     {
         await using var tx = await unitOfWork.BeginWriteAsync(ct);
-        if (!await db.Set<AccessUser>().AnyAsync(user => user.Id == userId, ct) ||
-            !await db.Set<Roles>().AnyAsync(role => role.Id == roleId, ct))
-        {
+        await policy.RequireAdministratorAsync(actor, ct);
+        if (!await db.Set<AccessUser>().AnyAsync(user => user.Id == userId && user.Status == AccessStatus.Active, ct) ||
+            !await db.Set<Roles>().AnyAsync(role => role.Id == roleId && role.Status == AccessStatus.Active, ct))
             throw new CatalogException("resource_not_found");
-        }
 
-        if (!await db.Set<AccessUserRole>().AnyAsync(row => row.UserId == userId && row.RoleId == roleId, ct))
+        var membership = await db.Set<AccessUserRole>()
+            .SingleOrDefaultAsync(row => row.UserId == userId && row.RoleId == roleId, ct);
+        if (membership is null && enabled)
         {
             db.Set<AccessUserRole>().Add(new AccessUserRole
             {
@@ -57,17 +60,44 @@ internal sealed class AccessRoleStore(
             });
             await SaveIdempotentAsync(ct);
         }
+        else if (membership is not null)
+        {
+            var status = enabled ? AccessStatus.Active : AccessStatus.Inactive;
+            if (membership.Status != status)
+            {
+                if (!enabled && roleId == AccessIds.Administrator)
+                    await policy.RequireAnotherAdministratorAsync(userId, ct);
+                membership.Status = status;
+                await unitOfWork.SaveChangesAsync(ct);
+            }
+        }
 
+        await tx.CommitAsync(ct);
+    }
+
+    public async Task RetireAsync(Guid roleId, CancellationToken ct)
+    {
+        await using var tx = await unitOfWork.BeginWriteAsync(ct);
+        await policy.RequireAdministratorAsync(actor, ct);
+        if (roleId == AccessIds.Administrator)
+            throw new CatalogException("administrator_role_protected");
+
+        var role = await db.Set<Roles>().SingleOrDefaultAsync(row => row.Id == roleId, ct)
+            ?? throw new CatalogException("resource_not_found");
+        if (role.Status == AccessStatus.Inactive)
+            return;
+
+        role.Status = AccessStatus.Inactive;
+        await unitOfWork.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
     }
 
     public async Task SetGrantAsync(Guid roleId, string function, string action, bool enabled, CancellationToken ct)
     {
-        if (!CatalogPermissionKeys.Contains(function, action))
-            throw new CatalogException("resource_not_found");
-
         await using var tx = await unitOfWork.BeginWriteAsync(ct);
-        if (!await db.Set<Roles>().AnyAsync(role => role.Id == roleId, ct))
+        await policy.RequireAdministratorAsync(actor, ct);
+        if (!CatalogPermissionKeys.Contains(function, action) ||
+            !await db.Set<Roles>().AnyAsync(role => role.Id == roleId && role.Status == AccessStatus.Active, ct))
             throw new CatalogException("resource_not_found");
 
         var pairId = await (

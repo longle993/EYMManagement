@@ -43,12 +43,15 @@ public interface IAccessAccountStore
 {
     Task<RegisteredAccount> RegisterAsync(string username, string password, CancellationToken ct);
     Task<VerifiedAccount> VerifyPasswordAsync(string username, string password, CancellationToken ct);
+    Task ResetPasswordAsync(Guid userId, string password, CancellationToken ct);
+    Task RetireAsync(Guid userId, CancellationToken ct);
 }
 
 public interface IAccessRoleStore
 {
     Task<CreatedRole> CreateAsync(string name, CancellationToken ct);
-    Task AssignAsync(Guid userId, Guid roleId, CancellationToken ct);
+    Task SetMembershipAsync(Guid userId, Guid roleId, bool enabled, CancellationToken ct);
+    Task RetireAsync(Guid roleId, CancellationToken ct);
     Task SetGrantAsync(Guid roleId, string function, string action, bool enabled, CancellationToken ct);
 }
 

@@ -1,5 +1,7 @@
 import type { WebAccessSession } from "@/features/access";
 import {
+  deleteApiCatalogChildrenById,
+  getApiCatalogChildrenById,
   postApiCatalogChildren,
   postApiCatalogChildrenBulkDelete,
   putApiCatalogChildrenById,
@@ -194,6 +196,19 @@ export function createChildrenLiveService(
       };
     },
 
+    async get(id, signal) {
+      const raw = await session.withToken((token, sessionSignal) =>
+        getApiCatalogChildrenById(id, {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        }),
+      );
+      if (!raw || raw.id !== id) {
+        throw new HttpError("invalid-response");
+      }
+      return toLiveChild(raw);
+    },
+
     async create(input: LiveChildDraft) {
       const parsed = liveChildDraftSchema.parse(input);
       const created = await session.withToken((token, signal) =>
@@ -238,10 +253,12 @@ export function createChildrenLiveService(
       }
       try {
         await session.withToken((token, signal) =>
-          postApiCatalogChildrenBulkDelete(
-            { ids: [...ids] },
-            { bearerToken: token, signal },
-          ),
+          ids.length === 1
+            ? deleteApiCatalogChildrenById(ids[0], { bearerToken: token, signal })
+            : postApiCatalogChildrenBulkDelete(
+                { ids: [...ids] },
+                { bearerToken: token, signal },
+              ),
         );
       } catch (error) {
         throw classifyBulkDeleteError(error);

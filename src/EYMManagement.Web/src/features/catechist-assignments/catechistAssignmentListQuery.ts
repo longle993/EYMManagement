@@ -37,6 +37,15 @@ export function parseCatechistAssignmentListQuery(
   return schema.parse(Object.fromEntries(params));
 }
 
+export function parseLiveCatechistAssignmentListQuery(
+  params: URLSearchParams,
+): CatechistAssignmentListQuery {
+  const cleaned = new URLSearchParams(params);
+  cleaned.delete("q");
+  cleaned.delete("sort");
+  return parseCatechistAssignmentListQuery(cleaned);
+}
+
 export function serializeCatechistAssignmentListQuery(
   query: CatechistAssignmentListQuery,
 ): URLSearchParams {

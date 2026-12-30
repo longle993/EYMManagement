@@ -6,6 +6,7 @@
  */
 import type {
   GetApiCatalogLessonSchedulesParams,
+  LessonOccurrenceUpdateBody,
   LessonScheduleBody,
   LessonScheduleDetail,
   PageFilteredOfLessonScheduleSummary
@@ -63,8 +64,21 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const putApiCatalogLessonSchedulesByIdLessonsByLessonDate = (
+    id: string,
+    lessonDate: string,
+    lessonOccurrenceUpdateBody: LessonOccurrenceUpdateBody,
+ options?: SecondParameter<typeof request<LessonScheduleDetail>>,) => {
+      return request<LessonScheduleDetail>(
+      {url: `/api/catalog/lesson-schedules/${id}/lessons/${lessonDate}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: lessonOccurrenceUpdateBody
+    },
+      options);
+    }
   export type GetApiCatalogLessonSchedulesResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogLessonSchedules>>>
 export type PostApiCatalogLessonSchedulesResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogLessonSchedules>>>
 export type GetApiCatalogLessonSchedulesByIdResult = NonNullable<Awaited<ReturnType<typeof getApiCatalogLessonSchedulesById>>>
 export type PutApiCatalogLessonSchedulesByIdResult = NonNullable<Awaited<ReturnType<typeof putApiCatalogLessonSchedulesById>>>
 export type PostApiCatalogLessonSchedulesByIdCancelResult = NonNullable<Awaited<ReturnType<typeof postApiCatalogLessonSchedulesByIdCancel>>>
+export type PutApiCatalogLessonSchedulesByIdLessonsByLessonDateResult = NonNullable<Awaited<ReturnType<typeof putApiCatalogLessonSchedulesByIdLessonsByLessonDate>>>

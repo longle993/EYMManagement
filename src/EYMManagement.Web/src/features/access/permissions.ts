@@ -6,7 +6,9 @@ import type {
 } from "./accessTypes";
 
 export type AccessRequirement =
-  BaseAccessRequirement | { kind: "catechist-qr-roster" };
+  | BaseAccessRequirement
+  | { kind: "catechist-qr-roster" }
+  | { kind: "catechist-attendance" };
 
 export function meetsAccessRequirement(
   requirement: AccessRequirement,
@@ -23,6 +25,11 @@ export function meetsAccessRequirement(
     case "catechist-qr-roster":
       return ["VIEW", "ISSUE", "EXPORT", "REISSUE"].some((action) =>
         permissions.has(permissionKey("CATECHIST_QR", action)),
+      );
+    case "catechist-attendance":
+      return (
+        permissions.has(permissionKey("CATECHIST_ATTENDANCE", "VIEW")) ||
+        permissions.has(permissionKey("CATECHIST_ATTENDANCE", "CREATE"))
       );
   }
 }
@@ -48,6 +55,10 @@ export const ALL_SUPPORTED_PERMISSIONS: readonly PermissionPair[] = [
   { function: "CHILD", action: "DELETE" },
   { function: "CHILD", action: "IMPORT" },
   { function: "CHILD", action: "EXPORT" },
+  { function: "CHILD_ENROLLMENT", action: "VIEW" },
+  { function: "CHILD_ENROLLMENT", action: "CREATE" },
+  { function: "CHILD_ENROLLMENT", action: "UPDATE" },
+  { function: "CHILD_ENROLLMENT", action: "DELETE" },
   { function: "CATECHIST", action: "VIEW" },
   { function: "CATECHIST", action: "CREATE" },
   { function: "CATECHIST", action: "UPDATE" },
@@ -61,6 +72,10 @@ export const ALL_SUPPORTED_PERMISSIONS: readonly PermissionPair[] = [
   { function: "LESSON_SCHEDULE", action: "CREATE" },
   { function: "LESSON_SCHEDULE", action: "UPDATE" },
   { function: "LESSON_SCHEDULE", action: "CANCEL" },
+  { function: "CATECHIST_ATTENDANCE", action: "VIEW" },
+  { function: "CATECHIST_ATTENDANCE", action: "CREATE" },
+  { function: "CATECHIST_ATTENDANCE", action: "UPDATE" },
+  { function: "CATECHIST_ATTENDANCE", action: "DELETE" },
   { function: "CATECHIST_QR", action: "VIEW" },
   { function: "CATECHIST_QR", action: "ISSUE" },
   { function: "CATECHIST_QR", action: "EXPORT" },
@@ -73,9 +88,11 @@ export const FUNCTION_ORDER: readonly string[] = [
   "DIVISION",
   "CLASS",
   "CHILD",
+  "CHILD_ENROLLMENT",
   "CATECHIST",
   "CATECHIST_ASSIGNMENT",
   "LESSON_SCHEDULE",
+  "CATECHIST_ATTENDANCE",
   "CATECHIST_QR",
   "QR_ATTENDANCE",
 ];
@@ -98,9 +115,11 @@ export const FUNCTION_LABELS: Record<string, string> = {
   DIVISION: "Ngành",
   CLASS: "Lớp học",
   CHILD: "Thiếu nhi",
+  CHILD_ENROLLMENT: "Ghi danh thiếu nhi",
   CATECHIST: "Giáo lý viên",
   CATECHIST_ASSIGNMENT: "Phân công giáo lý viên",
   LESSON_SCHEDULE: "Đăng ký lịch điểm danh",
+  CATECHIST_ATTENDANCE: "Điểm danh giáo lý viên",
   CATECHIST_QR: "Mã QR giáo lý viên",
   QR_ATTENDANCE: "Điểm danh QR",
 };
@@ -310,6 +329,7 @@ export function getRecognizedInternalPaths(
     "/catechist-assignments",
     "/attendance-schedules",
     "/catechist-qr-management",
+    "/catechist-attendance",
     "/qr-attendance",
     "/admin/accounts",
     "/admin/roles",

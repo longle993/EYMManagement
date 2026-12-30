@@ -69,10 +69,11 @@ export interface WebAccessSession {
   retryAccess(): Promise<void>;
   retryLogout(): Promise<void>;
   refreshAccess(signal?: AbortSignal): Promise<boolean>;
+  reverifyAfterAccessWrite?(expectedGeneration: number): Promise<boolean>;
   handleApiError(error: unknown): Promise<void>;
   markRoleWriteUnresolved(roleId: string): void;
   isRoleLocked(roleId: string): boolean;
-  signOut(): Promise<void>;
+  signOut(expectedGeneration?: number): Promise<void>;
   hasPermission(key: string): boolean;
   withToken<T>(
     fn: (token: string, signal: AbortSignal) => Promise<T>,
@@ -146,6 +147,7 @@ export function createWebAccessSession(
   let sessionAbort = new AbortController();
   let signInAbort = new AbortController();
   let inFlightRefresh: Promise<boolean> | null = null;
+  let accessReadFence = new AbortController();
   let inFlightRenewal: Promise<boolean> | null = null;
   let inFlightRestore: Promise<boolean> | null = null;
   let expiryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -206,6 +208,8 @@ export function createWebAccessSession(
     clearExpiryTimer();
     sessionAbort.abort();
     sessionAbort = new AbortController();
+    accessReadFence.abort();
+    accessReadFence = new AbortController();
     inFlightRefresh = null;
     inFlightRenewal = null;
     token = null;
@@ -394,8 +398,10 @@ export function createWebAccessSession(
     if (!expectedOriginGen || !coordinator.isAvailable) {
       return true;
     }
+    const expectedGeneration = generation;
     try {
       const record = await coordinator.read();
+      if (generation !== expectedGeneration) return false;
       if (!record) return false;
       if (record.phase === "logout-pending") {
         clearLocalState("logout_pending", LOGOUT_PENDING_MESSAGE);
@@ -421,17 +427,17 @@ export function createWebAccessSession(
     activeToken: string,
     signal?: AbortSignal,
   ): Promise<boolean> {
-    const combinedSignal = signal
-      ? AbortSignal.any([sessionAbort.signal, signal])
-      : sessionAbort.signal;
+    const signals = [sessionAbort.signal, accessReadFence.signal];
+    if (signal) signals.push(signal);
+    const combinedSignal = AbortSignal.any(signals);
 
     try {
       const me = await service.getMe(activeToken, { signal: combinedSignal });
-      if (generation !== expectedGeneration || isExpired()) {
+      if (generation !== expectedGeneration || combinedSignal.aborted || isExpired()) {
         return false;
       }
       const unblocked = await verifyGenerationUnblocked(expectedOriginGen);
-      if (!unblocked || generation !== expectedGeneration || isExpired()) {
+      if (!unblocked || generation !== expectedGeneration || combinedSignal.aborted || isExpired()) {
         return false;
       }
       applyVerified(me);
@@ -449,7 +455,7 @@ export function createWebAccessSession(
       ) {
         if (activeFamily && service.refreshSession) {
           const renewed = await renewSession();
-          if (renewed && token !== null && generation === expectedGeneration) {
+          if (renewed && token !== null && generation === expectedGeneration && !combinedSignal.aborted) {
             return fetchMeForGeneration(
               generation,
               originGeneration,
@@ -1090,13 +1096,14 @@ export function createWebAccessSession(
     return run;
   }
 
-  async function executeTargetedLogout(): Promise<void> {
+  async function executeTargetedLogout(expectedOriginGen?: string): Promise<void> {
     if (!service.logoutSession || !coordinator.isAvailable) {
       return;
     }
     try {
       await coordinator.withNetworkLock(async () => {
         const record = await coordinator.read();
+        if (expectedOriginGen && record?.generation !== expectedOriginGen) return;
         if (!record || record.phase === "closed") {
           if (status === "logout_pending") {
             clearLocalState("signed_out");
@@ -1144,6 +1151,7 @@ export function createWebAccessSession(
         }
 
         const after = await coordinator.read();
+        if (expectedOriginGen && after?.generation !== expectedOriginGen) return;
         if (!after || after.phase === "closed") {
           clearLocalState("signed_out");
         } else if (after.phase === "logout-pending") {
@@ -1160,7 +1168,8 @@ export function createWebAccessSession(
     }
   }
 
-  async function signOut(): Promise<void> {
+  async function signOut(expectedGeneration?: number): Promise<void> {
+    if (expectedGeneration !== undefined && generation !== expectedGeneration) return;
     const closingFamily = activeFamily;
     const closingOriginGen = originGeneration;
     const closingProvisional = provisionalReplacement;
@@ -1200,12 +1209,14 @@ export function createWebAccessSession(
     if (closingFamily && service.logoutSession && coordinator.isAvailable) {
       // Immediately hide protected content and cancel in-flight protected work.
       clearLocalState("logout_pending", LOGOUT_PENDING_MESSAGE);
+      const closingGeneration = generation;
       try {
         // Persist and broadcast close intent BEFORE waiting for the network lock.
         const intent = await coordinator.publishLogoutIntent(
           closingOriginGen,
           closingFamily,
         );
+        if (expectedGeneration !== undefined && generation !== closingGeneration) return;
         if (!intent.accepted) {
           await applyDurableRecordLocally(intent.record);
           if (intent.record?.phase !== "logout-pending") {
@@ -1217,8 +1228,11 @@ export function createWebAccessSession(
           clearLocalState("signed_out");
           return;
         }
-        await executeTargetedLogout();
+        await executeTargetedLogout(
+          expectedGeneration === undefined ? undefined : closingOriginGen ?? undefined,
+        );
       } catch {
+        if (expectedGeneration !== undefined && generation !== closingGeneration) return;
         status = "logout_pending";
         errorMessage = LOGOUT_PENDING_MESSAGE;
         emit();
@@ -1227,6 +1241,7 @@ export function createWebAccessSession(
     }
 
     clearLocalState("signed_out");
+    if (expectedGeneration !== undefined) return;
 
     if (service.logoutSession && coordinator.isAvailable) {
       try {
@@ -2204,6 +2219,20 @@ export function createWebAccessSession(
     },
     retryLogout,
     refreshAccess,
+    reverifyAfterAccessWrite(expectedGeneration) {
+      if (generation !== expectedGeneration || token === null) {
+        return Promise.resolve(false);
+      }
+      accessReadFence.abort();
+      accessReadFence = new AbortController();
+      inFlightRefresh = null;
+      status = "verifying";
+      isAdministrator = false;
+      permissions = new Set();
+      accessRevision += 1;
+      emit();
+      return refreshAccess();
+    },
     async handleApiError(error) {
       const isUnauthorized =
         (error instanceof AccessServiceError &&

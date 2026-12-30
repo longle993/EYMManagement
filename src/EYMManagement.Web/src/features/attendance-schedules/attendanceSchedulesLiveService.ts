@@ -7,11 +7,13 @@ import {
   postApiCatalogLessonSchedules,
   postApiCatalogLessonSchedulesByIdCancel,
   putApiCatalogLessonSchedulesById,
+  putApiCatalogLessonSchedulesByIdLessonsByLessonDate,
 } from "@/services/generated/lesson-schedules/lesson-schedules";
 import type { LessonScheduleBody } from "@/services/generated/models";
 import { HttpError } from "@/services/http";
 import {
   formatTimeMinutes,
+  lessonEditCutoff,
   normalizeApiTime,
   parseTimeToTicks,
   parseVietnamInstantMs,
@@ -110,6 +112,8 @@ const lessonSchedulePageDtoSchema = z.object({
   totalCount: z.coerce.number().int().nonnegative(),
 });
 
+const occurrenceCutoffMessage = "Không thể đổi giờ vì thời gian điểm danh đã mở với giờ đang lưu hoặc giờ đề xuất.";
+
 function combineSignals(
   a?: AbortSignal,
   b?: AbortSignal,
@@ -174,6 +178,14 @@ function mapDetail(
       endTime: lesson.endTime,
     })),
   };
+}
+
+function parseDetailForTarget(raw: unknown, id: AttendanceScheduleId) {
+  const parsed = lessonScheduleDetailDtoSchema.safeParse(raw);
+  if (!parsed.success || parsed.data.id !== id) {
+    throw new HttpError("invalid-response");
+  }
+  return mapDetail(parsed.data);
 }
 
 function toRequestBody(draft: AttendanceScheduleLiveDraft): LessonScheduleBody {
@@ -293,7 +305,7 @@ export function createAttendanceSchedulesLiveService(
 
   async function classifyWriteError(
     error: unknown,
-    draft: AttendanceScheduleLiveDraft,
+    draft?: AttendanceScheduleLiveDraft,
     editingId?: AttendanceScheduleId,
   ): Promise<Error> {
     if (error instanceof HttpError) {
@@ -304,16 +316,18 @@ export function createAttendanceSchedulesLiveService(
             `Trùng lịch điểm danh vào ngày ${formatDisplayDate(directConflict.date)} (${formatTimeMinutes(directConflict.startTime)}–${formatTimeMinutes(directConflict.endTime)}).`,
           );
         }
-        try {
-          const active = await fetchActiveSchedulesForConflict();
-          const conflict = findOverlapAmongSummaries(draft, active, editingId);
-          if (conflict) {
-            return new AttendanceScheduleRuleError(
-              `Trùng lịch điểm danh với "${conflict.scheduleName}" vào ngày ${formatDisplayDate(conflict.date)} (${conflict.startTime}–${conflict.endTime}).`,
-            );
+        if (draft) {
+          try {
+            const active = await fetchActiveSchedulesForConflict();
+            const conflict = findOverlapAmongSummaries(draft, active, editingId);
+            if (conflict) {
+              return new AttendanceScheduleRuleError(
+                `Trùng lịch điểm danh với "${conflict.scheduleName}" vào ngày ${formatDisplayDate(conflict.date)} (${conflict.startTime}–${conflict.endTime}).`,
+              );
+            }
+          } catch {
+            // Use the generic overlap message when the conflict lookup is unavailable.
           }
-        } catch {
-          // Fall through to generic overlap message when conflict lookup is unavailable.
         }
         return new AttendanceScheduleRuleError(
           "Lịch điểm danh bị trùng khung giờ với một lịch đang áp dụng khác.",
@@ -323,6 +337,9 @@ export function createAttendanceSchedulesLiveService(
         return new AttendanceScheduleRuleError(
           "Không thể chỉnh sửa lịch điểm danh khi buổi học đầu tiên đã bắt đầu.",
         );
+      }
+      if (error.problemCode === "lesson_occurrence_started") {
+        return new AttendanceScheduleRuleError(occurrenceCutoffMessage);
       }
       if (error.problemCode === "lesson_schedule_cancelled") {
         return new AttendanceScheduleRuleError(
@@ -464,11 +481,7 @@ export function createAttendanceSchedulesLiveService(
           signal: combineSignals(signal, sessionSignal),
         }),
       );
-      const parsed = lessonScheduleDetailDtoSchema.safeParse(raw);
-      if (!parsed.success) {
-        throw new HttpError("invalid-response");
-      }
-      return mapDetail(parsed.data);
+      return parseDetailForTarget(raw, id);
     },
 
     async create(
@@ -495,8 +508,9 @@ export function createAttendanceSchedulesLiveService(
     async update(
       id: AttendanceScheduleId,
       input: AttendanceScheduleLiveDraft,
+      recurrenceChanged: boolean,
     ): Promise<AttendanceScheduleLiveDetail> {
-      await checkOverlapBeforeWrite(input, id);
+      if (recurrenceChanged) await checkOverlapBeforeWrite(input, id);
       try {
         const raw = await session.withToken((token, sessionSignal) =>
           putApiCatalogLessonSchedulesById(id, toRequestBody(input), {
@@ -510,7 +524,51 @@ export function createAttendanceSchedulesLiveService(
         }
         return mapDetail(parsed.data);
       } catch (error) {
-        throw await classifyWriteError(error, input, id);
+        throw await classifyWriteError(error, recurrenceChanged ? input : undefined, id);
+      }
+    },
+
+    async updateOccurrence(id, original, hours) {
+      const { generation } = session.state();
+      try {
+        const raw = await session.withToken(async (token, signal) => {
+          const options = { bearerToken: token, signal };
+          const detail = parseDetailForTarget(
+            await getApiCatalogLessonSchedulesById(id, options),
+            id,
+          );
+          const current = detail.lessons.find(({ date }) => date === original.date);
+          if (detail.status !== "Active") {
+            throw new AttendanceScheduleRuleError("Không thể chỉnh sửa lịch điểm danh đã hủy.");
+          }
+          if (
+            !current ||
+            parseTimeToTicks(current.startTime) !== parseTimeToTicks(original.startTime) ||
+            parseTimeToTicks(current.endTime) !== parseTimeToTicks(original.endTime)
+          ) {
+            throw new AttendanceScheduleRuleError("Buổi học đã thay đổi. Vui lòng mở lại để chỉnh sửa.");
+          }
+          const currentCutoff = lessonEditCutoff(current.date, current, detail);
+          const proposedCutoff = lessonEditCutoff(current.date, hours, detail);
+          if (!(nowProvider().getTime() < Math.min(currentCutoff, proposedCutoff))) {
+            throw new AttendanceScheduleRuleError(occurrenceCutoffMessage);
+          }
+          if (
+            signal.aborted ||
+            session.state().generation !== generation ||
+            !session.state().permissions.has("LESSON_SCHEDULE:UPDATE")
+          ) {
+            throw new AttendanceScheduleRuleError("Bạn không có quyền lưu lịch điểm danh.");
+          }
+          return putApiCatalogLessonSchedulesByIdLessonsByLessonDate(id, current.date, hours, options);
+        });
+        const detail = parseDetailForTarget(raw, id);
+        if (!detail.lessons.some(({ date }) => date === original.date)) {
+          throw new HttpError("invalid-response");
+        }
+        return detail;
+      } catch (error) {
+        throw await classifyWriteError(error);
       }
     },
 

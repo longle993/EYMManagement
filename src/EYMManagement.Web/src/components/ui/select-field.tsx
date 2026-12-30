@@ -15,17 +15,22 @@ type SelectValue = string | number;
 
 interface SelectFieldProps<Value extends SelectValue> extends Pick<
   AriaAttributes,
-  "aria-invalid" | "aria-describedby"
+  "aria-invalid" | "aria-describedby" | "aria-label"
 > {
   id: string;
   ref?: Ref<HTMLButtonElement>;
   options: readonly { value: Value; label: string }[];
+  selectedOption?: { value: NoInfer<Value>; label: string };
   value: NoInfer<Value> | null;
   onValueChange: (value: Value) => void;
   onBlur?: () => void;
   placeholder?: string;
   disabled?: boolean;
   searchable?: boolean;
+  searchQuery?: string;
+  onSearchQueryChange?: (query: string) => void;
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
   size?: "default" | "sm";
 }
 
@@ -35,12 +40,17 @@ export function SelectField<Value extends SelectValue>({
   id,
   ref,
   options,
+  selectedOption,
   value,
   onValueChange,
   onBlur,
   placeholder = "Chọn một mục",
   disabled = false,
   searchable = false,
+  searchQuery,
+  onSearchQueryChange,
+  onLoadMore,
+  loadingMore = false,
   size = "default",
   "aria-describedby": describedBy,
   ...aria
@@ -52,11 +62,13 @@ export function SelectField<Value extends SelectValue>({
   const searchInput = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const activeRow = useRef<HTMLLIElement>(null);
-  const tabbing = useRef(false);
+  const loadMore = useRef<HTMLButtonElement>(null);
+  const focusHandled = useRef(false);
   const listId = `${id}-options`;
   const valueId = `${id}-selection`;
-  const selected = options.find((option) => option.value === value);
-  const term = normalize(search);
+  const selected = options.find((option) => option.value === value) ??
+    (selectedOption?.value === value ? selectedOption : undefined);
+  const term = onSearchQueryChange ? "" : normalize(search);
   const visible = term
     ? options.filter(({ label }) => normalize(label).includes(term))
     : options;
@@ -78,18 +90,31 @@ export function SelectField<Value extends SelectValue>({
   }
 
   function select(next: Value) {
+    focusHandled.current = true;
+    trigger.current?.focus();
     if (next !== value) onValueChange(next);
     changeOpen(false);
   }
 
   function onListKeyDown(event: KeyboardEvent) {
     if (event.key === "Tab") {
+      if (!event.shiftKey && loadMore.current && event.target !== loadMore.current) {
+        event.preventDefault();
+        loadMore.current.focus();
+        return;
+      }
+      if (event.shiftKey && event.target === loadMore.current) {
+        event.preventDefault();
+        (searchable ? searchInput : list).current?.focus();
+        return;
+      }
       // Resume the form's native tab order from the trigger, outside the portal.
-      tabbing.current = true;
+      focusHandled.current = true;
       trigger.current?.focus();
       changeOpen(false);
       return;
     }
+    if (event.target === loadMore.current) return;
     if (event.nativeEvent.isComposing) return;
     switch (event.key) {
       case "ArrowDown":
@@ -169,8 +194,8 @@ export function SelectField<Value extends SelectValue>({
             (searchable ? searchInput : list).current?.focus();
           }}
           onCloseAutoFocus={(event) => {
-            if (tabbing.current) event.preventDefault();
-            tabbing.current = false;
+            if (focusHandled.current) event.preventDefault();
+            focusHandled.current = false;
           }}
           onKeyDown={onListKeyDown}
         >
@@ -191,9 +216,11 @@ export function SelectField<Value extends SelectValue>({
                 placeholder="Tìm lựa chọn"
                 autoComplete="off"
                 className="field w-full pl-8"
-                value={search}
+                value={searchQuery ?? search}
                 onChange={(event) => {
-                  setSearch(event.target.value);
+                  const next = event.target.value;
+                  if (onSearchQueryChange) onSearchQueryChange(next);
+                  else setSearch(next);
                   setActiveValue(null);
                 }}
               />
@@ -235,6 +262,19 @@ export function SelectField<Value extends SelectValue>({
             <p role="status" className="px-2.5 py-2 text-sm text-muted">
               Không tìm thấy lựa chọn
             </p>
+          )}
+          {onLoadMore && (
+            <button
+              ref={loadMore}
+              type="button"
+              aria-disabled={loadingMore}
+              onClick={() => {
+                if (!loadingMore) onLoadMore();
+              }}
+              className="shrink-0 rounded-field px-2.5 py-2 text-sm font-medium text-primary hover:bg-accent aria-disabled:opacity-55"
+            >
+              Xem thêm
+            </button>
           )}
         </Popover.Content>
       </Popover.Portal>

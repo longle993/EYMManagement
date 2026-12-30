@@ -28,14 +28,28 @@ public sealed class AccessUseCases(
         return accounts.VerifyPasswordAsync(username, password, ct);
     }
 
+    public Task ResetPasswordAsync(string userId, string password, CancellationToken ct)
+    {
+        var id = AccessRules.RequireId(userId, "userId");
+        AccessRules.RequirePassword(password);
+        return accounts.ResetPasswordAsync(id, password, ct);
+    }
+
+    public Task RetireAccountAsync(string userId, CancellationToken ct) =>
+        accounts.RetireAsync(AccessRules.RequireId(userId, "userId"), ct);
+
     public Task<CreatedRole> CreateRoleAsync(string name, CancellationToken ct)
     {
         AccessRules.RequireRoleName(name);
         return roles.CreateAsync(name, ct);
     }
 
-    public Task AssignAsync(string userId, string roleId, CancellationToken ct) =>
-        roles.AssignAsync(AccessRules.RequireId(userId, "userId"), AccessRules.RequireId(roleId, "roleId"), ct);
+    public Task RetireRoleAsync(string roleId, CancellationToken ct) =>
+        roles.RetireAsync(AccessRules.RequireId(roleId, "roleId"), ct);
+
+    public Task SetMembershipAsync(string userId, string roleId, bool enabled, CancellationToken ct) =>
+        roles.SetMembershipAsync(AccessRules.RequireId(userId, "userId"), AccessRules.RequireId(roleId, "roleId"),
+            enabled, ct);
 
     public Task AssignCatechistAsync(string userId, string catechistId, CancellationToken ct) =>
         links.AssignAsync(ParseCatechistPair(userId, catechistId), ct);

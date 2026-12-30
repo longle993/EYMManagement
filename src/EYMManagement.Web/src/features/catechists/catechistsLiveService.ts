@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { WebAccessSession } from "@/features/access";
 import {
+  deleteApiCatalogCatechistsById,
   getApiCatalogCatechistsById,
   getApiCatalogCatechistsPaged,
   postApiCatalogCatechists,
@@ -280,10 +281,12 @@ export function createCatechistsLiveService(
       }
       try {
         await session.withToken((token, signal) =>
-          postApiCatalogCatechistsBulkDelete(
-            { ids: [...ids] },
-            { bearerToken: token, signal },
-          ),
+          ids.length === 1
+            ? deleteApiCatalogCatechistsById(ids[0], { bearerToken: token, signal })
+            : postApiCatalogCatechistsBulkDelete(
+                { ids: [...ids] },
+                { bearerToken: token, signal },
+              ),
         );
       } catch (error) {
         throw classifyBulkDeleteError(error);

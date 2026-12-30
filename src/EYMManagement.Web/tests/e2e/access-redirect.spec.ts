@@ -5,8 +5,12 @@ import { expect, test } from "@playwright/test";
 import { createServer as createViteServer } from "vite";
 import {
   ALL_TEST_PERMISSIONS,
+  confirmResetPassword,
   openApp,
+  openResetForm,
+  routeSecureApp,
   stubAccessApi,
+  stubResetAccountList,
   submitLoginForm,
 } from "../fixtures/browser";
 
@@ -16,6 +20,87 @@ interface CapturedRequest {
   body: string;
   authorization: string | undefined;
 }
+
+for (const status of [307, 308] as const) {
+  test(`operations T7: HTTPS password reset never follows HTTP ${status} or replays (AC-15, TC-08, Q-04)`, async ({ page, baseURL }) => {
+    const origin = await routeSecureApp(page, baseURL!);
+    const receiver = `${origin}/api/test-reset-receiver`;
+    const account = await stubResetAccountList(page);
+    const password = "Synthetic Redirect Reset 2026!";
+    let writes = 0;
+    let receiverHits = 0;
+    const logs: string[] = [];
+    page.on("console", (message) => logs.push(message.text()));
+    page.on("request", (request) => {
+      if (request.url() === receiver) receiverHits += 1;
+    });
+    await page.route(receiver, (route) => route.fulfill({ status: 204 }));
+    await page.route(`**/api/access/users/${account.id}/reset-password`, async (route) => {
+      writes += 1;
+      await route.fulfill({ status, headers: { Location: receiver } });
+    });
+    await openApp(page, `${origin}/admin/accounts`);
+    expect(await page.evaluate(() => location.protocol)).toBe("https:");
+    const controlStatus = await page.evaluate(async (url) => (await fetch(url)).status, receiver);
+    expect(controlStatus).toBe(204);
+    expect(receiverHits).toBe(1);
+    const reset = await openResetForm(page, account.username);
+    await reset.password.fill(password);
+    await reset.confirmPassword.fill(password);
+    await reset.submit.click();
+    await confirmResetPassword(page, account.username);
+    const failure = page.getByRole("alert").filter({ hasText: /không thể|chưa thể|thất bại/i });
+    await expect(failure).toBeVisible();
+    expect((await failure.innerText()).includes(password)).toBe(false);
+    expect((await failure.innerText()).includes(receiver)).toBe(false);
+    expect(logs.some((message) => message.includes(password))).toBe(false);
+    expect(writes).toBe(1);
+    expect(receiverHits).toBe(1);
+  });
+}
+
+test("operations T7: a renewing session never replays a password reset after a 401 or exposes the problem body (AC-15, TC-08, Q-04)", async ({ page, baseURL }) => {
+  const origin = await routeSecureApp(page, baseURL!);
+  const account = await stubResetAccountList(page);
+  const access = await stubAccessApi(page);
+  const password = "Synthetic Renewal Reset 2026!";
+  const marker = "synthetic-reset-problem-marker";
+  const problemUrl = `${origin}/api/${marker}`;
+  const logs: string[] = [];
+  let writes = 0;
+  page.on("console", (message) => logs.push(message.text()));
+  await page.route(`**/api/access/users/${account.id}/reset-password`, async (route) => {
+    writes += 1;
+    if (writes > 1) {
+      await route.fulfill({ status: 204 });
+      return;
+    }
+    await route.fulfill({
+      status: 401,
+      contentType: "application/problem+json",
+      headers: { "WWW-Authenticate": "Bearer", "Cache-Control": "no-store" },
+      json: { code: "unauthenticated", title: marker, detail: `${password} ${problemUrl}` },
+    });
+  });
+  await openApp(page, `${origin}/admin/accounts`);
+  expect(access.getActiveSessionId()).toBeTruthy();
+  const reset = await openResetForm(page, account.username);
+  await reset.password.fill(password);
+  await reset.confirmPassword.fill(password);
+  await reset.submit.click();
+  await confirmResetPassword(page, account.username);
+  const feedback = page.getByRole("alert").filter({ hasText: /không thể|chưa thể|thất bại|đăng nhập lại/i });
+  await expect(feedback).toBeVisible();
+  const visible = await page.evaluate(() => [
+    location.href, document.body.innerText,
+    JSON.stringify(localStorage), JSON.stringify(sessionStorage),
+  ].join("\n"));
+  for (const output of [visible, ...logs]) {
+    expect(output.includes(password)).toBe(false);
+    expect(output.includes(marker)).toBe(false);
+  }
+  expect(writes).toBe(1);
+});
 
 async function startHttpServer(
   handler: (req: IncomingMessage, res: ServerResponse, body: string) => void,

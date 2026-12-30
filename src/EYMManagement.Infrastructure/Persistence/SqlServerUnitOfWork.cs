@@ -18,6 +18,9 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     private const string AssignmentKey = "PK_CatechistAssignments";
     private const string AssignmentClassroomKey = "FK_CatechistAssignments_Classrooms_ClassroomId";
     private const string AssignmentCatechistKey = "FK_CatechistAssignments_Catechists_CatechistId";
+    private const string EnrollmentChildYearKey = "AK_ChildEnrollments_ChildId_AcademicYearId";
+    private const string EnrollmentChildKey = "FK_ChildEnrollments_Children_ChildId";
+    private const string EnrollmentClassroomKey = "FK_ChildEnrollments_Classrooms_ClassroomId_AcademicYearId";
     private const string LessonScheduleGate = "EYMManagement.Catalog.LessonSchedules.Write";
     private const int DuplicateName = 51001;
     private const int DuplicateClassCode = 51002;
@@ -169,6 +172,10 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
                         && HasEntry(exception, EntityState.Added, entity => entity is CatechistAssignment))
                         return new CatalogException("duplicate_assignment", exception);
 
+                    if (key == EnrollmentChildYearKey
+                        && HasEntry(exception, EntityState.Added, entity => entity is ChildEnrollment))
+                        return new CatalogException("resource_in_use", exception);
+
                     if (key is AccountCatechistLink.PrimaryKey or AccountCatechistLink.CatechistKey
                         && HasEntry(exception, EntityState.Added, entity => entity is AccountCatechistLink))
                         return new CatalogException("account_catechist_link_conflict", exception);
@@ -185,6 +192,10 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
                     && HasEntry(exception, EntityState.Added, entity => entity is AccountCatechistLink))
                     return new CatalogException("resource_not_found", exception);
 
+                if (insertKey is EnrollmentChildKey or EnrollmentClassroomKey
+                    && HasEntry(exception, EntityState.Added, entity => entity is ChildEnrollment))
+                    return new CatalogException("resource_not_found", exception);
+
                 if (AssignmentInsertField(exception, insertKey) is { } field)
                     return CatalogException.Validation(field, field == "classroomId"
                         ? "The classroom does not exist."
@@ -199,12 +210,14 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         exception.Entries.Any(entry =>
             (entry.Entity is Child or Catechist or CatechistAssignment
                 && entry.State is EntityState.Modified or EntityState.Deleted)
-            || (entry.Entity is Classroom && entry.State == EntityState.Deleted));
+            || (entry.Entity is Classroom or ChildEnrollment && entry.State == EntityState.Deleted));
 
     private static bool IsParentReference(Exception exception, string? name) =>
         name switch
         {
-            AssignmentClassroomKey => HasEntry(exception, EntityState.Deleted, entity => entity is Classroom),
+            AssignmentClassroomKey or EnrollmentClassroomKey =>
+                HasEntry(exception, EntityState.Deleted, entity => entity is Classroom),
+            EnrollmentChildKey => HasEntry(exception, EntityState.Deleted, entity => entity is Child),
             AssignmentCatechistKey or AccountCatechistLink.CatechistForeignKey or "FK_AttendanceReferences_Catechists_CatechistId" =>
                 HasEntry(exception, EntityState.Deleted, entity => entity is Catechist),
             "FK_Classrooms_AcademicYears_AcademicYearId" =>

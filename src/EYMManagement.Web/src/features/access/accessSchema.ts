@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ALL_SUPPORTED_PERMISSIONS } from "./permissions";
 
 const usernameRegex = /^[A-Za-z0-9._-]+$/;
 const roleNameRegex = /^[A-Za-z0-9._ -]+$/;
@@ -26,6 +27,20 @@ export const createAccountFormSchema = z.object({
 });
 
 export type CreateAccountFormValues = z.infer<typeof createAccountFormSchema>;
+
+export const resetPasswordFormSchema = z
+  .object({
+    password: createAccountFormSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine(({ password, confirmPassword }) => password === confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Mật khẩu xác nhận phải trùng khớp.",
+  });
+
+export function sameAccessName(left: string | null, right: string): boolean {
+  return left !== null && left.trim().toUpperCase() === right.trim().toUpperCase();
+}
 
 export const createRoleFormSchema = z.object({
   name: z
@@ -176,12 +191,21 @@ export const accessUserSummarySchema = z
     };
   });
 
-export const accessRoleDetailSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  supportedPermissions: z.array(permissionPairSchema),
-  grantedPermissions: z.array(permissionPairSchema),
-});
+export const accessRoleDetailSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    supportedPermissions: z.array(permissionPairSchema).optional(),
+    grantedPermissions: z.array(permissionPairSchema).optional(),
+    permissions: z.array(permissionPairSchema).optional(),
+  })
+  .transform((raw) => ({
+    id: raw.id,
+    name: raw.name,
+    supportedPermissions:
+      raw.supportedPermissions ?? [...ALL_SUPPORTED_PERMISSIONS],
+    grantedPermissions: raw.grantedPermissions ?? raw.permissions ?? [],
+  }));
 
 export const createdUserSchema = z.object({
   id: z.string().min(1),

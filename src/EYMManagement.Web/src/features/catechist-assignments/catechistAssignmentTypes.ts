@@ -147,11 +147,25 @@ export interface CatechistAssignmentListResult {
   readonly yearScopeMarker?: YearScopeMarker;
 }
 
+export interface CatechistAssignmentPagedResult {
+  readonly items: readonly LiveCatechistAssignment[];
+  readonly page: number;
+  readonly pageSize: CatechistAssignmentPageSize;
+  readonly totalCount: number;
+  readonly scopeMarker: YearScopeMarker;
+}
+
 export interface CatechistAssignmentsLiveService {
   list(
     filter?: CatechistAssignmentCollectionFilter,
     signal?: AbortSignal,
   ): Promise<CatechistAssignmentListResult>;
+  page?(
+    academicYearId: AcademicYearId,
+    filter: Pick<CatechistAssignmentCollectionFilter, "classroomId" | "catechistId">,
+    paging: { page: number; pageSize: CatechistAssignmentPageSize },
+    signal?: AbortSignal,
+  ): Promise<CatechistAssignmentPagedResult>;
   listAcademicYears?(
     signal?: AbortSignal,
   ): Promise<ScopedAssignmentAcademicYearsResult>;

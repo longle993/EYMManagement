@@ -6,6 +6,7 @@ export * from './catechist-qr/catechist-qr.ts';
 export * from './catechists/catechists.ts';
 export * from './catechists-export/catechists-export.ts';
 export * from './catechists-import/catechists-import.ts';
+export * from './child-enrollments/child-enrollments.ts';
 export * from './children/children.ts';
 export * from './children-export/children-export.ts';
 export * from './children-import/children-import.ts';

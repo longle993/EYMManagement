@@ -22,6 +22,25 @@ internal sealed class RegisterUserRequest
 
 internal sealed record RegisterUserBody(string Username, string Password);
 
+internal sealed class ResetPasswordRequest
+{
+    [Microsoft.AspNetCore.Mvc.FromRoute(Name = "userId")]
+    public required string UserId { get; init; }
+
+    [Microsoft.AspNetCore.Mvc.FromBody]
+    public required ResetPasswordBody Body { get; init; }
+}
+
+internal sealed record ResetPasswordBody(string Password);
+
+internal sealed class HttpsRequiredBeforeBodyBinding;
+
+internal sealed class UserIdRequest
+{
+    [Microsoft.AspNetCore.Mvc.FromRoute(Name = "userId")]
+    public required string UserId { get; init; }
+}
+
 internal sealed record UserResponse(Guid Id, string Username);
 
 internal sealed class CreateRoleRequest

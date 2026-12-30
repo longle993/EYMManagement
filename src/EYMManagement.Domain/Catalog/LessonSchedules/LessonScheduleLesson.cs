@@ -8,12 +8,20 @@ public sealed class LessonScheduleLesson
     {
         ScheduleId = scheduleId;
         LessonDate = lesson.Date;
-        StartTime = lesson.StartTime;
-        EndTime = lesson.EndTime;
+        SetTimes(lesson.StartTime, lesson.EndTime);
     }
 
     public Guid ScheduleId { get; private set; }
     public DateOnly LessonDate { get; private set; }
     public TimeOnly StartTime { get; private set; }
     public TimeOnly EndTime { get; private set; }
+
+    public void SetTimes(TimeOnly startTime, TimeOnly endTime)
+    {
+        if (endTime <= startTime)
+            throw new ArgumentOutOfRangeException(nameof(endTime));
+
+        StartTime = startTime;
+        EndTime = endTime;
+    }
 }

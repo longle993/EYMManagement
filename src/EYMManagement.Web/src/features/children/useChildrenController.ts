@@ -246,6 +246,9 @@ export function useChildrenController(injectedService?: ChildrenLiveService) {
     selectedChildren,
     write,
     remove,
+    loadDetail: service.get
+      ? (id: ChildId, signal?: AbortSignal) => service.get!(id, signal)
+      : undefined,
     exportWorkbook,
     importTemplatesQueryKey: childImportTemplatesKey,
     listImportTemplates,

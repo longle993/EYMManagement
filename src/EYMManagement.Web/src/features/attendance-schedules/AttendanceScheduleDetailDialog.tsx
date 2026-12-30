@@ -1,18 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { useId } from "react";
+import { useId, useRef, useState } from "react";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 import { formatDisplayDate } from "@/lib/date-only";
-import { formatTimeMinutes } from "./attendanceScheduleSchema";
+import {
+  formatLessonQrTime,
+  formatTimeMinutes,
+  lessonEditCutoff,
+  lessonQrWindow,
+} from "./attendanceScheduleSchema";
 import {
   attendanceScheduleStatusLabels,
   type AttendanceScheduleId,
   type AttendanceScheduleLiveDetail,
   type AttendanceScheduleLiveSummary,
+  type AttendanceScheduleSession,
+  type LessonOccurrenceHours,
 } from "./attendanceScheduleTypes";
+import { LessonOccurrenceEditorDialog } from "./LessonOccurrenceEditorDialog";
 import { formatWeekdays, parseTimeToMinutes } from "./scheduleRecurrence";
 
 const MINUTES_PER_DAY = 1440n;
@@ -62,6 +70,8 @@ export function AttendanceScheduleDetailDialog({
   onExited,
   close,
   restoreFocus,
+  now = () => new Date(),
+  saveOccurrence,
 }: {
   schedule: AttendanceScheduleLiveSummary;
   loadDetail: (
@@ -73,8 +83,16 @@ export function AttendanceScheduleDetailDialog({
   onExited?: () => void;
   close: () => void;
   restoreFocus: () => void;
+  now?: () => Date;
+  saveOccurrence?: (
+    lesson: AttendanceScheduleSession,
+    hours: LessonOccurrenceHours,
+  ) => Promise<void>;
 }) {
   const id = useId();
+  const [editingLesson, setEditingLesson] =
+    useState<AttendanceScheduleSession | null>(null);
+  const editTriggerRef = useRef<HTMLElement | null>(null);
   const detailQuery = useQuery({
     queryKey: detailQueryKey,
     queryFn: ({ signal }) => loadDetail(schedule.id, signal),
@@ -224,26 +242,69 @@ export function AttendanceScheduleDetailDialog({
                         <th scope="col" className="px-3 py-2 font-semibold">
                           Khung giờ
                         </th>
+                        <th scope="col" className="px-3 py-2 font-semibold">
+                          Giờ QR
+                        </th>
+                        {saveOccurrence && detail.status === "Active" && (
+                          <th scope="col" className="px-3 py-2 font-semibold">
+                            Thao tác
+                          </th>
+                        )}
                       </tr>
                     </thead>
                     <tbody>
-                      {detail.lessons.map((session, index) => (
-                        <tr
-                          key={`${session.date}-${session.startTime}`}
-                          className="border-b border-border last:border-0"
-                        >
-                          <td className="px-3 py-1.5 tabular-nums text-muted">
-                            {index + 1}
-                          </td>
-                          <td className="px-3 py-1.5 font-medium tabular-nums">
-                            {formatDisplayDate(session.date)}
-                          </td>
-                          <td className="px-3 py-1.5 tabular-nums">
-                            {formatTimeMinutes(session.startTime)} –{" "}
-                            {formatTimeMinutes(session.endTime)}
-                          </td>
-                        </tr>
-                      ))}
+                      {detail.lessons.map((session, index) => {
+                        const qrWindow = lessonQrWindow(session, detail);
+                        const cutoff = lessonEditCutoff(
+                          session.date,
+                          session,
+                          detail,
+                        );
+                        const editable =
+                          Boolean(saveOccurrence) &&
+                          detail.status === "Active" &&
+                          Number.isFinite(cutoff) &&
+                          now().getTime() < cutoff;
+                        return (
+                          <tr
+                            key={`${session.date}-${session.startTime}`}
+                            className="border-b border-border last:border-0"
+                          >
+                            <td className="px-3 py-1.5 tabular-nums text-muted">
+                              {index + 1}
+                            </td>
+                            <td className="px-3 py-1.5 font-medium tabular-nums">
+                              {formatDisplayDate(session.date)}
+                            </td>
+                            <td className="px-3 py-1.5 tabular-nums">
+                              {formatTimeMinutes(session.startTime)} –{" "}
+                              {formatTimeMinutes(session.endTime)}
+                            </td>
+                            <td className="px-3 py-1.5 tabular-nums">
+                              {qrWindow
+                                ? `QR ${formatLessonQrTime(qrWindow.opens)} – ${formatLessonQrTime(qrWindow.closes)}`
+                                : "—"}
+                            </td>
+                            {saveOccurrence && detail.status === "Active" && (
+                              <td className="px-3 py-1.5">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={!editable}
+                                  onClick={(event) => {
+                                    editTriggerRef.current =
+                                      event.currentTarget;
+                                    setEditingLesson(session);
+                                  }}
+                                >
+                                  Sửa giờ buổi này
+                                </Button>
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -258,6 +319,16 @@ export function AttendanceScheduleDetailDialog({
           </Button>
         </div>
       </DialogContent>
+      {editingLesson && detail && saveOccurrence && (
+        <LessonOccurrenceEditorDialog
+          lesson={editingLesson}
+          schedule={detail}
+          now={now}
+          close={() => setEditingLesson(null)}
+          restoreFocus={() => editTriggerRef.current?.focus()}
+          save={(hours) => saveOccurrence(editingLesson, hours)}
+        />
+      )}
     </Dialog.Root>
   );
 }

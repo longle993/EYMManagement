@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ import {
   YEAR_SCOPE_MISMATCH_MESSAGE,
 } from "@/features/access";
 import { formatDisplayDate } from "@/lib/date-only";
+import { AcademicYearDetailDialog } from "./AcademicYearDetailDialog";
 import { AcademicYearEditorDialog } from "./AcademicYearEditorDialog";
 import {
   AcademicYearRuleError,
@@ -28,6 +30,7 @@ import { useAcademicYearsController } from "./useAcademicYearsController";
 
 type AcademicYearDialog =
   | { kind: "editor"; year?: AcademicYearRow }
+  | { kind: "view"; year: AcademicYearRow }
   | { kind: "delete"; year: AcademicYearRow };
 
 export function AcademicYearsWorkspace({
@@ -36,6 +39,7 @@ export function AcademicYearsWorkspace({
   service?: AcademicYearsLiveService;
 } = {}) {
   const access = useAccessState();
+  const canView = access.permissions.has("ACADEMIC_YEAR:VIEW");
   const canCreate = access.permissions.has("ACADEMIC_YEAR:CREATE");
   const canUpdate = access.permissions.has("ACADEMIC_YEAR:UPDATE");
   const canDelete = access.permissions.has("ACADEMIC_YEAR:DELETE");
@@ -52,6 +56,16 @@ export function AcademicYearsWorkspace({
     scopeInconsistent,
   } = controller;
   const [dialog, setDialog] = useState<AcademicYearDialog | null>(null);
+  const target = dialog?.kind === "editor" || dialog?.kind === "view" ? dialog.year : undefined;
+  const detail = useQuery({
+    queryKey: ["live", "academic-years", "detail", controller.queryScope, target?.id, dialog?.kind],
+    queryFn: ({ signal }) => service!.get(target!.id, signal),
+    enabled: Boolean(service && target && canView),
+    gcTime: 0,
+    retry: false,
+    refetchOnMount: "always",
+    refetchOnReconnect: "always",
+  });
   const [closing, setClosing] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const title = useRef<HTMLHeadingElement>(null);
@@ -68,16 +82,18 @@ export function AcademicYearsWorkspace({
       setClosing(false);
       return;
     }
+    if (dialog.kind === "view" && !canView) setDialog(null);
     if (dialog.kind === "delete" && !canDelete) {
       setDialog(null);
       setClosing(false);
       controller.remove.reset();
     }
-  }, [dialog, canCreate, canUpdate, canDelete, controller.remove]);
+  }, [dialog, canView, canCreate, canUpdate, canDelete, controller.remove]);
 
   function open(next: AcademicYearDialog) {
     if (next.kind === "editor" && next.year && !canUpdate) return;
     if (next.kind === "editor" && !next.year && !canCreate) return;
+    if (next.kind === "view" && !canView) return;
     if (next.kind === "delete" && !canDelete) return;
     trigger.current =
       document.activeElement instanceof HTMLElement
@@ -126,15 +142,20 @@ export function AcademicYearsWorkspace({
       header: "Tên năm học",
       enableHiding: false,
       cell: ({ row }) => (
-        <span className="inline-flex items-center gap-2 font-medium">
-          <span>{row.original.name}</span>
-          {row.original.isCurrent && (
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-primary">
-              Hiện tại
-            </span>
-          )}
-        </span>
+        <span className="font-medium">{row.original.name}</span>
       ),
+    },
+    {
+      id: "status",
+      header: "Trạng thái",
+      cell: ({ row }) =>
+        row.original.isCurrent ? (
+          <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-primary">
+            Hiện tại
+          </span>
+        ) : (
+          <span className="text-muted">—</span>
+        ),
     },
     {
       accessorKey: "startDate",
@@ -146,7 +167,7 @@ export function AcademicYearsWorkspace({
       header: "Ngày kết thúc",
       cell: ({ row }) => formatDisplayDate(row.original.endDate),
     },
-    {
+    ...(!isLive ? [({
       accessorKey: "classroomCount",
       header: "Số lớp học",
       cell: ({ row }) =>
@@ -155,10 +176,9 @@ export function AcademicYearsWorkspace({
         ) : (
           <span className="tabular-nums">{row.original.classroomCount}</span>
         ),
-    },
-  ];
+    } satisfies ColumnDef<AcademicYearRow>)] : []),  ];
 
-  function openSelected(kind: "editor" | "delete") {
+  function openSelected(kind: "editor" | "delete" | "view") {
     if (selectedYears.length !== 1) return;
     const [year] = selectedYears;
     open({ kind, year });
@@ -210,6 +230,14 @@ export function AcademicYearsWorkspace({
               </span>
             )}
           </div>
+          {isLive && canView && (
+            <div className="px-4 pt-2 text-sm text-muted" role="status">
+              {controller.currentYear.isFetching ? "Đang tải năm học hiện tại" :
+                controller.currentYear.isError ? "Không thể tải năm học hiện tại"
+                : controller.currentYear.data ? `Năm học hiện tại: ${controller.currentYear.data.name}`
+                : "Chưa có năm học hiện tại được chọn"}
+            </div>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-2 pb-2 lg:flex-nowrap">
             {canCreate ? (
               <TableActions
@@ -217,6 +245,7 @@ export function AcademicYearsWorkspace({
                 count={selectedYears.length}
                 bulkDelete={false}
                 onCreate={() => open({ kind: "editor" })}
+                onView={canView ? () => openSelected("view") : undefined}
                 onEdit={canUpdate ? () => openSelected("editor") : undefined}
                 onDelete={canDelete ? () => openSelected("delete") : undefined}
               />
@@ -227,6 +256,9 @@ export function AcademicYearsWorkspace({
                 className="flex flex-wrap items-center gap-1"
                 data-compact
               >
+                {canView && (
+                  <ActionButton action="view" display="responsive" disabled={selectedYears.length !== 1} onClick={() => openSelected("view")} />
+                )}
                 {canUpdate && (
                   <ActionButton
                     action="edit"
@@ -246,12 +278,12 @@ export function AcademicYearsWorkspace({
                 )}
               </div>
             )}
-            <TableFilters
+            {!isLive && <TableFilters
               compact
               label="Tìm kiếm năm học"
               search={controller.search}
               onSearch={controller.setSearch}
-            />
+            />}
           </div>
           <TablePagination
             label="Phân trang năm học"
@@ -294,18 +326,25 @@ export function AcademicYearsWorkspace({
               columns={columns}
               rowId={(year) => year.id}
               fillHeight
-              optionalColumns={{
-                startDate: "Ngày bắt đầu",
-                endDate: "Ngày kết thúc",
-                classroomCount: "Số lớp học",
-              }}
+              optionalColumns={
+                isLive
+                  ? {
+                      startDate: "Ngày bắt đầu",
+                      endDate: "Ngày kết thúc",
+                    }
+                  : {
+                      startDate: "Ngày bắt đầu",
+                      endDate: "Ngày kết thúc",
+                      classroomCount: "Số lớp học",
+                    }
+              }
               selection={{
                 value: selection,
                 onChange: controller.setSelection,
               }}
               rowClickSelection
               columnVisibility={{ value: visibility, onChange: setVisibility }}
-              sort={{
+              sort={isLive ? undefined : {
                 columns: Object.values(academicYearSortColumns),
                 column:
                   academicYearSortColumns[academicYearSortKey(query.sort)],
@@ -330,11 +369,29 @@ export function AcademicYearsWorkspace({
             </div>
           ))}
       </section>
-      {dialog?.kind === "editor" && (
+      {(dialog?.kind === "view" || (dialog?.kind === "editor" && !(!isLive || !dialog.year || (detail.isSuccess && !detail.isFetching)))) && (
+        <AcademicYearDetailDialog
+          open={!closing}
+          close={() => {
+            if (dialog.kind === "view") controller.setSelection({});
+            close();
+          }}
+          onExited={finishClose}
+          restoreFocus={restoreFocus}
+          record={isLive ? detail.data : dialog.year}
+          pending={isLive && (detail.isFetching || detail.isPending)}
+          failed={isLive && detail.isError}
+          retry={() => void detail.refetch()}
+          scope={controller.queryScope}
+          showCount={dialog.kind === "view" && isLive && access.permissions.has("CLASS:VIEW")}
+          pageMarker={controller.pageMarker}
+        />
+      )}
+      {dialog?.kind === "editor" && (!isLive || !dialog.year || (detail.isSuccess && !detail.isFetching)) && (
         <AcademicYearEditorDialog
           open={!closing}
           onExited={finishClose}
-          year={dialog.year}
+          year={isLive && dialog.year ? detail.data : dialog.year}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {

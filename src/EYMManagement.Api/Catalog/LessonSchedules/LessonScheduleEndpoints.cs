@@ -1,3 +1,4 @@
+using System.Globalization;
 using EYMManagement.Api.Security;
 using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
@@ -34,6 +35,12 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
             [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Update)]
             ([AsParameters] LessonScheduleUpdateRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
                 handler.Update(request, ct))
+            .CatalogProblems(400, 404, 409, 415, 503);
+        group.MapPut("/{id:guid}/lessons/{lessonDate}",
+            [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Update)]
+            ([AsParameters] LessonOccurrenceUpdateRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
+                handler.UpdateOccurrence(request, ct))
+            .WithBearerContract()
             .CatalogProblems(400, 404, 409, 415, 503);
         group.MapPost("/{id:guid}/cancel",
             [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Cancel)]
@@ -91,6 +98,15 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
 
     public async Task<Ok<LessonScheduleDetail>> Update(LessonScheduleUpdateRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new UpdateLessonScheduleCommand(request.Id, request.Body.ToInput()), ct));
+
+    public async Task<Ok<LessonScheduleDetail>> UpdateOccurrence(LessonOccurrenceUpdateRequest request, CancellationToken ct)
+    {
+        if (!DateOnly.TryParseExact(request.LessonDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            throw CatalogException.Validation("lessonDate", "Lesson date must use yyyy-MM-dd.");
+
+        return TypedResults.Ok(await sender.Send(
+            new UpdateLessonOccurrenceCommand(request.Id, date, request.Body.StartTime, request.Body.EndTime), ct));
+    }
 
     public async Task<NoContent> Cancel(CatalogIdRequest request, CancellationToken ct)
     {

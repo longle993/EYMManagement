@@ -161,3 +161,24 @@ internal sealed class LessonScheduleUpdateRequest
     [FromBody]
     public required LessonScheduleBody Body { get; init; }
 }
+
+internal sealed class LessonOccurrenceUpdateRequest
+{
+    [FromRoute(Name = "id")]
+    public Guid Id { get; init; }
+
+    [FromRoute(Name = "lessonDate")]
+    public required string LessonDate { get; init; }
+
+    [FromBody]
+    public required LessonOccurrenceUpdateBody Body { get; init; }
+}
+
+internal sealed class LessonOccurrenceUpdateBody
+{
+    [JsonConverter(typeof(LessonScheduleTimeConverter))]
+    public required TimeOnly? StartTime { get; init; }
+
+    [JsonConverter(typeof(LessonScheduleTimeConverter))]
+    public required TimeOnly? EndTime { get; init; }
+}

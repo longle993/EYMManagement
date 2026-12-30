@@ -2,6 +2,8 @@
   "businessApprovalLanguage": "en",
   "testCommand": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
   "testCommandsByFeature": {
+    "frontend-operations-followup": "pnpm --dir src/EYMManagement.Web test:acceptance",
+    "backend-operations-followup": "node scripts/verify-backend-operations.mjs",
     "retire-legacy-access-login": "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
     "assign-catechist-to-account": "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter 'FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.'",
     "catalog-bulk-delete": "dotnet test tests/EYMManagement.Api.CatalogBulkDelete.Tests/EYMManagement.Api.CatalogBulkDelete.Tests.csproj --artifacts-path .artifacts",
@@ -23,6 +25,23 @@
     "tests/EYMManagement.Api.Tests/Acceptance"
   ],
   "testPathsByFeature": {
+    "frontend-operations-followup": [
+      "src/EYMManagement.Web/tests",
+      "src/EYMManagement.Web/package.json",
+      "src/EYMManagement.Web/pnpm-lock.yaml",
+      "src/EYMManagement.Web/.nvmrc",
+      "src/EYMManagement.Web/tsconfig.json",
+      "src/EYMManagement.Web/vite.config.ts",
+      "src/EYMManagement.Web/vitest.config.ts",
+      "src/EYMManagement.Web/playwright.config.ts"
+    ],
+    "backend-operations-followup": [
+      "global.json",
+      "Directory.Build.props",
+      "scripts/verify-backend-operations.mjs",
+      "tests/EYMManagement.Api.Tests",
+      "tests/EYMManagement.Api.LessonScheduling.Tests"
+    ],
     "catechist-qr-attendance": [
       "global.json",
       "Directory.Build.props",

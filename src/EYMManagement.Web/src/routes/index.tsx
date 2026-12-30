@@ -13,6 +13,7 @@ import { AdminAccountsPage } from "@/pages/AdminAccountsPage";
 import { AdminRolesPage } from "@/pages/AdminRolesPage";
 import { AttendanceSchedulesPage } from "@/pages/AttendanceSchedulesPage";
 import { CatechistAssignmentsPage } from "@/pages/CatechistAssignmentsPage";
+import { CatechistAttendancePage } from "@/pages/CatechistAttendancePage";
 import { CatechistsPage } from "@/pages/CatechistsPage";
 import { ChildrenPage } from "@/pages/ChildrenPage";
 import { ClassroomsPage } from "@/pages/ClassroomsPage";
@@ -60,6 +61,11 @@ const attendanceSchedules: NavigationItem = {
   to: "/attendance-schedules",
   requirement: { kind: "catalog", permission: "LESSON_SCHEDULE:VIEW" },
 };
+const catechistAttendance: NavigationItem = {
+  label: "Sổ điểm danh giáo lý viên",
+  to: "/catechist-attendance",
+  requirement: { kind: "catechist-attendance" },
+};
 const catechistQr: NavigationItem = {
   label: "Mã QR giáo lý viên",
   to: "/catechist-qr-management",
@@ -88,7 +94,10 @@ export function createWorkspaceRouter() {
       label: "Quản lý",
       items: [children, catechists, catechistAssignments, catechistQr],
     },
-    { label: "Giảng dạy", items: [attendanceSchedules, qrAttendance] },
+    {
+      label: "Giảng dạy",
+      items: [attendanceSchedules, catechistAttendance, qrAttendance],
+    },
     { label: "Quản trị", items: [adminAccounts, adminRoles] },
   ];
   const routes: RouteObject[] = [
@@ -128,6 +137,13 @@ export function createWorkspaceRouter() {
       element: protect(
         attendanceSchedules.requirement!,
         <AttendanceSchedulesPage />,
+      ),
+    },
+    {
+      path: catechistAttendance.to,
+      element: protect(
+        catechistAttendance.requirement!,
+        <CatechistAttendancePage />,
       ),
     },
     {
