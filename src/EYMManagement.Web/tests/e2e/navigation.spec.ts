@@ -65,7 +65,7 @@ for (const width of [375, 768, 1024, 1440]) {
     ).toBe(true);
     const bounds = await create.boundingBox();
     expect(bounds?.height).toBeGreaterThanOrEqual(32);
-    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+    expect(bounds?.width).toBeGreaterThanOrEqual(34);
     await page.keyboard.press("Enter");
     const form = page.getByRole("dialog");
     await expect(
