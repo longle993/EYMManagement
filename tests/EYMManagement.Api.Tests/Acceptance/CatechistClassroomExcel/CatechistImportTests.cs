@@ -19,8 +19,8 @@ public sealed class CatechistImportTests
             FeatureTestApi.PersonBody(Catechists, "Original saint", "Fixture", "Original", "1997-01-02"));
         var id = original.GetProperty("id").GetGuid();
         var blank = await Blank(client, Catechists);
-        var bytes = WithCells(blank, [Field(blank, 1, "Catechist ID", id.ToString()),
-            Field(blank, 1, "Given name", "Changed"), .. Person(blank, 3, given: "Original")]);
+        var bytes = WithCells(blank, [Field(blank, 1, "Mã giáo lý viên", id.ToString()),
+            Field(blank, 1, "Tên", "Changed"), .. Person(blank, 3, given: "Original")]);
         using var preview = await Review(client, Catechists, bytes, mode: mode);
         var report = await Json(preview, HttpStatusCode.OK, "Preview creates and matched rows");
         Summary(report, 1, mode == Overwrite ? 1 : 0, mode == NonOverwrite ? 1 : 0, 0);
@@ -48,16 +48,16 @@ public sealed class CatechistImportTests
         var id = (await FeatureTestApi.CreatePersonAsync(client, Catechists,
             FeatureTestApi.PersonBody(Catechists, "Optional saint"))).GetProperty("id").GetGuid();
         var blank = await Blank(client, Catechists, "roster");
-        var bad = WithCells(blank, Field(blank, 1, "Catechist ID", id.ToString()),
-            Field(blank, 1, "Date of birth", "invalid date"));
+        var bad = WithCells(blank, Field(blank, 1, "Mã giáo lý viên", id.ToString()),
+            Field(blank, 1, "Ngày sinh", "invalid date"));
         using var preview = await Review(client, Catechists, bad, template: "roster");
         var report = await Json(preview, HttpStatusCode.OK, "Ignored data on skipped row");
         Summary(report, 0, 0, 1, 0);
         using var skip = await Apply(client, Catechists, bad, Token(report), template: "roster");
         Counts(await Json(skip, HttpStatusCode.OK, "Skip existing Catechist"), 0, 0, 1);
 
-        var change = WithCells(blank, Field(blank, 1, "Catechist ID", id.ToString()),
-            Field(blank, 1, "Saint name", ""));
+        var change = WithCells(blank, Field(blank, 1, "Mã giáo lý viên", id.ToString()),
+            Field(blank, 1, "Tên thánh", ""));
         var token = await ReviewToken(client, Catechists, change, Overwrite, "roster");
         using var applied = await Apply(client, Catechists, change, token, Overwrite, "roster");
         Counts(await Json(applied, HttpStatusCode.OK, "Clear mapped optional name"), 0, 1, 0);
@@ -75,10 +75,10 @@ public sealed class CatechistImportTests
         using var client = await WorkbookClient(host, Catechists, "IMPORT");
         var existing = await FeatureTestApi.CreatePersonIdAsync(client, Catechists);
         var blank = await Blank(client, Catechists);
-        var keyCells = new[] { Field(blank, 1, "Catechist ID", "invalid"),
-            Field(blank, 2, "Catechist ID", Guid.NewGuid().ToString()),
-            Field(blank, 3, "Catechist ID", existing.ToString()),
-            Field(blank, 4, "Catechist ID", $" {existing:D} ") };
+        var keyCells = new[] { Field(blank, 1, "Mã giáo lý viên", "invalid"),
+            Field(blank, 2, "Mã giáo lý viên", Guid.NewGuid().ToString()),
+            Field(blank, 3, "Mã giáo lý viên", existing.ToString()),
+            Field(blank, 4, "Mã giáo lý viên", $" {existing:D} ") };
         var bytes = WithCells(blank, [..keyCells, .. Person(blank, 5)]);
         using var detailed = await Review(client, Catechists, bytes, mode: mode);
         var report = await Json(detailed, HttpStatusCode.UnprocessableEntity, "Invalid IDs");

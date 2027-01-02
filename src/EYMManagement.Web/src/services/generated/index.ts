@@ -1,5 +1,7 @@
 export * from './academic-years/academic-years.ts';
 export * from './access/access.ts';
+export * from './attendance-leave/attendance-leave.ts';
+export * from './attendance-report/attendance-report.ts';
 export * from './catechist-assignments/catechist-assignments.ts';
 export * from './catechist-attendance/catechist-attendance.ts';
 export * from './catechist-qr/catechist-qr.ts';
@@ -13,6 +15,7 @@ export * from './children-import/children-import.ts';
 export * from './classrooms/classrooms.ts';
 export * from './classrooms-export/classrooms-export.ts';
 export * from './classrooms-import/classrooms-import.ts';
+export * from './dashboards/dashboards.ts';
 export * from './divisions/divisions.ts';
 export * from './lesson-schedules/lesson-schedules.ts';
 export * from './qr-attendance/qr-attendance.ts';

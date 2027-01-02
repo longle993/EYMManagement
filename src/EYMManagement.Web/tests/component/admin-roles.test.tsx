@@ -119,6 +119,60 @@ describe("RolesWorkspace", () => {
     });
   });
 
+  it("groups permissions by functional menu and toggles all permissions in a parent group", async () => {
+    let role1Granted = [{ function: "CLASS", action: "VIEW" }];
+    const service = createRoleService({
+      getRoleDetail: vi.fn().mockImplementation((_t: string, roleId: string) =>
+        Promise.resolve<AccessRoleDetail>({
+          id: roleId,
+          name: roleId === "role-1" ? "Class Viewer" : "Empty Role",
+          supportedPermissions: supportedSample,
+          grantedPermissions: roleId === "role-1" ? role1Granted : [],
+        }),
+      ),
+      grantPermission: vi
+        .fn()
+        .mockImplementation(async (_t, _id, fn: string, action: string) => {
+          role1Granted = [...role1Granted, { function: fn, action }];
+        }),
+    });
+    const session = createWebAccessSession({
+      service,
+      initialVerified: {
+        username: "fixture-admin",
+        isAdministrator: true,
+        permissions: [],
+      },
+    });
+
+    const { user } = renderWorkspace(<RolesWorkspace service={service} />, {
+      session,
+      path: "/admin/roles",
+    });
+
+    await user.click(await screen.findByRole("button", { name: "Class Viewer" }));
+
+    const catalogGroupCheckbox = await screen.findByRole("checkbox", {
+      name: "Chọn tất cả nhóm Danh mục",
+    });
+    expect(catalogGroupCheckbox).not.toBeChecked();
+
+    await user.click(catalogGroupCheckbox);
+
+    await waitFor(() => {
+      expect(service.grantPermission).toHaveBeenCalledWith(
+        expect.any(String),
+        "role-1",
+        "CLASS",
+        "UPDATE",
+        expect.anything(),
+      );
+    });
+    await waitFor(() => {
+      expect(catalogGroupCheckbox).toBeChecked();
+    });
+  });
+
   it("locks a role read-only for the session on ambiguous write (timeout/old-state/delayed commit) even after switching roles (AC-06)", async () => {
     let detailReadCount = 0;
     const service = createRoleService({

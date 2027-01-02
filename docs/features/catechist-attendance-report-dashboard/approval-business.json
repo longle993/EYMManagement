@@ -1,0 +1,13 @@
+{
+  "featureId": "catechist-attendance-report-dashboard",
+  "stage": "business",
+  "approver": "User",
+  "reference": "User reply ok tiếp tục plan immediately after presentation of the English business specification and its PreviewBusiness digest in this feature chat.",
+  "reviewedDigest": "74EDC08CDEA9117AA1BF9BCCC8BE13EF44BB494717D94D69AE17521809EEBCB4",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-attendance-report-dashboard/spec.business.en.md",
+      "sha256": "DB2728D0C4EACA90C91C762AB0471DA14CC721CDF3D3EBD0379B12287F5A839B"
+    }
+  ]
+}

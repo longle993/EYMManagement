@@ -21,5 +21,5 @@ internal sealed class BulkDeleteCatechistsHandler(
     public Task Handle(BulkDeleteCatechistsCommand command, CancellationToken ct) =>
         CatalogBulkDelete.DeleteAsync(command.Ids!, catechists, unitOfWork,
             ids => row => Enumerable.Contains(ids, row.Id),
-            (ids, token) => assignments.AnyAsync(assignment => Enumerable.Contains(ids, assignment.CatechistId), token), ct);
+            (ids, token) => assignments.AnyAsync(assignment => Enumerable.Contains(ids, assignment.CatechistId), token), ct, rebuildRosters: true);
 }

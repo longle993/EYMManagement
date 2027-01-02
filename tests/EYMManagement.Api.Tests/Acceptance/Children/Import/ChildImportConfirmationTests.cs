@@ -166,7 +166,7 @@ public sealed class ChildImportConfirmationTests
         var before = Snapshot(db);
         var creationAudit = Assert.Single(CatalogSql.ReadStrings(db,
             "SELECT CONCAT(CONVERT(varchar(33), CreatedAt, 126), '|', CreatedBy) FROM Children"));
-        var bytes = Workbook("Children", 3, [..BasicHeaders, "Parent phone"],
+        var bytes = Workbook("Thiếu nhi", 3, [..BasicHeaders, "Parent phone"],
             [Text("A4", id.ToString()), Text("B4", "Changed surname"), Text("C4", " "), Text("E4", " ")]);
 
         using var preview = await Preview(editor, bytes, query: $"report=detailed&mode={Overwrite}");
@@ -218,7 +218,7 @@ public sealed class ChildImportConfirmationTests
         if (stage.Attached)
             await stage.AssertDrained(host.Services);
         var token = await PreviewToken(client, bytes);
-        var reserialized = Workbook("Children", 3, BasicHeaders, NewRow(), alter: parts =>
+        var reserialized = Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(), alter: parts =>
         {
             const string worksheet = "xl/worksheets/sheet1.xml";
             parts[worksheet] = XDocument.Parse(parts[worksheet]).ToString(SaveOptions.DisableFormatting);

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "featureId": "backend-operations-followup",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "profile": "codex",
+  "model": "gpt-6.2-sol",
+  "reasoningEffort": "medium",
+  "routing": {
+    "reason": "The requested backend operations affect identity and authorization, enrollment consistency across catalogs, and scheduling consistency with attendance.",
+    "scope": "Account and role lifecycle, child classroom enrollment, and changes to an individual lesson occurrence.",
+    "risks": [
+      "Loss of administrator access or continued access from obsolete sessions and memberships.",
+      "Conflicting enrollments or exposure across academic-year boundaries.",
+      "Lesson overlaps or changes that invalidate attendance history."
+    ],
+    "hardTriggers": [
+      "Authentication and authorization",
+      "Cross-module business invariants",
+      "Transaction semantics and concurrency"
+    ]
+  },
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "acceptance",
+    "tests",
+    "test-lock",
+    "independent-review"
+  ],
+  "escalationHistory": []
+}

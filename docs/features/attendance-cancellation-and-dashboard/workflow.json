@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "featureId": "attendance-cancellation-and-dashboard",
+  "profile": "codex",
+  "mode": "hard",
+  "phase": "converge",
+  "status": "pass",
+  "routing": {
+    "reason": "Cancellation overlaps live attendance writes. Dashboard visibility depends on role-based access.",
+    "scope": "Allow cancellation during an ongoing schedule, use only the current academic year for registration, and restore eligible configured layouts on Overview.",
+    "risks": [
+      "Concurrent check-in during cancellation",
+      "Missing current year",
+      "Incorrect dashboard visibility or a masked API failure"
+    ],
+    "hardTriggers": [
+      "Attendance and schedule consistency",
+      "Role-based dashboard authorization under investigation"
+    ]
+  },
+  "requiredGates": [
+    "business-approval",
+    "plan-approval",
+    "independent-review",
+    "test-lock",
+    "acceptance",
+    "tests",
+    "diff-review"
+  ],
+  "escalationHistory": []
+}

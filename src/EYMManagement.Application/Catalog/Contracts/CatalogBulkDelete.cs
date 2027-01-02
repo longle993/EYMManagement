@@ -18,11 +18,13 @@ internal static class CatalogBulkDelete
         IUnitOfWork unitOfWork,
         Func<Guid[], Expression<Func<TEntity, bool>>> matchIds,
         Func<Guid[], CancellationToken, Task<bool>>? anyInUse,
-        CancellationToken ct) where TEntity : class
+        CancellationToken ct, bool rebuildRosters = false) where TEntity : class
     {
         var distinctIds = ids.Distinct().ToArray();
         var commitAttempted = false;
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = rebuildRosters
+            ? await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true)
+            : await unitOfWork.BeginWriteAsync(ct);
         try
         {
             var selected = await repository.ListForUpdateAsync(matchIds(distinctIds), ct);

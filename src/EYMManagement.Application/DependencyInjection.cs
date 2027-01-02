@@ -1,4 +1,5 @@
 using EYMManagement.Application.Catalog;
+using EYMManagement.Application.Dashboards;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,9 @@ public static class DependencyInjection
         var assembly = typeof(DependencyInjection).Assembly;
         services.AddScoped<ICatalogWorkbookImport, CatalogWorkbookImport>();
         services.AddScoped<IYearReadScope, YearReadScope>();
+        services.AddScoped<AttendanceRoster>();
+        services.AddScoped<AttendanceReport>();
+        services.AddScoped<DashboardConfiguration>();
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         services.AddMediatR(config =>
         {

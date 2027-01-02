@@ -764,7 +764,10 @@ public sealed class ChildExportHttpTests
         stage.RequireCapability();
         await stage.AssertDrained(host.Services, deadline.Token);
         enabled = false;
+        var retryObservation = requests.Add("generation-retry");
+        client.DefaultRequestHeaders.Add("X-Test-Body", "generation-retry");
         var retry = await ChildExportWorkbookAssertions.Download(client, $"{Export}/names/workbook", "names");
+        await retryObservation.Completed.Task.WaitAsync(deadline.Token);
         new ChildExportWorkbookAssertions(retry).Literal("C4", "Synthetic");
         await stage.AssertDrained(host.Services, deadline.Token);
     }

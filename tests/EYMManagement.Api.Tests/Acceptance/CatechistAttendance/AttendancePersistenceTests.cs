@@ -330,9 +330,9 @@ public sealed class AttendancePersistenceTests
 
     private static void AssertVocabulary(SqlConnection db)
     {
-        Assert.Equal(["11"], CatalogSql.ReadStrings(db, "SELECT COUNT(*) FROM dbo.[Function]"));
+        Assert.Equal(["14"], CatalogSql.ReadStrings(db, "SELECT COUNT(*) FROM dbo.[Function]"));
         Assert.Equal(["10"], CatalogSql.ReadStrings(db, "SELECT COUNT(*) FROM dbo.SystemAction"));
-        Assert.Equal(["46"], CatalogSql.ReadStrings(db, "SELECT COUNT(*) FROM dbo.ActionInFunction"));
+        Assert.Equal(["53"], CatalogSql.ReadStrings(db, "SELECT COUNT(*) FROM dbo.ActionInFunction"));
         Assert.Equal(["23"], CatalogSql.ReadStrings(db, "SELECT COUNT(*) FROM dbo.Permission"));
         Assert.Equal(["CREATE", "DELETE", "UPDATE", "VIEW"], CatalogSql.ReadStrings(db, """
             SELECT a.Code FROM dbo.ActionInFunction pair

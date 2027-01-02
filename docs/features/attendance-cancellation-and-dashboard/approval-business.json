@@ -1,0 +1,13 @@
+{
+  "featureId": "attendance-cancellation-and-dashboard",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Current project chat user reply [duyệt nhé] to the English candidate approval request for DF5AE7C3F77A6E1E72E3749399FFCAF09CC6F94C68FB04F074B90C8262C4ED07",
+  "reviewedDigest": "DF5AE7C3F77A6E1E72E3749399FFCAF09CC6F94C68FB04F074B90C8262C4ED07",
+  "inputs": [
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/spec.business.en.md",
+      "sha256": "0B86F68EAA84E2588792A98F9E2249837ACB66351C1E5916FD1F954C95736E36"
+    }
+  ]
+}

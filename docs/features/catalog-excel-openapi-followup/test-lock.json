@@ -1,12 +1,12 @@
 {
   "featureId": "catalog-excel-openapi-followup",
   "approver": "QA",
-  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3Aeaa1236b-cd2f-4433-b445-4672e009a03f; docs/features/catechist-qr-attendance/test-review-barrier.en.md SHA-256 978A8D938EA147E7972F16752ADAC9B9AD1A58288F81B49EB0728D824C58D69C",
-  "reviewedDigest": "98AD5C8F0B89EB4609B9A2804DD36FA9F5EDA9A6E45033F2694AF89A7447209E",
-  "reason": "Count indirect SQL Server lock waiters in the concurrency fixture while preserving the original two-request barrier and all assertions.",
+  "reference": "Independent /root/qa_test_engineer_overlap approved CVG-LOCK-01 candidate in docs/features/attendance-cancellation-and-dashboard/qa-overlap-decision.md SHA-256 D6388E7D9A95E949265B5FF7E8E0F493A1EA932859BE97B4A5ACADCFAEC38DAA",
+  "reviewedDigest": "9A76EA32BCE219BF5E6E1364587FD0BF3EC61B31BFBB16A722E75F31E12A5531",
+  "reason": "Reconcile the broad shared Acceptance scope after the approved cutoff assertion and verified pre-existing drift. Preserve exact command and configured scope roots.",
   "evidence": {
-    "path": "docs/features/catechist-qr-attendance/handoff-test-barrier.md",
-    "sha256": "0D6B45AD9308AC59CFE28B715AF20534ACDA4C98EAEDA62A7427BFA5CAF5852D"
+    "path": "docs/features/attendance-cancellation-and-dashboard/qa-overlap-evidence.md",
+    "sha256": "19FA376858D81F0181A75F597D30220DA64E174E65FF2455BFF4DE5F38BA7FF6"
   },
   "documents": [
     {
@@ -49,11 +49,27 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
-        "sha256": "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E"
+        "sha256": "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
         "sha256": "C84B1016EF9070AA611C21A4F7A2D3504BD1D2A8A30228D5938D3F8DB7001D7E"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/AccessLifecycleTests.cs",
+        "sha256": "4A534B741F8E5D545EC5C0D691560B52443FFD692E38E96C8BDD5923F7EBCCF5"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/BackendOperationsOpenApiTests.cs",
+        "sha256": "F167D1F0E67156CD0EEAC0405543F46A1DF490C2FB6654D1F033E383ADB4EB1B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/ChildEnrollmentTests.cs",
+        "sha256": "E6389DC9748018D0000DB5FE54E19EFFB6D20B0DCFCD4A0F26A5AF1213A6116A"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/LessonOccurrenceTests.cs",
+        "sha256": "A91A6731D2CB9F9DA6EE270040917B753519395554E05BBA3BAD78676C8616E3"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
@@ -69,19 +85,19 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceContractTests.cs",
-        "sha256": "8F77931D0698C3DFC25AEE9D60BEF4CE6A6BEC2D227910D230B521CAB6FDF446"
+        "sha256": "62F467F824D3356CCD7967BF7D496ED298ECB296769C081C92D309B4171C6C81"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
-        "sha256": "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D"
+        "sha256": "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/CatechistImportTests.cs",
-        "sha256": "8DD9102C56DBEF887AEF9E4F928649E675B7326D8550AC74EE94F069F8836F1A"
+        "sha256": "AB95A62359DB3D81D1B27A9D1FBDD41559A345D4D844185E2F6B846F287E2AD0"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ClassroomImportTests.cs",
-        "sha256": "5778CC135E797E1F93EE7DF0270EAB95560C1F1FA1F63A0523F0DCABEFD27190"
+        "sha256": "6BC0ABF35348A8A53940265C9067B825C296799A8980899D25CE6AED130FFD89"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ExportTests.cs",
@@ -89,7 +105,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ImportConcurrencyTests.cs",
-        "sha256": "A6D8885AF4313CE2FCDD8B7EF4E61B74462A22C70351C848347B53A6A44F6A67"
+        "sha256": "A2AAB80EB1CC9F5EFC63C77C2109BEB87A669C384C80A106461584F7CDA60B76"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/MigrationTests.cs",
@@ -97,15 +113,15 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
-        "sha256": "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F"
+        "sha256": "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
-        "sha256": "B72FFB3A76125BCCBBE5066F92B8FEC69B52E10A1916AE4664B88601885DD1FF"
+        "sha256": "C5E812CC1CF26A62BDBC2D19B917CB136603FB15F183EEA1ACDA9C6D3DEF0A32"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
-        "sha256": "CBBC96D3AEC7942C245FF54A6FDBD273BA381FF423C0FEF3B639CF65DF3FAFCF"
+        "sha256": "486DE759660F75D9CC6B2A531692F3AD9C1D8D22F64D40A949CFE793178792C7"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrAuthorizationTests.cs",
@@ -129,7 +145,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportHttpTests.cs",
-        "sha256": "F0CEBE98437CF2ACC548CF2259ECDD99BFD14ED84234AA6772F852996B2F8ADA"
+        "sha256": "4AD44106E7BAE7ECFACF6802D39F95AFB223922BE63E2A8A4D30771307D13B2B"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportTemplateTests.cs",
@@ -145,7 +161,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
-        "sha256": "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65"
+        "sha256": "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
@@ -157,11 +173,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportConfirmationTests.cs",
-        "sha256": "DC071EECE6AEFCB351192C07DEC7F80D4D2BBB97C2DA55B56692F945C6B77222"
+        "sha256": "BADFBBB3E4F352133901DA82608C2302E5FD74351AA2D008D7B48C2860F208CC"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportHttpTests.cs",
-        "sha256": "91987A60636F41C7DD5000B07653AFE8E9C398DA1A8D7D664E8E61F6A320CC08"
+        "sha256": "A0932A6B0FB2133D53493F3B1B36CB5D9D92BA70140AF8A5E865EAA4C55B7DE1"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportPreviewTests.cs",
@@ -173,11 +189,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
-        "sha256": "DA5029449FAD56668B2F129985DABEBCF4F95BB39B034F53CA5D271B706B8B3F"
+        "sha256": "7CA9B8717D2826568B2E39844C392A9A454D9D89FF66058D7B867C19EFB11925"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookTests.cs",
-        "sha256": "DED4D155DA6D8809BB1CFE1965E16ED69C34C5ED81624DF893D4EBCF778707C6"
+        "sha256": "53D3B9AA388AFAD6C0384ECBD6EE6DDF77F9056B20BCD9A33EE80F2E39591A76"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/Fixtures/excel-saved-calc-chain.xlsx",
@@ -221,7 +237,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985"
+        "sha256": "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",

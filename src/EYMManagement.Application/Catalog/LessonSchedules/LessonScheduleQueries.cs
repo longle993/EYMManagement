@@ -1,3 +1,5 @@
+using EYMManagement.Application.Abstractions;
+using EYMManagement.Application.Access;
 using EYMManagement.Domain.Catalog;
 using FluentValidation;
 using MediatR;
@@ -14,6 +16,10 @@ public sealed record ListLessonSchedulesQuery(
 
 public sealed record GetLessonScheduleQuery(Guid Id) : IRequest<LessonScheduleDetail>;
 
+public sealed record LessonScheduleRegistrationContext(Guid AcademicYearId);
+
+public sealed record GetLessonScheduleRegistrationContextQuery : IRequest<LessonScheduleRegistrationContext>;
+
 internal sealed class ListLessonSchedulesValidator : AbstractValidator<ListLessonSchedulesQuery>
 {
     private const int MaxSearchLength = 100;
@@ -28,15 +34,25 @@ internal sealed class ListLessonSchedulesValidator : AbstractValidator<ListLesso
     }
 }
 
-internal sealed class LessonScheduleQueryHandler(ILessonScheduleStore store)
+internal sealed class LessonScheduleQueryHandler(
+    ILessonScheduleStore store, ICurrentActor actor, IAccessPolicyReader access, AttendanceRoster roster)
     : IRequestHandler<ListLessonSchedulesQuery, PageFiltered<LessonScheduleSummary>>,
-      IRequestHandler<GetLessonScheduleQuery, LessonScheduleDetail>
+      IRequestHandler<GetLessonScheduleQuery, LessonScheduleDetail>,
+      IRequestHandler<GetLessonScheduleRegistrationContextQuery, LessonScheduleRegistrationContext>
 {
-    public Task<PageFiltered<LessonScheduleSummary>> Handle(ListLessonSchedulesQuery query, CancellationToken ct) =>
-        store.ListAsync(
+    public async Task<PageFiltered<LessonScheduleSummary>> Handle(ListLessonSchedulesQuery query, CancellationToken ct)
+    {
+        var canCancel = Guid.TryParse(actor.Id, out var accountId) &&
+            await access.HasGrantAsync(accountId, CatalogFunctions.LessonSchedule, CatalogActions.Cancel, ct);
+        return await store.ListAsync(
             CatalogPageValidation.Resolve(query.Page, query.PageSize),
-            new LessonSchedulePageFilter(query.Search, query.Status, query.Sort),
+            new LessonSchedulePageFilter(query.Search, query.Status, query.Sort, canCancel),
             ct);
+    }
+
+    public Task<LessonScheduleRegistrationContext> Handle(
+        GetLessonScheduleRegistrationContextQuery query, CancellationToken ct) =>
+        roster.GetRegistrationContextAsync(ct);
 
     public async Task<LessonScheduleDetail> Handle(GetLessonScheduleQuery query, CancellationToken ct) =>
         await store.GetAsync(query.Id, ct) ?? throw new CatalogException("resource_not_found");

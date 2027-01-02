@@ -116,11 +116,48 @@ export interface AttendanceScheduleLiveSummary {
   status: AttendanceScheduleStatus;
   sessionCount: number;
   firstLesson: AttendanceScheduleSession | null;
+  cancellationDeadline: string | null;
+}
+
+export const lessonRosterModes = [
+  "all-assigned",
+  "divisions",
+  "classrooms",
+  "catechists",
+] as const;
+export type LessonRosterMode = (typeof lessonRosterModes)[number];
+
+export const lessonRosterModeLabels: Readonly<Record<LessonRosterMode, string>> =
+  {
+    "all-assigned": "Tất cả giáo lý viên được phân công trong năm học",
+    divisions: "Theo ngành",
+    classrooms: "Theo lớp học",
+    catechists: "Chọn từng giáo lý viên",
+  };
+
+export interface AttendanceScheduleRosterSelection {
+  academicYearId: string;
+  mode: LessonRosterMode;
+  ids: string[];
+}
+
+export interface RosterYearOption {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+}
+
+export interface RosterChoiceOption {
+  id: string;
+  label: string;
 }
 
 export interface AttendanceScheduleLiveDetail
   extends AttendanceScheduleLiveSummary {
   lessons: readonly AttendanceScheduleSession[];
+  roster: AttendanceScheduleRosterSelection | null;
 }
 
 export interface AttendanceScheduleLiveDraft {
@@ -133,6 +170,8 @@ export interface AttendanceScheduleLiveDraft {
   endTime: string; // HH:mm:ss or HH:mm:ss.fffffff
   earlyMinutesText: string; // canonical decimal Int64 string
   lateMinutesText: string; // canonical decimal Int64 string
+  roster?: AttendanceScheduleRosterSelection | null;
+  expectedCurrentAcademicYearId?: string;
 }
 
 export type LessonOccurrenceHours = Pick<
@@ -147,9 +186,18 @@ export interface AttendanceScheduleLivePage {
   totalCount: number;
 }
 
+export const registrationYearMissingMessage =
+  "Chưa có năm học hiện tại. Vui lòng liên hệ quản trị viên để thiết lập.";
+export const registrationYearChangedMessage =
+  "Năm học hiện hành đã thay đổi. Vui lòng tải lại và chọn lại đối tượng điểm danh.";
+
 export class AttendanceScheduleRuleError extends Error {
   readonly field?: keyof AttendanceScheduleDraft;
-  constructor(message: string, field?: keyof AttendanceScheduleDraft) {
+  constructor(
+    message: string,
+    field?: keyof AttendanceScheduleDraft,
+    readonly reason?: "missing" | "changed" | "cancel-unavailable",
+  ) {
     super(message);
     this.name = "AttendanceScheduleRuleError";
     this.field = field;
@@ -177,6 +225,10 @@ export interface AttendanceSchedulesLiveService {
     id: AttendanceScheduleId,
     lesson: AttendanceScheduleSession,
     hours: LessonOccurrenceHours,
+  ): Promise<AttendanceScheduleLiveDetail>;
+  updateRoster(
+    id: AttendanceScheduleId,
+    roster: AttendanceScheduleRosterSelection,
   ): Promise<AttendanceScheduleLiveDetail>;
   cancel(id: AttendanceScheduleId): Promise<void>;
   canModify(

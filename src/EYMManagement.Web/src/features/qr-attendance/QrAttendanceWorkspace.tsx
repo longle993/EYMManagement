@@ -663,7 +663,7 @@ export function QrAttendanceWorkspace() {
         <Breadcrumb
           items={[
             { label: "Tổng quan", to: "/" },
-            { label: "Giảng dạy" },
+            { label: "Điểm danh" },
             { label: "Điểm danh QR" },
           ]}
         />
@@ -698,7 +698,7 @@ export function QrAttendanceWorkspace() {
       <Breadcrumb
         items={[
           { label: "Tổng quan", to: "/" },
-          { label: "Giảng dạy" },
+          { label: "Điểm danh" },
           { label: "Điểm danh QR" },
         ]}
       />

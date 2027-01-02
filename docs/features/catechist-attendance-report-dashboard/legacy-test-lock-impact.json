@@ -1,0 +1,435 @@
+﻿[
+    {
+        "featureId":  "current-academic-year",
+        "savedLock":  "docs/features/current-academic-year/test-lock.json",
+        "savedLockSha256":  "11939522A5E88D62985DDED7541DE4F0CA8F2430EFB482B091939CF34C28B270",
+        "reviewedDigest":  "6B891FD4E8C737ADE852FA9E46BD5A0D225CF0F5CD078C03D1393105955EF4DA",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                                  "preFeature":  "C7EDF5E978ECFCA10343DD4B8E24FE5B4CA033ED7B8F5BED69C458EFCC49A247",
+                                  "saved":  "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E",
+                                  "candidate":  "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "jwt-identity",
+        "savedLock":  "docs/features/jwt-identity/test-lock.json",
+        "savedLockSha256":  "0E38E5718CBF7598B0190DBF0632CF68CC6C2CA4C2B13829F561F7F30FC751C5",
+        "reviewedDigest":  "F21A1B3A8912C68DB64C1560EB1FE9316B74A4269E5177FECDAA1DB011C5E381",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.\u0027",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.JwtAuthenticationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.IdentityAccessTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AuthorizationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.HttpContractTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.\u0027",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "retire-legacy-access-login",
+        "savedLock":  "docs/features/retire-legacy-access-login/test-lock.json",
+        "savedLockSha256":  "00D0598D23D2FDEA5CE7A61D54C1D3C2DCDBD2889B93EAE938FAB39F701AE84D",
+        "reviewedDigest":  "A15C5E84D995574D917AD2C71288E2C686654389ED2751C004C3253190C7CDE6",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.SessionLifecycle.Tests/EYMManagement.Api.SessionLifecycle.Tests.csproj --artifacts-path .artifacts",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "catalog-excel-openapi-followup",
+        "savedLock":  "docs/features/catalog-excel-openapi-followup/test-lock.json",
+        "savedLockSha256":  "CA2538D456B7D25F127E82C2F0572CE70DA7BB73E16C64485BAC423DE96E7320",
+        "reviewedDigest":  "98AD5C8F0B89EB4609B9A2804DD36FA9F5EDA9A6E45033F2694AF89A7447209E",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.OpenAPI_lists_only_approved_directional_methods_and_advertises_binary_media|FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.TemplateTransportTests.OpenAPI_documents_catechist_and_classroom_workbook_paths_and_classroom_year_filter\u0027",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.OpenAPI_lists_only_approved_directional_methods_and_advertises_binary_media|FullyQualifiedName=EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.TemplateTransportTests.OpenAPI_documents_catechist_and_classroom_workbook_paths_and_classroom_year_filter\u0027",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "account-catechist-and-year-access",
+        "savedLock":  "docs/features/account-catechist-and-year-access/test-lock.json",
+        "savedLockSha256":  "740BFF729924EA8E356165BF07D4E684E5439AD5F386C9DEAE2B81C80572A015",
+        "reviewedDigest":  "0A9B40FCCA48FD20E51E8BEE4E52491061C68B8A44DA25A235D13E73486AA8AE",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "lesson-scheduling",
+        "savedLock":  "docs/features/lesson-scheduling/test-lock.json",
+        "savedLockSha256":  "B2B6C7049E5530CD49B1C3149E32FA84088525C3465A2FBA0D5A76D076B3D19E",
+        "reviewedDigest":  "5E6A30C6E764AE1821B526093F656B7D35731336D2ACD279983FCA7E702AE002",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj --artifacts-path .artifacts",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj --artifacts-path .artifacts",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                                  "preFeature":  "C7EDF5E978ECFCA10343DD4B8E24FE5B4CA033ED7B8F5BED69C458EFCC49A247",
+                                  "saved":  "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E",
+                                  "candidate":  "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "catechist-qr-attendance",
+        "savedLock":  "docs/features/catechist-qr-attendance/test-lock.json",
+        "savedLockSha256":  "3E46EA2EE2C1CC450ED9F694A192441CFFB5D4BFA651741F7CC1E504142EF9FD",
+        "reviewedDigest":  "B748107E92568E4CA85B502CD4D22E5FB686651D5A46C2D181B5077D68D1F61B",
+        "lockedCommand":  "node scripts/verify-catechist-qr-attendance.mjs",
+        "configuredCommand":  "node scripts/verify-catechist-qr-attendance.mjs",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                                  "preFeature":  "C7EDF5E978ECFCA10343DD4B8E24FE5B4CA033ED7B8F5BED69C458EFCC49A247",
+                                  "saved":  "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E",
+                                  "candidate":  "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "backend-operations-followup",
+        "savedLock":  "docs/features/backend-operations-followup/test-lock.json",
+        "savedLockSha256":  "4483327463F8EEBCACEA54BB87D9742A73B079CA62DF88C80002AD3CB1600705",
+        "reviewedDigest":  "D762A592EE3811DF6E7BA30915331B103E01DEFD15256FF4126B02D0C123033D",
+        "lockedCommand":  "node scripts/verify-backend-operations.mjs",
+        "configuredCommand":  "node scripts/verify-backend-operations.mjs",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                                  "preFeature":  "C7EDF5E978ECFCA10343DD4B8E24FE5B4CA033ED7B8F5BED69C458EFCC49A247",
+                                  "saved":  "C7EDF5E978ECFCA10343DD4B8E24FE5B4CA033ED7B8F5BED69C458EFCC49A247",
+                                  "candidate":  "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "catechist-attendance",
+        "savedLock":  "docs/features/catechist-attendance/test-lock.json",
+        "savedLockSha256":  "3B7FA518E058A9B8C17523BAFF8DDD96A78B57476351BE39C71944339914CBDB",
+        "reviewedDigest":  "4694353212D8E00D2C7BB5621A8FF185268810A6BE305EE6927B94A10E9E8A47",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "catechist-classroom-excel",
+        "savedLock":  "docs/features/catechist-classroom-excel/test-lock.json",
+        "savedLockSha256":  "212E99E95D9A6B58A4C338A0AA449F610E0EAEBB2ACEEE1FFBC7D62DF28CC8E1",
+        "reviewedDigest":  "6E10F0DBBF9D14390AD2E1D3AA9118D01EFFAFB395D674B17B7FAD0089901C8C",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.\u0027",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.CatechistClassroomExcel.\u0027",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "excel-import-export",
+        "savedLock":  "docs/features/excel-import-export/test-lock.json",
+        "savedLockSha256":  "8386509C10C8D39837A559AF51B7B867860EC64F2AC63A06572026A3D6D16A29",
+        "reviewedDigest":  "0E88054EB109C6034BD0AD1DC32581E8866619524538B68EA1770ECED89BB14A",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConcurrencyTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConfirmationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportPreviewTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportWorkbookTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.\u0027",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelPermissionTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConcurrencyTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportConfirmationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportPreviewTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildImportWorkbookTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportHttpTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildExportTemplateTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.AccessMigrationTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.ChildrenAndCatechistsPersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.PersistenceTests.|FullyQualifiedName~EYMManagement.Api.Tests.Acceptance.SqlServerConfigurationTests.\u0027",
+        "directOverlap":  [
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                                  "preFeature":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E",
+                                  "saved":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E",
+                                  "candidate":  "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                                  "preFeature":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C",
+                                  "saved":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D",
+                                  "candidate":  "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                                  "preFeature":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793",
+                                  "saved":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F",
+                                  "candidate":  "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                                  "preFeature":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705",
+                                  "saved":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65",
+                                  "candidate":  "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
+                              },
+                              {
+                                  "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                                  "preFeature":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C",
+                                  "saved":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985",
+                                  "candidate":  "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
+                              }
+                          ],
+        "indirectSharedTestDependency":  false
+    },
+    {
+        "featureId":  "assign-catechist-to-account",
+        "savedLock":  "docs/features/assign-catechist-to-account/test-lock.json",
+        "savedLockSha256":  "B39216C4045FFB8D4706E6A949ACA1146A6AAB06626611A5F6858BD7526A3DCA",
+        "reviewedDigest":  "2CEC0FF1CE671980C0252EA65416047AFE5471836C829C61C7853EEA4386BC05",
+        "lockedCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.\u0027",
+        "configuredCommand":  "dotnet test tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj --artifacts-path .artifacts --filter \u0027FullyQualifiedName~EYMManagement.Api.Tests.AccountCatechistLinks.\u0027",
+        "directOverlap":  [
+
+                          ],
+        "indirectSharedTestDependency":  true
+    }
+]

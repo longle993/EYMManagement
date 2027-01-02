@@ -1,12 +1,12 @@
 {
   "featureId": "web-login-and-access",
   "approver": "QA",
-  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3A69825b71-e32e-486c-a335-735653cff303; docs/features/catechist-qr-attendance/test-review.en.md SHA-256 9B54A27A8BCAE69C794DBF1A4C9762F34B56189C741D1E9403F3B7CD25FD9DD9",
-  "reviewedDigest": "BDE79BC505D5961FEDF227CD0DAF292A69115ADA8AC24169299E2EB123651D87",
-  "reason": "QA-approved QR attendance tests update shared regression expectations and fixtures.",
+  "reference": "mcp:launch:187f1ebe490fbe59c487001a05793d82bd7707addd950b8039191f2b5f503443/qa-amended-regression-evidence.md",
+  "reviewedDigest": "F17A7680D0451425BE44ACAEA38E1098F389E3852E5EF70AD20A73844A62AD91",
+  "reason": "Independent Stage 6 review of attendance cancellation regression tests and verified pre-existing changes.",
   "evidence": {
-    "path": "docs/features/catechist-qr-attendance/handoff-test.md",
-    "sha256": "39AF749EC33A8C46F0AE0752003823B6D50C0464E963D30911B4C5D3E9A6D020"
+    "path": "docs/features/attendance-cancellation-and-dashboard/qa-amended-regression-evidence.md",
+    "sha256": "CFD006DAB6DC815091DDB94BEFC0925DA1817B02231A046F67516FE7F2DCA5EC"
   },
   "documents": [
     {
@@ -97,7 +97,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/academic-years-workspace.test.tsx",
-        "sha256": "0A95B9662EFA0915880483F2E8D6DD3026B4209D32EC930D3D4D320B363D1419"
+        "sha256": "193BCA08400D68637FEC6FAE1CEC46CABA7B64EF5CED5C8FE1EEC607BDC6D280"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/action-button.test.tsx",
@@ -105,7 +105,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/admin-accounts.test.tsx",
-        "sha256": "E1BBE9B746CAF54B43E3657EE7D4C0FC590980611F776E24093DB3834C3F7D9B"
+        "sha256": "3BFA4C7C4F2C9D0F25E0B1F45806372BAFF0B7543E2B3F8A8A55F9FC486B900C"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/admin-roles.test.tsx",
@@ -113,7 +113,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
-        "sha256": "1764505E7A0AB1C7C66075A1E3D0624C59B9ECDC1173549F72604E5286DD532C"
+        "sha256": "D96393F506C69545A4E3DFC6F12CB0EFA99A4A9A509F1C4F98DCA4EDB00B3B2F"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/breadcrumb.test.tsx",
@@ -181,39 +181,47 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/academic-years.spec.ts",
-        "sha256": "FECD83D4C17D369189AC41F3849CEC818C44EB0A8582A6410EE683EA09722AE8"
+        "sha256": "BB016413B0D1F97097B320E6F99EE0FFF223D43DE3B214FE644AE7E08464C739"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-admin.spec.ts",
-        "sha256": "5770A30BC42F4FF992B069717F2F86E43C4A2762A8373A765CD69DC34021089D"
+        "sha256": "3B6C6806E9CEB5ACF34F91A636AA7AF9AC0271B2E050A2E881D2DBF8BFBEF919"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-auth.spec.ts",
-        "sha256": "DB5C316373ECF452B6CBD53B49B0455FCCCF1645F5A42AD95CD103E5D913578C"
+        "sha256": "F40B74E9E5D325F9177D074C46BA6AFC43F591F11C866A08E373D00DA65AC140"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-permissions.spec.ts",
-        "sha256": "622709196AE1081259AB0D13E7B8FABC69398D88C819184B3E77BA463B7196C9"
+        "sha256": "B4970CD26F87F80B1428E3C52DCF00E456A77FE196A13E36C3B90B35D85C8E1D"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-redirect.spec.ts",
-        "sha256": "61DED291AC41B226D6372AA6F6E6B5CA6FAE8679D225D5B9E4F8098D525F7509"
+        "sha256": "F2A94480991F7F7ED20C6FBCABBDBA6CFE7A6107CD0CE537E3399BB61D75B3A5"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
-        "sha256": "213202D9D562E70E8C42B5933F52786BA2C155E3E27874E7DB53904DD3D04A3F"
+        "sha256": "E95EB44D01DF2BBFA6F9371A244C3FA5BAE921B4FA9AA2AB2B9DA9AAB97E3CB1"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechist-assignments.spec.ts",
-        "sha256": "314233B62DB1B4C125A4E87C0B54B8F316BFBE05EDD420282C2C8F45B202A3D1"
+        "sha256": "A6FEE7D9922036F52C05B047E1596AFF68552E7DA4B718F798715582F1398F98"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/e2e/catechist-attendance.spec.ts",
+        "sha256": "E9F4EBA5593F022BF1AE5DE5C95F9C4BE20E97BB94121A020F224646E2F4EBFE"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechists.spec.ts",
         "sha256": "7D69E927B98DFF443E46EB219C86BDF227C62CFCCCC5FAE264CE54CE20A264CC"
       },
       {
+        "path": "src/EYMManagement.Web/tests/e2e/child-enrollments.spec.ts",
+        "sha256": "7519CF465D77F396F1BB1BE441E004CCD66E4C6EAAF45029620E22F44FF2D696"
+      },
+      {
         "path": "src/EYMManagement.Web/tests/e2e/children.spec.ts",
-        "sha256": "DC9F315A3F8867865D0C1FAC378F905EDDA5C52B47859DA463DB58B30A2FED38"
+        "sha256": "0440356720A083240C29F73EED9F7ECEE2532E6A603E3D12CC3177CE9D8594F8"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/classrooms.spec.ts",
@@ -225,11 +233,15 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/divisions.spec.ts",
-        "sha256": "7AA5856D7ABFB7840158C6DE2BD5BF8966AE93D6D4F5FB7FA3651AD11EF509E4"
+        "sha256": "55C3CB6BF90B5DDD00E8C07428C83722432FB113FD1A7FD67BDB76F15EAF7AB9"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/e2e/frontend-operations-followup.spec.ts",
+        "sha256": "CB646568118C7A07B7EE5BF60CD27F87908F3D9A070CF8E22FF1B53FB8C44B4A"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/navigation.spec.ts",
-        "sha256": "F26D46B47A35468275163E2F346D0449F9E2F1BCD82054E31309E391F054EAC6"
+        "sha256": "CCD8990EA892E1E147607E520B98FB53FB50C1AD48C3E17681CE0BE0C5F85CAC"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/showcase-production.spec.ts",
@@ -241,15 +253,15 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/year-read-scope.spec.ts",
-        "sha256": "4AE3588263CCBF40AC3C4FEC0537E1B9516A3A5C14B6D8911472705108E335B4"
+        "sha256": "EDD13896E973F09271A155AE11588F85AC4D53A5521E6B594D801977CF8453A3"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
-        "sha256": "940DB5C840F753EB0567A35C662B9AE2D3D252104256B8FDB568622F0E583B8E"
+        "sha256": "BA26851E832D6933201B09883D34BEEDFD6D183D0AEA05A3F2F1A177F0B762F3"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/browser.ts",
-        "sha256": "B238E3739EF20D79A5FA3C5C66906259E28F4732771571CA1A29D7CAB59C952A"
+        "sha256": "A4BA1ED91164FA15DE0543EFB96986936CB5A0C0890C50058BF0B363C9F80DA6"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/children.ts",

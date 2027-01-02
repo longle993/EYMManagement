@@ -15,7 +15,7 @@ internal sealed class DeleteCatechistAssignmentHandler(
 {
     public async Task Handle(DeleteCatechistAssignmentCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true, yearId: command.AcademicYearId);
         var yearId = command.AcademicYearId;
         var classroomId = command.ClassroomId;
         var catechistId = command.CatechistId;

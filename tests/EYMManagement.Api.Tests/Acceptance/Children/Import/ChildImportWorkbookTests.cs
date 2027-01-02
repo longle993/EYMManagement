@@ -24,7 +24,13 @@ public sealed class ChildImportWorkbookTests
                 .Select(cell => (string?)cell.Attribute("r")).OrderBy(cell => cell, StringComparer.Ordinal));
         }
         using var fixture = new CatalogApiFactory();
-        using var client = await AuthorizedAsync(fixture);
+        var template = BasicDeploymentTemplate();
+        template.Root!.Element("layout")!.SetAttributeValue("sheet", "Children");
+        string[] headers = ["Child ID", "Surname and middle name", "Given name", "Date of birth"];
+        foreach (var (column, header) in template.Root!.Element("columns")!.Elements("column").Zip(headers))
+            column.SetAttributeValue("header", header);
+        using var host = WithImportBundle(fixture, DeploymentBundle(template));
+        using var client = await AuthorizedAsync(fixture, host: host);
         using var db = CatalogApiFactory.OpenCatalogConnection(fixture);
         FeatureSql.Execute(db, """
             INSERT INTO Children (Id, SurnameAndMiddleName, GivenName, DateOfBirth, Status, CreatedAt, UpdatedAt, CreatedBy, UpdatedBy)
@@ -65,22 +71,22 @@ public sealed class ChildImportWorkbookTests
         var bytes = input switch
         {
             "wrong sheet" => Workbook("Other", 3, BasicHeaders, NewRow()),
-            "wrong heading" => Workbook("Children", 3, ["Child ID", "Surname and middle name", "Unexpected", "Date of birth"], NewRow()),
+            "wrong heading" => Workbook("Thiếu nhi", 3, ["Mã thiếu nhi", "Họ và tên đệm", "Unexpected", "Ngày sinh"], NewRow()),
             "non ZIP" => "synthetic non-XLSX data"u8.ToArray(),
-            "external relationship" => Workbook("Children", 3, BasicHeaders, NewRow(), alter: parts =>
+            "external relationship" => Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(), alter: parts =>
             {
                 var links = XDocument.Parse(parts["xl/_rels/workbook.xml.rels"]);
                 links.Root!.Add(Rel("rId9", "worksheet", "https://example.invalid/workbook.xml", external: true));
                 parts["xl/_rels/workbook.xml.rels"] = links.ToString();
             }),
-            "unexpected part" => Workbook("Children", 3, BasicHeaders, NewRow(),
+            "unexpected part" => Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(),
                 alter: parts => parts.Add("xl/unexpected.xml", "<synthetic/>")),
-            "worksheet DTD" => Workbook("Children", 3, BasicHeaders, NewRow(), alter: parts =>
+            "worksheet DTD" => Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(), alter: parts =>
                 parts["xl/worksheets/sheet1.xml"] = "<!DOCTYPE worksheet [<!ENTITY token 'Synthetic'>]>" +
                     parts["xl/worksheets/sheet1.xml"]),
-            "duplicate path" => Workbook("Children", 3, BasicHeaders, NewRow(),
+            "duplicate path" => Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(),
                 alter: parts => parts.Add("xl/WORKBOOK.xml", parts["xl/workbook.xml"])),
-            "oversized XML" => Workbook("Children", 3, BasicHeaders, NewRow(),
+            "oversized XML" => Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(),
                 alter: parts => parts["xl/worksheets/sheet1.xml"] += new string(' ', 16 * 1024 * 1024)),
             "malformed selected row" => Basic([..NewRow(), Text("B4", "Duplicate coordinate")]),
             _ => throw new ArgumentOutOfRangeException(nameof(input))
@@ -117,11 +123,11 @@ public sealed class ChildImportWorkbookTests
     }
 
     [Theory]
-    [InlineData("basic", "Children", 3, @"yyyy\-mm\-dd")]
-    [InlineData("family-details", "Family Details", 5, @"yyyy\-mm\-dd")]
-    [InlineData("basic", "Children", 3, @"yyyy\/mm\/dd")]
-    [InlineData("basic", "Children", 3, @"  yyyy\-mm\-dd  ")]
-    [InlineData("family-details", "Family Details", 5, "yyyy-mm-dd")]
+    [InlineData("basic", "Thiếu nhi", 3, @"yyyy\-mm\-dd")]
+    [InlineData("family-details", "Thông tin gia đình", 5, @"yyyy\-mm\-dd")]
+    [InlineData("basic", "Thiếu nhi", 3, @"yyyy\/mm\/dd")]
+    [InlineData("basic", "Thiếu nhi", 3, @"  yyyy\-mm\-dd  ")]
+    [InlineData("family-details", "Thông tin gia đình", 5, "yyyy-mm-dd")]
     public async Task Excel_saved_numeric_DOB_previews_and_confirms_identical_bytes(
         string template, string sheet, int header, string format)
     {
@@ -186,7 +192,7 @@ public sealed class ChildImportWorkbookTests
     {
         using var fixture = new CatalogApiFactory();
         using var client = await AuthorizedAsync(fixture);
-        var bytes = Workbook("Family Details", 5, FamilyHeaders,
+        var bytes = Workbook("Thông tin gia đình", 5, FamilyHeaders,
             [Text("A6", "Fixture"), Text("B6", "Date"), Typed("D6", "n", serial, style)],
             date1904: epoch1904, alter: style == 2 ? CustomDateFormat(format, formatId) : null);
         using var response = await Preview(client, bytes, "family-details");
@@ -237,7 +243,7 @@ public sealed class ChildImportWorkbookTests
         Assert.ThrowsAny<OperationCanceledException>(() => accepts(valid, aborted.Token));
 
         const string worksheet = "/xl/worksheets/sheet1.xml";
-        var bytes = Workbook("Children", 3, BasicHeaders, NewRow(), alter: parts =>
+        var bytes = Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(), alter: parts =>
         {
             const string manifest = "[Content_Types].xml";
             var document = XDocument.Parse(parts[manifest]);
@@ -275,7 +281,7 @@ public sealed class ChildImportWorkbookTests
         Assert.True(method is not null, "Expected a testable preflight binding for XML depth and physical row records.");
         var accepts = method!.CreateDelegate<Func<Stream, int, int, CancellationToken, bool>>();
 
-        var bytes = Workbook("Children", 3, BasicHeaders, NewRow(), alter: parts =>
+        var bytes = Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(), alter: parts =>
         {
             const string path = "xl/worksheets/sheet1.xml";
             var worksheet = XElement.Parse(parts[path]);
@@ -322,7 +328,7 @@ public sealed class ChildImportWorkbookTests
         var receipts = Receipts(db);
         var bytes = input switch
         {
-            "heading" => Workbook("Children", 3, BasicHeaders, NewRow(), alter: parts =>
+            "heading" => Workbook("Thiếu nhi", 3, BasicHeaders, NewRow(), alter: parts =>
             {
                 const string path = "xl/worksheets/sheet1.xml";
                 var sheet = XElement.Parse(parts[path]);
@@ -331,7 +337,7 @@ public sealed class ChildImportWorkbookTests
                 parts[path] = sheet.ToString();
             }),
             "key" => Basic([Typed("A4", "d", id.ToString("D")), .. NewRow()]),
-            _ => Workbook("Children", 3, BasicHeaders,
+            _ => Workbook("Thiếu nhi", 3, BasicHeaders,
                 [.. NewRow().Take(2), Typed("D4", "s", "0")], alter: SharedString(Dob + "T00:00:00"))
         };
         using var response = await Preview(client, bytes);
@@ -381,7 +387,7 @@ public sealed class ChildImportWorkbookTests
     {
         using var fixture = new CatalogApiFactory();
         using var client = await AuthorizedAsync(fixture);
-        var bytes = Workbook("Children", 3, BasicHeaders,
+        var bytes = Workbook("Thiếu nhi", 3, BasicHeaders,
             [Text("B4", "Fixture"), Text("C4", "Date"), Typed("D4", "n", serial, 1)], date1904: epoch1904);
         var token = await PreviewToken(client, bytes);
         using var confirmed = await Confirm(client, bytes, token);

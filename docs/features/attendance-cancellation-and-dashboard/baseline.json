@@ -1,0 +1,217 @@
+{
+  "dir": ".artifacts/attendance-cancellation-and-dashboard/before/",
+  "files": [
+    {
+      "path": "scripts/verify-attendance-cancellation.mjs",
+      "absent": true
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/Divisions/DivisionEndpoints.cs",
+      "sha256": "85C0C0330357631E92B245F90F6826503AB18EE85B7B9D5DA24DBC59EA65424C"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleEndpoints.cs",
+      "sha256": "0A50756BB260DC78282454FD57D188B4805B6574A16694D770FF33FDFB5B69A5"
+    },
+    {
+      "path": "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleRequests.cs",
+      "sha256": "45D8FC8FF437D6E209A4F9DDD42AF1E6490F4A0939C7595BDA6A0120BFE79B3C"
+    },
+    {
+      "path": "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+      "sha256": "F1D813B283596DD1F17B7C7FB93B703F4A3A58FD6DFD99A0A7F8F2C9120FC049"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Divisions/ListDivisions.cs",
+      "sha256": "6B194A828276B1E9E9C2DBA7EFCAB8225B943AAF5246B97A743515C8E366FD92"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleCommands.cs",
+      "sha256": "2FC4328D07C9B6401C54D3B1E45EEC5B95411C52620764FE580F01673676A264"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleContracts.cs",
+      "sha256": "9ABEE6ADD090C3AA86F953D227A238BB39C7D53D0B6266960EA7D3B454C0F7BE"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleQueries.cs",
+      "sha256": "9C7C6ADB99A3203F87DBFED6747ECC43B59181B77322F59552D6427D095ACF81"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleWriter.cs",
+      "sha256": "EF5F38E0CC3A7211F751B7CD2AB89FB6159FDEEAA4D56B0A75674F5FE1403BE9"
+    },
+    {
+      "path": "src/EYMManagement.Application/Catalog/Reports/AttendanceRoster.cs",
+      "sha256": "A9919651A7DD4BB50A71B24559C2A59A11E2ADB8B7E6C167BE2CD4957B1836D5"
+    },
+    {
+      "path": "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/SqlLessonScheduleStore.cs",
+      "sha256": "A0EA00D98FE9CDC5D74E1DEF332DB6EF2F3641B62F4E357CEB35D80B9D931C19"
+    },
+    {
+      "path": "src/EYMManagement.Web/openapi/v1.json",
+      "sha256": "52B8B9A3F92B47DD3FA08962A810066CE439EC3422F4B586C339A9468A76726B"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/academic-years/AcademicYearEditorDialog.tsx",
+      "sha256": "D5CCE50476815A8310DF7C2657CDE628259D08042A7A42E9D4E7AB6AD2DA124E"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/academic-years/AcademicYearsWorkspace.tsx",
+      "sha256": "CCC0659F640F834E3F8E406F3832164F50DE75F4794F01002BE0758A9B39C14E"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/academic-years/academicYearsLiveService.ts",
+      "sha256": "4163C3366EEF3F8F15BA11D80AE8C0CFD726B07CE6267A3D5D63BDD68A34DAA3"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/academic-years/academicYearsSchema.ts",
+      "sha256": "0FB73D6777A05CF0E01261563C1BBCC0C9352E4BB02B0098F77B6EB1E3659231"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/academic-years/academicYearsTypes.ts",
+      "sha256": "4C7358F9A8D3EBD45FB1EF52B4D238B2C8E35D6B8E9835FCB616478C50DAFA0F"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/academic-years/useAcademicYearsController.ts",
+      "sha256": "E456C2FFA3AE83897F73B34042BE09327B2CB12AA558F78ED085EA873564811C"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceScheduleEditorDialog.tsx",
+      "sha256": "69BEB40949558D55015253E201E42B413A31E2E334F273B65CE05E13A6647A18"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceSchedulesWorkspace.tsx",
+      "sha256": "7200AB293F201943AD8978DE330E67D699D22B6F95BB43058B8EBF966FE3908E"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleQueryKeys.ts",
+      "sha256": "007D327B37B215D0AE0B319F5C706701A773786BF9A92CE7350EF7CE9C38F6C5"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleSchema.ts",
+      "sha256": "F7504FD837C256131BC222993710099A2E459D6A38462BAF049323D194362C73"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleTypes.ts",
+      "sha256": "6374735FC81D02E3EECB63D065EAB36C9325B96B84C365291A21C3747E062171"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceSchedulesLiveService.ts",
+      "sha256": "E9D3CA00C4B180E96A53A09BD9182EFCFB0715572F81A05E55218D85C0133A84"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/attendance-schedules/useAttendanceSchedulesController.ts",
+      "sha256": "03E471C7DC142C5AB2B6C41B35EDF0A125779BA6DAC895E1C8CF712505E8DA22"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/catechist-assignments/catechistAssignmentsLiveService.ts",
+      "sha256": "9D63403D03945C6336A5C856CC4D33EDD510F536549DC17AAE73EE5FC5C0BB80"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/classrooms/classroomsLiveService.ts",
+      "sha256": "B8D08051A6FBEF9031655159C343CEED91F26E2709EBB94B0F4710D249332010"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/dashboard/ConfiguredDashboard.tsx",
+      "sha256": "E1A62C6C8631F08ADA73649CA57ABB189992972F9CF90A8CA831A9F76D81AF9E"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/dashboard/dashboardLiveService.ts",
+      "sha256": "85CC41C85C433AB736FAEAC96938C9B8D939F2BEE2FDB2D05878E09A5FBCFA45"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/features/divisions/divisionsLiveService.ts",
+      "sha256": "FE42CA28FF01D22219BF13521BEB80748BB80B3F3F9CF416C48745A832CE4E2C"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/divisions/divisions.ts",
+      "sha256": "2B387F183C94698CFD3628AE132D2B7330A9C4B325F2F65912099C618FB185C7"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/lesson-schedules/lesson-schedules.ts",
+      "sha256": "2FA2C73CC8AFA18140DAEF7E6533AD4A336741DDD0C081A9D3A6BA122D140232"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/getApiCatalogDivisionsParams.ts",
+      "absent": true
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/index.ts",
+      "sha256": "C065817A7FC22FC7C9133ACDBD4BA4FB8BB3D3BF928362C7B5E72FEC6FF33252"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleBody.ts",
+      "sha256": "E166314F824E3AA8609F71523D3A8A593E95BCCCF4568748619B6D4ED9E32CD7"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleDetail.ts",
+      "sha256": "C601AA9DF8F30FD3F3CBC774255EAA0EFAF511D0CC38E32BD6CF9816E1F71384"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleRegistrationContext.ts",
+      "absent": true
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleSummary.ts",
+      "sha256": "3ABE96508DC30465FD27C7402D8B6D44254BB75A0C0945039E58A1C4D4F840CA"
+    },
+    {
+      "path": "src/EYMManagement.Web/src/services/http.ts",
+      "sha256": "C929D771877799A6565268B0C79BB3841C95C449527BC091CA51B2438F281E0B"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests-attendance-reporting/attendance-reporting.spec.ts",
+      "sha256": "CBCA44476367FB5F627FEA4B7D0945CB18510DB169B5CD98C5D87EFA9C5131DB"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests-qr-attendance/qr-attendance.spec.ts",
+      "sha256": "0BEC8796FD0EACDF508492A55D7753A2B7B1159E8D5425863318DD9180DBAC4C"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests-qr-attendance/qrFixture.ts",
+      "sha256": "9207C5D8323772B6E79E277163879FE9E12C49108DF99F13A853F99FA98D5347"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests/component/academic-years-workspace.test.tsx",
+      "sha256": "0A95B9662EFA0915880483F2E8D6DD3026B4209D32EC930D3D4D320B363D1419"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
+      "sha256": "D4C14174AE8B19C27CA644E97644F5C0D8DD142F8587E0D71C7A4698542D9850"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
+      "sha256": "8497B38589DE49DEB5004D5A3B5FE3AD5A06473A165D1CCE23FA0C586C57FF69"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests/e2e/catechist-attendance.spec.ts",
+      "sha256": "9A11950ED1FD238B7025D895D34C154877BA8FB56915E8343685FDED81B61EC8"
+    },
+    {
+      "path": "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
+      "sha256": "940DB5C840F753EB0567A35C662B9AE2D3D252104256B8FDB568622F0E583B8E"
+    },
+    {
+      "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/DashboardTests.cs",
+      "sha256": "01EBE8A49C82A94E1F7349128091FD316ABD35BF53C734DA4033C01340A19E70"
+    },
+    {
+      "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/RosterTests.cs",
+      "sha256": "D68C7FCE61244276BB181CE3B3DECE1897EAA9E98A2B8E733E363FD67AD8035F"
+    },
+    {
+      "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
+      "sha256": "A511302CF889E144872F84404866523E89123D445D70E921438D661869A18015"
+    },
+    {
+      "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceContractTests.cs",
+      "sha256": "8F77931D0698C3DFC25AEE9D60BEF4CE6A6BEC2D227910D230B521CAB6FDF446"
+    },
+    {
+      "path": "workflow.project.json",
+      "sha256": "08D9D97502253CBF5573C7587C7F70F27142C2C89D1DC9CB73BD8EF1C21CCF6D"
+    }
+  ]
+}

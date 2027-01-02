@@ -1,0 +1,13 @@
+{
+  "featureId": "backend-operations-followup",
+  "stage": "business",
+  "approver": "User",
+  "reference": "turn-item:message:74b3425b-4ccb-498f-aaad-990fc332d0f8",
+  "reviewedDigest": "6B89D8E81D18F68B896DAD7ECDB488A95F7B48E22D108AB6EFF1FA67BCD55498",
+  "inputs": [
+    {
+      "path": "docs/features/backend-operations-followup/spec.business.en.md",
+      "sha256": "51F05DE36C19D288A14E3E3C01DF95E946EBDDC07C1CCE0372BC274AD12D65B1"
+    }
+  ]
+}

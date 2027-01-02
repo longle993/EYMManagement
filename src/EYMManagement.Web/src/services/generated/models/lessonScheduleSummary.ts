@@ -7,6 +7,8 @@
 import type { LessonWindow } from './lessonWindow.ts';
 
 export interface LessonScheduleSummary {
+  /** @nullable */
+  cancellationDeadline?: string | null;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   earlyAttendanceMinutes: number | string;
   /** @nullable */

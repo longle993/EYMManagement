@@ -254,6 +254,80 @@
   .loading-state[data-presentation="blocking"] .loading-ripple {
     animation-duration: 200ms !important;
   }
+  .eym-skeleton::after,
+  .eym-card-enter {
+    animation: none !important;
+  }
+}
+
+.eym-bento-canvas {
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    rgb(241 245 253 / 88%) 0%,
+    rgb(248 249 252 / 94%) 100%
+  );
+  border: 1px solid rgb(226 232 240 / 85%);
+}
+
+.eym-bento-card {
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid rgb(226 232 240 / 90%);
+  background: var(--color-surface);
+  box-shadow:
+    0 6px 20px rgb(15 23 42 / 5%),
+    0 1px 2px rgb(15 23 42 / 4%);
+  transition:
+    box-shadow var(--eym-motion-duration) var(--ease-interaction),
+    border-color var(--eym-motion-duration) var(--ease-interaction);
+}
+.eym-bento-card:hover {
+  border-color: rgb(203 213 225 / 95%);
+  box-shadow:
+    0 10px 26px rgb(15 23 42 / 8%),
+    0 2px 4px rgb(15 23 42 / 4%);
+}
+
+@keyframes eym-card-enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.eym-card-enter {
+  animation: eym-card-enter 260ms var(--ease-interaction) both;
+}
+
+@keyframes eym-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.eym-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e9eef6;
+}
+.eym-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 72%) 50%,
+    transparent 100%
+  );
+  animation: eym-shimmer 1.35s ease-in-out infinite;
 }
 
 .login-mesh-bg {

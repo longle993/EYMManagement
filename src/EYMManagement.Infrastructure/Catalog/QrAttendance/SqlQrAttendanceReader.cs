@@ -122,7 +122,7 @@ internal sealed class SqlQrAttendanceReader(CatalogDbContext db, TimeProvider cl
                     OUTER APPLY (
                         SELECT TOP (10)
                             g.[CatechistId],
-                            CONCAT_WS(N' ', NULLIF(c.[SaintName], N''), c.[SurnameAndMiddleName], c.[GivenName]) AS [DisplayName],
+                            CONCAT(CASE WHEN NULLIF(c.[SaintName], N'') IS NOT NULL THEN c.[SaintName] + N' ' END, c.[SurnameAndMiddleName], N' ', c.[GivenName]) AS [DisplayName],
                             g.[LatestCheckedInAt]
                         FROM [Grouped] g
                         JOIN [dbo].[Catechists] c ON c.[Id] = g.[CatechistId]

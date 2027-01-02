@@ -818,7 +818,9 @@ test("operations T5: scan the second eligible QR candidate (AC-03, AC-10, Q-01)"
     permissions: [{ function: "QR_ATTENDANCE", action: "SCAN" }],
     isAdministrator: false,
   });
-  await page.getByRole("button", { name: "Điểm danh", exact: true }).click();
+  await page
+    .locator("#workspace")
+    .getByRole("button", { name: "Điểm danh", exact: true }).click();
   await page.getByRole("radio", { name: /QR candidate 2/ }).click();
   await page.getByRole("button", { name: "Mở camera" }).click();
   const confirmation = page

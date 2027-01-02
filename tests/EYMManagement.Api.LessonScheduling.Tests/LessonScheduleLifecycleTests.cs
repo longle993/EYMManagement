@@ -1,5 +1,8 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
+using EYMManagement.Api.Tests.Acceptance;
+using Microsoft.Data.SqlClient;
 using static EYMManagement.Api.LessonScheduling.Tests.LessonSchedulingFixture;
 
 namespace EYMManagement.Api.LessonScheduling.Tests;
@@ -153,12 +156,124 @@ public sealed class LessonScheduleLifecycleTests
         await ExpectProblemAsync(await CreateAsync(caller, proposedNow), HttpStatusCode.BadRequest, "validation_failed");
         await ExpectProblemAsync(await UpdateAsync(caller, Id(future), proposedNow), HttpStatusCode.BadRequest, "validation_failed");
         await ExpectProblemAsync(await UpdateAsync(caller, id, Rule()), HttpStatusCode.Conflict, "lesson_schedule_started");
-        await ExpectProblemAsync(await CancelAsync(caller, id), HttpStatusCode.Conflict, "lesson_schedule_started");
 
         fixture.Clock.SetVietnam("2026-12-06T00:00:00.0000001");
         await ExpectProblemAsync(await CreateAsync(caller, proposedNow), HttpStatusCode.BadRequest, "validation_failed");
-        await ExpectProblemAsync(await CancelAsync(caller, id), HttpStatusCode.Conflict, "lesson_schedule_started");
         Assert.True(JsonElement.DeepEquals(updated, await GetDetailAsync(caller, id)));
         Assert.True(JsonElement.DeepEquals(future, await GetDetailAsync(caller, Id(future))));
     }
+
+    [Theory]
+    [InlineData("2026-12-06T07:59:59", true)]
+    [InlineData("2026-12-06T08:30:00", true)]
+    [InlineData("2026-12-09T12:00:00", true)]
+    [InlineData("2026-12-13T10:29:59.9999999", true)]
+    [InlineData("2026-12-13T10:30:00", false)]
+    [InlineData("2026-12-13T10:30:00.0000001", false)]
+    public async Task Cancellation_uses_the_overridden_end_of_the_last_persisted_occurrence(
+        string localTime, bool allowed)
+    {
+        await using var fixture = new LessonSchedulingFixture();
+        await fixture.LoginAdminAsync();
+        var caller = await fixture.UserAsync("last-occurrence-editor", Actions);
+        var id = Id(await CreateDetailAsync(caller, Rule(end: "2026-12-15")));
+        var original = await ExpectJsonAsync(caller.PutAsJsonAsync(
+            $"{Item(id)}/lessons/2026-12-13", new { startTime = "08:00:00", endTime = "10:30:00" }),
+            HttpStatusCode.OK);
+        Assert.Equal(new[] { "2026-12-06", "2026-12-13" }, Dates(original));
+
+        fixture.Clock.SetVietnam(localTime);
+        await CatalogApiFactory.AuthenticateAsync(caller, "last-occurrence-editor");
+        if (allowed)
+        {
+            using var response = await CancelAsync(caller, id);
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+            var cancelled = await GetDetailAsync(caller, id);
+            Assert.Equal("cancelled", cancelled.GetProperty("status").GetString());
+            Assert.True(JsonElement.DeepEquals(original.GetProperty("lessons"), cancelled.GetProperty("lessons")));
+        }
+        else
+        {
+            await ExpectProblemAsync(await CancelAsync(caller, id), HttpStatusCode.Conflict, "lesson_schedule_ended");
+            Assert.True(JsonElement.DeepEquals(original, await GetDetailAsync(caller, id)));
+        }
+    }
+
+    [Fact]
+    public async Task Cancellation_rolls_back_if_the_final_occurrence_ends_before_commit()
+    {
+        await using var fixture = new LessonSchedulingFixture();
+        await fixture.LoginAdminAsync();
+        var caller = await fixture.UserAsync("commit-cutoff-canceller", Actions);
+        var original = await CreateDetailAsync(caller, Rule());
+        var id = Id(original);
+
+        using var observer = fixture.OpenSql();
+        using var blocker = fixture.OpenSql();
+        var blockingSession = CatalogSql.GetSessionId(blocker);
+        await using var transaction = (SqlTransaction)await blocker.BeginTransactionAsync();
+        using var hold = blocker.CreateCommand();
+        hold.Transaction = transaction;
+        // The update lock permits the cancellation read and blocks the save.
+        hold.CommandText = "SELECT Id FROM dbo.LessonSchedules WITH (UPDLOCK, HOLDLOCK) WHERE Id = @id;";
+        hold.Parameters.AddWithValue("@id", id);
+        Assert.Equal(id, await hold.ExecuteScalarAsync());
+
+        var pending = CancelAsync(caller, id);
+        try
+        {
+            await CatalogSql.WaitUntilBlockedBySessionAsync(observer, blockingSession,
+                fixture.Factory.CatalogDatabaseName, TimeSpan.FromSeconds(5));
+            fixture.Clock.SetVietnam("2026-12-06T11:00:00");
+        }
+        finally
+        {
+            await transaction.RollbackAsync();
+        }
+
+        await ExpectProblemAsync(await pending.WaitAsync(TimeSpan.FromSeconds(20)),
+            HttpStatusCode.Conflict, "lesson_schedule_ended");
+        await CatalogApiFactory.AuthenticateAsync(caller, "commit-cutoff-canceller");
+        Assert.True(JsonElement.DeepEquals(original, await GetDetailAsync(caller, id)));
+    }
+
+    [Fact]
+    public async Task Cancellation_deadline_is_projected_only_for_authorized_active_schedules_with_occurrences()
+    {
+        await using var fixture = new LessonSchedulingFixture();
+        await fixture.LoginAdminAsync();
+        var caller = await fixture.UserAsync("deadline-reader", Actions);
+        var viewer = await fixture.UserAsync("deadline-viewer", ["VIEW"]);
+        var id = Id(await CreateDetailAsync(caller, Rule(end: "2026-12-15")));
+        await ExpectJsonAsync(caller.PutAsJsonAsync(
+            $"{Item(id)}/lessons/2026-12-13", new { startTime = "08:00:00", endTime = "10:30:00" }),
+            HttpStatusCode.OK);
+        await ExpectProblemAsync(await CancelAsync(viewer, id), HttpStatusCode.Forbidden, "forbidden");
+        await ExpectProblemAsync(await CancelAsync(caller, Guid.NewGuid()), HttpStatusCode.NotFound, "resource_not_found");
+
+        var empty = Id(await CreateDetailAsync(caller, Rule(start: "2026-12-20", end: "2026-12-20")));
+        using (var sql = fixture.OpenSql())
+        using (var delete = sql.CreateCommand())
+        {
+            delete.CommandText = "DELETE dbo.LessonScheduleLessons WHERE ScheduleId = @id;";
+            delete.Parameters.AddWithValue("@id", empty);
+            Assert.Equal(1, await delete.ExecuteNonQueryAsync());
+        }
+
+        Assert.Equal(DateTimeOffset.Parse("2026-12-13T10:30:00+07:00"),
+            (await ListRow(caller, id)).GetProperty("cancellationDeadline").GetDateTimeOffset());
+        Assert.Equal(JsonValueKind.Null, (await ListRow(viewer, id)).GetProperty("cancellationDeadline").ValueKind);
+        Assert.Equal(JsonValueKind.Null, (await ListRow(caller, empty)).GetProperty("cancellationDeadline").ValueKind);
+
+        using var response = await CancelAsync(caller, id);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ListRow(caller, id)).GetProperty("cancellationDeadline").ValueKind);
+
+        async Task<JsonElement> ListRow(HttpClient reader, Guid schedule)
+        {
+            var page = await ExpectJsonAsync(reader.GetAsync(SchedulePath), HttpStatusCode.OK);
+            return Assert.Single(page.GetProperty("items").EnumerateArray(), item => Id(item) == schedule);
+        }
+    }
+
 }

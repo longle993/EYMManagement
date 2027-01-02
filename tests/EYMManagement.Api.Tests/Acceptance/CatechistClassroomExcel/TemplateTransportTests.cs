@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using static EYMManagement.Api.Tests.Acceptance.ChildExcelTransportTests;
 using System.Reflection;
 using System.Text;
+using System.Xml.Linq;
 using EYMManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -177,7 +178,7 @@ public sealed class TemplateTransportTests
         var item = await Published(client);
         Assert.Equal(new[] { NonOverwrite }, item.GetProperty("allowedModes").EnumerateArray().Select(mode => mode.GetString()));
         var blank = await Blank(client, Catechists);
-        var data = WithCells(blank, Person(blank, 1));
+        var data = WithCells(blank, DeploymentPerson(blank));
         using var allowed = await Review(client, Catechists, data, mode: NonOverwrite);
         Summary(await Json(allowed, HttpStatusCode.OK, "Allowed mode still previews"), 1, 0, 0, 0);
         using var rejected = await Review(client, Catechists, data, mode: Overwrite);
@@ -199,7 +200,7 @@ public sealed class TemplateTransportTests
         Assert.Equal(older.GetProperty("id").GetString(), newer.GetProperty("id").GetString());
         Assert.NotEqual(older.GetProperty("revision").GetString(), newer.GetProperty("revision").GetString());
         var blank = await Blank(first, Catechists);
-        var data = WithCells(blank, Person(blank, 1));
+        var data = WithCells(blank, DeploymentPerson(blank));
         var oldProof = await ReviewToken(first, Catechists, data);
         using var outdated = await Apply(second, Catechists, data, oldProof);
         await AssertProblemAsync(outdated, HttpStatusCode.Conflict, "import_preview_required", oldProof);
@@ -208,6 +209,10 @@ public sealed class TemplateTransportTests
         using var applied = await Apply(second, Catechists, data, currentProof);
         Counts(await Json(applied, HttpStatusCode.OK, "Confirm against currently published revision"), 1, 0, 0);
     }
+
+    private static XElement[] DeploymentPerson(byte[] blank) =>
+        [Field(blank, 1, "Surname and middle name", "Fixture"), Field(blank, 1, "Given name", "Person"),
+            Field(blank, 1, "Date of birth", "1997-01-02")];
 
     private static async Task<System.Text.Json.JsonElement> Published(HttpClient client)
     {

@@ -24,7 +24,7 @@ internal sealed class UpdateClassroomHandler(
 {
     public async Task<ClassroomDto> Handle(UpdateClassroomCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         var classroom = await classrooms.FirstOrDefaultForUpdateAsync(room => room.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
         var divisionId = command.DivisionId!.Value;

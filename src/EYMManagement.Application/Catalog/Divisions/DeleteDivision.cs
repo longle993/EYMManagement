@@ -12,7 +12,7 @@ internal sealed class DeleteDivisionHandler(
 {
     public async Task Handle(DeleteDivisionCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         var division = await divisions.FirstOrDefaultForUpdateAsync(candidate => candidate.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
         if (await classrooms.AnyAsync(room => room.DivisionId == division.Id, ct))

@@ -4,9 +4,12 @@
  * EYMManagement.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { LessonRosterSelection } from './lessonRosterSelection.ts';
 import type { LessonWindow } from './lessonWindow.ts';
 
 export interface LessonScheduleDetail {
+  /** @nullable */
+  cancellationDeadline?: string | null;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   earlyAttendanceMinutes?: number | string;
   /** @nullable */
@@ -23,6 +26,7 @@ export interface LessonScheduleDetail {
   name?: string;
   /** @nullable */
   note?: string | null;
+  roster?: LessonRosterSelection;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   sessionCount?: number | string;
   startDate?: string;

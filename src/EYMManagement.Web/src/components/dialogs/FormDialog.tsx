@@ -16,10 +16,11 @@ export function FormDialog({
   pending = false,
   open = true,
   onExited,
+  width = "md",
 }: {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   footer: ReactNode;
   close: () => void;
@@ -28,7 +29,9 @@ export function FormDialog({
   pending?: boolean;
   open?: boolean;
   onExited?: () => void;
+  width?: "sm" | "md" | "lg" | "xl";
 }) {
+  const hasDescription = Boolean(description?.trim());
   return (
     <Dialog.Root
       open={open}
@@ -37,8 +40,10 @@ export function FormDialog({
       }}
     >
       <DialogContent
+        width={width}
         inert={!open}
         fullscreenMobile
+        aria-describedby={hasDescription ? undefined : undefined}
         className="grid-rows-[auto_minmax(0,1fr)]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -56,9 +61,11 @@ export function FormDialog({
             <Dialog.Title className="text-xl font-semibold">
               {title}
             </Dialog.Title>
-            <Dialog.Description className="mt-1 text-sm text-muted">
-              {description}
-            </Dialog.Description>
+            {hasDescription && (
+              <Dialog.Description className="mt-1 text-sm text-muted">
+                {description}
+              </Dialog.Description>
+            )}
           </div>
           <Tooltip label="Đóng">
             <Button

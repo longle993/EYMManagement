@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace EYMManagement.Api.Catalog;
 
-internal sealed class LessonScheduleEndpoints(ISender sender)
+internal sealed class LessonScheduleEndpoints(ISender sender, AttendanceRoster roster)
 {
     private const string Collection = "/lesson-schedules";
 
@@ -20,6 +20,10 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
             ([AsParameters] LessonScheduleListRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
                 handler.List(request, ct))
             .CatalogProblems(400, 503);
+        group.MapGet("/registration-context",
+            [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Create)]
+            (LessonScheduleEndpoints handler, CancellationToken ct) => handler.RegistrationContext(ct))
+            .CatalogProblems(404, 503);
         group.MapGet("/{id:guid}",
             [Permission(CatalogFunctions.LessonSchedule, CatalogActions.View)]
             ([AsParameters] CatalogIdRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
@@ -30,11 +34,17 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
             ([AsParameters] LessonScheduleCreateRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
                 handler.Create(request, ct))
             .WithLocationHeader()
-            .CatalogProblems(400, 409, 415, 503);
+            .CatalogProblems(400, 404, 409, 415, 503);
         group.MapPut("/{id:guid}",
             [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Update)]
             ([AsParameters] LessonScheduleUpdateRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
                 handler.Update(request, ct))
+            .CatalogProblems(400, 404, 409, 415, 503);
+        group.MapPut("/{id:guid}/roster",
+            [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Update)]
+            ([AsParameters] LessonRosterUpdateRequest request, LessonScheduleEndpoints handler, CancellationToken ct) =>
+                handler.UpdateRoster(request, ct))
+            .RequireAuthorization(AccessAuthorization.AdministratorPolicy)
             .CatalogProblems(400, 404, 409, 415, 503);
         group.MapPut("/{id:guid}/lessons/{lessonDate}",
             [Permission(CatalogFunctions.LessonSchedule, CatalogActions.Update)]
@@ -88,7 +98,10 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
     }
 
     public async Task<Ok<LessonScheduleDetail>> Get(CatalogIdRequest request, CancellationToken ct) =>
-        TypedResults.Ok(await sender.Send(new GetLessonScheduleQuery(request.Id), ct));
+        TypedResults.Ok(await roster.ScopeDetailAsync(await sender.Send(new GetLessonScheduleQuery(request.Id), ct), ct));
+
+    public async Task<Ok<LessonScheduleRegistrationContext>> RegistrationContext(CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new GetLessonScheduleRegistrationContextQuery(), ct));
 
     public async Task<Created<LessonScheduleDetail>> Create(LessonScheduleCreateRequest request, CancellationToken ct)
     {
@@ -98,6 +111,9 @@ internal sealed class LessonScheduleEndpoints(ISender sender)
 
     public async Task<Ok<LessonScheduleDetail>> Update(LessonScheduleUpdateRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new UpdateLessonScheduleCommand(request.Id, request.Body.ToInput()), ct));
+
+    public async Task<Ok<LessonScheduleDetail>> UpdateRoster(LessonRosterUpdateRequest request, CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new UpdateLessonRosterCommand(request.Id, request.Body), ct));
 
     public async Task<Ok<LessonScheduleDetail>> UpdateOccurrence(LessonOccurrenceUpdateRequest request, CancellationToken ct)
     {

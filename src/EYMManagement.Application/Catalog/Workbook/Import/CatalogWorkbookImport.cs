@@ -64,7 +64,7 @@ internal sealed class CatalogWorkbookImport(
             throw new CatalogException("import_preview_required");
 
         var input = new WorkbookImportKeys(template, reader.Read(template, content ?? Stream.Null, ct));
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         var now = clock.GetUtcNow();
         if (proof.ExpiresAtUtc <= now)
             throw new CatalogException("import_preview_required");

@@ -83,7 +83,8 @@ internal static class CatalogWorkbookImportEndpoints
             var bytes = writer.WriteBlank(template, operation.Token);
             operation.Token.ThrowIfCancellationRequested();
             var content = new MemoryStream(bytes, writable: false);
-            var file = new WorkbookFileResult(content, bytes.LongLength, template.Id + ".xlsx", operation.Token);
+            var fileName = BlankFileName(template);
+            var file = new WorkbookFileResult(content, bytes.LongLength, fileName, operation.Token);
             lease = new WorkbookRelease(new BlankWorkbookFileResult(file, operation.Token), content, operation);
             var result = ImportEndpoints.Offer(context, lease);
             transferred = true;
@@ -98,6 +99,18 @@ internal static class CatalogWorkbookImportEndpoints
             if (!transferred)
                 await (lease?.DisposeAsync() ?? operation.DisposeAsync());
         }
+    }
+
+    private static string BlankFileName(CatalogWorkbookTemplate template)
+    {
+        var screenSlug = template.Screen == WorkbookScreen.Catechists ? "giao-ly-vien" : "lop-hoc";
+        var templateSlug = template.Id switch
+        {
+            "basic" => "co-ban",
+            "roster" => "danh-sach",
+            _ => template.Id
+        };
+        return $"mau-nhap-{screenSlug}-{templateSlug}.xlsx";
     }
 
     private sealed class BlankWorkbookFileResult(WorkbookFileResult file, CancellationToken operationToken) : IResult

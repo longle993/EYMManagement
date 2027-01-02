@@ -142,7 +142,7 @@ public sealed class ImportConcurrencyTests
         var existing = await FeatureTestApi.CreateClassroomAsync(client, firstYear, exactCode, firstDivision);
         var blank = await Blank(client, Classrooms);
         var header = Header(new ChildExportWorkbookAssertions(blank));
-        var columns = new[] { "Academic year ID", "Class code", "Classroom name", "Division ID" }
+        var columns = new[] { "ID năm học", "Mã lớp", "Tên lớp học", "ID ngành" }
             .Select(name => new string(Field(blank, 1, name, "").Attribute("r")!.Value.TakeWhile(char.IsAsciiLetter).ToArray()))
             .ToArray();
         var cells = Enumerable.Range(1, 1999).SelectMany(index =>
@@ -153,9 +153,9 @@ public sealed class ImportConcurrencyTests
             var code = index switch { 1 => exactCode, 2 => sharedPrefix + "Y", _ => $"Room{index:D4}" };
             return new[] { Text($"{columns[0]}{row}", year.ToString()), Text($"{columns[1]}{row}", code),
                 Text($"{columns[2]}{row}", "New room"), Text($"{columns[3]}{row}", division.ToString()) };
-        }).Concat([Field(blank, 2000, "Classroom ID", existing.ToString()),
-            Field(blank, 2000, "Class code", $" {exactCode.ToUpperInvariant()} "),
-            Field(blank, 2000, "Classroom name", "Updated room")])
+        }).Concat([Field(blank, 2000, "ID lớp học", existing.ToString()),
+            Field(blank, 2000, "Mã lớp", $" {exactCode.ToUpperInvariant()} "),
+            Field(blank, 2000, "Tên lớp học", "Updated room")])
             .ToArray();
         var bytes = WithCells(blank, cells);
         var reviewing = default(Task<HttpResponseMessage>);

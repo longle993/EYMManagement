@@ -1,0 +1,245 @@
+{
+    "git":  "c3edcd8cf895a61779c38ad77019b5781fa9eb3d",
+    "paths":  [
+                  {
+                      "path":  "scripts/verify-backend-operations.mjs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessEndpoints.cs",
+                      "sha256":  "8CB6ADFABD8FD1BB500BB13EB90697735F123A5C2EA28589CA08673581A30726"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Access/AccessRequests.cs",
+                      "sha256":  "FFC6DCCF27704B423B0AFDB74BB77EABD144FF9DCABD7D552BFE368E4477F9AC"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+                      "sha256":  "C4E9C302BA5EDC96241F34B67FDEB01301246742F2F2826448D3AFE8DF9D08C7"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/ChildEnrollments/ChildEnrollmentEndpoints.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/ChildEnrollments/ChildEnrollmentRequests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleEndpoints.cs",
+                      "sha256":  "3778B6A4CFF9016FA0C79764920CF9137ACCE7B22BD79A06DDDA4D4506EBE242"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleRequests.cs",
+                      "sha256":  "4D4B42612C4BD50D32FB56CD5A2F998353F3927B7992BAF8C427011A024CD3C9"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+                      "sha256":  "B93C1AE98AE4AB48C546568D8107BAA25EED09A55A4172AEFDD00286A056D19C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Program.cs",
+                      "sha256":  "FFDF3BD1B0918506DF69A50DB87E334734EBA969A3B18D4C4D41E27316A9827C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessContracts.cs",
+                      "sha256":  "FC808CB2B199D637E9D98890D7116643E1560D939F04AC552196178E41500F1F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessUseCases.cs",
+                      "sha256":  "99D015E93D31ADBE276FEDCFF0CA67F93C56C34B535B55E80B9CC2E3D47439CC"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/CatalogPermissionKeys.cs",
+                      "sha256":  "E669FD3D543587473B30E91F60795B783D30D1F5B8936981B70C3CB8AB863875"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/ChildEnrollments/ChildEnrollmentCommands.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/ChildEnrollments/ChildEnrollmentContracts.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/ChildEnrollments/ChildEnrollmentQueries.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/BulkDeleteChildren.cs",
+                      "sha256":  "C4D7EE441FA29BF9C6E890009B4C8647283F4538361127DA201720A2076D699D"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Children/DeleteChild.cs",
+                      "sha256":  "C4207027B3BB702F460307985BB69FCF5BED90B450BC689D2DC0F6C703C49ED9"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Classrooms/BulkDeleteClassrooms.cs",
+                      "sha256":  "31C01F5F24C8BBB93A19E4CA587EF07BC6C017D8E86DEFB48401D6243332E382"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Classrooms/DeleteClassroom.cs",
+                      "sha256":  "A2E8C0D35FCA3C5BCEB2453D6B61A749EC7E93D753F5063E39B2D82DACC619A9"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleCommands.cs",
+                      "sha256":  "EBA0B19229E076789E97AF0E9D314A90C8B4D1898B177B778F70FB951563D11C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleContracts.cs",
+                      "sha256":  "C9B9926127391850FA05730E89333FD8896ABC350DD2D439E35F7359F1408709"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleWriter.cs",
+                      "sha256":  "1A62A070C29AEE7DE11F2F66F0CAA519F6AB1818C07D924AE5BE39F3387DB631"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/QrAttendance/QrAttendanceWindow.cs",
+                      "sha256":  "32637D15423D827F1E244F5013D1606427819655E5C945E34EFA86B23B43D4F3"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/ChildEnrollments/ChildEnrollment.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/ChildEnrollments/ChildEnrollmentHistory.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/LessonSchedules/LessonScheduleLesson.cs",
+                      "sha256":  "0CAE4C79C7E7B9F0EDEDC2E2561EC8B9CC03ECBC47271ED17F0DE1E6B1F0E37B"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessAccountStore.cs",
+                      "sha256":  "D5B18FD40461E5A4A9A25688F627C7EF64F767759ADBEB5DC37025E543E57256"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessPolicyReader.cs",
+                      "sha256":  "1BA6EE8DE34055FB31FA181B1A297E22379DB163E4819A00EE918004E31A84F4"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessRoleStore.cs",
+                      "sha256":  "CAA13E6CC61D2047C32DC57D87DD0379FC10196C6F6C0E13820A852CC78EC0BF"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/SqlLessonScheduleStore.cs",
+                      "sha256":  "508DC0CAFD16D81E00FF6A1376F464A87C32A9AC6A20E817C4D3CFC3DA479689"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/QrAttendance/SqlQrAttendanceReader.cs",
+                      "sha256":  "513CDEFA0D4885781354C01319BC56D8A49406F543B8CA7E6CC44F700EBE505F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+                      "sha256":  "0372E35CA665C606ECDA3A73A20EB93392A88C3ACCD7B68C7F9E0C0BF05E5B12"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/CatalogModel.cs",
+                      "sha256":  "025C4B641B958B375FA7CCAC27BC9765F019AD0E31602DC4FA6C1B0AB6144769"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261230000000_AddChildEnrollments.Designer.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20261230000000_AddChildEnrollments.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+                      "sha256":  "AA16180678AB5D86D4EBF24FFB84A298AB8E394EBF71B1E771EEBCA6B6DB6260"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/SqlServerUnitOfWork.cs",
+                      "sha256":  "7F8913A73D0AB55885238078E06351D819C081510A06989F16F4F346C53FFC53"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/openapi/v1.json",
+                      "sha256":  "661DFDA759AD3C8C71BF8FE15182E9304E872FB9C41109F6045349C4D41A9223"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/access/access.ts",
+                      "sha256":  "6CAC346C49EB16675A1951BD6F508F16BA38113E20D0DCC43DADAAC0DDC59EB5"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/child-enrollments/child-enrollments.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/index.ts",
+                      "sha256":  "09ED1FFC4A9EFDD1EF736871DAA0240CC5B1C56B5576EE257C9EC66C57DE09FF"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/lesson-schedules/lesson-schedules.ts",
+                      "sha256":  "2580E623AE1F44941546019C78C91B48B25826844B03696DB92F3D96BE9E01EF"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/childEnrollmentDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/pageFilteredOfChildEnrollmentDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/childEnrollmentTransferBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getApiCatalogChildEnrollmentsParams.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/index.ts",
+                      "sha256":  "1814BB39E8DEB328155F0A91DAA6CB3ECA3FAB86244BB9428406E2B460E823F9"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonOccurrenceUpdateBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/resetPasswordBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                      "sha256":  "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                      "sha256":  "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/AccessLifecycleTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/BackendOperationsOpenApiTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/ChildEnrollmentTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/LessonOccurrenceTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                      "sha256":  "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                      "sha256":  "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                      "sha256":  "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                      "sha256":  "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985"
+                  }
+              ]
+}

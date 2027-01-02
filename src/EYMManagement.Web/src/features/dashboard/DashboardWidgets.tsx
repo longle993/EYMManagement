@@ -176,10 +176,19 @@ export interface CalendarLessonItem {
 
 export function LessonCalendar({
   items,
+  initialMonth,
+  emptyMessage = "Tháng này chưa có bài học.",
 }: {
   items?: readonly CalendarLessonItem[];
+  initialMonth?: Date;
+  emptyMessage?: string;
 } = {}) {
-  const [month, setMonth] = useState(() => new Date(2026, 11, 1));
+  const [month, setMonth] = useState(
+    () =>
+      initialMonth
+        ? new Date(initialMonth.getFullYear(), initialMonth.getMonth(), 1)
+        : new Date(2026, 11, 1),
+  );
   const days = eachDayOfInterval({
     start: startOfMonth(month),
     end: endOfMonth(month),
@@ -207,7 +216,12 @@ export function LessonCalendar({
             <span
               key={key}
               aria-label={formatDisplayDate(key)}
-              className={`grid min-h-8 place-items-center rounded-field tabular-nums ${lesson ? "bg-widget-blue-surface font-semibold text-widget-blue" : ""}`}
+              className={cn(
+                "mx-auto grid size-8 place-items-center rounded-full tabular-nums transition-colors",
+                lesson
+                  ? "bg-widget-blue-surface font-semibold text-widget-blue ring-1 ring-widget-blue/35"
+                  : "text-foreground/80",
+              )}
             >
               {date.getDate()}
             </span>
@@ -232,7 +246,7 @@ export function LessonCalendar({
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-muted">Tháng này chưa có bài học.</p>
+        <p className="mt-3 text-sm text-muted">{emptyMessage}</p>
       )}
     </>
   );

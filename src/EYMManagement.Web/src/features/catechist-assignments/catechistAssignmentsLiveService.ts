@@ -320,7 +320,7 @@ export function createCatechistAssignmentsLiveService(
 
     async listDivisions(signal?: AbortSignal): Promise<readonly Division[]> {
       const raw = await session.withToken((token, sessionSignal) =>
-        getApiCatalogDivisions({
+        getApiCatalogDivisions(undefined, {
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
         }),

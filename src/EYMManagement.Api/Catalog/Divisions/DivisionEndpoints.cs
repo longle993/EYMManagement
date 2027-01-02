@@ -3,6 +3,7 @@ using EYMManagement.Application.Access;
 using EYMManagement.Application.Catalog;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EYMManagement.Api.Catalog;
 
@@ -15,8 +16,9 @@ internal sealed class DivisionEndpoints(ISender sender)
         var group = catalog.MapGroup(Collection).WithTags("Divisions");
         group.MapGet("",
             [Permission(CatalogFunctions.Division, CatalogActions.View)]
-            (DivisionEndpoints handler, CancellationToken ct) => handler.List(ct))
-            .CatalogProblems(503);
+            ([FromQuery] Guid? academicYearId, DivisionEndpoints handler, CancellationToken ct) =>
+                handler.List(academicYearId, ct))
+            .CatalogProblems(400, 404, 503);
         group.MapGet("/paged",
             [Permission(CatalogFunctions.Division, CatalogActions.View)]
             ([AsParameters] CatalogPageRequest request, DivisionEndpoints handler, CancellationToken ct) => handler.Page(request, ct))
@@ -39,8 +41,8 @@ internal sealed class DivisionEndpoints(ISender sender)
             .CatalogProblems(404, 409, 503);
     }
 
-    public async Task<Ok<IReadOnlyList<DivisionDto>>> List(CancellationToken ct) =>
-        TypedResults.Ok(await sender.Send(new ListDivisionsQuery(), ct));
+    public async Task<Ok<IReadOnlyList<DivisionDto>>> List(Guid? academicYearId, CancellationToken ct) =>
+        TypedResults.Ok(await sender.Send(new ListDivisionsQuery(academicYearId), ct));
 
     public async Task<Ok<PageFiltered<DivisionDto>>> Page(CatalogPageRequest request, CancellationToken ct) =>
         TypedResults.Ok(await sender.Send(new PageDivisionsQuery(request.Page, request.PageSize), ct));

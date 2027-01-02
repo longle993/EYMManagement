@@ -37,7 +37,8 @@ internal sealed class UpdateAcademicYearHandler(
     ICatalogRepository<AcademicYear> years,
     IUnitOfWork unitOfWork,
     ICurrentActor actor,
-    IAccessPolicyReader access)
+    IAccessPolicyReader access,
+    IAttendanceRosterStore rosters)
     : IRequestHandler<UpdateAcademicYearCommand, AcademicYearDto>
 {
     public async Task<AcademicYearDto> Handle(UpdateAcademicYearCommand command, CancellationToken ct)
@@ -61,6 +62,7 @@ internal sealed class UpdateAcademicYearHandler(
         if (command.CurrentSelection == CurrentAcademicYearUpdateMode.Select && !year.IsCurrent)
             await AcademicYearRules.ClearDifferentCurrentAsync(years, unitOfWork, year.Id, ct);
 
+        await rosters.RequireYearRangeAsync(year.Id, startDate, endDate, ct);
         year.Update(command.Name!, startDate, endDate);
         if (command.CurrentSelection == CurrentAcademicYearUpdateMode.Select)
             year.MarkCurrent();

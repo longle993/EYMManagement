@@ -555,7 +555,8 @@ function Assert-Closure {
         if (($record.round -isnot [long] -and $record.round -isnot [int]) -or $record.round -cnotin @(1, 2, 3)) {
             throw 'Hard closure requires a Converge round from 1 through 3.'
         }
-        $rounds = @(Get-ChildItem -LiteralPath (Resolve-ProjectPath $feature) -File -Filter 'converge-round-*.md')
+        $rounds = @(Get-ChildItem -LiteralPath (Resolve-ProjectPath $feature) -File -Filter 'converge-round-*.md' |
+            Where-Object Name -Match '^converge-round-\d+\.md$')
         if ($rounds.Count -ne $record.round -or
             $reportFingerprint.sha256 -cne (Get-Fingerprint "$feature/converge-round-$($record.round).md").sha256) {
             throw 'Hard closure requires the latest archived Converge report and complete round history.'

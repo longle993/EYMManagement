@@ -43,7 +43,7 @@ internal sealed class SqlCatechistQrStore(
                     WITH [Roster] AS (
                         SELECT
                             c.[Id] AS [CatechistId],
-                            CONCAT_WS(N' ', NULLIF(c.[SaintName], N''), c.[SurnameAndMiddleName], c.[GivenName]) AS [DisplayName],
+                            CONCAT(CASE WHEN NULLIF(c.[SaintName], N'') IS NOT NULL THEN c.[SaintName] + N' ' END, c.[SurnameAndMiddleName], N' ', c.[GivenName]) AS [DisplayName],
                             CAST(CASE WHEN q.[CatechistId] IS NULL THEN 0 ELSE 1 END AS bit) AS [Issued],
                             c.[GivenName],
                             c.[SurnameAndMiddleName]
@@ -53,7 +53,7 @@ internal sealed class SqlCatechistQrStore(
                           AND (
                               @pattern IS NULL OR
                               REPLACE(REPLACE(
-                                  CONCAT_WS(N' ', NULLIF(c.[SaintName], N''), c.[SurnameAndMiddleName], c.[GivenName]),
+                                  CONCAT(CASE WHEN NULLIF(c.[SaintName], N'') IS NOT NULL THEN c.[SaintName] + N' ' END, c.[SurnameAndMiddleName], N' ', c.[GivenName]),
                                   N'đ', N'd'), N'Đ', N'd') COLLATE Vietnamese_100_CI_AI LIKE @pattern ESCAPE N'\'
                           )
                     )
@@ -204,7 +204,7 @@ internal sealed class SqlCatechistQrStore(
     public Task<CatechistQrExportPdfResult> ExportGroupAsync(IReadOnlyList<Guid> catechistIds, CancellationToken ct) =>
         SqlServerUnitOfWork.MapAsync(async () =>
         {
-            var rows = new Dictionary<Guid, (string DisplayName, byte[]? Digest, byte[]? Payload)>(catechistIds.Count);
+            var rows = new Dictionary<Guid, (string DisplayName, string? SaintName, string FullName, DateOnly DateOfBirth, byte[]? Digest, byte[]? Payload)>(catechistIds.Count);
             await db.Database.OpenConnectionAsync(ct);
             try
             {
@@ -219,7 +219,11 @@ internal sealed class SqlCatechistQrStore(
                 await using var command = CreateCommand($"""
                     SELECT
                         c.[Id],
-                        CONCAT_WS(N' ', NULLIF(c.[SaintName], N''), c.[SurnameAndMiddleName], c.[GivenName]) AS [DisplayName],
+                        CONCAT(CASE WHEN NULLIF(c.[SaintName], N'') IS NOT NULL THEN c.[SaintName] + N' ' END, c.[SurnameAndMiddleName], N' ', c.[GivenName]) AS [DisplayName],
+                        c.[SaintName],
+                        c.[SurnameAndMiddleName],
+                        c.[GivenName],
+                        c.[DateOfBirth],
                         q.[TokenDigest],
                         q.[ProtectedPayload]
                     FROM [dbo].[Catechists] c
@@ -232,9 +236,14 @@ internal sealed class SqlCatechistQrStore(
                 {
                     var id = reader.GetGuid(0);
                     var displayName = reader.GetString(1);
-                    var digest = reader.IsDBNull(2) ? null : (byte[])reader.GetValue(2);
-                    var payload = reader.IsDBNull(3) ? null : (byte[])reader.GetValue(3);
-                    rows[id] = (displayName, digest, payload);
+                    var saintName = reader.IsDBNull(2) ? null : reader.GetString(2);
+                    var surnameAndMiddleName = reader.GetString(3);
+                    var givenName = reader.GetString(4);
+                    var fullName = $"{surnameAndMiddleName} {givenName}".Trim();
+                    var dob = DateOnly.FromDateTime(reader.GetDateTime(5));
+                    var digest = reader.IsDBNull(6) ? null : (byte[])reader.GetValue(6);
+                    var payload = reader.IsDBNull(7) ? null : (byte[])reader.GetValue(7);
+                    rows[id] = (displayName, saintName, fullName, dob, digest, payload);
                 }
             }
             finally
@@ -242,7 +251,7 @@ internal sealed class SqlCatechistQrStore(
                 await db.Database.CloseConnectionAsync();
             }
 
-            var renderItems = new List<(string DisplayName, string Token)>();
+            var renderItems = new List<CatechistQrCardItem>();
             var skipped = new List<CatechistQrExportSkip>();
 
             foreach (var id in catechistIds)
@@ -260,7 +269,7 @@ internal sealed class SqlCatechistQrStore(
                 }
 
                 var secret = protector.Unprotect(id, row.Payload, row.Digest);
-                renderItems.Add((row.DisplayName, QrToken.Format(secret)));
+                renderItems.Add(new CatechistQrCardItem(row.SaintName, row.FullName, row.DateOfBirth, QrToken.Format(secret)));
             }
 
             if (renderItems.Count == 0)

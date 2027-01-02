@@ -1,8 +1,10 @@
 import { z } from "zod";
-import { parseDisplayDate } from "@/lib/date-only";
+import { formatDisplayDate, parseDisplayDate } from "@/lib/date-only";
 import {
+  lessonRosterModes,
   type AttendanceScheduleLiveSummary,
   type LessonOccurrenceHours,
+  type LessonRosterMode,
   type ScheduleWeekday,
 } from "./attendanceScheduleTypes";
 import {
@@ -162,7 +164,11 @@ export const attendanceScheduleEditorSchema = z
 
 export type AttendanceScheduleEditorValues = z.input<
   typeof attendanceScheduleEditorSchema
->;
+> & {
+  rosterAcademicYearId?: string;
+  rosterMode?: LessonRosterMode | "";
+  rosterIds?: string[];
+};
 
 export const MAX_ALLOWANCE_INT64 = 9_223_372_036_854_775_807n;
 
@@ -321,8 +327,12 @@ const liveAllowanceInputSchema = z.string().transform((text, context) => {
   return value.toString();
 });
 
+const rosterModeSchema = z.enum(lessonRosterModes);
+
 export function createAttendanceScheduleLiveEditorSchema(
   preserved?: LessonOccurrenceHours,
+  selectedYearBounds?: { startDate: string; endDate: string } | null,
+  now?: () => Date,
 ) {
   return z
     .object({
@@ -342,8 +352,14 @@ export function createAttendanceScheduleLiveEditorSchema(
       endTime: liveTimeSchema,
       earlyMinutes: liveAllowanceInputSchema,
       lateMinutes: liveAllowanceInputSchema,
+      rosterAcademicYearId: z.string().optional().default(""),
+      rosterMode: z.union([rosterModeSchema, z.literal("")]).optional().default(""),
+      rosterIds: z.array(z.string()).optional().default([]),
     })
     .transform((data) => {
+      const yearId = data.rosterAcademicYearId.trim();
+      const mode = data.rosterMode;
+      const ids = mode === "all-assigned" ? [] : [...new Set(data.rosterIds)];
       return {
         name: data.name,
         note: data.note,
@@ -354,6 +370,13 @@ export function createAttendanceScheduleLiveEditorSchema(
         endTime: preserveLessonTime(data.endTime, preserved?.endTime),
         earlyMinutesText: data.earlyMinutes,
         lateMinutesText: data.lateMinutes,
+        roster: yearId && mode
+          ? {
+              academicYearId: yearId,
+              mode,
+              ids,
+            }
+          : null,
       };
     })
     .superRefine((data, context) => {
@@ -365,6 +388,29 @@ export function createAttendanceScheduleLiveEditorSchema(
         });
         return;
       }
+      if (data.roster && selectedYearBounds) {
+        if (data.startDate < selectedYearBounds.startDate || data.startDate > selectedYearBounds.endDate) {
+          context.addIssue({
+            code: "custom",
+            path: ["startDate"],
+            message: "Từ ngày phải nằm trong phạm vi năm học đã chọn.",
+          });
+        }
+        if (data.endDate < selectedYearBounds.startDate || data.endDate > selectedYearBounds.endDate) {
+          context.addIssue({
+            code: "custom",
+            path: ["endDate"],
+            message: "Đến ngày phải nằm trong phạm vi năm học đã chọn.",
+          });
+        }
+      }
+      if (data.roster && data.roster.mode !== "all-assigned" && data.roster.ids.length === 0) {
+        context.addIssue({
+          code: "custom",
+          path: ["rosterIds"],
+          message: "Chọn ít nhất một mục cho đối tượng điểm danh.",
+        });
+      }
       if (!orderedLessonHours(data.startTime, data.endTime)) {
         context.addIssue({
           code: "custom",
@@ -372,21 +418,35 @@ export function createAttendanceScheduleLiveEditorSchema(
           message: "Giờ kết thúc phải sau giờ bắt đầu trong cùng ngày.",
         });
       }
-      if (
-        generateScheduleSessions({
-          startDate: data.startDate,
-          endDate: data.endDate,
-          weekdays: data.weekdays,
-          startTime: formatTimeMinutes(data.startTime),
-          endTime: formatTimeMinutes(data.endTime),
-        }).length === 0
-      ) {
+      const generatedSessions = generateScheduleSessions({
+        startDate: data.startDate,
+        endDate: data.endDate,
+        weekdays: data.weekdays,
+        startTime: formatTimeMinutes(data.startTime),
+        endTime: formatTimeMinutes(data.endTime),
+      });
+      if (generatedSessions.length === 0) {
         context.addIssue({
           code: "custom",
           path: ["weekdays"],
           message:
             "Khoảng ngày và các thứ đã chọn không tạo ra buổi học nào.",
         });
+        return;
+      }
+      if (now) {
+        const firstSession = generatedSessions[0];
+        const firstStartMs = parseVietnamInstantMs(
+          firstSession.date,
+          firstSession.startTime,
+        );
+        if (Number.isFinite(firstStartMs) && firstStartMs <= now().getTime()) {
+          context.addIssue({
+            code: "custom",
+            path: ["startDate"],
+            message: `Buổi học đầu tiên (${formatDisplayDate(firstSession.date)} lúc ${formatTimeMinutes(firstSession.startTime)}) đã qua thời điểm hiện tại. Vui lòng chọn từ ngày hoặc khung giờ trong tương lai.`,
+          });
+        }
       }
     });
 }

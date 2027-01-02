@@ -89,7 +89,7 @@ export function createDivisionsLiveService(
   return {
     async list(signal) {
       const raw = await session.withToken((token, sessionSignal) =>
-        getApiCatalogDivisions({
+        getApiCatalogDivisions(undefined, {
           bearerToken: token,
           signal: combineSignals(signal, sessionSignal),
         }),

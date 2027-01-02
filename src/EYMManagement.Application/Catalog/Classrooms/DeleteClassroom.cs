@@ -14,7 +14,7 @@ internal sealed class DeleteClassroomHandler(
 {
     public async Task Handle(DeleteClassroomCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         var classroom = await classrooms.FirstOrDefaultForUpdateAsync(room => room.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
         if (await assignments.AnyAsync(assignment => assignment.ClassroomId == command.Id, ct)

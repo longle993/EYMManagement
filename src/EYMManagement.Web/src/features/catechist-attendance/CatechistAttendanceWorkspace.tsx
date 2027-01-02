@@ -6,8 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table";
-import { X } from "lucide-react";
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { CalendarOff, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
@@ -33,6 +33,7 @@ import {
   getApiCatalogLessonSchedules,
   getApiCatalogLessonSchedulesById,
 } from "@/services/generated/lesson-schedules/lesson-schedules";
+import { AttendanceLeaveDialog } from "./AttendanceLeaveDialog";
 import { CatechistAttendanceEditorDialog } from "./CatechistAttendanceEditorDialog";
 import {
   createCatechistAttendanceQueryCodec,
@@ -45,7 +46,11 @@ import {
   type CatechistAttendanceRecord,
   type CatechistAttendanceService,
 } from "./catechistAttendanceService";
-import { formatCheckedInAtDisplay } from "./catechistAttendanceTime";
+import {
+  formatCheckedInAtDisplay,
+  getVietnamViewMonth,
+} from "./catechistAttendanceTime";
+import { MonthFilterField } from "./MonthFilterField";
 
 const DENIED_LABEL = "Không có quyền xem";
 
@@ -53,7 +58,8 @@ type AttendanceDialog =
   | { kind: "create" }
   | { kind: "view"; record: CatechistAttendanceRecord }
   | { kind: "edit"; record: CatechistAttendanceRecord }
-  | { kind: "delete"; record: CatechistAttendanceRecord };
+  | { kind: "delete"; record: CatechistAttendanceRecord }
+  | { kind: "leave"; record?: CatechistAttendanceRecord };
 
 function attendancePageKey(
   generation: number,
@@ -233,6 +239,14 @@ export function CatechistAttendanceWorkspace({
   const canDelete = access.permissions.has("CATECHIST_ATTENDANCE:DELETE");
   const canViewCatechists = access.permissions.has("CATECHIST:VIEW");
   const canViewSchedules = access.permissions.has("LESSON_SCHEDULE:VIEW");
+  const canViewLeaveReason = access.permissions.has(
+    "CATECHIST_ATTENDANCE_LEAVE:VIEW",
+  );
+  const canManageLeave =
+    canViewLeaveReason ||
+    access.permissions.has("CATECHIST_ATTENDANCE_LEAVE:CREATE") ||
+    access.permissions.has("CATECHIST_ATTENDANCE_LEAVE:UPDATE") ||
+    access.permissions.has("CATECHIST_ATTENDANCE_LEAVE:DELETE");
 
   const service = useMemo(
     () => createCatechistAttendanceService(session),
@@ -265,8 +279,10 @@ export function CatechistAttendanceWorkspace({
     openedDialog &&
     access.status === "verified" &&
     openedDialog.generation === access.generation &&
-    openedDialog.revision === access.accessRevision &&
-    canOpenDialog(openedDialog.intent.kind, access.permissions)
+    ((openedDialog.intent.kind === "leave" && canManageLeave) ||
+      (openedDialog.intent.kind !== "leave" &&
+        openedDialog.revision === access.accessRevision &&
+        canOpenDialog(openedDialog.intent.kind, access.permissions)))
       ? openedDialog.intent
       : null;
   // The session's query client keeps recovery active across route changes.
@@ -280,7 +296,56 @@ export function CatechistAttendanceWorkspace({
   const recoveryPending = useRef(false);
   const writeBlocked = recovery?.generation === access.generation;
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+
+  const restoreDialogFocus = useCallback(() => {
+    const previous = triggerRef.current;
+    if (previous?.isConnected && !previous.matches(":disabled")) {
+      previous.focus();
+    } else {
+      headingRef.current?.focus();
+    }
+  }, []);
+
+  // Purge protected leave reason/history whenever VIEW is lost, and dismiss/clear leave dialog
+  // state immediately if the last leave grant is revoked so it cannot return later.
+  useEffect(() => {
+    if (!canViewLeaveReason) {
+      void client.cancelQueries({
+        queryKey: ["catechist-attendance", "leave-reason"],
+      });
+      void client.cancelQueries({
+        queryKey: ["catechist-attendance", "leave-history"],
+      });
+      client.removeQueries({
+        queryKey: ["catechist-attendance", "leave-reason"],
+      });
+      client.removeQueries({
+        queryKey: ["catechist-attendance", "leave-history"],
+      });
+    }
+    if (!canManageLeave) {
+      void client.cancelQueries({
+        queryKey: ["catechist-attendance", "leave-state"],
+      });
+      client.removeQueries({
+        queryKey: ["catechist-attendance", "leave-state"],
+      });
+      if (openedDialog?.intent.kind === "leave") {
+        setDialog(null);
+        restoreDialogFocus();
+      }
+    }
+  }, [
+    canViewLeaveReason,
+    canManageLeave,
+    access.generation,
+    access.accessRevision,
+    openedDialog,
+    client,
+    restoreDialogFocus,
+  ]);
 
   const listQuery = useQuery({
     queryKey: attendancePageKey(access.generation, access.accessRevision, query),
@@ -474,10 +539,13 @@ export function CatechistAttendanceWorkspace({
   );
 
   const refreshRegister = useCallback(async () => {
-    await client.invalidateQueries({ queryKey: ["catechist-attendance"] });
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ["catechist-attendance"] }),
+      client.invalidateQueries({ queryKey: ["attendance-reporting"] }),
+    ]);
   }, [client]);
 
-  function requireWrite(kind: Exclude<AttendanceDialog["kind"], "view">) {
+  function requireWrite(kind: Exclude<AttendanceDialog["kind"], "view" | "leave">) {
     const current = session.state();
     if (
       dialog?.kind !== kind ||
@@ -709,7 +777,7 @@ export function CatechistAttendanceWorkspace({
   ];
 
   const openDialog = (next: AttendanceDialog) => {
-    if (next.kind !== "view" && writeBlocked) return;
+    if (next.kind !== "view" && next.kind !== "leave" && writeBlocked) return;
     triggerRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -727,7 +795,7 @@ export function CatechistAttendanceWorkspace({
       <Breadcrumb
         items={[
           { label: "Tổng quan", to: "/" },
-          { label: "Giảng dạy" },
+          { label: "Điểm danh" },
           { label: "Sổ điểm danh giáo lý viên" },
         ]}
       />
@@ -735,7 +803,11 @@ export function CatechistAttendanceWorkspace({
       <section className="panel overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col">
         <div className="shrink-0 border-b border-border">
           <div className="flex items-center gap-2 px-4 pt-3">
-            <h1 className="text-xl font-bold sm:text-2xl">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-xl font-bold sm:text-2xl"
+            >
               Sổ điểm danh giáo lý viên
             </h1>
           </div>
@@ -776,6 +848,27 @@ export function CatechistAttendanceWorkspace({
                         }
                       }
                     : undefined
+                }
+                extraActions={
+                  canManageLeave ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        openDialog({
+                          kind: "leave",
+                          record:
+                            selectedRecords.length === 1
+                              ? selectedRecords[0]
+                              : undefined,
+                        })
+                      }
+                    >
+                      <CalendarOff aria-hidden className="size-4" />
+                      <span>Nghỉ phép</span>
+                    </Button>
+                  ) : undefined
                 }
               />
             ) : (
@@ -825,6 +918,25 @@ export function CatechistAttendanceWorkspace({
                     }}
                   />
                 )}
+                {canManageLeave && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      openDialog({
+                        kind: "leave",
+                        record:
+                          selectedRecords.length === 1
+                            ? selectedRecords[0]
+                            : undefined,
+                      })
+                    }
+                  >
+                    <CalendarOff aria-hidden className="size-4" />
+                    <span>Nghỉ phép</span>
+                  </Button>
+                )}
               </div>
             )}
 
@@ -837,17 +949,11 @@ export function CatechistAttendanceWorkspace({
                   >
                     Tháng
                   </label>
-                  <Input
+                  <MonthFilterField
                     id={`${id}-month`}
-                    type="month"
                     value={query.month}
-                    onChange={(event) => {
-                      const next = event.target.value;
-                      if (/^\d{4}-\d{2}$/.test(next)) {
-                        changeQuery({ month: next, page: 1 });
-                      }
-                    }}
-                    className="h-8 w-36 text-xs"
+                    currentMonth={getVietnamViewMonth(now())}
+                    onChange={(next) => changeQuery({ month: next, page: 1 })}
                   />
                 </div>
 
@@ -1057,6 +1163,30 @@ export function CatechistAttendanceWorkspace({
             setDialog(null);
           }}
           restoreFocus={() => triggerRef.current?.focus()}
+        />
+      )}
+
+      {dialog?.kind === "leave" && (
+        <AttendanceLeaveDialog
+          initialScheduleId={dialog.record?.scheduleId ?? query.scheduleId}
+          initialLessonDate={dialog.record?.lessonDate ?? query.lessonDate}
+          initialCatechistId={dialog.record?.catechistId ?? query.catechistId}
+          scheduleOptions={schedulesFilterPicker.options}
+          catechistOptions={catechistsFilterPicker.options}
+          onLoadMoreSchedules={
+            schedulesFilterPicker.hasNextPage
+              ? () => void schedulesFilterPicker.fetchNextPage()
+              : undefined
+          }
+          loadingMoreSchedules={schedulesFilterPicker.isFetchingNextPage}
+          onLoadMoreCatechists={
+            catechistsFilterPicker.hasNextPage
+              ? () => void catechistsFilterPicker.fetchNextPage()
+              : undefined
+          }
+          loadingMoreCatechists={catechistsFilterPicker.isFetchingNextPage}
+          close={() => setDialog(null)}
+          restoreFocus={restoreDialogFocus}
         />
       )}
 

@@ -1,13 +1,20 @@
 import { z } from "zod";
 import type { WebAccessSession } from "@/features/access";
+import { formatCatechistFullName } from "@/features/catechists";
 import { formatDisplayDate } from "@/lib/date-only";
+import { getApiCatalogAcademicYears } from "@/services/generated/academic-years/academic-years";
+import { getApiCatalogCatechistsPaged } from "@/services/generated/catechists/catechists";
+import { getApiCatalogClassrooms } from "@/services/generated/classrooms/classrooms";
+import { getApiCatalogDivisions } from "@/services/generated/divisions/divisions";
 import {
   getApiCatalogLessonSchedules,
   getApiCatalogLessonSchedulesById,
+  getApiCatalogLessonSchedulesRegistrationContext,
   postApiCatalogLessonSchedules,
   postApiCatalogLessonSchedulesByIdCancel,
   putApiCatalogLessonSchedulesById,
   putApiCatalogLessonSchedulesByIdLessonsByLessonDate,
+  putApiCatalogLessonSchedulesByIdRoster,
 } from "@/services/generated/lesson-schedules/lesson-schedules";
 import type { LessonScheduleBody } from "@/services/generated/models";
 import { HttpError } from "@/services/http";
@@ -20,6 +27,9 @@ import {
 } from "./attendanceScheduleSchema";
 import {
   AttendanceScheduleRuleError,
+  lessonRosterModes,
+  registrationYearChangedMessage,
+  registrationYearMissingMessage,
   type AttendanceScheduleId,
   type AttendanceScheduleListQuery,
   type AttendanceScheduleLiveDetail,
@@ -27,9 +37,13 @@ import {
   type AttendanceScheduleLivePage,
   type AttendanceScheduleLiveSummary,
   type AttendanceSchedulePageSize,
+  type AttendanceScheduleRosterSelection,
   type AttendanceScheduleSession,
   type AttendanceScheduleStatus,
   type AttendanceSchedulesLiveService,
+  type LessonRosterMode,
+  type RosterChoiceOption,
+  type RosterYearOption,
   type ScheduleWeekday,
 } from "./attendanceScheduleTypes";
 import { generateScheduleSessions, normalizeWeekdays } from "./scheduleRecurrence";
@@ -99,10 +113,18 @@ const lessonScheduleSummaryDtoSchema = z.object({
   status: apiStatusSchema,
   sessionCount: z.coerce.number().int().nonnegative(),
   firstLesson: lessonWindowDtoSchema.nullable(),
+  cancellationDeadline: z.iso.datetime({ offset: true }).nullish(),
+});
+
+const lessonRosterDtoSchema = z.object({
+  academicYearId: z.string().nullable().optional(),
+  mode: z.enum(lessonRosterModes).nullable().optional(),
+  ids: z.array(z.string()).nullable().optional(),
 });
 
 const lessonScheduleDetailDtoSchema = lessonScheduleSummaryDtoSchema.extend({
   lessons: z.array(lessonWindowDtoSchema),
+  roster: lessonRosterDtoSchema.nullable().optional(),
 });
 
 const lessonSchedulePageDtoSchema = z.object({
@@ -157,6 +179,7 @@ function mapSummary(
     ),
     status: dto.status,
     sessionCount: dto.sessionCount,
+    cancellationDeadline: dto.cancellationDeadline ?? null,
     firstLesson: dto.firstLesson
       ? {
           date: dto.firstLesson.date,
@@ -170,6 +193,14 @@ function mapSummary(
 function mapDetail(
   dto: z.infer<typeof lessonScheduleDetailDtoSchema>,
 ): AttendanceScheduleLiveDetail {
+  const roster =
+    dto.roster?.academicYearId && dto.roster.mode
+      ? {
+          academicYearId: dto.roster.academicYearId,
+          mode: dto.roster.mode,
+          ids: dto.roster.ids ?? [],
+        }
+      : null;
   return {
     ...mapSummary(dto),
     lessons: dto.lessons.map((lesson) => ({
@@ -177,6 +208,7 @@ function mapDetail(
       startTime: lesson.startTime,
       endTime: lesson.endTime,
     })),
+    roster,
   };
 }
 
@@ -188,7 +220,10 @@ function parseDetailForTarget(raw: unknown, id: AttendanceScheduleId) {
   return mapDetail(parsed.data);
 }
 
-function toRequestBody(draft: AttendanceScheduleLiveDraft): LessonScheduleBody {
+function toRequestBody(
+  draft: AttendanceScheduleLiveDraft,
+  isCreate: boolean,
+): LessonScheduleBody {
   return {
     name: draft.name,
     note: draft.note.length > 0 ? draft.note : null,
@@ -201,6 +236,19 @@ function toRequestBody(draft: AttendanceScheduleLiveDraft): LessonScheduleBody {
     endTime: normalizeApiTime(draft.endTime),
     earlyAttendanceMinutesText: draft.earlyMinutesText,
     lateAttendanceMinutesText: draft.lateMinutesText,
+    ...(isCreate && draft.expectedCurrentAcademicYearId
+      ? { expectedCurrentAcademicYearId: draft.expectedCurrentAcademicYearId }
+      : {}),
+    ...(isCreate && draft.roster
+      ? {
+          roster: {
+            academicYearId: draft.roster.academicYearId,
+            mode: draft.roster.mode,
+            ids:
+              draft.roster.mode === "all-assigned" ? [] : draft.roster.ids,
+          },
+        }
+      : {}),
   };
 }
 
@@ -303,12 +351,120 @@ export function createAttendanceSchedulesLiveService(
     return collected;
   }
 
+  type ScheduleWriteAction = "create" | "update" | "occurrence" | "roster";
+
+  function classifyValidationError(
+    error: HttpError,
+    action: ScheduleWriteAction,
+  ): AttendanceScheduleRuleError | null {
+    const errors = error.validationErrors;
+    if (!errors) return null;
+    for (const [rawField, rawMessages] of Object.entries(errors)) {
+      const field = rawField.toLowerCase();
+      const joined = rawMessages.join(" ").toLowerCase();
+      if (field === "startdate") {
+        if (joined.includes("future")) {
+          return new AttendanceScheduleRuleError(
+            "Buổi học đầu tiên phải bắt đầu trong tương lai. Vui lòng chọn từ ngày hoặc khung giờ sau thời điểm hiện tại.",
+            "startDate",
+          );
+        }
+        return new AttendanceScheduleRuleError(
+          "Từ ngày không hợp lệ. Vui lòng kiểm tra lại.",
+          "startDate",
+        );
+      }
+      if (field === "enddate") {
+        return new AttendanceScheduleRuleError(
+          "Đến ngày phải lớn hơn hoặc bằng từ ngày.",
+          "endDate",
+        );
+      }
+      if (field === "weekdays") {
+        if (joined.includes("no selected weekday")) {
+          return new AttendanceScheduleRuleError(
+            "Khoảng ngày và các thứ đã chọn không tạo ra buổi học nào.",
+            "weekdays",
+          );
+        }
+        return new AttendanceScheduleRuleError(
+          "Vui lòng chọn ít nhất một thứ trong tuần.",
+          "weekdays",
+        );
+      }
+      if (field === "starttime") {
+        return new AttendanceScheduleRuleError(
+          "Giờ bắt đầu không hợp lệ. Vui lòng kiểm tra lại.",
+          "startTime",
+        );
+      }
+      if (field === "endtime") {
+        return new AttendanceScheduleRuleError(
+          "Giờ kết thúc phải sau giờ bắt đầu trong cùng ngày.",
+          "endTime",
+        );
+      }
+      if (field === "name") {
+        return new AttendanceScheduleRuleError(
+          "Tên lịch điểm danh không hợp lệ. Vui lòng kiểm tra lại.",
+          "name",
+        );
+      }
+      if (field === "earlyattendanceminutes") {
+        return new AttendanceScheduleRuleError(
+          "Thời gian điểm danh sớm phải là số nguyên không âm.",
+          "earlyMinutes",
+        );
+      }
+      if (field === "lateattendanceminutes") {
+        return new AttendanceScheduleRuleError(
+          "Thời gian điểm danh trễ phải là số nguyên không âm.",
+          "lateMinutes",
+        );
+      }
+      if (field === "roster" || field.startsWith("roster.")) {
+        if (joined.includes("dedicated roster action")) {
+          return new AttendanceScheduleRuleError(
+            "Vui lòng dùng chức năng Danh sách điểm danh để thay đổi đối tượng của lịch đã lưu.",
+          );
+        }
+        if (joined.includes("academic year")) {
+          return new AttendanceScheduleRuleError(
+            "Khoảng ngày của lịch phải nằm trong phạm vi năm học đã chọn.",
+            "startDate",
+          );
+        }
+        return new AttendanceScheduleRuleError(
+          "Danh sách đối tượng điểm danh không hợp lệ. Vui lòng kiểm tra lại.",
+        );
+      }
+    }
+    if (action === "occurrence") {
+      return new AttendanceScheduleRuleError(
+        "Thông tin giờ buổi học không hợp lệ. Vui lòng kiểm tra lại.",
+      );
+    }
+    if (action === "roster") {
+      return new AttendanceScheduleRuleError(
+        "Thông tin danh sách điểm danh không hợp lệ. Vui lòng kiểm tra lại.",
+      );
+    }
+    return null;
+  }
+
   async function classifyWriteError(
     error: unknown,
+    action: ScheduleWriteAction,
     draft?: AttendanceScheduleLiveDraft,
     editingId?: AttendanceScheduleId,
   ): Promise<Error> {
     if (error instanceof HttpError) {
+      if (action === "create" && error.problemCode === "current_academic_year_changed") {
+        return new AttendanceScheduleRuleError(registrationYearChangedMessage, undefined, "changed");
+      }
+      if (action === "create" && error.problemCode === "current_academic_year_not_selected") {
+        return new AttendanceScheduleRuleError(registrationYearMissingMessage, undefined, "missing");
+      }
       if (error.problemCode === "lesson_schedule_overlap") {
         const directConflict = readConflictFromError(error);
         if (directConflict) {
@@ -335,7 +491,9 @@ export function createAttendanceSchedulesLiveService(
       }
       if (error.problemCode === "lesson_schedule_started") {
         return new AttendanceScheduleRuleError(
-          "Không thể chỉnh sửa lịch điểm danh khi buổi học đầu tiên đã bắt đầu.",
+          action === "roster"
+            ? "Không thể cập nhật danh sách điểm danh vì buổi học đầu tiên đã bắt đầu."
+            : "Không thể chỉnh sửa lịch điểm danh khi buổi học đầu tiên đã bắt đầu.",
         );
       }
       if (error.problemCode === "lesson_occurrence_started") {
@@ -343,7 +501,9 @@ export function createAttendanceSchedulesLiveService(
       }
       if (error.problemCode === "lesson_schedule_cancelled") {
         return new AttendanceScheduleRuleError(
-          "Không thể chỉnh sửa lịch điểm danh đã hủy.",
+          action === "roster"
+            ? "Không thể cập nhật danh sách điểm danh của lịch đã hủy."
+            : "Không thể chỉnh sửa lịch điểm danh đã hủy.",
         );
       }
       if (error.problemCode === "resource_in_use") {
@@ -357,13 +517,22 @@ export function createAttendanceSchedulesLiveService(
         );
       }
       if (error.status === 403 || error.kind === "forbidden") {
+        const forbiddenByAction: Record<ScheduleWriteAction, string> = {
+          create: "Bạn không có quyền đăng ký lịch điểm danh.",
+          update: "Bạn không có quyền cập nhật lịch điểm danh.",
+          occurrence: "Bạn không có quyền chỉnh sửa giờ buổi học.",
+          roster: "Bạn không có quyền cập nhật danh sách điểm danh.",
+        };
+        return new AttendanceScheduleRuleError(forbiddenByAction[action]);
+      }
+      if (error.problemCode === "roster_cutoff_crossed") {
         return new AttendanceScheduleRuleError(
-          "Bạn không có quyền lưu lịch điểm danh.",
+          "Không thể cập nhật danh sách điểm danh vì đã quá thời hạn trước giờ học.",
         );
       }
       if (error.problemCode === "storage_busy" || error.status === 503) {
         return new AttendanceScheduleRuleError(
-          "Hệ thống đang bận. Vui lòng thử lại.",
+          "Hệ thống đang bận. Vui lòng thử lại sau ít phút.",
         );
       }
       if (
@@ -371,9 +540,19 @@ export function createAttendanceSchedulesLiveService(
         error.problemCode === "validation_failed" ||
         error.problemCode === "binding_failed"
       ) {
-        return new AttendanceScheduleRuleError(
-          "Thông tin lịch điểm danh không hợp lệ. Vui lòng kiểm tra lại.",
-        );
+        const specific = classifyValidationError(error, action);
+        if (specific) return specific;
+        const invalidByAction: Record<ScheduleWriteAction, string> = {
+          create:
+            "Thông tin đăng ký lịch điểm danh chưa hợp lệ. Vui lòng kiểm tra lại các trường đã nhập.",
+          update:
+            "Thông tin cập nhật lịch điểm danh chưa hợp lệ. Vui lòng kiểm tra lại các trường đã nhập.",
+          occurrence:
+            "Thông tin giờ buổi học không hợp lệ. Vui lòng kiểm tra lại.",
+          roster:
+            "Thông tin danh sách điểm danh không hợp lệ. Vui lòng kiểm tra lại.",
+        };
+        return new AttendanceScheduleRuleError(invalidByAction[action]);
       }
     }
     return error instanceof Error
@@ -383,29 +562,39 @@ export function createAttendanceSchedulesLiveService(
 
   function classifyCancelError(error: unknown): Error {
     if (error instanceof HttpError) {
-      if (error.problemCode === "lesson_schedule_started") {
+      if (error.problemCode === "lesson_schedule_ended") {
         return new AttendanceScheduleRuleError(
-          "Không thể hủy lịch điểm danh khi buổi học đầu tiên đã bắt đầu.",
+          "Không thể hủy lịch điểm danh vì buổi học cuối cùng đã kết thúc.",
+          undefined,
+          "cancel-unavailable",
         );
       }
       if (error.problemCode === "lesson_schedule_cancelled") {
         return new AttendanceScheduleRuleError(
           "Lịch điểm danh này đã được hủy trước đó.",
+          undefined,
+          "cancel-unavailable",
         );
       }
       if (error.problemCode === "resource_in_use") {
         return new AttendanceScheduleRuleError(
           "Không thể hủy lịch điểm danh vì đã có dữ liệu điểm danh liên kết.",
+          undefined,
+          "cancel-unavailable",
         );
       }
       if (error.problemCode === "resource_not_found") {
         return new AttendanceScheduleRuleError(
           "Lịch điểm danh không còn tồn tại.",
+          undefined,
+          "cancel-unavailable",
         );
       }
       if (error.status === 403 || error.kind === "forbidden") {
         return new AttendanceScheduleRuleError(
           "Bạn không có quyền hủy lịch điểm danh.",
+          undefined,
+          "cancel-unavailable",
         );
       }
       if (error.problemCode === "storage_busy" || error.status === 503) {
@@ -490,7 +679,7 @@ export function createAttendanceSchedulesLiveService(
       await checkOverlapBeforeWrite(input);
       try {
         const raw = await session.withToken((token, sessionSignal) =>
-          postApiCatalogLessonSchedules(toRequestBody(input), {
+          postApiCatalogLessonSchedules(toRequestBody(input, true), {
             bearerToken: token,
             signal: sessionSignal,
           }),
@@ -501,7 +690,7 @@ export function createAttendanceSchedulesLiveService(
         }
         return mapDetail(parsed.data);
       } catch (error) {
-        throw await classifyWriteError(error, input);
+        throw await classifyWriteError(error, "create", input);
       }
     },
 
@@ -513,7 +702,7 @@ export function createAttendanceSchedulesLiveService(
       if (recurrenceChanged) await checkOverlapBeforeWrite(input, id);
       try {
         const raw = await session.withToken((token, sessionSignal) =>
-          putApiCatalogLessonSchedulesById(id, toRequestBody(input), {
+          putApiCatalogLessonSchedulesById(id, toRequestBody(input, false), {
             bearerToken: token,
             signal: sessionSignal,
           }),
@@ -524,7 +713,12 @@ export function createAttendanceSchedulesLiveService(
         }
         return mapDetail(parsed.data);
       } catch (error) {
-        throw await classifyWriteError(error, recurrenceChanged ? input : undefined, id);
+        throw await classifyWriteError(
+          error,
+          "update",
+          recurrenceChanged ? input : undefined,
+          id,
+        );
       }
     },
 
@@ -568,7 +762,32 @@ export function createAttendanceSchedulesLiveService(
         }
         return detail;
       } catch (error) {
-        throw await classifyWriteError(error);
+        throw await classifyWriteError(error, "occurrence");
+      }
+    },
+
+    async updateRoster(
+      id: AttendanceScheduleId,
+      roster: AttendanceScheduleRosterSelection,
+    ): Promise<AttendanceScheduleLiveDetail> {
+      try {
+        const raw = await session.withToken((token, sessionSignal) =>
+          putApiCatalogLessonSchedulesByIdRoster(
+            id,
+            {
+              academicYearId: roster.academicYearId,
+              mode: roster.mode,
+              ids: roster.mode === "all-assigned" ? [] : roster.ids,
+            },
+            {
+              bearerToken: token,
+              signal: sessionSignal,
+            },
+          ),
+        );
+        return parseDetailForTarget(raw, id);
+      } catch (error) {
+        throw await classifyWriteError(error, "roster");
       }
     },
 
@@ -593,4 +812,108 @@ export function createAttendanceSchedulesLiveService(
       return nowProvider();
     },
   };
+}
+
+export async function loadRegistrationYear(
+  session: WebAccessSession,
+  signal?: AbortSignal,
+): Promise<string> {
+  try {
+    const raw = await session.withToken((token, sessionSignal) =>
+      getApiCatalogLessonSchedulesRegistrationContext({
+        bearerToken: token,
+        signal: combineSignals(signal, sessionSignal),
+      }),
+    );
+    const result = z.object({ academicYearId: z.uuid() }).safeParse(raw);
+    if (!result.success) throw new HttpError("invalid-response");
+    return result.data.academicYearId;
+  } catch (error) {
+    if (error instanceof HttpError && error.problemCode === "current_academic_year_not_selected") {
+      throw new AttendanceScheduleRuleError(registrationYearMissingMessage, undefined, "missing");
+    }
+    throw error;
+  }
+}
+
+export async function loadRosterAcademicYears(
+  session: WebAccessSession,
+  signal?: AbortSignal,
+): Promise<RosterYearOption[]> {
+  const raw = await session.withToken((token, sessionSignal) =>
+    getApiCatalogAcademicYears({
+      bearerToken: token,
+      signal: combineSignals(signal, sessionSignal),
+    }),
+  );
+  return raw
+    .map((year) => ({
+      id: year.id,
+      name: year.name,
+      startDate: year.startDate,
+      endDate: year.endDate,
+      isCurrent: Boolean(year.isCurrent),
+    }))
+    .sort((a, b) => {
+      if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
+      return b.startDate.localeCompare(a.startDate);
+    });
+}
+
+export async function loadRosterModeChoices(
+  session: WebAccessSession,
+  mode: Exclude<LessonRosterMode, "all-assigned">,
+  academicYearId: string,
+  signal?: AbortSignal,
+): Promise<RosterChoiceOption[]> {
+  if (mode === "divisions") {
+    const divisions = await session.withToken((token, sessionSignal) =>
+      getApiCatalogDivisions(
+        { academicYearId },
+        { bearerToken: token, signal: combineSignals(signal, sessionSignal) },
+      ),
+    );
+    return divisions.map((d) => ({ id: d.id, label: d.name }));
+  }
+  if (mode === "classrooms") {
+    const classrooms = await session.withToken((token, sessionSignal) =>
+      getApiCatalogClassrooms(
+        { academicYearId },
+        {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        },
+      ),
+    );
+    return classrooms.map((c) => ({
+      id: c.id,
+      label: c.classCode ? `${c.classCode} — ${c.name}` : c.name,
+    }));
+  }
+  const items: RosterChoiceOption[] = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const raw = await session.withToken((token, sessionSignal) =>
+      getApiCatalogCatechistsPaged(
+        { page, pageSize: 100 },
+        {
+          bearerToken: token,
+          signal: combineSignals(signal, sessionSignal),
+        },
+      ),
+    );
+    for (const c of raw.items) {
+      items.push({
+        id: c.id,
+        label: formatCatechistFullName({
+          saintName: c.saintName ?? "",
+          surnameAndMiddleName: c.surnameAndMiddleName,
+          givenName: c.givenName,
+        }),
+      });
+    }
+    if (items.length >= Number(raw.totalCount) || raw.items.length < 100) {
+      break;
+    }
+  }
+  return items;
 }

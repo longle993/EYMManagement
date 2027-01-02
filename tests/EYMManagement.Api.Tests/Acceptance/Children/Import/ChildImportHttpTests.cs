@@ -9,8 +9,8 @@ namespace EYMManagement.Api.Tests.Acceptance;
 public sealed class ChildImportHttpTests
 {
     [Theory]
-    [InlineData("basic", "Children", "Basic details", 3, "Calibri", 11, false)]
-    [InlineData("family-details", "Family Details", "Family details", 5, "Arial", 12, true)]
+    [InlineData("basic", "Thiếu nhi", "Thông tin cơ bản", 3, "Calibri", 11, false)]
+    [InlineData("family-details", "Thông tin gia đình", "Thông tin gia đình", 5, "Arial", 12, true)]
     public async Task Published_blank_has_exact_layout_and_can_be_filled_and_previewed(
         string template, string sheet, string subtitle, int header, string font, int size, bool decorated)
     {
@@ -20,7 +20,7 @@ public sealed class ChildImportHttpTests
         var bytes = await ChildExportWorkbookAssertions.Download(client, $"{Import}/{template}/blank", template);
         var workbook = new ChildExportWorkbookAssertions(bytes);
         var basic = template == "basic";
-        workbook.Layout(sheet, "Children import", subtitle, header, font, size, decorated, decorated,
+        workbook.Layout(sheet, "Nhập danh sách thiếu nhi", subtitle, header, font, size, decorated, decorated,
             basic ? BasicHeaders : FamilyHeaders);
         Assert.DoesNotContain(workbook.DataCells(header), cell => !string.IsNullOrEmpty(workbook.Value(cell)));
         workbook.ColumnStyle(4, font, size, decorated, decorated, "date");
@@ -59,8 +59,8 @@ public sealed class ChildImportHttpTests
         using var client = await AuthorizedAsync(fixture, host: host);
         var bytes = await ChildExportWorkbookAssertions.Download(client, $"{Import}/basic/blank", "basic");
         var workbook = new ChildExportWorkbookAssertions(bytes);
-        workbook.Literal("B1", "Children import");
-        workbook.Literal("B2", "Basic details");
+        workbook.Literal("B1", "Nhập danh sách thiếu nhi");
+        workbook.Literal("B2", "Thông tin cơ bản");
         for (var i = 0; i < indices.Length; i++)
             workbook.Literal($"{(char)('A' + indices[i] - 1)}3", BasicHeaders[i]);
         workbook.VisibleColumns(indices);

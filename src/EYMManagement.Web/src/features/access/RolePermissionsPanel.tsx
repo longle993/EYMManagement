@@ -2,6 +2,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AsyncState } from "@/components/feedback/AsyncState";
+import {
+  GroupedCheckMatrix,
+  type CheckMatrixGroup,
+  type CheckMatrixRow,
+} from "@/components/forms/GroupedCheckMatrix";
 import { Button } from "@/components/ui/button";
 import { useAccessSession, useAccessState } from "./AccessProvider";
 import {
@@ -12,11 +17,40 @@ import {
 import {
   ACTION_LABELS,
   ACTION_ORDER,
+  FUNCTION_GROUPS,
   FUNCTION_LABELS,
   FUNCTION_ORDER,
   permissionKey,
   toPermissionKey,
 } from "./permissions";
+
+function sortActions(actions: readonly string[]): string[] {
+  return [...actions].sort((a, b) => {
+    const idxA = ACTION_ORDER.indexOf(a);
+    const idxB = ACTION_ORDER.indexOf(b);
+    if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+    if (idxA === -1) return 1;
+    if (idxB === -1) return -1;
+    return idxA - idxB;
+  });
+}
+
+function buildRow(fn: string, actions: readonly string[]): CheckMatrixRow {
+  const fnLabel = FUNCTION_LABELS[fn] ?? fn;
+  return {
+    id: fn,
+    label: fnLabel,
+    items: sortActions(actions).map((action) => {
+      const key = permissionKey(fn, action);
+      const actionLabel = ACTION_LABELS[action] ?? action;
+      return {
+        key,
+        label: actionLabel,
+        ariaLabel: `${fnLabel} - ${actionLabel} (${key})`,
+      };
+    }),
+  };
+}
 
 export function RolePermissionsPanel({
   roleId,
@@ -60,7 +94,7 @@ export function RolePermissionsPanel({
   const detail = detailQuery.data;
   const isProtectedAdminRole =
     detail.name.trim().toLowerCase() === "administrator";
-  const grantedSet = new Set(detail.grantedPermissions.map(toPermissionKey));
+  const grantedSet = new Set<string>(detail.grantedPermissions.map(toPermissionKey));
   const supportedByFunction = new Map<string, string[]>();
 
   for (const pair of detail.supportedPermissions) {
@@ -71,27 +105,69 @@ export function RolePermissionsPanel({
     supportedByFunction.set(pair.function, list);
   }
 
-  const orderedFunctions = [...supportedByFunction.keys()].sort((a, b) => {
-    const idxA = FUNCTION_ORDER.indexOf(a);
-    const idxB = FUNCTION_ORDER.indexOf(b);
-    if (idxA === -1 && idxB === -1) return a.localeCompare(b);
-    if (idxA === -1) return 1;
-    if (idxB === -1) return -1;
-    return idxA - idxB;
-  });
+  const groupedFunctions = new Set<string>();
+  const matrixGroups: CheckMatrixGroup[] = [];
 
-  async function togglePermission(fn: string, action: string, enable: boolean) {
+  for (const group of FUNCTION_GROUPS) {
+    const rows: CheckMatrixRow[] = [];
+    for (const fn of group.functions) {
+      const actions = supportedByFunction.get(fn);
+      if (!actions || actions.length === 0) continue;
+      groupedFunctions.add(fn);
+      rows.push(buildRow(fn, actions));
+    }
+    if (rows.length > 0) {
+      matrixGroups.push({
+        id: group.id,
+        label: group.label,
+        rows,
+      });
+    }
+  }
+
+  const ungroupedFunctions = [...supportedByFunction.keys()]
+    .filter((fn) => !groupedFunctions.has(fn))
+    .sort((a, b) => {
+      const idxA = FUNCTION_ORDER.indexOf(a);
+      const idxB = FUNCTION_ORDER.indexOf(b);
+      if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+      if (idxA === -1) return 1;
+      if (idxB === -1) return -1;
+      return idxA - idxB;
+    });
+
+  if (ungroupedFunctions.length > 0) {
+    matrixGroups.push({
+      id: "other",
+      label: "Khác",
+      rows: ungroupedFunctions.map((fn) =>
+        buildRow(fn, supportedByFunction.get(fn) ?? []),
+      ),
+    });
+  }
+
+  async function applyPermissions(keys: readonly string[], enable: boolean) {
     if (locked || busyKey !== null) {
       return;
     }
-    const key = permissionKey(fn, action);
-    setBusyKey(key);
+    const pendingKeys = keys.filter((key) =>
+      enable ? !grantedSet.has(key) : grantedSet.has(key),
+    );
+    if (pendingKeys.length === 0) return;
+
+    setBusyKey(pendingKeys.length === 1 ? pendingKeys[0] : "batch");
     try {
-      await session.withToken((token, signal) =>
-        enable
-          ? service.grantPermission(token, roleId, fn, action, { signal })
-          : service.revokePermission(token, roleId, fn, action, { signal }),
-      );
+      for (const key of pendingKeys) {
+        const separator = key.indexOf(":");
+        if (separator === -1) continue;
+        const fn = key.slice(0, separator);
+        const action = key.slice(separator + 1);
+        await session.withToken((token, signal) =>
+          enable
+            ? service.grantPermission(token, roleId, fn, action, { signal })
+            : service.revokePermission(token, roleId, fn, action, { signal }),
+        );
+      }
       await queryClient.invalidateQueries({
         queryKey: ["access", "role-detail", state.generation, roleId],
       });
@@ -150,79 +226,17 @@ export function RolePermissionsPanel({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-auto rounded-field border border-border">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 border-b border-border bg-surface">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                Chức năng
-              </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                Quyền thao tác
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {orderedFunctions.map((fn) => {
-              const actions = [...(supportedByFunction.get(fn) ?? [])].sort(
-                (a, b) => {
-                  const idxA = ACTION_ORDER.indexOf(a);
-                  const idxB = ACTION_ORDER.indexOf(b);
-                  if (idxA === -1 && idxB === -1) return a.localeCompare(b);
-                  if (idxA === -1) return 1;
-                  if (idxB === -1) return -1;
-                  return idxA - idxB;
-                },
-              );
-              const fnLabel = FUNCTION_LABELS[fn] ?? fn;
-
-              return (
-                <tr key={fn} className="border-b border-border last:border-0">
-                  <th
-                    scope="row"
-                    className="whitespace-nowrap px-4 py-3 font-medium"
-                  >
-                    {fnLabel}
-                  </th>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-3">
-                      {actions.map((action) => {
-                        const key = permissionKey(fn, action);
-                        const checked = grantedSet.has(key);
-                        const actionLabel = ACTION_LABELS[action] ?? action;
-                        const ariaLabel = `${fnLabel} - ${actionLabel} (${key})`;
-
-                        return (
-                          <label
-                            key={key}
-                            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-field border border-border px-2.5 py-1 text-xs font-medium has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
-                          >
-                            <input
-                              type="checkbox"
-                              aria-label={ariaLabel}
-                              checked={checked}
-                              disabled={locked || busyKey !== null}
-                              onChange={(event) => {
-                                void togglePermission(
-                                  fn,
-                                  action,
-                                  event.target.checked,
-                                );
-                              }}
-                              className="size-4 accent-primary"
-                            />
-                            <span>{actionLabel}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <GroupedCheckMatrix
+        groups={matrixGroups}
+        selectedKeys={grantedSet}
+        disabled={locked || busyKey !== null}
+        onToggleItem={(key, nextChecked) => {
+          void applyPermissions([key], nextChecked);
+        }}
+        onToggleMany={(keys, nextChecked) => {
+          void applyPermissions(keys, nextChecked);
+        }}
+      />
     </div>
   );
 }

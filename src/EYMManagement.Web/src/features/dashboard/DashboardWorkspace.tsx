@@ -1,23 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
-  CalendarDays,
-  CalendarPlus,
-  ContactRound,
-  Layers,
   LogOut,
-  Plus,
   Presentation,
-  ScanLine,
   School,
-  ShieldCheck,
   SlidersHorizontal,
-  UserRound,
-  UserRoundCheck,
   Users,
-  X,
-  Zap,
-  type LucideIcon,
 } from "lucide-react";
 import { Popover } from "radix-ui";
 import {
@@ -28,11 +16,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { WidgetFrame } from "@/components/widgets/WidgetFrame";
+import {
+  BentoCard,
+  BentoGrid,
+  type BentoCardSpan,
+} from "@/components/widgets/BentoDashboard";
 import { WidgetGrid } from "@/components/widgets/WidgetGrid";
 import {
   useDemoAttendanceSchedules,
@@ -68,6 +59,7 @@ import {
 } from "@/features/classrooms";
 import { divisionSummaryKey } from "@/features/divisions";
 import { divisionBadgeClass } from "@/lib/tones";
+import { DashboardShortcuts } from "./DashboardShortcuts";
 import {
   ActivityList,
   DivisionChart,
@@ -367,71 +359,6 @@ export function DashboardWorkspace({
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
-  const [shortcutDialogOpen, setShortcutDialogOpen] = useState(false);
-  const defaultHiddenShortcuts = useMemo(
-    () =>
-      new Set([
-        "/divisions",
-        "/academic-years",
-        "/catechists",
-        "/admin/accounts",
-        "/admin/roles",
-      ]),
-    [],
-  );
-  const [hiddenShortcuts, setHiddenShortcuts] = useState<ReadonlySet<string>>(
-    () => {
-      try {
-        const raw = window.localStorage.getItem(
-          "eym.dashboard.hidden-shortcuts.v1",
-        );
-        if (raw) {
-          const parsed: unknown = JSON.parse(raw);
-          if (
-            Array.isArray(parsed) &&
-            parsed.every((item): item is string => typeof item === "string")
-          ) {
-            return new Set(parsed);
-          }
-        }
-      } catch {
-        // Ignore storage read errors.
-      }
-      return new Set([
-        "/divisions",
-        "/academic-years",
-        "/catechists",
-        "/admin/accounts",
-        "/admin/roles",
-      ]);
-    },
-  );
-
-  function updateHiddenShortcuts(next: ReadonlySet<string>) {
-    setHiddenShortcuts(next);
-    try {
-      window.localStorage.setItem(
-        "eym.dashboard.hidden-shortcuts.v1",
-        JSON.stringify([...next]),
-      );
-    } catch {
-      // Ignore storage write errors.
-    }
-  }
-
-  function removeShortcut(to: string) {
-    updateHiddenShortcuts(new Set([...hiddenShortcuts, to]));
-  }
-
-  function addShortcut(to: string) {
-    updateHiddenShortcuts(
-      new Set([...hiddenShortcuts].filter((item) => item !== to)),
-    );
-  }
-
-  function resetShortcuts() {
-    updateHiddenShortcuts(new Set(defaultHiddenShortcuts));
-  }
 
   function hide(id: string) {
     setHidden((current) => new Set([...current, id]));
@@ -656,129 +583,33 @@ export function DashboardWorkspace({
   const hiddenWidgets = [...statistics, ...widgets].filter((widget) =>
     hidden.has(widget.id),
   );
+  function resolveFallbackSpan(id: string): BentoCardSpan {
+    if (id === "division") return "lg";
+    if (id === "calendar") return "sm";
+    return "md";
+  }
+
   function renderWidget(
     { id, name, body, pending }: DashboardWidget,
     compact = false,
+    index = 0,
   ) {
     return (
       !hidden.has(id) && (
-        <WidgetFrame
+        <BentoCard
           key={id}
-          name={name}
+          title={name}
           hide={() => hide(id)}
           pending={pending}
           compact={compact}
+          span={compact ? "sm" : resolveFallbackSpan(id)}
+          staggerIndex={index}
         >
           {body}
-        </WidgetFrame>
+        </BentoCard>
       )
     );
   }
-
-  const allShortcuts: {
-    label: string;
-    to: string;
-    icon: LucideIcon;
-    tone: string;
-  }[] = [
-    ...(access.permissions.has("QR_ATTENDANCE:SCAN")
-      ? [
-          {
-            label: "Điểm danh QR",
-            to: "/qr-attendance",
-            icon: ScanLine,
-            tone: "bg-accent text-primary",
-          },
-        ]
-      : []),
-    ...(canViewChild
-      ? [
-          {
-            label: "Thiếu nhi",
-            to: "/children",
-            icon: Users,
-            tone: "bg-widget-blue-surface text-widget-blue",
-          },
-        ]
-      : []),
-    ...(canViewClassroom
-      ? [
-          {
-            label: "Lớp học",
-            to: "/classrooms",
-            icon: School,
-            tone: "bg-widget-teal-surface text-widget-teal",
-          },
-        ]
-      : []),
-    ...(canViewSchedule
-      ? [
-          {
-            label: "Đăng ký lịch",
-            to: "/attendance-schedules",
-            icon: CalendarPlus,
-            tone: "bg-widget-orange-surface text-widget-orange",
-          },
-        ]
-      : []),
-    ...(access.permissions.has("CATECHIST_ASSIGNMENT:VIEW")
-      ? [
-          {
-            label: "Phân công GLV",
-            to: "/catechist-assignments",
-            icon: UserRoundCheck,
-            tone: "bg-widget-violet-surface text-widget-violet",
-          },
-        ]
-      : []),
-    ...(canViewCatechist
-      ? [
-          {
-            label: "Giáo lý viên",
-            to: "/catechists",
-            icon: ContactRound,
-            tone: "bg-widget-teal-surface text-widget-teal",
-          },
-        ]
-      : []),
-    ...(canViewDivision
-      ? [
-          {
-            label: "Ngành",
-            to: "/divisions",
-            icon: Layers,
-            tone: "bg-widget-orange-surface text-widget-orange",
-          },
-        ]
-      : []),
-    ...(access.permissions.has("ACADEMIC_YEAR:VIEW")
-      ? [
-          {
-            label: "Năm học",
-            to: "/academic-years",
-            icon: CalendarDays,
-            tone: "bg-widget-blue-surface text-widget-blue",
-          },
-        ]
-      : []),
-    ...(access.isAdministrator
-      ? [
-          {
-            label: "Tài khoản",
-            to: "/admin/accounts",
-            icon: UserRound,
-            tone: "bg-widget-violet-surface text-widget-violet",
-          },
-          {
-            label: "Phân quyền",
-            to: "/admin/roles",
-            icon: ShieldCheck,
-            tone: "bg-accent text-primary",
-          },
-        ]
-      : []),
-  ];
-  const shortcuts = allShortcuts.filter((item) => !hiddenShortcuts.has(item.to));
 
   const visibleStatistics = statistics.filter(
     (widget) => !hidden.has(widget.id),
@@ -787,7 +618,7 @@ export function DashboardWorkspace({
   const hasAnyWidget = statistics.length > 0 || widgets.length > 0;
 
   return (
-    <div className="flex flex-col gap-3 md:h-full md:min-h-0">
+    <div className="flex flex-col gap-3 md:h-full md:min-h-0 md:overflow-y-auto md:pr-1">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
@@ -930,134 +761,23 @@ export function DashboardWorkspace({
         </section>
       ) : (
         <>
-          {allShortcuts.length > 0 && (
-            <section
-              aria-label="Lối tắt nhanh"
-              className="panel flex shrink-0 flex-wrap items-center justify-between gap-2 px-3.5 py-2"
-            >
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-                <Zap aria-hidden className="size-3.5 text-primary" />
-                Lối tắt
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {shortcuts.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface py-1 pr-3 pl-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/35 hover:bg-accent hover:text-primary"
-                  >
-                    <span
-                      className={`grid size-5 place-items-center rounded-full ${item.tone}`}
-                    >
-                      <item.icon aria-hidden className="size-3" />
-                    </span>
-                    {item.label}
-                  </Link>
-                ))}
-                {shortcuts.length === 0 && (
-                  <span className="text-xs text-muted">
-                    Chưa chọn lối tắt nào
-                  </span>
+          <DashboardShortcuts />
+          <div className="eym-bento-canvas flex flex-col gap-4 p-3 sm:p-4">
+            {visibleStatistics.length > 0 && (
+              <WidgetGrid compact>
+                {visibleStatistics.map((widget, index) =>
+                  renderWidget(widget, true, index),
                 )}
-                <button
-                  type="button"
-                  onClick={() => setShortcutDialogOpen(true)}
-                  className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-border bg-surface px-2.5 text-xs font-medium text-muted transition-colors hover:border-primary/40 hover:bg-accent hover:text-primary"
-                >
-                  <Plus aria-hidden className="size-3.5" />
-                  Quản lý lối tắt
-                </button>
-              </div>
-            </section>
-          )}
-          <Dialog.Root
-            open={shortcutDialogOpen}
-            onOpenChange={setShortcutDialogOpen}
-          >
-            <DialogContent width="sm">
-              <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
-                <div>
-                  <Dialog.Title className="text-base font-semibold text-foreground">
-                    Quản lý lối tắt
-                  </Dialog.Title>
-                  <Dialog.Description className="mt-0.5 text-xs text-muted">
-                    Thêm hoặc gỡ các lối tắt hiển thị nhanh trên trang Tổng quan.
-                  </Dialog.Description>
-                </div>
-                <Dialog.Close asChild>
-                  <button
-                    type="button"
-                    aria-label="Đóng"
-                    className="grid size-8 shrink-0 place-items-center rounded-field text-muted transition-colors hover:bg-accent hover:text-foreground"
-                  >
-                    <X aria-hidden className="size-4" />
-                  </button>
-                </Dialog.Close>
-              </div>
-              <div className="divide-y divide-border overflow-y-auto px-5 py-2">
-                {allShortcuts.map((item) => {
-                  const active = !hiddenShortcuts.has(item.to);
-                  return (
-                    <div
-                      key={item.to}
-                      className="flex items-center justify-between gap-3 py-2.5"
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className={`grid size-7 shrink-0 place-items-center rounded-full ${item.tone}`}
-                        >
-                          <item.icon aria-hidden className="size-3.5" />
-                        </span>
-                        <span className="truncate text-sm font-medium text-foreground">
-                          {item.label}
-                        </span>
-                      </div>
-                      {active ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => removeShortcut(item.to)}
-                        >
-                          <X aria-hidden className="size-3.5 text-danger" />
-                          Gỡ
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => addShortcut(item.to)}
-                        >
-                          <Plus
-                            aria-hidden
-                            className="size-3.5 text-widget-blue"
-                          />
-                          Thêm
-                        </Button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
-                <Button variant="ghost" size="sm" onClick={resetShortcuts}>
-                  Khôi phục mặc định
-                </Button>
-                <Dialog.Close asChild>
-                  <Button size="sm">Đóng</Button>
-                </Dialog.Close>
-              </div>
-            </DialogContent>
-          </Dialog.Root>
-          {visibleStatistics.length > 0 && (
-            <WidgetGrid compact>
-              {visibleStatistics.map((widget) => renderWidget(widget, true))}
-            </WidgetGrid>
-          )}
-          {visibleWidgets.length > 0 && (
-            <WidgetGrid fillHeight>
-              {visibleWidgets.map((widget) => renderWidget(widget, false))}
-            </WidgetGrid>
-          )}
+              </WidgetGrid>
+            )}
+            {visibleWidgets.length > 0 && (
+              <BentoGrid framed={false}>
+                {visibleWidgets.map((widget, index) =>
+                  renderWidget(widget, false, index + visibleStatistics.length),
+                )}
+              </BentoGrid>
+            )}
+          </div>
         </>
       )}
     </div>

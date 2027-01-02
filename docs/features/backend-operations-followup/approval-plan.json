@@ -1,0 +1,21 @@
+{
+  "featureId": "backend-operations-followup",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Codex independent /root/tech_lead_approver explicit revision approval of digest 26B5D63A02213F44792BF8D91B9BE71DA1C9E7D194F4BFB9C6F5417FF0421363",
+  "reviewedDigest": "26B5D63A02213F44792BF8D91B9BE71DA1C9E7D194F4BFB9C6F5417FF0421363",
+  "inputs": [
+    {
+      "path": "docs/features/backend-operations-followup/spec.business.en.md",
+      "sha256": "51F05DE36C19D288A14E3E3C01DF95E946EBDDC07C1CCE0372BC274AD12D65B1"
+    },
+    {
+      "path": "docs/features/backend-operations-followup/spec.technical.en.md",
+      "sha256": "C2CC375824477AFD24AF84B61DBB52F482C05B09AA58C243E258C7C867AA5ED2"
+    },
+    {
+      "path": "docs/features/backend-operations-followup/plan.en.md",
+      "sha256": "BAA479C34437135161C3DBAB79337BF62E10692011CA427123AB66541EB7B99A"
+    }
+  ]
+}

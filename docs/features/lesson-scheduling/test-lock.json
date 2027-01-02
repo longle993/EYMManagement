@@ -1,12 +1,12 @@
 {
   "featureId": "lesson-scheduling",
   "approver": "QA",
-  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3A69825b71-e32e-486c-a335-735653cff303; docs/features/catechist-qr-attendance/test-review.en.md SHA-256 9B54A27A8BCAE69C794DBF1A4C9762F34B56189C741D1E9403F3B7CD25FD9DD9",
-  "reviewedDigest": "5E6A30C6E764AE1821B526093F656B7D35731336D2ACD279983FCA7E702AE002",
-  "reason": "QA-approved QR attendance tests update shared regression expectations and fixtures.",
+  "reference": "mcp:launch:187f1ebe490fbe59c487001a05793d82bd7707addd950b8039191f2b5f503443/test-candidate.md",
+  "reviewedDigest": "4EC0F115102FA5345172DB9FFDF14424AB676CBC95D1E333F708E71949F23B3A",
+  "reason": "Independent Stage 6 review of attendance cancellation regression tests and verified pre-existing changes.",
   "evidence": {
-    "path": "docs/features/catechist-qr-attendance/handoff-test.md",
-    "sha256": "39AF749EC33A8C46F0AE0752003823B6D50C0464E963D30911B4C5D3E9A6D020"
+    "path": "docs/features/attendance-cancellation-and-dashboard/test-candidate.md",
+    "sha256": "97316647D6CFEDE79A62266DB759E23EE91BF71CE35975EFDC98ABDF0EEDCA75"
   },
   "documents": [
     {
@@ -65,11 +65,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
-        "sha256": "A511302CF889E144872F84404866523E89123D445D70E921438D661869A18015"
+        "sha256": "035EE1FA36CD38713D0EDC94A06A2146A16456E1C3F3EED86E0E254CC78A37ED"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E"
+        "sha256": "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",

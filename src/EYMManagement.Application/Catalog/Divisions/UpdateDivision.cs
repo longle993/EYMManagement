@@ -20,7 +20,7 @@ internal sealed class UpdateDivisionHandler(ICatalogRepository<Division> divisio
 {
     public async Task<DivisionDto> Handle(UpdateDivisionCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         var division = await divisions.FirstOrDefaultForUpdateAsync(candidate => candidate.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
         var nameKey = CatalogText.Key(command.Name!);

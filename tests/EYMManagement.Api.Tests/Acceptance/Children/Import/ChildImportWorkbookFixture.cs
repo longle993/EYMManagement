@@ -33,8 +33,8 @@ internal static class ChildImportWorkbookFixture
     internal static readonly XNamespace Opc = "http://schemas.openxmlformats.org/package/2006/relationships";
     internal static readonly XNamespace ContentTypes = "http://schemas.openxmlformats.org/package/2006/content-types";
 
-    internal static readonly string[] BasicHeaders = ["Child ID", "Surname and middle name", "Given name", "Date of birth"];
-    internal static readonly string[] FamilyHeaders = ["Surname and middle name", "Given name", "Saint name", "Date of birth", "Parent phone", "Child ID"];
+    internal static readonly string[] BasicHeaders = ["Mã thiếu nhi", "Họ và tên đệm", "Tên", "Ngày sinh"];
+    internal static readonly string[] FamilyHeaders = ["Họ và tên đệm", "Tên", "Tên thánh", "Ngày sinh", "SĐT phụ huynh", "Mã thiếu nhi"];
 
     internal static WebApplicationFactory<Program> WithImportBundle(CatalogApiFactory fixture,
         IReadOnlyList<ReadOnlyMemory<byte>> templates, Action<IServiceCollection>? configure = null) =>
@@ -57,14 +57,14 @@ internal static class ChildImportWorkbookFixture
 
     internal static XDocument BasicDeploymentTemplate() => XDocument.Parse("""
         <importTemplate schemaVersion="1" screen="children" id="basic" label="Synthetic basic deployment" isDefault="true">
-          <layout sheet="Children" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
-            <title>Children import</title><subtitle>Basic details</subtitle>
+          <layout sheet="Thiếu nhi" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
+            <title>Nhập danh sách thiếu nhi</title><subtitle>Thông tin cơ bản</subtitle>
           </layout>
           <columns>
-            <column index="1" field="childId" header="Child ID"/>
-            <column index="2" field="surnameAndMiddleName" header="Surname and middle name"/>
-            <column index="3" field="givenName" header="Given name"/>
-            <column index="4" field="dateOfBirth" header="Date of birth"/>
+            <column index="1" field="childId" header="Mã thiếu nhi"/>
+            <column index="2" field="surnameAndMiddleName" header="Họ và tên đệm"/>
+            <column index="3" field="givenName" header="Tên"/>
+            <column index="4" field="dateOfBirth" header="Ngày sinh"/>
           </columns>
           <writeModes keyField="childId" default="non-overwrite"><mode>non-overwrite</mode><mode>overwrite</mode></writeModes>
         </importTemplate>
@@ -76,16 +76,16 @@ internal static class ChildImportWorkbookFixture
             Encoding.UTF8.GetBytes(basic.ToString(serialization)),
             """
             <importTemplate schemaVersion="1" screen="children" id="family-details" label="Synthetic family deployment" isDefault="false">
-              <layout sheet="Family Details" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
-                <title>Children import</title><subtitle>Family details</subtitle>
+              <layout sheet="Thông tin gia đình" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+                <title>Nhập danh sách thiếu nhi</title><subtitle>Thông tin gia đình</subtitle>
               </layout>
               <columns>
-                <column index="1" field="surnameAndMiddleName" header="Surname and middle name"/>
-                <column index="2" field="givenName" header="Given name"/>
-                <column index="3" field="saintName" header="Saint name"/>
-                <column index="4" field="dateOfBirth" header="Date of birth"/>
-                <column index="5" field="parentPhone" header="Parent phone" blank="clear"/>
-                <column index="6" field="childId" header="Child ID"/>
+                <column index="1" field="surnameAndMiddleName" header="Họ và tên đệm"/>
+                <column index="2" field="givenName" header="Tên"/>
+                <column index="3" field="saintName" header="Tên thánh"/>
+                <column index="4" field="dateOfBirth" header="Ngày sinh"/>
+                <column index="5" field="parentPhone" header="SĐT phụ huynh" blank="clear"/>
+                <column index="6" field="childId" header="Mã thiếu nhi"/>
               </columns>
               <writeModes keyField="childId" default="non-overwrite"><mode>non-overwrite</mode><mode>overwrite</mode></writeModes>
             </importTemplate>
@@ -100,8 +100,8 @@ internal static class ChildImportWorkbookFixture
             item => item.GetProperty("id").GetString() == "basic");
     }
 
-    internal static byte[] Basic(params XElement[] cells) => Workbook("Children", 3, BasicHeaders, cells);
-    internal static byte[] Family(params XElement[] cells) => Workbook("Family Details", 5, FamilyHeaders, cells);
+    internal static byte[] Basic(params XElement[] cells) => Workbook("Thiếu nhi", 3, BasicHeaders, cells);
+    internal static byte[] Family(params XElement[] cells) => Workbook("Thông tin gia đình", 5, FamilyHeaders, cells);
     internal static XElement Text(string coordinate, string value) => new(Sheet + "c",
         new XAttribute("r", coordinate), new XAttribute("t", "inlineStr"),
         new XElement(Sheet + "is", new XElement(Sheet + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), value)));

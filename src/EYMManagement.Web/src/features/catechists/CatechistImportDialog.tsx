@@ -15,6 +15,17 @@ import type {
   CatechistWorkbookTemplate,
 } from "./catechistsTypes";
 
+function formatImportModeLabel(mode: string): string {
+  switch (mode) {
+    case "overwrite":
+      return "Chép đè";
+    case "non-overwrite":
+      return "Không chép đè";
+    default:
+      return mode;
+  }
+}
+
 interface StoredPreviewState {
   readonly file: File;
   readonly templateId: string;
@@ -290,7 +301,7 @@ export function CatechistImportDialog({
               id={`${id}-mode`}
               options={activeTemplate.allowedModes.map((mode) => ({
                 value: mode,
-                label: mode,
+                label: formatImportModeLabel(mode),
               }))}
               value={effectiveMode}
               onValueChange={(nextMode) => {

@@ -1,0 +1,21 @@
+{
+  "featureId": "attendance-cancellation-and-dashboard",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent /root/tech_lead revised pair APPROVED 4ECA034DA9333AA261BBA0F878BFED085FC64E24EC3B53FD31C15A9E3DD91921 after TC-05 correction",
+  "reviewedDigest": "4ECA034DA9333AA261BBA0F878BFED085FC64E24EC3B53FD31C15A9E3DD91921",
+  "inputs": [
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/spec.business.en.md",
+      "sha256": "0B86F68EAA84E2588792A98F9E2249837ACB66351C1E5916FD1F954C95736E36"
+    },
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/spec.technical.en.md",
+      "sha256": "E3A83A4A6DBAA0802F95BBE79032670FD1C103BA8631DD6DCEB9EC1EB89D3D56"
+    },
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/plan.en.md",
+      "sha256": "9C1A4DA786DE63B74DC075F4B9FBF7F52B66CCEEBDF1A6114AE24AF98443E81C"
+    }
+  ]
+}

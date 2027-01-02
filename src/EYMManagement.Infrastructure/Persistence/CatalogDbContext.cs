@@ -3,6 +3,8 @@ using EYMManagement.Infrastructure.Catalog.CatechistQr;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using EYMManagement.Infrastructure.Catalog.Reports;
+using EYMManagement.Infrastructure.Dashboards;
 
 namespace EYMManagement.Infrastructure.Persistence;
 
@@ -41,6 +43,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         AccessModel.Configure(modelBuilder);
         CatalogModel.Configure(modelBuilder);
         CatechistQrModel.Configure(modelBuilder);
+        AttendanceReportingModel.Configure(modelBuilder);
+        DashboardModel.Configure(modelBuilder);
     }
 
     private static bool IsEnabled(object? value) => value switch

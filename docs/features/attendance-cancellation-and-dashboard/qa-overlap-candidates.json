@@ -1,0 +1,26 @@
+[
+  {
+    "id": "account-catechist-and-year-access",
+    "digest": "C1770B22A486570048A662879ACD36591C68C62D97E6887DAEE7509A2F9DB5BC"
+  },
+  {
+    "id": "jwt-identity",
+    "digest": "849B919AEF677B7415E5B9F6381BC637D9AF5EE0E285BD2750FD9085C08FC8C9"
+  },
+  {
+    "id": "catalog-excel-openapi-followup",
+    "digest": "9A76EA32BCE219BF5E6E1364587FD0BF3EC61B31BFBB16A722E75F31E12A5531"
+  },
+  {
+    "id": "excel-import-export",
+    "digest": "FE1F6084FF4C391FB9644900AC5B65127ECE01168EC70C9F6112F02DBA8F9448"
+  },
+  {
+    "id": "catechist-attendance",
+    "digest": "6D0B3E9FE7FD4C958DAFBEB4775D64384F455C80519578025F30195F2B23F354"
+  },
+  {
+    "id": "catechist-classroom-excel",
+    "digest": "C4F7E43E9F8285FAA3E6F72A1390D4894F7250CAC5BABB53AF1F7DA781F8E520"
+  }
+]

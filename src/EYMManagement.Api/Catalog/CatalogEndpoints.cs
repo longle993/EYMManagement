@@ -24,6 +24,8 @@ internal static class CatalogEndpoints
         services.AddScoped<CatechistEndpoints>();
         services.AddScoped<CatechistAssignmentEndpoints>();
         services.AddScoped<LessonScheduleEndpoints>();
+        services.AddScoped<AttendanceLeaveEndpoints>();
+        services.AddScoped<AttendanceReportEndpoints>();
         services.AddScoped<CatechistAttendanceEndpoints>();
         services.AddScoped<CatechistQrEndpoints>();
         services.AddScoped<QrAttendanceEndpoints>();
@@ -44,6 +46,8 @@ internal static class CatalogEndpoints
         CatalogWorkbookExportEndpoints.Map(catalog);
         CatechistAssignmentEndpoints.Map(catalog);
         LessonScheduleEndpoints.Map(catalog);
+        AttendanceReportEndpoints.Map(catalog);
+        AttendanceLeaveEndpoints.Map(catalog, app.MapGroup("/api/catalog").RequireAuthorization(AccessAuthorization.AuthenticatedPolicy));
         CatechistAttendanceEndpoints.Map(catalog);
         CatechistQrEndpoints.Map(catalog);
         QrAttendanceEndpoints.Map(catalog);

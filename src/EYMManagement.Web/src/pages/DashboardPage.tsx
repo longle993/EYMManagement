@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useAccessSession } from "@/features/access";
 import { createClassroomsLiveService } from "@/features/classrooms";
-import { DashboardWorkspace } from "@/features/dashboard";
+import { ConfiguredDashboard, DashboardWorkspace } from "@/features/dashboard";
 
 export function DashboardPage() {
   const session = useAccessSession();
@@ -9,5 +9,9 @@ export function DashboardPage() {
     () => createClassroomsLiveService(session),
     [session],
   );
-  return <DashboardWorkspace classroomsService={classroomsService} />;
+  return (
+    <ConfiguredDashboard
+      fallback={<DashboardWorkspace classroomsService={classroomsService} />}
+    />
+  );
 }

@@ -24,5 +24,5 @@ internal sealed class BulkDeleteClassroomsHandler(
             ids => row => Enumerable.Contains(ids, row.Id),
             async (ids, token) =>
                 await assignments.AnyAsync(assignment => Enumerable.Contains(ids, assignment.ClassroomId), token)
-                || await enrollments.AnyAsync(enrollment => Enumerable.Contains(ids, enrollment.ClassroomId), token), ct);
+                || await enrollments.AnyAsync(enrollment => Enumerable.Contains(ids, enrollment.ClassroomId), token), ct, rebuildRosters: true);
 }

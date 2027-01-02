@@ -34,6 +34,14 @@ internal sealed class AccessPolicyReader(CatalogDbContext db) : IAccessPolicyRea
             user.Status == AccessStatus.Active
         select user.Id;
 
+    internal static IQueryable<Guid> ActiveRoleIds(CatalogDbContext db, Guid accountId) =>
+        from membership in db.Set<AccessUserRole>()
+        join user in db.Set<AccessUser>() on membership.UserId equals user.Id
+        join role in db.Set<Roles>() on membership.RoleId equals role.Id
+        where user.Id == accountId && user.Status == AccessStatus.Active &&
+            role.Status == AccessStatus.Active && membership.Status == AccessStatus.Active
+        select role.Id;
+
     public Task<bool> HasGrantAsync(Guid accountId, string function, string action, CancellationToken ct) =>
         EffectiveGrantPairs(db, accountId, function, action).AnyAsync(ct);
 

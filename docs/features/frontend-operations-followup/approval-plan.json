@@ -1,0 +1,21 @@
+{
+  "featureId": "frontend-operations-followup",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Codex Tech Lead /root/plan_approver, 2026-12-30 message: APPROVED exact English Technical Spec and Implementation Plan for frontend-operations-followup, candidate A758205F5945622F7B4B3AE48205389B7DA282008FDE5A8E353BF5C073F4DE01.",
+  "reviewedDigest": "A758205F5945622F7B4B3AE48205389B7DA282008FDE5A8E353BF5C073F4DE01",
+  "inputs": [
+    {
+      "path": "docs/features/frontend-operations-followup/spec.business.en.md",
+      "sha256": "C151317D94AE3AE7988D93B9FBF6FD0152F082F24C9A3D876813AE3B8750C987"
+    },
+    {
+      "path": "docs/features/frontend-operations-followup/spec.technical.en.md",
+      "sha256": "4DB7C07BF055F43D893F5739F154F4B9B38778D378E3142895F7D7A8D86A396F"
+    },
+    {
+      "path": "docs/features/frontend-operations-followup/plan.en.md",
+      "sha256": "AB33E99355C23B540C03508E50016296E1AD64692410A232D42922DEFFBD3753"
+    }
+  ]
+}

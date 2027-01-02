@@ -23,6 +23,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { parseDisplayDate } from "@/lib/date-only";
 import { SelectField } from "@/components/ui/select-field";
 import { Tooltip } from "@/components/ui/tooltip";
+import {
+  GroupedCheckMatrix,
+  type CheckMatrixGroup,
+} from "@/components/forms/GroupedCheckMatrix";
+import {
+  BentoCard,
+  BentoCardSkeleton,
+  BentoGrid,
+  RadialProgress,
+} from "@/components/widgets/BentoDashboard";
 import { WidgetFrame } from "@/components/widgets/WidgetFrame";
 import { WidgetGrid } from "@/components/widgets/WidgetGrid";
 
@@ -97,7 +107,41 @@ export function DesignSystemPage() {
   const [sampleOrder, setSampleOrder] = useState("Tên A–Z");
   const [samplePage, setSamplePage] = useState(1);
   const [samplePageSize, setSamplePageSize] = useState<StandardPageSize>(25);
+  const [sampleMatrix, setSampleMatrix] = useState<ReadonlySet<string>>(
+    () => new Set(["CLASS:VIEW", "CHILD:VIEW"]),
+  );
   const trigger = useRef<HTMLElement | null>(null);
+
+  const sampleMatrixGroups: CheckMatrixGroup[] = [
+    {
+      id: "catalog",
+      label: "Danh mục",
+      rows: [
+        {
+          id: "CLASS",
+          label: "Lớp học",
+          items: [
+            { key: "CLASS:VIEW", label: "Xem" },
+            { key: "CLASS:CREATE", label: "Thêm" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "management",
+      label: "Quản lý",
+      rows: [
+        {
+          id: "CHILD",
+          label: "Thiếu nhi",
+          items: [
+            { key: "CHILD:VIEW", label: "Xem" },
+            { key: "CHILD:UPDATE", label: "Cập nhật" },
+          ],
+        },
+      ],
+    },
+  ];
   function showDialog(kind: "form" | "confirmation") {
     trigger.current =
       document.activeElement instanceof HTMLElement
@@ -374,6 +418,40 @@ export function DesignSystemPage() {
             </Button>
           )}
         </WidgetGrid>
+        <BentoGrid>
+          <BentoCard title="Tỷ lệ hoàn thành" span="sm">
+            <RadialProgress
+              value={75}
+              label="Tỷ lệ điểm danh"
+              sublabel="75% đúng giờ"
+            />
+          </BentoCard>
+          <BentoCardSkeleton variant="chart" span="lg" />
+        </BentoGrid>
+      </Example>
+      <Example name="Ma trận phân quyền theo nhóm">
+        <GroupedCheckMatrix
+          groups={sampleMatrixGroups}
+          selectedKeys={sampleMatrix}
+          onToggleItem={(key, nextChecked) => {
+            setSampleMatrix((prev) => {
+              const next = new Set(prev);
+              if (nextChecked) next.add(key);
+              else next.delete(key);
+              return next;
+            });
+          }}
+          onToggleMany={(keys, nextChecked) => {
+            setSampleMatrix((prev) => {
+              const next = new Set(prev);
+              for (const key of keys) {
+                if (nextChecked) next.add(key);
+                else next.delete(key);
+              }
+              return next;
+            });
+          }}
+        />
       </Example>
       {dialog === "form" && (
         <FormDialog

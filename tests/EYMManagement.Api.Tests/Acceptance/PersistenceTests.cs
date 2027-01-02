@@ -27,7 +27,9 @@ public sealed class PersistenceTests
         CurrentAcademicYearMigrationTests.Migration,
         "20261228000000_AddCatechistAttendance",
         "20261229000000_AddCatechistQrCodes",
-        "20261230000000_AddChildEnrollments"
+        "20261230000000_AddChildEnrollments",
+        "20270101000000_AddAttendanceReporting",
+        "20270101000100_AddDashboardLayouts"
     ];
 
     [Fact]

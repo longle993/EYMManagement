@@ -1,0 +1,21 @@
+{
+  "featureId": "catechist-attendance-report-dashboard",
+  "stage": "plan",
+  "approver": "Tech Lead",
+  "reference": "Independent Tech Lead /root/tech_lead_plan_review approved the exact revised English Plan and technical specification in this feature chat.",
+  "reviewedDigest": "76D09063A8F89EE26E0E921ED1DCCF5329D3B9BC6B188D8E1239D828FEA01AD1",
+  "inputs": [
+    {
+      "path": "docs/features/catechist-attendance-report-dashboard/spec.business.en.md",
+      "sha256": "DB2728D0C4EACA90C91C762AB0471DA14CC721CDF3D3EBD0379B12287F5A839B"
+    },
+    {
+      "path": "docs/features/catechist-attendance-report-dashboard/spec.technical.en.md",
+      "sha256": "20C6926B8A413322DFF2DDF4E5A9767B529D9EB829332062AC3D6AABE9601C46"
+    },
+    {
+      "path": "docs/features/catechist-attendance-report-dashboard/plan.en.md",
+      "sha256": "71560894D3929EF79EB407C015009C220A4B4CBDF4B50381B3B708EED1C16BDE"
+    }
+  ]
+}

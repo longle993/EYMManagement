@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<importTemplate schemaVersion="1" screen="classrooms" id="roster" label="Classrooms roster" isDefault="false">
-  <layout sheet="Classrooms roster" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
-    <title>Classrooms import</title>
-    <subtitle>Roster layout</subtitle>
+<importTemplate schemaVersion="1" screen="classrooms" id="roster" label="Lớp học - Danh sách" isDefault="false">
+  <layout sheet="Danh sách lớp học" headerRow="5" fontFamily="Arial" fontSize="12" bold="true" italic="true">
+    <title>Nhập danh sách lớp học</title>
+    <subtitle>Mẫu danh sách</subtitle>
   </layout>
   <columns>
-    <column index="1" field="academicYearId" header="Academic year ID"/>
-    <column index="2" field="classCode" header="Class code"/>
-    <column index="3" field="name" header="Classroom name"/>
-    <column index="4" field="divisionId" header="Division ID"/>
-    <column index="5" field="classroomId" header="Classroom ID"/>
+    <column index="1" field="academicYearId" header="ID năm học"/>
+    <column index="2" field="classCode" header="Mã lớp"/>
+    <column index="3" field="name" header="Tên lớp học"/>
+    <column index="4" field="divisionId" header="ID ngành"/>
+    <column index="5" field="classroomId" header="ID lớp học"/>
   </columns>
   <writeModes keyField="classroomId" default="non-overwrite"><mode>non-overwrite</mode><mode>overwrite</mode></writeModes>
 </importTemplate>

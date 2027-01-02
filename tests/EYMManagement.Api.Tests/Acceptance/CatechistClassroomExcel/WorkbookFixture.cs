@@ -60,12 +60,12 @@ internal static class WorkbookFixture
 
     internal static XElement[] Person(byte[] blank, int row, string surname = "Fixture", string given = "Person",
         string dob = "1997-01-02") =>
-        [Field(blank, row, "Surname and middle name", surname), Field(blank, row, "Given name", given),
-            Field(blank, row, "Date of birth", dob)];
+        [Field(blank, row, "Họ và tên đệm", surname), Field(blank, row, "Tên", given),
+            Field(blank, row, "Ngày sinh", dob)];
 
     internal static XElement[] Classroom(byte[] blank, int row, Guid year, string code, string name, Guid division) =>
-        [Field(blank, row, "Academic year ID", year.ToString()), Field(blank, row, "Class code", code),
-            Field(blank, row, "Classroom name", name), Field(blank, row, "Division ID", division.ToString())];
+        [Field(blank, row, "ID năm học", year.ToString()), Field(blank, row, "Mã lớp", code),
+            Field(blank, row, "Tên lớp học", name), Field(blank, row, "ID ngành", division.ToString())];
 
     internal static Task<HttpResponseMessage> Review(HttpClient client, string screen, byte[] workbook,
         string report = "detailed", string? mode = null, string template = "basic") =>

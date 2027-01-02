@@ -548,6 +548,7 @@ for (const replaceSession of [false, true]) {
     if (!replaceSession) {
       await expect(page).toHaveURL(/\/login(\?|$)/);
       await expect.poll(() => access.getActiveSessionId()).toBeNull();
+      await page.unrouteAll({ behavior: "ignoreErrors" });
       return;
     }
 
@@ -573,6 +574,7 @@ for (const replaceSession of [false, true]) {
       expect(writes).toBe(1);
     } finally {
       release();
+      await page.unrouteAll({ behavior: "ignoreErrors" });
       await otherTab.unrouteAll({ behavior: "wait" });
       await otherTab.close();
     }

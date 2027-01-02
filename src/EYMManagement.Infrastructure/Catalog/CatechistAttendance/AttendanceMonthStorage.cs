@@ -9,14 +9,18 @@ namespace EYMManagement.Infrastructure.Catalog.CatechistAttendance;
 
 internal sealed class AttendanceMonthStorage(CatalogDbContext db)
 {
-    private const int DdlVersion = 1;
+    internal const int DdlVersion = 1;
+    internal sealed record RegisteredMonth(string Month, string Table, int SchemaId, int TableObjectId);
     private const string Table = "CatechistAttendance";
     internal const string DuplicateConstraint = "UQ_CatechistAttendance_CheckInSecond";
     private const string CheckInSecond =
         "DATEDIFF_BIG(SECOND, CONVERT(datetime2(7), '0001-01-01T00:00:00', 126), [CheckedInAt])";
     private const string CheckInDate = "CONVERT(date, [CheckedInAt]) = [LessonDate]";
 
-    internal async Task<string?> FindExistingAsync(AttendanceMonth month, CancellationToken ct)
+    internal async Task<string?> FindExistingAsync(AttendanceMonth month, CancellationToken ct) =>
+        (await FindExistingRegistrationAsync(month, ct))?.Table;
+
+    internal async Task<RegisteredMonth?> FindExistingRegistrationAsync(AttendanceMonth month, CancellationToken ct)
     {
         await db.Database.OpenConnectionAsync(ct);
         try
@@ -44,11 +48,11 @@ internal sealed class AttendanceMonthStorage(CatalogDbContext db)
     {
         await RequireMetadataVisibilityAsync(ct);
         if (await FindRegisteredAsync(month, ct) is { } existing)
-            return existing;
+            return existing.Table;
 
         await AcquireGateAsync(month, "Exclusive", ct);
         if (await FindRegisteredAsync(month, ct) is { } provisioned)
-            return provisioned;
+            return provisioned.Table;
 
         await RequireUnusedSchemaAsync(month, ct);
         var table = QualifiedName(month);
@@ -86,7 +90,7 @@ internal sealed class AttendanceMonthStorage(CatalogDbContext db)
             NameParameter("@table", table));
         if (await register.ExecuteScalarAsync(ct) is not 1)
             throw InvalidMonthStorage();
-        return await FindRegisteredAsync(month, ct) ?? throw InvalidMonthStorage();
+        return (await FindRegisteredAsync(month, ct))?.Table ?? throw InvalidMonthStorage();
     }
 
     internal SqlCommand Command(string sql, params SqlParameter[] parameters)
@@ -138,9 +142,10 @@ internal sealed class AttendanceMonthStorage(CatalogDbContext db)
             throw InvalidMonthStorage();
     }
 
-    private async Task<string?> FindRegisteredAsync(AttendanceMonth month, CancellationToken ct)
+    private async Task<RegisteredMonth?> FindRegisteredAsync(AttendanceMonth month, CancellationToken ct)
     {
         var table = QualifiedName(month);
+        int schemaId;
         int objectId;
         await using (var command = Command("""
             SELECT [DdlVersion], [SchemaId], [TableObjectId], SCHEMA_ID(@month), OBJECT_ID(@table, N'U')
@@ -153,11 +158,12 @@ internal sealed class AttendanceMonthStorage(CatalogDbContext db)
             if (reader.GetInt32(0) != DdlVersion || reader.IsDBNull(3) || reader.IsDBNull(4)
                 || reader.GetInt32(1) != reader.GetInt32(3) || reader.GetInt32(2) != reader.GetInt32(4))
                 throw InvalidMonthStorage();
+            schemaId = reader.GetInt32(1);
             objectId = reader.GetInt32(2);
         }
 
         await ValidateShapeAsync(month, objectId, ct);
-        return table;
+        return new(month.ToString(), table, schemaId, objectId);
     }
 
     private async Task ValidateShapeAsync(AttendanceMonth month, int objectId, CancellationToken ct)
@@ -202,11 +208,14 @@ internal sealed class AttendanceMonthStorage(CatalogDbContext db)
                     SELECT COUNT(*)
                     FROM sys.indexes i
                     CROSS APPLY (
-                        SELECT STRING_AGG(CONCAT(c.name, CASE WHEN ic.is_descending_key = 1 THEN N' DESC' ELSE N'' END),
-                            N',') WITHIN GROUP (ORDER BY ic.key_ordinal) AS key_columns
-                        FROM sys.index_columns ic
-                        JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
-                        WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal > 0
+                        SELECT STUFF((
+                            SELECT N',' + c.name + CASE WHEN ic.is_descending_key = 1 THEN N' DESC' ELSE N'' END
+                            FROM sys.index_columns ic
+                            JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                            WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal > 0
+                            ORDER BY ic.key_ordinal
+                            FOR XML PATH(''), TYPE
+                        ).value('.', 'nvarchar(max)'), 1, 1, N'') AS key_columns
                     ) indexed
                     WHERE i.object_id = @objectId AND i.is_disabled = 0 AND i.has_filter = 0 AND i.ignore_dup_key = 0
                         AND (
@@ -221,12 +230,15 @@ internal sealed class AttendanceMonthStorage(CatalogDbContext db)
                 AND EXISTS (
                     SELECT 1 FROM sys.foreign_keys fk
                     CROSS APPLY (
-                        SELECT STRING_AGG(CONCAT(m.name, N':', r.name), N',')
-                            WITHIN GROUP (ORDER BY k.constraint_column_id) AS column_pairs
-                        FROM sys.foreign_key_columns k
-                        JOIN sys.columns m ON m.object_id = k.parent_object_id AND m.column_id = k.parent_column_id
-                        JOIN sys.columns r ON r.object_id = k.referenced_object_id AND r.column_id = k.referenced_column_id
-                        WHERE k.constraint_object_id = fk.object_id
+                        SELECT STUFF((
+                            SELECT N',' + m.name + N':' + r.name
+                            FROM sys.foreign_key_columns k
+                            JOIN sys.columns m ON m.object_id = k.parent_object_id AND m.column_id = k.parent_column_id
+                            JOIN sys.columns r ON r.object_id = k.referenced_object_id AND r.column_id = k.referenced_column_id
+                            WHERE k.constraint_object_id = fk.object_id
+                            ORDER BY k.constraint_column_id
+                            FOR XML PATH(''), TYPE
+                        ).value('.', 'nvarchar(max)'), 1, 1, N'') AS column_pairs
                     ) mapped
                     WHERE fk.parent_object_id = @objectId AND fk.name = N'FK_CatechistAttendance_AttendanceReferences'
                         AND fk.referenced_object_id = OBJECT_ID(N'dbo.AttendanceReferences', N'U')

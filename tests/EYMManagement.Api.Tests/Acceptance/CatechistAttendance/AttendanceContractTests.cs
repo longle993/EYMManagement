@@ -246,7 +246,8 @@ public sealed class AttendanceContractTests
         await fixture.AtAsync("2026-12-13T08:00:00");
         var (_, final, _) = await fixture.CheckInAsync(catechist, later, "2026-12-13T07:45:00");
         await ExpectAsync(fixture.Admin.DeleteAsync(final), HttpStatusCode.NoContent);
-        await ProblemAsync(fixture.Admin.PostAsync($"{Schedule}/{later:D}/cancel", null), HttpStatusCode.Conflict, "lesson_schedule_started");
+        await fixture.AtAsync("2026-12-13T11:00:00");
+        await ProblemAsync(fixture.Admin.PostAsync($"{Schedule}/{later:D}/cancel", null), HttpStatusCode.Conflict, "lesson_schedule_ended");
         await ExpectAsync(fixture.Admin.DeleteAsync(catechistPath), HttpStatusCode.NoContent);
     }
 }

@@ -73,14 +73,14 @@ public sealed class ClassroomImportTests
         var catechist = await FeatureTestApi.CreatePersonIdAsync(client, Catechists);
         await FeatureTestApi.AddAssignmentAsync(client, year, room, catechist);
         var blank = await Blank(client, Classrooms, "roster");
-        var bad = WithCells(blank, Field(blank, 1, "Classroom ID", room.ToString()),
-            Field(blank, 1, "Class code", "Not A1"));
+        var bad = WithCells(blank, Field(blank, 1, "ID lớp học", room.ToString()),
+            Field(blank, 1, "Mã lớp", "Not A1"));
         using var denied = await Review(client, Classrooms, bad, mode: Overwrite, template: "roster");
         Assert.False((await Json(denied, HttpStatusCode.UnprocessableEntity, "Attempted immutable code change"))
             .GetProperty("valid").GetBoolean());
-        var good = WithCells(blank, Field(blank, 1, "Classroom ID", room.ToString()),
-            Field(blank, 1, "Class code", " a1 "), Field(blank, 1, "Classroom name", "Renamed"),
-            Field(blank, 1, "Division ID", otherDivision.ToString()));
+        var good = WithCells(blank, Field(blank, 1, "ID lớp học", room.ToString()),
+            Field(blank, 1, "Mã lớp", " a1 "), Field(blank, 1, "Tên lớp học", "Renamed"),
+            Field(blank, 1, "ID ngành", otherDivision.ToString()));
         var token = await ReviewToken(client, Classrooms, good, Overwrite, "roster");
         using var confirmed = await Apply(client, Classrooms, good, token, Overwrite, "roster");
         Counts(await Json(confirmed, HttpStatusCode.OK, "Apply Classroom changes"), 0, 1, 0);

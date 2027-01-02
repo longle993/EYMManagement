@@ -1,0 +1,121 @@
+{
+    "schemaVersion":  2,
+    "featureId":  "attendance-regression-recovery",
+    "runtimeProfile":  "codex",
+    "mode":  "standard",
+    "phase":  "verify",
+    "status":  "pass",
+    "baseRevision":  "b29b114c851800834640830bceb2ae64b40c2f16",
+    "routing":  {
+                    "reason":  "The authorized recovery fixes test fixtures and browser assertions for pre-existing failures and restores a shared 44 px create hit target.",
+                    "scope":  "Recover the workbook, general Web, and QR browser regressions identified by locked verification, preserving behavioral assertions and independently approving affected active Test Lock inputs.",
+                    "risks":  [
+                                  "An assertion change could weaken coverage of authorization, session refresh, navigation, or workbook validation.",
+                                  "Browser and SQL timing can produce unrelated failures if build copies or fixtures overlap."
+                              ],
+                    "hardTriggers":  [
+
+                                     ]
+                },
+    "requiredGates":  [
+                          "acceptance",
+                          "tests",
+                          "diff-review",
+                          "independent-review"
+                      ],
+    "escalationHistory":  [
+
+                          ],
+    "reworkHistory":  [
+
+                      ],
+    "workbookQa":  {
+                       "status":  "approved",
+                       "reviewedDigest":  "1F38EEE0086E230A59CFBC4C8F08D292F2644E4412E88F39585AD74816720EB9",
+                       "evidence":  "docs/features/attendance-regression-recovery/workbook-test-qa.en.md",
+                       "evidenceSha256":  "FFA50B3199220447D06F805CE3991F3BAD4B24F9FD8CCE7192DEB863D97179DE",
+                       "context":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aeb251d89-48f9-45e9-b9f9-dc2b56f89b66%3Adelegate-task%3A64750c13-11a6-4a3f-9eb8-b48f51161291",
+                       "pending":  "Post-integration run of the exact locked command.",
+                       "integratedLock":  "docs/features/catechist-attendance-report-dashboard/test-lock.json",
+                       "verified":  "Three candidate hashes matched, LockTests and CheckTestLock passed with PowerShell 7.5.4.",
+                       "broadApi":  {
+                                        "passed":  865,
+                                        "expected":  865,
+                                        "evidence":  ".artifacts/attendance-regression-recovery/post-lock-api.log",
+                                        "sha256":  "95A5C92C1D1303032A9EC246B4B66541907AC330EB8090A39F6DAFA736CE71AA"
+                                    }
+                   },
+    "browserQa":  {
+                      "status":  "integrated",
+                      "evidence":  "docs/features/attendance-regression-recovery/browser-test-evidence.en.md",
+                      "evidenceSha256":  "CB3D19E710E65707C265ED390C0DD004C48553EC2F5C5A184E3B379BE76E4BA7",
+                      "previewTestsDigest":  "294C6C31C68349C296F8CB24128BC44966A2BFDD7CEA520AAAB1008C40770D7C",
+                      "finalQrCandidate":  {
+                                               "passed":  2,
+                                               "expected":  2,
+                                               "path":  ".artifacts/attendance-regression-recovery/qr-candidate-final.log",
+                                               "sha256":  "895E3262FDEE17E3D20EB9F653C12B1BB78C2A6DACF7D2F439396D0591C5E0D4"
+                                           },
+                      "reviewContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Ae74e9da9-f5ea-49dd-b52e-69befdbfd127%3Adelegate-task%3A90e914d2-65cd-4b6f-9151-8eff9a5ac84a",
+                      "approval":  "docs/features/attendance-regression-recovery/browser-test-qa.en.md",
+                      "approvalSha256":  "C06C3F9D65788351709E6706B6D1054F7C6A2D0E13A1C59285809BA8488DF4B9"
+                  },
+    "integration":  {
+                        "status":  "passed",
+                        "command":  "node scripts/verify-attendance-reporting.mjs",
+                        "evidence":  ".artifacts/attendance-regression-recovery/final-integration-reset/integrated-test.log",
+                        "lock":  "docs/features/catechist-attendance-report-dashboard/test-lock.json",
+                        "lockSha256":  "2B0A3FC93F1340D7BF3F1F3AAE856A848ED87150FFA7BDA3BCC17C5DB6EE3047",
+                        "exitCode":  0,
+                        "evidenceSha256":  "05960D30CA16A77B3776E6422E3AC9D3492930239514F9756057107101C2EC16"
+                    },
+    "exportRetryQa":  {
+                          "status":  "integrated",
+                          "evidence":  "docs/features/attendance-regression-recovery/export-retry-test-evidence.en.md",
+                          "evidenceSha256":  "4D39D7A5C0E316ACFA1024960D3EF8D7C51811D7211558F3C484B0F321325162",
+                          "previewTestsDigest":  "3B685BF9B5A62842E68ED8A6401BECC09467A78A92229DAEF986C8FACF9DE73C",
+                          "reviewContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Ae74e9da9-f5ea-49dd-b52e-69befdbfd127%3Adelegate-task%3Aaf587778-b852-4192-9ab4-258842b4dd87",
+                          "approval":  "docs/features/attendance-regression-recovery/export-retry-test-qa.en.md",
+                          "approvalSha256":  "029BD97CB0987EE2503B4F0526995C2F8688097F898C8784F00AC3D3D02F6F2A"
+                      },
+    "previousIntegration":  [
+                                {
+                                    "status":  "failed",
+                                    "command":  "node scripts/verify-attendance-reporting.mjs",
+                                    "evidence":  ".artifacts/attendance-regression-recovery/final-integration/integrated-test.log",
+                                    "lock":  "docs/features/catechist-attendance-report-dashboard/test-lock.json",
+                                    "lockSha256":  "A78F81F19621E75FDEED6E572E7C685B70DB823D5041233846A12FCDACE9FA1A",
+                                    "exitCode":  1,
+                                    "apiPassed":  864,
+                                    "apiTotal":  865,
+                                    "evidenceSha256":  "B73B91AA7B7F3E26D02FDDF8028B91F496E51D46A43F71279D87C5493994F63C"
+                                },
+                                {
+                                    "status":  "failed",
+                                    "command":  "node scripts/verify-attendance-reporting.mjs",
+                                    "evidence":  ".artifacts/attendance-regression-recovery/final-integration-retry/integrated-test.log",
+                                    "lock":  "docs/features/catechist-attendance-report-dashboard/test-lock.json",
+                                    "lockSha256":  "BB94A8396058D61DD578099EFE73958A14F47CDC7A03CB736796C7D75CB54D17",
+                                    "exitCode":  1,
+                                    "apiPassed":  865,
+                                    "webPassed":  121,
+                                    "failure":  "Original tab had an intercepted logo request still active after self-reset assertions.",
+                                    "evidenceSha256":  "159A301360258254B8273EFC560EB101C208841A7BCEE5E0752960886EB6D9AA"
+                                }
+                            ],
+    "resetTeardownQa":  {
+                            "status":  "integrated",
+                            "evidence":  "docs/features/attendance-regression-recovery/reset-teardown-test-evidence.en.md",
+                            "evidenceSha256":  "5F576C4BE7279FBE650577B9D5D1C6EFFA6C5959EAB001FF206E5DF3992F7AA9",
+                            "previewTestsDigest":  "C31AEEDF2F028DBB279E4A01ED043508E4B4716595172F0937F0CE6F6ED2035E",
+                            "reviewContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Ae74e9da9-f5ea-49dd-b52e-69befdbfd127%3Adelegate-task%3A65364b85-24d3-445d-a468-1452a72f6e81",
+                            "approval":  "docs/features/attendance-regression-recovery/reset-teardown-test-qa.en.md",
+                            "approvalSha256":  "B3B343EC3901F160642862DDF9CC068587D1DCE66241AD43ABFE9E456C9973C4"
+                        },
+    "independentReviewContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:9cda8fb9d466a68b5244808772f89c6c0b0e8e06935c4173578b27539b78e907",
+    "closure":  {
+                    "report":  "docs/features/attendance-regression-recovery/verification.md",
+                    "sha256":  "9CA795448ECE2996FF285C0A2B8782368805F06492221D7ED350EDDE1A64FD92",
+                    "check":  "CheckClosure"
+                }
+}

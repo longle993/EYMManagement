@@ -12,6 +12,9 @@ public static class CatalogFunctions
     public const string LessonSchedule = "LESSON_SCHEDULE";
     public const string CatechistAttendance = "CATECHIST_ATTENDANCE";
     public const string CatechistQr = "CATECHIST_QR";
+    public const string CatechistAttendanceLeave = "CATECHIST_ATTENDANCE_LEAVE";
+    public const string Report = "REPORT";
+    public const string Dashboard = "DASHBOARD";
     public const string QrAttendance = "QR_ATTENDANCE";
 }
 
@@ -56,7 +59,10 @@ public static class CatalogPermissionKeys
         CatalogFunctions.LessonSchedule,
         CatalogFunctions.CatechistAttendance,
         CatalogFunctions.CatechistQr,
-        CatalogFunctions.QrAttendance
+        CatalogFunctions.QrAttendance,
+        CatalogFunctions.CatechistAttendanceLeave,
+        CatalogFunctions.Report,
+        CatalogFunctions.Dashboard
     ];
 
     public static IReadOnlyList<string> Actions { get; } =
@@ -99,7 +105,11 @@ public static class CatalogPermissionKeys
         new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.Issue),
         new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.Export),
         new PermissionKey(CatalogFunctions.CatechistQr, CatalogActions.Reissue),
-        new PermissionKey(CatalogFunctions.QrAttendance, CatalogActions.Scan)
+        new PermissionKey(CatalogFunctions.QrAttendance, CatalogActions.Scan),
+        ..ResourceActions.Select(action => new PermissionKey(CatalogFunctions.CatechistAttendanceLeave, action)),
+        new PermissionKey(CatalogFunctions.Report, CatalogActions.View),
+        new PermissionKey(CatalogFunctions.Report, CatalogActions.Export),
+        new PermissionKey(CatalogFunctions.Dashboard, CatalogActions.View)
     ];
 
     public static bool Contains(string function, string action) =>

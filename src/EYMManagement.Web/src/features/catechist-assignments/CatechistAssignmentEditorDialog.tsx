@@ -59,6 +59,7 @@ export function CatechistAssignmentEditorDialog({
   const [serverError, setServerError] = useState<string | null>(null);
   const discardTrigger = useRef<HTMLElement | null>(null);
   const submitting = useRef(false);
+  const initializedDefaultYear = useRef(Boolean(currentAcademicYear?.id));
 
   const yearLockedToCurrent = isRestrictedYearScope;
   const scopedAcademicYears = useMemo(
@@ -80,9 +81,7 @@ export function CatechistAssignmentEditorDialog({
   } = useForm<CatechistAssignmentDraft>({
     resolver: zodResolver(catechistAssignmentDraftSchema),
     defaultValues: {
-      academicYearId: yearLockedToCurrent
-        ? (currentAcademicYear?.id ?? "")
-        : "",
+      academicYearId: currentAcademicYear?.id ?? "",
       classroomId: "",
       catechistId: "",
     },
@@ -119,7 +118,19 @@ export function CatechistAssignmentEditorDialog({
       if (selectedYearId !== targetYearId) {
         setValue("academicYearId", targetYearId, { shouldDirty: false });
       }
-    } else if (
+      return;
+    }
+    if (
+      !initializedDefaultYear.current &&
+      !selectedYearId &&
+      currentAcademicYear?.id &&
+      scopedAcademicYears.some((item) => item.id === currentAcademicYear.id)
+    ) {
+      initializedDefaultYear.current = true;
+      setValue("academicYearId", currentAcademicYear.id, { shouldDirty: false });
+      return;
+    }
+    if (
       selectedYearId &&
       !scopedAcademicYears.some((item) => item.id === selectedYearId)
     ) {

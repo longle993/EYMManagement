@@ -10,6 +10,7 @@ export const academicYearDraftSchema = z
       .max(100, "Tên năm học tối đa 100 ký tự."),
     startDate: z.iso.date("Nhập ngày bắt đầu hợp lệ."),
     endDate: z.iso.date("Nhập ngày kết thúc hợp lệ."),
+    setAsCurrent: z.boolean().optional(),
   })
   .refine((value) => value.endDate >= value.startDate, {
     path: ["endDate"],
@@ -34,6 +35,7 @@ export const academicYearEditorSchema = z
       .max(100, "Tên năm học tối đa 100 ký tự."),
     startDate: displayDateField("Nhập ngày bắt đầu hợp lệ theo dd/MM/yyyy."),
     endDate: displayDateField("Nhập ngày kết thúc hợp lệ theo dd/MM/yyyy."),
+    setAsCurrent: z.boolean().optional(),
   })
   .refine((value) => value.endDate >= value.startDate, {
     path: ["endDate"],

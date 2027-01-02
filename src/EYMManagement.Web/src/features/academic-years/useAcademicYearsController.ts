@@ -150,6 +150,8 @@ export function useAcademicYearsController(
       client.invalidateQueries({ queryKey: classroomAcademicYearsLookupKey }),
       client.invalidateQueries({ queryKey: ["classrooms"] }),
       client.invalidateQueries({ queryKey: ["catechist-assignments"] }),
+      client.invalidateQueries({ queryKey: ["attendance-schedules", "registration-context"] }),
+      client.invalidateQueries({ queryKey: ["dashboard", "widgets"] }),
     ]);
   }, [client]);
 

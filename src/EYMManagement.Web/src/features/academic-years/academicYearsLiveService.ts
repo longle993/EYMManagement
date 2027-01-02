@@ -204,6 +204,7 @@ export function createAcademicYearsLiveService(
               name: parsed.name,
               startDate: parsed.startDate,
               endDate: parsed.endDate,
+              ...(parsed.setAsCurrent ? { isCurrent: true } : {}),
             },
             { bearerToken: token, signal },
           ),

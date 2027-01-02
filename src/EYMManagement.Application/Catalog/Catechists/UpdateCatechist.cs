@@ -24,7 +24,7 @@ internal sealed class UpdateCatechistHandler(ICatalogRepository<Catechist> catec
 {
     public async Task<CatechistDto> Handle(UpdateCatechistCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         var catechist = await catechists.FirstOrDefaultForUpdateAsync(row => row.Id == command.Id, ct)
             ?? throw new CatalogException("resource_not_found");
         catechist.Update(command.SaintName, command.SurnameAndMiddleName!, command.GivenName!,

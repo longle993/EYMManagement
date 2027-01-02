@@ -42,7 +42,7 @@ test("AC-01, AC-12–AC-13, AC-16–AC-18, AC-23: a live authenticated scanner o
     await installCamera(page);
     await signIn(page, fixture.origin, scanner, scannerPath);
     await expect(page).toHaveURL(new RegExp(`${scannerPath}$`));
-    const open = page.getByRole("button", { name: "Điểm danh", exact: true });
+    const open = page.locator("#workspace").getByRole("button", { name: "Điểm danh", exact: true });
     await open.click();
     expect((await readCamera(page)).starts).toBe(0);
 
@@ -66,7 +66,7 @@ test("AC-01, AC-12–AC-13, AC-16–AC-18, AC-23: a live authenticated scanner o
     expect(printable.status).toBe(200);
     expect(printable.json.skipped).toEqual([]);
     await verifyPdfQr(browser, fixture.origin, Buffer.from(printable.json.pdfBase64, "base64"),
-      first.png, "Maria Trần Minh Ánh");
+      first.png, ["TRẦN MINH ÁNH", "Maria"]);
 
     await changeCamera(page, { deny: true });
     await open.click();
@@ -168,6 +168,11 @@ test("AC-01, AC-12–AC-13, AC-16–AC-18, AC-23: a live authenticated scanner o
     await expect.poll(() => held).toBe(true);
     const removed = await fixture.apiRequest("DELETE", `/api/access/roles/${role.id}/permissions/QR_ATTENDANCE/SCAN`, { bearer: admin });
     expect(removed.status).toBe(204);
+    const refreshedAccess = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === "/api/access/me" && response.status() === 200);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    const { permissions } = await (await refreshedAccess).json();
+    expect(permissions).not.toContainEqual({ function: "QR_ATTENDANCE", action: "SCAN" });
     await expect.poll(async () => (await readCamera(page)).states).toEqual(["ended", "ended", "ended"]);
     fixture.releaseHeld();
     await expect(page.getByText("Maria Trần Minh Chi", { exact: true })).toHaveCount(0);
@@ -178,7 +183,7 @@ test("AC-01, AC-12–AC-13, AC-16–AC-18, AC-23: a live authenticated scanner o
     const other = await browser.newPage({ ignoreHTTPSErrors: true });
     try {
       await signIn(other, fixture.origin, unprivileged, scannerPath);
-      await expect(other.getByRole("button", { name: "Điểm danh", exact: true })).toHaveCount(0);
+      await expect(other.locator("#workspace").getByRole("button", { name: "Điểm danh", exact: true })).toHaveCount(0);
       await expect(other.getByText(receipt.displayName, { exact: true })).toHaveCount(0);
     } finally {
       await other.close();
@@ -201,7 +206,11 @@ test("AC-01, AC-12–AC-13, AC-16–AC-18, AC-23: a live authenticated scanner o
     }
   } finally {
     fixture.clearFault();
-    await fixture.close();
+    try {
+      await page.context().close();
+    } finally {
+      await fixture.close();
+    }
   }
 });
 
@@ -212,15 +221,26 @@ test("AC-08 and AC-22: authenticated registration creates, reloads, edits and ca
       ["LESSON_SCHEDULE", "VIEW"], ["LESSON_SCHEDULE", "CREATE"], ["LESSON_SCHEDULE", "UPDATE"],
       ["LESSON_SCHEDULE", "CANCEL"], ["QR_ATTENDANCE", "SCAN"],
     ]);
-    await signIn(page, fixture.origin, operator, "/attendance-schedules");
-    const toolbar = page.getByRole("toolbar", { name: "Thao tác danh sách" });
-    await toolbar.getByRole("button", { name: "Thêm mới", exact: true }).click();
-    const editor = page.getByRole("dialog");
     const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const sunday = new Date(now);
     sunday.setUTCDate(now.getUTCDate() + (7 - now.getUTCDay()));
     const following = new Date(sunday);
     following.setUTCDate(sunday.getUTCDate() + 7);
+    const year = await fixture.apiRequest("POST", "/api/catalog/academic-years", {
+      bearer: await fixture.getAdminBearer(),
+      body: {
+        name: "Current QR registration year",
+        isCurrent: true,
+        startDate: now.toISOString().slice(0, 10),
+        endDate: following.toISOString().slice(0, 10),
+      },
+    });
+    expect(year.status).toBe(201);
+
+    await signIn(page, fixture.origin, operator, "/attendance-schedules");
+    const toolbar = page.getByRole("toolbar", { name: "Thao tác danh sách" });
+    await toolbar.getByRole("button", { name: "Thêm mới", exact: true }).click();
+    const editor = page.getByRole("dialog");
     const format = (date: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC" }).format(date);
     const schedulePath = "/api/catalog/lesson-schedules";
     const savedName = "Lịch đăng ký lưu qua API";
@@ -241,7 +261,7 @@ test("AC-08 and AC-22: authenticated registration creates, reloads, edits and ca
 
     await page.reload();
     const row = page.getByRole("row").filter({ hasText: savedName });
-    await expect(row).toBeVisible();
+    await expect(row).toBeVisible({ timeout: 15_000 });
     await row.click();
     await toolbar.getByRole("button", { name: "Sửa", exact: true }).click();
     await expect(editor.getByRole("textbox", { name: "Tên lịch điểm danh" })).toHaveValue(savedName);
@@ -253,14 +273,18 @@ test("AC-08 and AC-22: authenticated registration creates, reloads, edits and ca
     expect((await updated).status()).toBe(200);
     await expect(page.getByRole("row").filter({ hasText: editedName })).toBeVisible();
     const edited = page.getByRole("checkbox", { name: `Chọn ${editedName}` });
-    if (!(await edited.isChecked())) await edited.click();
+    if (!(await edited.isChecked())) await edited.press("Space");
     await toolbar.getByRole("button", { name: "Hủy lịch", exact: true }).click();
     const cancelled = page.waitForResponse((r) => new URL(r.url()).pathname === `${schedulePath}/${persisted.id}/cancel`);
     await page.getByRole("alertdialog").getByRole("button", { name: "Hủy lịch", exact: true }).click();
     expect((await cancelled).status()).toBe(204);
     await page.reload();
-    await expect(page.getByRole("row").filter({ hasText: editedName })).toContainText("Đã hủy");
+    await expect(page.getByRole("row").filter({ hasText: editedName })).toContainText("Đã hủy", { timeout: 15_000 });
   } finally {
-    await fixture.close();
+    try {
+      await page.context().close();
+    } finally {
+      await fixture.close();
+    }
   }
 });

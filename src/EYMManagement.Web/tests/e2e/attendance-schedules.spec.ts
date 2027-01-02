@@ -25,7 +25,7 @@ test("manages saved schedules, enforces cutoff and slot release, and keeps the D
 
   const breadcrumb = page.getByRole("navigation", { name: "Đường dẫn" });
   await expect(
-    breadcrumb.getByText("Giảng dạy", { exact: true }),
+    breadcrumb.getByText("Điểm danh", { exact: true }),
   ).toBeVisible();
   await expect(
     breadcrumb.getByText("Đăng ký lịch điểm danh", { exact: true }),
@@ -585,3 +585,35 @@ test("operations T6: a QR opening that crosses midnight clamps to the lesson dat
   await expect(dated).toContainText(/\b00:00\b/);
   await expect(editHours.and(page.locator(":enabled"))).toHaveCount(0);
 });
+
+test("cancellation remains available through the last session on desktop and compact toolbars", async ({ page }) => {
+  const beforeCutoff = new Date("2027-03-28T09:59:00+07:00");
+  await page.clock.install({ time: beforeCutoff });
+  await stubCatalogApi(page);
+  const fixture = createAttendanceSchedulesApi(() => beforeCutoff);
+  await page.route(matchesAttendanceScheduleApi, async (route) => {
+    const request = route.request();
+    const result = await fixture.handle(request.method(), new URL(request.url()), request.postDataJSON());
+    await route.fulfill({ status: result.status, ...(result.body === undefined ? {} : { json: result.body }) });
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page, "/attendance-schedules", { now: () => beforeCutoff.getTime() });
+
+  await page.getByRole("row", { name: /Giáo lý Mùa Chay 2027/ }).click();
+  const toolbar = page.getByRole("toolbar", { name: "Thao tác danh sách" });
+  const edit = toolbar.getByRole("button", { name: "Sửa" });
+  const cancel = toolbar.getByRole("button", { name: "Hủy lịch" });
+  await expect(edit).toBeDisabled();
+  await expect(cancel).toBeEnabled();
+
+  await page.setViewportSize({ width: 375, height: 730 });
+  await expect(edit).toBeDisabled();
+  await expect(cancel).toBeEnabled();
+  await page.clock.setSystemTime(new Date("2027-03-28T10:00:00+07:00"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(cancel).toBeDisabled();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(cancel).toBeDisabled();
+});
+

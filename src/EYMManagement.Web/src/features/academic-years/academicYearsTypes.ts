@@ -43,6 +43,7 @@ export interface AcademicYearDraft {
   name: string;
   startDate: DateOnly;
   endDate: DateOnly;
+  setAsCurrent?: boolean;
 }
 
 export interface AcademicYear extends AcademicYearDraft {

@@ -18,7 +18,9 @@ public sealed record LessonScheduleInput(
     TimeOnly? StartTime,
     TimeOnly? EndTime,
     LessonAttendanceAllowance EarlyAttendanceMinutes,
-    LessonAttendanceAllowance LateAttendanceMinutes);
+    LessonAttendanceAllowance LateAttendanceMinutes,
+    LessonRosterSelection? Roster = null,
+    Guid? ExpectedCurrentAcademicYearId = null);
 
 public interface ILessonScheduleCommand : IRequest<LessonScheduleDetail>
 {
@@ -85,5 +87,11 @@ internal abstract class LessonScheduleInputValidator<T> : AbstractValidator<T> w
     }
 }
 
-internal sealed class CreateLessonScheduleValidator : LessonScheduleInputValidator<CreateLessonScheduleCommand>;
+internal sealed class CreateLessonScheduleValidator : LessonScheduleInputValidator<CreateLessonScheduleCommand>
+{
+    public CreateLessonScheduleValidator() =>
+        RuleFor(x => x.Input.ExpectedCurrentAcademicYearId).NotEqual(Guid.Empty)
+            .WithMessage("The expected current academic year must be a nonempty UUID.")
+            .OverridePropertyName("expectedCurrentAcademicYearId");
+}
 internal sealed class UpdateLessonScheduleValidator : LessonScheduleInputValidator<UpdateLessonScheduleCommand>;

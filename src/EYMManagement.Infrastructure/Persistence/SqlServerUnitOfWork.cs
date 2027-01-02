@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace EYMManagement.Infrastructure.Persistence;
 
-internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
+internal sealed class SqlServerUnitOfWork(CatalogDbContext db, IAttendanceRosterStore rosters, TimeProvider clock) : IUnitOfWork
 {
     private const int Deadlock = 1205;
     private const int LockTimeout = 1222;
@@ -21,11 +21,15 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
     private const string EnrollmentChildYearKey = "AK_ChildEnrollments_ChildId_AcademicYearId";
     private const string EnrollmentChildKey = "FK_ChildEnrollments_Children_ChildId";
     private const string EnrollmentClassroomKey = "FK_ChildEnrollments_Classrooms_ClassroomId_AcademicYearId";
+    private const string CatalogGate = "EYMManagement.Catalog.Write";
     private const string LessonScheduleGate = "EYMManagement.Catalog.LessonSchedules.Write";
     private const int DuplicateName = 51001;
     private const int DuplicateClassCode = 51002;
     public Task<IWriteTransaction> BeginWriteAsync(CancellationToken ct) =>
-        BeginWriteAsync("EYMManagement.Catalog.Write", 5000, 30, ct);
+        BeginWriteAsync(CatalogGate, 5000, 30, ct);
+
+    public Task<IWriteTransaction> BeginRosterWriteAsync(CancellationToken ct, bool rebuild = false, Guid? yearId = null) =>
+        BeginWriteAsync(CatalogGate, 5000, 30, ct, scheduleGate: true, rebuild: rebuild, yearId: yearId);
 
     internal Task<IWriteTransaction> BeginLessonScheduleWriteAsync(CancellationToken ct) =>
         BeginWriteAsync(LessonScheduleGate, -1, 0, ct);
@@ -34,7 +38,8 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         BeginWriteAsync(LessonScheduleGate, -1, 0, ct, shared: true);
 
     private async Task<IWriteTransaction> BeginWriteAsync(
-        string resource, int lockTimeout, int commandTimeout, CancellationToken ct, bool shared = false)
+        string resource, int lockTimeout, int commandTimeout, CancellationToken ct, bool shared = false, bool scheduleGate = false,
+        bool rebuild = false, Guid? yearId = null)
     {
         ct.ThrowIfCancellationRequested();
         IDbContextTransaction? transaction = null;
@@ -46,7 +51,14 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
             if (result < 0)
                 throw GateFailure(result, ct);
 
-            return new WriteTransaction(db, transaction);
+            if (scheduleGate)
+            {
+                result = await RequestWriterGateAsync(LessonScheduleGate, -1, 0, false, ct);
+                if (result < 0)
+                    throw GateFailure(result, ct);
+            }
+
+            return new WriteTransaction(db, transaction, rebuild ? token => RebuildRostersAsync(yearId, token) : null);
         }
         catch (Exception exception)
         {
@@ -54,6 +66,9 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
             throw Rethrow(exception, ct);
         }
     }
+
+    private Task RebuildRostersAsync(Guid? rosterYearId, CancellationToken ct) =>
+        rosters.RebuildAsync(null, QrAttendanceWindow.ToVietnamOffset(QrAttendanceWindow.NowVietnam(clock)), ct, rosterYearId);
 
     public Task<int> SaveChangesAsync(CancellationToken ct) =>
         MapAsync(() => db.SaveChangesAsync(ct), ct, DatabaseName());
@@ -323,7 +338,8 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
         }
     }
 
-    private sealed class WriteTransaction(CatalogDbContext db, IDbContextTransaction transaction) : IWriteTransaction
+    private sealed class WriteTransaction(CatalogDbContext db, IDbContextTransaction transaction,
+        Func<CancellationToken, Task>? beforeCommit) : IWriteTransaction
     {
         private bool committed;
 
@@ -332,6 +348,8 @@ internal sealed class SqlServerUnitOfWork(CatalogDbContext db) : IUnitOfWork
             try
             {
                 ct.ThrowIfCancellationRequested();
+                if (beforeCommit is not null)
+                    await beforeCommit(ct);
                 await transaction.CommitAsync(ct);
                 committed = true;
             }

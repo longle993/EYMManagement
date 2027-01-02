@@ -20,7 +20,13 @@ internal sealed class ImportBlankHandler(IChildImportTemplates templates, IChild
         var template = templates.Find(query.TemplateId);
         if (template is null)
             return Task.FromResult<WorkbookDownload?>(null);
-        return Task.FromResult<WorkbookDownload?>(new WorkbookDownload(template.Id + ".xlsx", writer.Write(template)));
+        var fileName = template.Id switch
+        {
+            "basic" => "mau-nhap-thieu-nhi-co-ban.xlsx",
+            "family-details" => "mau-nhap-thieu-nhi-thong-tin-gia-dinh.xlsx",
+            _ => $"mau-nhap-thieu-nhi-{template.Id}.xlsx"
+        };
+        return Task.FromResult<WorkbookDownload?>(new WorkbookDownload(fileName, writer.Write(template)));
     }
 }
 

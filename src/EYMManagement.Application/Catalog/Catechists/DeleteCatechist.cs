@@ -15,7 +15,7 @@ internal sealed class DeleteCatechistHandler(
 {
     public async Task Handle(DeleteCatechistCommand command, CancellationToken ct)
     {
-        await using var transaction = await unitOfWork.BeginWriteAsync(ct);
+        await using var transaction = await unitOfWork.BeginRosterWriteAsync(ct, rebuild: true);
         if (!await attendance.LockCatechistAsync(command.Id, ct))
             throw new CatalogException("resource_not_found");
         var catechist = await catechists.FirstOrDefaultForUpdateAsync(row => row.Id == command.Id, ct)

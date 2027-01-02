@@ -15,6 +15,7 @@ export const ALLOWED_PROBLEM_CODES = [
   "route_not_found",
   "resource_not_found",
   "current_academic_year_not_selected",
+  "current_academic_year_changed",
   "current_academic_year_requires_replacement",
   "duplicate_name",
   "duplicate_class_code",
@@ -24,6 +25,7 @@ export const ALLOWED_PROBLEM_CODES = [
   "resource_in_use",
   "logout_unconfirmed",
   "lesson_schedule_started",
+  "lesson_schedule_ended",
   "lesson_schedule_cancelled",
   "lesson_schedule_overlap",
   "lesson_occurrence_started",
@@ -46,6 +48,7 @@ export const ALLOWED_PROBLEM_CODES = [
   "export_capacity_exceeded",
   "excel_busy",
   "storage_busy",
+  "roster_cutoff_crossed",
   "server_error",
   "upstream_redirect_rejected",
   "upstream_unavailable",
@@ -113,6 +116,8 @@ export interface SafeProblemConflict {
   readonly endTime: string;
 }
 
+export type SafeValidationErrors = Readonly<Record<string, readonly string[]>>;
+
 export class HttpError extends Error {
   constructor(
     readonly kind: ErrorKind,
@@ -120,6 +125,7 @@ export class HttpError extends Error {
     readonly problemCode?: AllowedProblemCode,
     readonly headers?: SafeResponseHeaders,
     readonly conflict?: SafeProblemConflict,
+    readonly validationErrors?: SafeValidationErrors,
   ) {
     super(messages[kind]);
     this.name = "HttpError";
@@ -234,6 +240,31 @@ function extractSafeConflict(data: unknown): SafeProblemConflict | undefined {
     return { date, startTime, endTime };
   }
   return undefined;
+}
+
+function extractValidationErrors(
+  data: unknown,
+): SafeValidationErrors | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  const candidate = (data as Record<string, unknown>).errors;
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    return undefined;
+  }
+  const result: Record<string, readonly string[]> = {};
+  for (const [key, value] of Object.entries(
+    candidate as Record<string, unknown>,
+  )) {
+    if (Array.isArray(value)) {
+      const messages = value.filter(
+        (item): item is string =>
+          typeof item === "string" && item.trim().length > 0,
+      );
+      if (messages.length > 0) {
+        result[key] = messages;
+      }
+    }
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
 }
 
 function buildFetchUrl(
@@ -361,12 +392,14 @@ async function fetchWithRedirectError<T>(
     }
     const problemCode = extractAllowedProblemCode(parsedErrorBody);
     const conflict = extractSafeConflict(parsedErrorBody);
+    const validationErrors = extractValidationErrors(parsedErrorBody);
     throw new HttpError(
       classifyStatus(response.status),
       response.status,
       problemCode,
       Object.keys(safeHeaders).length > 0 ? safeHeaders : undefined,
       conflict,
+      validationErrors,
     );
   }
 
@@ -451,11 +484,15 @@ export async function request<T>(
       const status = error.response.status;
       const problemCode = extractAllowedProblemCode(error.response.data);
       const safeHeaders = extractSafeHeaders(error.response.headers);
+      const conflict = extractSafeConflict(error.response.data);
+      const validationErrors = extractValidationErrors(error.response.data);
       throw new HttpError(
         classifyStatus(status),
         status,
         problemCode,
         Object.keys(safeHeaders).length > 0 ? safeHeaders : undefined,
+        conflict,
+        validationErrors,
       );
     }
     throw new HttpError("network");

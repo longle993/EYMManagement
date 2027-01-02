@@ -97,7 +97,7 @@ test("desktop pointer can travel from the trigger into a submenu and switch grou
     navigation.getByRole("link", { name: "Lớp học", exact: true }),
   ).toBeVisible();
 
-  const teaching = navigation.getByRole("button", { name: "Giảng dạy" });
+  const teaching = navigation.getByRole("button", { name: "Điểm danh" });
   await teaching.hover();
   await expect(teaching).toHaveAttribute("aria-expanded", "true");
   await expect(

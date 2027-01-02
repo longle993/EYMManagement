@@ -81,6 +81,54 @@ export const ALL_SUPPORTED_PERMISSIONS: readonly PermissionPair[] = [
   { function: "CATECHIST_QR", action: "EXPORT" },
   { function: "CATECHIST_QR", action: "REISSUE" },
   { function: "QR_ATTENDANCE", action: "SCAN" },
+  { function: "CATECHIST_ATTENDANCE_LEAVE", action: "VIEW" },
+  { function: "CATECHIST_ATTENDANCE_LEAVE", action: "CREATE" },
+  { function: "CATECHIST_ATTENDANCE_LEAVE", action: "UPDATE" },
+  { function: "CATECHIST_ATTENDANCE_LEAVE", action: "DELETE" },
+  { function: "REPORT", action: "VIEW" },
+  { function: "REPORT", action: "EXPORT" },
+  { function: "DASHBOARD", action: "VIEW" },
+];
+
+export interface PermissionFunctionGroup {
+  readonly id: string;
+  readonly label: string;
+  readonly functions: readonly string[];
+}
+
+export const FUNCTION_GROUPS: readonly PermissionFunctionGroup[] = [
+  {
+    id: "overview",
+    label: "Tổng quan",
+    functions: ["DASHBOARD"],
+  },
+  {
+    id: "catalog",
+    label: "Danh mục",
+    functions: ["DIVISION", "ACADEMIC_YEAR", "CLASS"],
+  },
+  {
+    id: "management",
+    label: "Quản lý",
+    functions: [
+      "CHILD",
+      "CHILD_ENROLLMENT",
+      "CATECHIST",
+      "CATECHIST_ASSIGNMENT",
+      "CATECHIST_QR",
+    ],
+  },
+  {
+    id: "attendance",
+    label: "Điểm danh",
+    functions: [
+      "LESSON_SCHEDULE",
+      "CATECHIST_ATTENDANCE",
+      "CATECHIST_ATTENDANCE_LEAVE",
+      "QR_ATTENDANCE",
+      "REPORT",
+    ],
+  },
 ];
 
 export const FUNCTION_ORDER: readonly string[] = [
@@ -93,8 +141,11 @@ export const FUNCTION_ORDER: readonly string[] = [
   "CATECHIST_ASSIGNMENT",
   "LESSON_SCHEDULE",
   "CATECHIST_ATTENDANCE",
+  "CATECHIST_ATTENDANCE_LEAVE",
   "CATECHIST_QR",
   "QR_ATTENDANCE",
+  "REPORT",
+  "DASHBOARD",
 ];
 
 export const ACTION_ORDER: readonly string[] = [
@@ -120,8 +171,11 @@ export const FUNCTION_LABELS: Record<string, string> = {
   CATECHIST_ASSIGNMENT: "Phân công giáo lý viên",
   LESSON_SCHEDULE: "Đăng ký lịch điểm danh",
   CATECHIST_ATTENDANCE: "Điểm danh giáo lý viên",
+  CATECHIST_ATTENDANCE_LEAVE: "Nghỉ phép giáo lý viên",
   CATECHIST_QR: "Mã QR giáo lý viên",
   QR_ATTENDANCE: "Điểm danh QR",
+  REPORT: "Báo cáo điểm danh",
+  DASHBOARD: "Bảng điều khiển",
 };
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -314,6 +368,7 @@ export const CATALOG_ROUTE_PERMISSIONS: Record<string, PermissionKey> = {
   "/catechist-assignments": "CATECHIST_ASSIGNMENT:VIEW",
   "/attendance-schedules": "LESSON_SCHEDULE:VIEW",
   "/qr-attendance": "QR_ATTENDANCE:SCAN",
+  "/reports/catechist-attendance": "REPORT:VIEW",
 };
 
 export function getRecognizedInternalPaths(
@@ -331,8 +386,10 @@ export function getRecognizedInternalPaths(
     "/catechist-qr-management",
     "/catechist-attendance",
     "/qr-attendance",
+    "/reports/catechist-attendance",
     "/admin/accounts",
     "/admin/roles",
+    "/admin/dashboards",
   ];
   if (isDev) {
     paths.push("/design-system");

@@ -1,0 +1,308 @@
+{
+  "featureId": "attendance-cancellation-and-dashboard",
+  "approver": "QA",
+  "reference": "mcp:launch:187f1ebe490fbe59c487001a05793d82bd7707addd950b8039191f2b5f503443/test-candidate.md",
+  "reviewedDigest": "ACE9635D33F4602CF6E0920C29AA0E1C10F58B186BDD35F75EEBE32254798916",
+  "reason": "Independent Stage 6 review of attendance cancellation regression tests and verified pre-existing changes.",
+  "evidence": {
+    "path": "docs/features/attendance-cancellation-and-dashboard/test-candidate.md",
+    "sha256": "97316647D6CFEDE79A62266DB759E23EE91BF71CE35975EFDC98ABDF0EEDCA75"
+  },
+  "documents": [
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/spec.business.en.md",
+      "sha256": "0B86F68EAA84E2588792A98F9E2249837ACB66351C1E5916FD1F954C95736E36"
+    },
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/spec.technical.en.md",
+      "sha256": "E3A83A4A6DBAA0802F95BBE79032670FD1C103BA8631DD6DCEB9EC1EB89D3D56"
+    },
+    {
+      "path": "docs/features/attendance-cancellation-and-dashboard/plan.en.md",
+      "sha256": "9C1A4DA786DE63B74DC075F4B9FBF7F52B66CCEEBDF1A6114AE24AF98443E81C"
+    }
+  ],
+  "inputs": {
+    "command": "node scripts/verify-attendance-cancellation.mjs",
+    "scopes": [
+      {
+        "path": "Directory.Build.props",
+        "kind": "file"
+      },
+      {
+        "path": "global.json",
+        "kind": "file"
+      },
+      {
+        "path": "scripts/verify-attendance-cancellation.mjs",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/.nvmrc",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/package.json",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/playwright.config.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/pnpm-lock.yaml",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-attendance-reporting/attendance-reporting.spec.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-attendance-reporting/playwright.config.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/https-fixture.mjs",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-qr-attendance/qrFixture.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/component/academic-years-workspace.test.tsx",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/browser.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/render.tsx",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/setup.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/tsconfig.json",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/vite.config.ts",
+        "kind": "file"
+      },
+      {
+        "path": "src/EYMManagement.Web/vitest.config.ts",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/DashboardTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/EYMManagement.Api.AttendanceReporting.Tests.csproj",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportingFixture.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/RosterTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests",
+        "kind": "directory"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/DivisionTests.cs",
+        "kind": "file"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "kind": "file"
+      }
+    ],
+    "files": [
+      {
+        "path": "Directory.Build.props",
+        "sha256": "153C033462CECFE3BA1448E9D1968831CF2C0A4F5D7D4EF9191F1A3CE16F0929"
+      },
+      {
+        "path": "global.json",
+        "sha256": "03F3CF557E31930EDED970CB9DB2562C493970255CA800D8C9AA4630F7027BDD"
+      },
+      {
+        "path": "scripts/verify-attendance-cancellation.mjs",
+        "sha256": "D797D1E1DB983FC2C248C5CE8066F9F1F9AEE22CF9F53E9B261BCF38236E131A"
+      },
+      {
+        "path": "src/EYMManagement.Web/.nvmrc",
+        "sha256": "763C331953282D1E410EB8E581B23337573388A2304FBE4E657A8A1FD10CC265"
+      },
+      {
+        "path": "src/EYMManagement.Web/package.json",
+        "sha256": "0A68AA8959BC81B6ED812C38E83EEA18436F3451F8529E9547F81B069CEFBF32"
+      },
+      {
+        "path": "src/EYMManagement.Web/playwright.config.ts",
+        "sha256": "9D58FA0B1261BDF082D09A259EFA93C3E30FA8E24D347A2A6322E60ABA771889"
+      },
+      {
+        "path": "src/EYMManagement.Web/pnpm-lock.yaml",
+        "sha256": "34B7D9B9AECE5D3802F2FD4B09245B67AB0266661C35370E119D16193A3485EC"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-attendance-reporting/attendance-reporting.spec.ts",
+        "sha256": "AFBB73FAAA53B908CA328CE315752E0238C7DFFB38C5DE4C6EF9EC687556C546"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-attendance-reporting/playwright.config.ts",
+        "sha256": "A7CE4E5725649B159D26105D9AC2104D22C1083FC65B6FE8D0413AC71559E914"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-cutover/https-fixture.mjs",
+        "sha256": "D13387015206D0157F6A0298B026BC51B1FEECFB4465C0C4D2F195507BCCDADC"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests-qr-attendance/qrFixture.ts",
+        "sha256": "9207C5D8323772B6E79E277163879FE9E12C49108DF99F13A853F99FA98D5347"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/component/academic-years-workspace.test.tsx",
+        "sha256": "193BCA08400D68637FEC6FAE1CEC46CABA7B64EF5CED5C8FE1EEC607BDC6D280"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
+        "sha256": "D96393F506C69545A4E3DFC6F12CB0EFA99A4A9A509F1C4F98DCA4EDB00B3B2F"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
+        "sha256": "E95EB44D01DF2BBFA6F9371A244C3FA5BAE921B4FA9AA2AB2B9DA9AAB97E3CB1"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
+        "sha256": "BA26851E832D6933201B09883D34BEEDFD6D183D0AEA05A3F2F1A177F0B762F3"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/browser.ts",
+        "sha256": "A4BA1ED91164FA15DE0543EFB96986936CB5A0C0890C50058BF0B363C9F80DA6"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/fixtures/render.tsx",
+        "sha256": "8F8EA0903B0CA268CD48542DCE67CED67D7FFA100B4CF68D40546AB9E00386BB"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/setup.ts",
+        "sha256": "82714740A1FC96ECF720493C06A6DF3E2E278C030A5428AE2E10EB436E083782"
+      },
+      {
+        "path": "src/EYMManagement.Web/tsconfig.json",
+        "sha256": "F000825A44F3A8D58C27B6ECAEFEB44AC27333703B52C8D8EB992EA0A032D28B"
+      },
+      {
+        "path": "src/EYMManagement.Web/vite.config.ts",
+        "sha256": "C9A08F59740D7467351DBE456C5EE0FDF5B3FCD8F63C12A9FA1CC6D89579738E"
+      },
+      {
+        "path": "src/EYMManagement.Web/vitest.config.ts",
+        "sha256": "FC79B103DC744A4696F5DB93E51D32248E0E0F4A2F11A64312B1091D62524887"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/DashboardTests.cs",
+        "sha256": "34659F8E1CE78C89244ECFFEAB8CE6C2BA7AE96F31E23430A7964B0999874C4F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/EYMManagement.Api.AttendanceReporting.Tests.csproj",
+        "sha256": "E60216E7816022EC4CFCD9B43489E5EBDB4294B060396C8ED1833A9340AB8A2F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportTests.cs",
+        "sha256": "F8C842577C30CDC96EA3BA2FFB3F99770A25A8960F6A8003C08E0B9C8ACDAFD4"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportingFixture.cs",
+        "sha256": "DD7A9283E6A9472E3C133A678EB8A00CE7B2C1C787F839038775E0B396E76420"
+      },
+      {
+        "path": "tests/EYMManagement.Api.AttendanceReporting.Tests/RosterTests.cs",
+        "sha256": "98F0860057E8F7F10203BCB8B0E880AB75E519EB8D77F121CE886CCDAD824949"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/EYMManagement.Api.LessonScheduling.Tests.csproj",
+        "sha256": "E60216E7816022EC4CFCD9B43489E5EBDB4294B060396C8ED1833A9340AB8A2F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleConcurrencyTests.cs",
+        "sha256": "01D3F3D8F8243FC2B9D7726A05354E53502E2EB969D4D426702D171B1ABAC7FF"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleContractTests.cs",
+        "sha256": "F74729AAE90F134C9371B2B86AD08295FB1CBFC7380C7B8240EDA8669AF951D6"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
+        "sha256": "035EE1FA36CD38713D0EDC94A06A2146A16456E1C3F3EED86E0E254CC78A37ED"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+        "sha256": "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
+      },
+      {
+        "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",
+        "sha256": "27839B22C3AC39FDD534D9F236A071379538F9C0B42D7AB450994B653CC6DF9C"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
+        "sha256": "624F0AFD4F0900C15405A40F415D71AE11A011B7C0519D9CAF7743E90F32C758"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/CurrentAcademicYearTests.cs",
+        "sha256": "14FA58E9057D6D97C0C48E4292CEE05FD32B437FB3FBEDC09CC98FC96821075A"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/DivisionTests.cs",
+        "sha256": "0BB7FFC521C9B403F23FDDBBA60DC970492AA20F25C67C0426B28B9800C46C1F"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/EYMManagement.Api.Tests.csproj",
+        "sha256": "6DF2DCC0011B61FF9ECB5A1DD09493991415894F4161E479F23D94ADBFCE885E"
+      }
+    ],
+    "excludedDirectories": [
+      ".pytest_cache",
+      "TestResults",
+      "__pycache__",
+      "bin",
+      "node_modules",
+      "obj"
+    ]
+  }
+}

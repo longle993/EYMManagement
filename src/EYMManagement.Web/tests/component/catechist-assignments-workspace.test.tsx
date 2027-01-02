@@ -30,16 +30,17 @@ it("scopes classrooms to selected year, rejects duplicate pairing, allows add/re
   ).toBeNull();
   expect(screen.getByText("13/13 Bản ghi")).toBeVisible();
 
-  // Open add dialog: classroom disabled until year is selected
+  // Open add dialog: defaults to current academic year so classroom is immediately enabled
   await user.click(within(toolbar).getByRole("button", { name: "Thêm mới" }));
   const dialog = within(screen.getByRole("dialog"));
-  expect(dialog.getByRole("button", { name: "Lớp học" })).toBeDisabled();
+  expect(dialog.getByRole("button", { name: "Năm học" })).toHaveTextContent(
+    "2024–2025",
+  );
+  expect(dialog.getByRole("button", { name: "Lớp học" })).toBeEnabled();
 
   // Select year 2026–2027, select AN-01, select cat-001 (already assigned) -> duplicate error
   await user.click(dialog.getByRole("button", { name: "Năm học" }));
   await user.click(screen.getByRole("option", { name: "2026–2027" }));
-  expect(dialog.getByRole("button", { name: "Lớp học" })).toBeEnabled();
-
   await user.click(dialog.getByRole("button", { name: "Lớp học" }));
   await user.click(screen.getByRole("option", { name: "AN-01 — Ấu nhi 1" }));
   await user.click(dialog.getByRole("button", { name: "Giáo lý viên" }));

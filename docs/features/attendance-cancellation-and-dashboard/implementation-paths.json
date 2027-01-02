@@ -1,0 +1,197 @@
+[
+  {
+    "path": "src/EYMManagement.Api/Catalog/Divisions/DivisionEndpoints.cs",
+    "baseline": "85C0C0330357631E92B245F90F6826503AB18EE85B7B9D5DA24DBC59EA65424C",
+    "candidate": "25592DD0095A1D2F2B4909792E73600C7D3DD0853C3F06947B7C686480F92FC2"
+  },
+  {
+    "path": "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleEndpoints.cs",
+    "baseline": "0A50756BB260DC78282454FD57D188B4805B6574A16694D770FF33FDFB5B69A5",
+    "candidate": "C7D0D98EB8F384CE0B8FDFB2F29296FB2728B946BA03D16F18A6C425DF0D8E27"
+  },
+  {
+    "path": "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleRequests.cs",
+    "baseline": "45D8FC8FF437D6E209A4F9DDD42AF1E6490F4A0939C7595BDA6A0120BFE79B3C",
+    "candidate": "5A53750BC6E7D21076BA8CE337842F045B71BC0384CA4A9DD93C6650E2436535"
+  },
+  {
+    "path": "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+    "baseline": "F1D813B283596DD1F17B7C7FB93B703F4A3A58FD6DFD99A0A7F8F2C9120FC049",
+    "candidate": "66B279A266AD845FD6726D219A08CDC3F09B77EDE2C6429955D02ACE7692E525"
+  },
+  {
+    "path": "src/EYMManagement.Application/Catalog/Divisions/ListDivisions.cs",
+    "baseline": "6B194A828276B1E9E9C2DBA7EFCAB8225B943AAF5246B97A743515C8E366FD92",
+    "candidate": "0001BE3401C04D0D82837D7EBEE84CB313083AC157238D806286C0AFEBBC7AFA"
+  },
+  {
+    "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleCommands.cs",
+    "baseline": "2FC4328D07C9B6401C54D3B1E45EEC5B95411C52620764FE580F01673676A264",
+    "candidate": "409C689583F4D332458F178DDB0866124FAF221F6629C58CFD305C84B51A70A3"
+  },
+  {
+    "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleContracts.cs",
+    "baseline": "9ABEE6ADD090C3AA86F953D227A238BB39C7D53D0B6266960EA7D3B454C0F7BE",
+    "candidate": "9EAADBE26F4CAE96E33CAE2FF162C0A02E9325801983A70021F4C5BD3DAE4C41"
+  },
+  {
+    "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleQueries.cs",
+    "baseline": "9C7C6ADB99A3203F87DBFED6747ECC43B59181B77322F59552D6427D095ACF81",
+    "candidate": "0615715B3A49C320F1C1D2F3F659A4695865C2878C4541FC278FB8FD97D575F1"
+  },
+  {
+    "path": "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleWriter.cs",
+    "baseline": "EF5F38E0CC3A7211F751B7CD2AB89FB6159FDEEAA4D56B0A75674F5FE1403BE9",
+    "candidate": "E3542E0D7D391F86995FB48193EA501594205E77E813468759507D3A315F6EDC"
+  },
+  {
+    "path": "src/EYMManagement.Application/Catalog/Reports/AttendanceRoster.cs",
+    "baseline": "A9919651A7DD4BB50A71B24559C2A59A11E2ADB8B7E6C167BE2CD4957B1836D5",
+    "candidate": "AAA810CBCF5C3DE552BB73B8A4D973F31109896664ECEC02A2284A7875BC9156"
+  },
+  {
+    "path": "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/SqlLessonScheduleStore.cs",
+    "baseline": "A0EA00D98FE9CDC5D74E1DEF332DB6EF2F3641B62F4E357CEB35D80B9D931C19",
+    "candidate": "7719FA40CAABD8E9F1B07BE9976C5AC7571EA4F73F082DDB7C71A40A9EA9DD7D"
+  },
+  {
+    "path": "src/EYMManagement.Web/openapi/v1.json",
+    "baseline": "52B8B9A3F92B47DD3FA08962A810066CE439EC3422F4B586C339A9468A76726B",
+    "candidate": "3C0CCA329171F17EC97ADFBE944AD6BDE01363285EDE012E77D15C19C8B7A143"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/academic-years/AcademicYearEditorDialog.tsx",
+    "baseline": "D5CCE50476815A8310DF7C2657CDE628259D08042A7A42E9D4E7AB6AD2DA124E",
+    "candidate": "19C5E58931071E82DD07876710877DEDC6821C481B18C6E6E26E8D66E3D55BDE"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/academic-years/academicYearsLiveService.ts",
+    "baseline": "4163C3366EEF3F8F15BA11D80AE8C0CFD726B07CE6267A3D5D63BDD68A34DAA3",
+    "candidate": "382F173FD232C0FC64C65FE1C4FCE92BCC1C043C8AC2CAD9CB3EAADAE00A9E8F"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/academic-years/academicYearsSchema.ts",
+    "baseline": "0FB73D6777A05CF0E01261563C1BBCC0C9352E4BB02B0098F77B6EB1E3659231",
+    "candidate": "1672735337AF5207B975CDB07446A07E9BE49D941417186F10E51F6B538A1697"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/academic-years/academicYearsTypes.ts",
+    "baseline": "4C7358F9A8D3EBD45FB1EF52B4D238B2C8E35D6B8E9835FCB616478C50DAFA0F",
+    "candidate": "B7DA7952FC53995342920ECE63843C08DAC04C26DAD290213E86C14B100A1841"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/academic-years/AcademicYearsWorkspace.tsx",
+    "baseline": "CCC0659F640F834E3F8E406F3832164F50DE75F4794F01002BE0758A9B39C14E",
+    "candidate": "AB6AC490FFECA101CB409429E90BD10A95F6BF81024BBD9F7F63A12CDE08B75E"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/academic-years/useAcademicYearsController.ts",
+    "baseline": "E456C2FFA3AE83897F73B34042BE09327B2CB12AA558F78ED085EA873564811C",
+    "candidate": "6BF4B1B9B7B410D6FC427D426FBB8063FB7FF097CBBF1027D158B2DEFCAB0A9F"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceScheduleEditorDialog.tsx",
+    "baseline": "69BEB40949558D55015253E201E42B413A31E2E334F273B65CE05E13A6647A18",
+    "candidate": "156265B32FAB02ABA21C42D7B3C5A9A549AA1C1452ADDB95934EE6E2D2712E8B"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleQueryKeys.ts",
+    "baseline": "007D327B37B215D0AE0B319F5C706701A773786BF9A92CE7350EF7CE9C38F6C5",
+    "candidate": "5DB905F815307FD8E65069D32D42DD12205892D7F118D2C20FEA41A5E96DA7BB"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleSchema.ts",
+    "baseline": "F7504FD837C256131BC222993710099A2E459D6A38462BAF049323D194362C73",
+    "candidate": "297BDB16802947CF19DA390422E5FDDAC9C3FA0512BEB8EDEF4FAB475513F0F7"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceSchedulesLiveService.ts",
+    "baseline": "E9D3CA00C4B180E96A53A09BD9182EFCFB0715572F81A05E55218D85C0133A84",
+    "candidate": "FAFED00F278E1562B6A7E4C71602D7B143F108F86B6B38166E05F1A4B52DF56F"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceSchedulesWorkspace.tsx",
+    "baseline": "7200AB293F201943AD8978DE330E67D699D22B6F95BB43058B8EBF966FE3908E",
+    "candidate": "D1153E1A2FE58D7311127654185399998170CEBB65F49695F41502AFCC7AEC30"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleTypes.ts",
+    "baseline": "6374735FC81D02E3EECB63D065EAB36C9325B96B84C365291A21C3747E062171",
+    "candidate": "1F274CF304696F055826BA56B4EA3B0571D64FDE763A487A01E6D03F015A7D98"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/attendance-schedules/useAttendanceSchedulesController.ts",
+    "baseline": "03E471C7DC142C5AB2B6C41B35EDF0A125779BA6DAC895E1C8CF712505E8DA22",
+    "candidate": "B2F5F6FA05DF7BE29622847856D3F03515CC235457A794A164F6DA392D8A3D7F"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/catechist-assignments/catechistAssignmentsLiveService.ts",
+    "baseline": "9D63403D03945C6336A5C856CC4D33EDD510F536549DC17AAE73EE5FC5C0BB80",
+    "candidate": "125A1245BE8E29A28A8ECCADDB0BABD2D267F155F870867FFB4427F924A729DC"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/classrooms/classroomsLiveService.ts",
+    "baseline": "B8D08051A6FBEF9031655159C343CEED91F26E2709EBB94B0F4710D249332010",
+    "candidate": "6A2466FF2C77DBE86F392EBF1146449DE7EDBFE995A6962F4F189536F373E182"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/dashboard/ConfiguredDashboard.tsx",
+    "baseline": "E1A62C6C8631F08ADA73649CA57ABB189992972F9CF90A8CA831A9F76D81AF9E",
+    "candidate": "74330700CC5BF37826598F44FF4E27542A4B158543E13F63101056F96B3C73DD"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/dashboard/dashboardLiveService.ts",
+    "baseline": "85CC41C85C433AB736FAEAC96938C9B8D939F2BEE2FDB2D05878E09A5FBCFA45",
+    "candidate": "3CB9366A45B0C373EFAEBBFCC8982C593CC928FA5D6097E4171E4AD470B8E3A3"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/features/divisions/divisionsLiveService.ts",
+    "baseline": "FE42CA28FF01D22219BF13521BEB80748BB80B3F3F9CF416C48745A832CE4E2C",
+    "candidate": "72C4C863A522C5B37D1DAE1C32D4727061766F5F5A4495A4780295CE0057D0B6"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/divisions/divisions.ts",
+    "baseline": "2B387F183C94698CFD3628AE132D2B7330A9C4B325F2F65912099C618FB185C7",
+    "candidate": "A835887106FA6F5D59A53FCB270A657E7029899C8162053357C21ECA4624F337"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/lesson-schedules/lesson-schedules.ts",
+    "baseline": "2FA2C73CC8AFA18140DAEF7E6533AD4A336741DDD0C081A9D3A6BA122D140232",
+    "candidate": "87C6A02290AFED0AD96C8DCDFA0C567176F91D51CE1C60E31AD3204D51E5DC1E"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/models/getApiCatalogDivisionsParams.ts",
+    "baseline": null,
+    "candidate": "636BC9D717E64B06339920236A80704A9149E7DC212865C5F2788E52D70FADEE"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/models/index.ts",
+    "baseline": "C065817A7FC22FC7C9133ACDBD4BA4FB8BB3D3BF928362C7B5E72FEC6FF33252",
+    "candidate": "F8BEA64623B210F1DA299B0884BC345F63B436133AA0D64E837D6D771E1C2C96"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleBody.ts",
+    "baseline": "E166314F824E3AA8609F71523D3A8A593E95BCCCF4568748619B6D4ED9E32CD7",
+    "candidate": "2A4CF4EB8C2BC1D6985FE3D07AC3F3785D2E8FBA0FCC537FE3583E78AB1B94B7"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleDetail.ts",
+    "baseline": "C601AA9DF8F30FD3F3CBC774255EAA0EFAF511D0CC38E32BD6CF9816E1F71384",
+    "candidate": "2ED0428774CD2F7263026D23867DE3894D0A65D0063F97FFDCD9291EF8A837E9"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleRegistrationContext.ts",
+    "baseline": null,
+    "candidate": "2F197D4275A9E1AF76796C9553D79F3A02AF964DFEDE23BE1C7E57EE00F54ADC"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/generated/models/lessonScheduleSummary.ts",
+    "baseline": "3ABE96508DC30465FD27C7402D8B6D44254BB75A0C0945039E58A1C4D4F840CA",
+    "candidate": "00AC0564C23536496EDF92A413D11F374073164914720F5B4A6A2DF7AA633102"
+  },
+  {
+    "path": "src/EYMManagement.Web/src/services/http.ts",
+    "baseline": "C929D771877799A6565268B0C79BB3841C95C449527BC091CA51B2438F281E0B",
+    "candidate": "5DFFDFB282B73DAC98CC2B023B7FAE5D7F95636D0739503BA392B377F533A315"
+  }
+]

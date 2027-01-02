@@ -1,5 +1,7 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
-import { useEffect, useId, useRef, useState } from "react";
+import { Users, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
@@ -9,9 +11,11 @@ import { Breadcrumb } from "@/components/navigation/Breadcrumb";
 import { DataTable, TableActions } from "@/components/tables/DataTable";
 import { TableFilters } from "@/components/tables/TableFilters";
 import { TablePagination } from "@/components/tables/TablePagination";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SelectField } from "@/components/ui/select-field";
-import { useAccessState } from "@/features/access";
+import { useAccessSession, useAccessState } from "@/features/access";
 import { cn } from "@/lib/cn";
 import { formatDisplayDate } from "@/lib/date-only";
 import { AttendanceScheduleDetailDialog } from "./AttendanceScheduleDetailDialog";
@@ -21,13 +25,21 @@ import {
   parseVietnamInstantMs,
 } from "./attendanceScheduleSchema";
 import {
+  createAttendanceSchedulesLiveService,
+  loadRosterAcademicYears,
+  loadRosterModeChoices,
+} from "./attendanceSchedulesLiveService";
+import {
   AttendanceScheduleRuleError,
   attendanceScheduleSortColumns,
   attendanceScheduleSortKey,
   attendanceScheduleSortKeys,
   attendanceScheduleStatusLabels,
+  lessonRosterModeLabels,
   type AttendanceScheduleLiveSummary,
+  type AttendanceScheduleRosterSelection,
   type AttendanceScheduleStatus,
+  type LessonRosterMode,
 } from "./attendanceScheduleTypes";
 import { formatWeekdays } from "./scheduleRecurrence";
 import { useAttendanceSchedulesController } from "./useAttendanceSchedulesController";
@@ -35,7 +47,253 @@ import { useAttendanceSchedulesController } from "./useAttendanceSchedulesContro
 type ScheduleDialog =
   | { kind: "editor"; schedule?: AttendanceScheduleLiveSummary }
   | { kind: "detail"; schedule: AttendanceScheduleLiveSummary }
+  | { kind: "roster"; schedule: AttendanceScheduleLiveSummary }
   | { kind: "cancel"; schedule: AttendanceScheduleLiveSummary };
+
+function ScheduleRosterDialog({
+  schedule,
+  loadDetail,
+  detailQueryKey,
+  close,
+  restoreFocus,
+  saveRoster,
+  pending,
+  errorMessage,
+}: {
+  schedule: AttendanceScheduleLiveSummary;
+  loadDetail: (id: string, signal?: AbortSignal) => Promise<{
+    roster: AttendanceScheduleRosterSelection | null;
+  }>;
+  detailQueryKey: readonly unknown[];
+  close: () => void;
+  restoreFocus: () => void;
+  saveRoster: (roster: AttendanceScheduleRosterSelection) => Promise<void>;
+  pending: boolean;
+  errorMessage?: string;
+}) {
+  const id = useId();
+  const session = useAccessSession();
+  const access = useAccessState();
+  const canViewDivisions = access.permissions.has("DIVISION:VIEW");
+  const canViewClassrooms = access.permissions.has("CLASS:VIEW");
+  const canViewCatechists = access.permissions.has("CATECHIST:VIEW");
+
+  const detailQuery = useQuery({
+    queryKey: detailQueryKey,
+    queryFn: ({ signal }) => loadDetail(schedule.id, signal),
+    refetchOnMount: "always",
+    retry: false,
+  });
+
+  const yearsQuery = useQuery({
+    queryKey: [
+      "attendance-schedules",
+      "roster-years",
+      access.generation,
+      access.accessRevision,
+    ],
+    queryFn: ({ signal }) => loadRosterAcademicYears(session, signal),
+    enabled: access.permissions.has("ACADEMIC_YEAR:VIEW"),
+    retry: false,
+  });
+
+  const years = useMemo(() => yearsQuery.data ?? [], [yearsQuery.data]);
+  const [academicYearId, setAcademicYearId] = useState("");
+  const [mode, setMode] = useState<LessonRosterMode>("all-assigned");
+  const [ids, setIds] = useState<string[]>([]);
+  const [initialized, setInitialized] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialized || !detailQuery.isSuccess) return;
+    const existing = detailQuery.data.roster;
+    if (existing) {
+      setAcademicYearId(existing.academicYearId);
+      setMode(existing.mode);
+      setIds(existing.ids);
+      setInitialized(true);
+    } else if (years.length > 0) {
+      setAcademicYearId(years.find((y) => y.isCurrent)?.id ?? years[0].id);
+      setMode("all-assigned");
+      setIds([]);
+      setInitialized(true);
+    }
+  }, [initialized, detailQuery.isSuccess, detailQuery.data, years]);
+
+  const choicesQuery = useQuery({
+    queryKey: [
+      "attendance-schedules",
+      "roster-choices",
+      access.generation,
+      access.accessRevision,
+      mode,
+      academicYearId,
+    ],
+    queryFn: ({ signal }) =>
+      loadRosterModeChoices(
+        session,
+        mode as Exclude<LessonRosterMode, "all-assigned">,
+        academicYearId,
+        signal,
+      ),
+    enabled: Boolean(academicYearId) && mode !== "all-assigned",
+    retry: false,
+  });
+
+  const modeOptions = useMemo(() => {
+    const list: { value: LessonRosterMode; label: string }[] = [
+      { value: "all-assigned", label: lessonRosterModeLabels["all-assigned"] },
+    ];
+    if (canViewDivisions) {
+      list.push({ value: "divisions", label: lessonRosterModeLabels.divisions });
+    }
+    if (canViewClassrooms) {
+      list.push({ value: "classrooms", label: lessonRosterModeLabels.classrooms });
+    }
+    if (canViewCatechists) {
+      list.push({ value: "catechists", label: lessonRosterModeLabels.catechists });
+    }
+    return list;
+  }, [canViewDivisions, canViewClassrooms, canViewCatechists]);
+
+  async function handleSave() {
+    setValidationError(null);
+    if (!academicYearId) {
+      setValidationError("Chọn năm học cho danh sách điểm danh.");
+      return;
+    }
+    if (mode !== "all-assigned" && ids.length === 0) {
+      setValidationError("Chọn ít nhất một mục cho đối tượng điểm danh.");
+      return;
+    }
+    await saveRoster({
+      academicYearId,
+      mode,
+      ids: mode === "all-assigned" ? [] : ids,
+    });
+  }
+
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !pending) close();
+      }}
+    >
+      <DialogContent
+        width="md"
+        aria-describedby={`${id}-description`}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          restoreFocus();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+          <div>
+            <Dialog.Title className="text-lg font-bold">
+              Cập nhật danh sách điểm danh
+            </Dialog.Title>
+            <Dialog.Description
+              id={`${id}-description`}
+              className="mt-1 text-sm text-muted"
+            >
+              Áp dụng cho các buổi chưa mở điểm danh của lịch{" "}
+              <strong>{schedule.name}</strong>.
+            </Dialog.Description>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Đóng hộp thoại"
+            disabled={pending}
+            onClick={close}
+          >
+            <X aria-hidden className="size-4" />
+          </Button>
+        </div>
+        <div className="space-y-4 px-5 py-4">
+          {detailQuery.isPending || yearsQuery.isPending ? (
+            <AsyncState state="loading" />
+          ) : (
+            <>
+              <FormField id={`${id}-year`} label="Năm học">
+                <SelectField
+                  id={`${id}-year`}
+                  options={years.map((y) => ({ value: y.id, label: y.name }))}
+                  value={academicYearId}
+                  onValueChange={(value) => {
+                    setAcademicYearId(value);
+                    if (mode === "classrooms") setIds([]);
+                  }}
+                  disabled={pending}
+                  searchable
+                />
+              </FormField>
+              <FormField id={`${id}-mode`} label="Đối tượng điểm danh">
+                <SelectField
+                  id={`${id}-mode`}
+                  options={modeOptions}
+                  value={mode}
+                  onValueChange={(value) => {
+                    setMode(value as LessonRosterMode);
+                    setIds([]);
+                  }}
+                  disabled={pending}
+                />
+              </FormField>
+              {mode !== "all-assigned" && (
+                <FormField id={`${id}-ids`} label="Danh sách áp dụng">
+                  {choicesQuery.isPending ? (
+                    <p className="text-sm text-muted">Đang tải danh sách...</p>
+                  ) : (
+                    <div className="max-h-48 space-y-1 overflow-y-auto rounded-field border border-border bg-surface p-2">
+                      {(choicesQuery.data ?? []).map((choice) => (
+                        <label
+                          key={choice.id}
+                          className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-secondary"
+                        >
+                          <Checkbox
+                            checked={ids.includes(choice.id)}
+                            disabled={pending}
+                            onChange={(event) => {
+                              setIds((prev) =>
+                                event.target.checked
+                                  ? [...prev, choice.id]
+                                  : prev.filter((item) => item !== choice.id),
+                              );
+                            }}
+                          />
+                          <span>{choice.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </FormField>
+              )}
+              {(validationError || errorMessage) && (
+                <p
+                  role="alert"
+                  className="rounded-field bg-danger-surface p-2 text-sm text-danger"
+                >
+                  {validationError ?? errorMessage}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
+          <ActionButton action="cancel" disabled={pending} onClick={close} />
+          <ActionButton
+            action="save"
+            loading={pending}
+            onClick={() => void handleSave()}
+          />
+        </div>
+      </DialogContent>
+    </Dialog.Root>
+  );
+}
 
 const statusOptions = [
   { value: "", label: "Tất cả trạng thái" },
@@ -47,11 +305,33 @@ const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export function AttendanceSchedulesWorkspace() {
   const id = useId();
+  const session = useAccessSession();
   const access = useAccessState();
+  const queryClient = useQueryClient();
+  const rosterService = useMemo(
+    () => createAttendanceSchedulesLiveService(session),
+    [session],
+  );
   const canCreate = access.permissions.has("LESSON_SCHEDULE:CREATE");
   const canUpdate = access.permissions.has("LESSON_SCHEDULE:UPDATE");
   const canCancel = access.permissions.has("LESSON_SCHEDULE:CANCEL");
+  const canManageRoster = access.isAdministrator;
   const controller = useAttendanceSchedulesController();
+  const rosterMutation = useMutation({
+    mutationFn: ({
+      scheduleId,
+      roster,
+    }: {
+      scheduleId: string;
+      roster: AttendanceScheduleRosterSelection;
+    }) => rosterService.updateRoster(scheduleId, roster),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["attendance-schedules"] }),
+        queryClient.invalidateQueries({ queryKey: ["attendance-reporting"] }),
+      ]);
+    },
+  });
   const { query, list, selection, selectedSchedules, pages, changeQuery, now } =
     controller;
   const [openedDialog, setDialog] = useState<(ScheduleDialog & { generation: number }) | null>(null);
@@ -69,17 +349,18 @@ export function AttendanceSchedulesWorkspace() {
     singleSelected && controller.canModify(singleSelected),
   );
 
-  // Refresh action eligibility automatically when the selected schedule's cutoff instant arrives,
+  const firstLesson = singleSelected?.firstLesson;
+  const editCutoff = firstLesson ? parseVietnamInstantMs(firstLesson.date, firstLesson.startTime) : NaN;
+  const cancelCutoff = Date.parse(singleSelected?.cancellationDeadline ?? "");
+  const canCancelSelected = canCancel && singleSelected?.status === "Active" && now().getTime() < cancelCutoff;
+
+  // Refresh action eligibility automatically when a selected schedule's cutoff instant arrives,
   // re-arming across setTimeout's 2^31-1 ms cap and re-checking when the tab resumes.
   useEffect(() => {
-    if (!singleSelected || !canModifySelected) return;
-    const firstLesson = singleSelected.firstLesson;
-    if (!firstLesson) return;
-    const startMs = parseVietnamInstantMs(
-      firstLesson.date,
-      firstLesson.startTime,
-    );
-    if (!Number.isFinite(startMs)) return;
+    if (singleSelected?.status !== "Active") return;
+    const cutoffs = [canUpdate ? editCutoff : NaN, canCancel ? cancelCutoff : NaN]
+      .filter(Number.isFinite);
+    if (cutoffs.length === 0) return;
 
     let timer: number | undefined;
     let disposed = false;
@@ -94,15 +375,12 @@ export function AttendanceSchedulesWorkspace() {
     const scheduleCheck = () => {
       if (disposed) return;
       clearTimer();
-      const remaining = startMs - now().getTime();
-      if (remaining <= 0) {
-        setCutoffTick((tick) => tick + 1);
-        return;
+      const timestamp = now().getTime();
+      const remaining = Math.min(...cutoffs.filter((cutoff) => cutoff > timestamp)) - timestamp;
+      setCutoffTick((tick) => tick + 1);
+      if (Number.isFinite(remaining)) {
+        timer = window.setTimeout(scheduleCheck, Math.min(remaining, MAX_TIMEOUT_MS));
       }
-      timer = window.setTimeout(
-        scheduleCheck,
-        Math.min(remaining, MAX_TIMEOUT_MS),
-      );
     };
 
     const handleResume = () => {
@@ -120,17 +398,19 @@ export function AttendanceSchedulesWorkspace() {
       document.removeEventListener("visibilitychange", handleResume);
       window.removeEventListener("focus", handleResume);
     };
-  }, [singleSelected, canModifySelected, now]);
+  }, [singleSelected?.status, editCutoff, cancelCutoff, canUpdate, canCancel, now]);
 
   function open(next: ScheduleDialog) {
     if (next.kind === "editor" && next.schedule && !canUpdate) return;
     if (next.kind === "editor" && !next.schedule && !canCreate) return;
+    if (next.kind === "roster" && !canManageRoster) return;
     if (next.kind === "cancel" && !canCancel) return;
     trigger.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
     controller.cancel.reset();
+    rosterMutation.reset();
     setClosing(false);
     setDialog({ ...next, generation: access.generation });
   }
@@ -226,21 +506,25 @@ export function AttendanceSchedulesWorkspace() {
     },
   ];
 
-  function openSelected(kind: "detail" | "editor" | "cancel") {
+  function openSelected(kind: "detail" | "editor" | "roster" | "cancel") {
     if (!singleSelected) return;
-    if ((kind === "editor" || kind === "cancel") && !canModifySelected) return;
+    if (kind === "roster" && singleSelected.status !== "Active") return;
+    if (kind === "editor" && !canModifySelected) return;
+    if (kind === "cancel" && !canCancelSelected) return;
     open({ kind, schedule: singleSelected });
   }
 
   async function confirmCancel(schedule: AttendanceScheduleLiveSummary) {
-    if (cancelling.current) return;
+    if (cancelling.current || !canCancelSelected || singleSelected?.id !== schedule.id) return;
     cancelling.current = true;
     try {
       await controller.cancel.mutateAsync(schedule.id);
       close();
       toast.success("Hủy lịch điểm danh thành công.");
-    } catch {
-      // Keep confirmation open so user sees the rule error.
+    } catch (error) {
+      if (error instanceof AttendanceScheduleRuleError && error.reason === "cancel-unavailable") {
+        close();
+      }
     } finally {
       cancelling.current = false;
     }
@@ -258,7 +542,7 @@ export function AttendanceSchedulesWorkspace() {
       <Breadcrumb
         items={[
           { label: "Tổng quan", to: "/" },
-          { label: "Giảng dạy" },
+          { label: "Điểm danh" },
           { label: "Đăng ký lịch điểm danh" },
         ]}
       />
@@ -283,16 +567,32 @@ export function AttendanceSchedulesWorkspace() {
                 onEdit={canUpdate ? () => openSelected("editor") : undefined}
                 editEnabled={canUpdate && canModifySelected}
                 extraActions={
-                  canCancel ? (
-                    <ActionButton
-                      action="cancel"
-                      label="Hủy lịch"
-                      display="responsive"
-                      variant="outline"
-                      disabled={!canModifySelected}
-                      onClick={() => openSelected("cancel")}
-                    />
-                  ) : undefined
+                  <>
+                    {canManageRoster && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={
+                          !singleSelected || singleSelected.status !== "Active"
+                        }
+                        onClick={() => openSelected("roster")}
+                      >
+                        <Users aria-hidden className="size-4" />
+                        <span>Danh sách điểm danh</span>
+                      </Button>
+                    )}
+                    {canCancel && (
+                      <ActionButton
+                        action="cancel"
+                        label="Hủy lịch"
+                        display="responsive"
+                        variant="outline"
+                        disabled={!canCancelSelected}
+                        onClick={() => openSelected("cancel")}
+                      />
+                    )}
+                  </>
                 }
               />
             ) : (
@@ -317,13 +617,27 @@ export function AttendanceSchedulesWorkspace() {
                     onClick={() => openSelected("editor")}
                   />
                 )}
+                {canManageRoster && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={
+                      !singleSelected || singleSelected.status !== "Active"
+                    }
+                    onClick={() => openSelected("roster")}
+                  >
+                    <Users aria-hidden className="size-4" />
+                    <span>Danh sách điểm danh</span>
+                  </Button>
+                )}
                 {canCancel && (
                   <ActionButton
                     action="cancel"
                     label="Hủy lịch"
                     display="responsive"
                     variant="outline"
-                    disabled={!canModifySelected}
+                    disabled={!canCancelSelected}
                     onClick={() => openSelected("cancel")}
                   />
                 )}
@@ -353,6 +667,11 @@ export function AttendanceSchedulesWorkspace() {
             />
           </div>
         </div>
+        {cancelError && (dialog?.kind !== "cancel" || closing) && (
+          <p role="alert" className="rounded-field bg-danger-surface p-2 text-sm text-danger">
+            {cancelError}
+          </p>
+        )}
         {list.isPending && (
           <div className="md:flex md:min-h-0 md:flex-1 md:flex-col md:justify-center md:overflow-auto">
             <AsyncState state="loading" />
@@ -439,6 +758,7 @@ export function AttendanceSchedulesWorkspace() {
           }
           close={close}
           restoreFocus={restoreFocus}
+          now={now}
           save={async (draft, recurrenceChanged) => {
             await controller.write.mutateAsync({
               id: dialog.schedule?.id,
@@ -470,6 +790,31 @@ export function AttendanceSchedulesWorkspace() {
           } : undefined}
         />
       )}
+      {dialog?.kind === "roster" && (
+        <ScheduleRosterDialog
+          schedule={dialog.schedule}
+          loadDetail={controller.loadDetail}
+          detailQueryKey={controller.detailQueryKey(dialog.schedule.id)}
+          close={() => setDialog(null)}
+          restoreFocus={restoreFocus}
+          pending={rosterMutation.isPending}
+          errorMessage={
+            rosterMutation.error instanceof AttendanceScheduleRuleError
+              ? rosterMutation.error.message
+              : rosterMutation.isError
+                ? "Không thể cập nhật danh sách điểm danh."
+                : undefined
+          }
+          saveRoster={async (roster) => {
+            await rosterMutation.mutateAsync({
+              scheduleId: dialog.schedule.id,
+              roster,
+            });
+            setDialog(null);
+            toast.success("Cập nhật danh sách điểm danh thành công.");
+          }}
+        />
+      )}
       {dialog?.kind === "cancel" && (
         <ConfirmationDialog
           open={!closing}
@@ -486,6 +831,7 @@ export function AttendanceSchedulesWorkspace() {
           actionLabel="Hủy lịch"
           destructive
           pending={controller.cancel.isPending}
+          confirmDisabled={!canCancelSelected || singleSelected?.id !== dialog.schedule.id}
           error={cancelError}
           onCancel={close}
           onConfirm={() => {

@@ -1,0 +1,555 @@
+{
+    "featureId":  "catechist-attendance-report-dashboard",
+    "beforeSnapshot":  ".artifacts/attendance-reporting-original",
+    "paths":  [
+                  {
+                      "path":  "scripts/verify-attendance-reporting.mjs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/CatalogEndpoints.cs",
+                      "sha256":  "B4BC818D6F9E02EA11D67A1E3473C7F258C8F6CB88543DABB805F00FCCAB67E2"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleEndpoints.cs",
+                      "sha256":  "468AF3CAEA98E0D55AB7EA005E5D86FA4FC72D112E7E936C86F0EF3F5148C8A1"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/LessonSchedules/LessonScheduleRequests.cs",
+                      "sha256":  "5AECD89A460F70F000B5D805F421A133225CF14FFE07F4F0DD70AD325A7E2B47"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Reports/AttendanceLeaveEndpoints.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Catalog/Reports/AttendanceReportEndpoints.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Dashboards/DashboardEndpoints.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Errors/CatalogProblemHandler.cs",
+                      "sha256":  "4815C29A252A333F02D4202695BAD81DCB279E25A58A18A6D7383327A76B6383"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Api/Program.cs",
+                      "sha256":  "4CFFBCF68069D54936F40EBF0CC94EE03582527E6CD63B52F16E4D03255F8043"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/AccessContracts.cs",
+                      "sha256":  "4718520FD5BBFA5D66AD6BD49C4899C8CF8DFEBA125525C6D515746A00DABF48"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Access/CatalogPermissionKeys.cs",
+                      "sha256":  "876621D510FE33CA4372BEA8EBE2A408C7CAB159A335DE7BEAE9159EB00E8851"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/AcademicYears/DeleteAcademicYear.cs",
+                      "sha256":  "155F9D95DD5BF8DF02A7CB053DA8F3A8878E2A68A00B9F057AA6794D5A37B3FE"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/AcademicYears/UpdateAcademicYear.cs",
+                      "sha256":  "12E04A73B3CD77D8C2BE50C4E0867F26BF0633C937BBA4DFC8655FE731021CFF"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistAssignments/CreateCatechistAssignment.cs",
+                      "sha256":  "990A4A735CD300202D6F71270D231B40DD3CD64018B70BEDCA1095DB6FCE8A10"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/CatechistAssignments/DeleteCatechistAssignment.cs",
+                      "sha256":  "D5E9C6B9B93BEF7E4431E3B128C1E6C7BA435871E73AA5FB67EDEA2162925061"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/BulkDeleteCatechists.cs",
+                      "sha256":  "63B9B7326CCF3BBE12EFE616628A0653DBDD934AB0CCEFE483AC07B7BA13EE04"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/DeleteCatechist.cs",
+                      "sha256":  "2684164C97A9CFA6A650CEF04FD3E236A766842288663C5619C72C00229D4E97"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Catechists/UpdateCatechist.cs",
+                      "sha256":  "770820158766AA41335BF784679A6838E33875542B5F16C02DB14596CC94C47B"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Classrooms/BulkDeleteClassrooms.cs",
+                      "sha256":  "989D50C4A530E239AB855944A3BEE08076C909DC3D87AB5120000788130E15E9"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Classrooms/DeleteClassroom.cs",
+                      "sha256":  "EAE8930394C99F18EE453ED6777ECE6A7B739C045A56016C5D8A7FB26997F3CC"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Classrooms/UpdateClassroom.cs",
+                      "sha256":  "57C600F04581E6AA8BCF5A94F2E5F43C97D22823EA6D8FC03765D1AA0CF752D3"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Contracts/CatalogBulkDelete.cs",
+                      "sha256":  "F149B9D7B56BB1C53B95E60522DE44BA45A729F18BCC17C2D3B55883E1FB9793"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Contracts/IUnitOfWork.cs",
+                      "sha256":  "C99CAF42C715C9C7AF2C06A7BAC82A0AC5312A850B65A5B27F475B09AA22CF90"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Divisions/DeleteDivision.cs",
+                      "sha256":  "86A7A614E020B2A41015C099DB6A1C5C13EEEDF23E384557FB4080477B57CC5E"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Divisions/UpdateDivision.cs",
+                      "sha256":  "CA1BE943AC2A8620592AA5EA26BA1AE25A0ED25E2F6E067EBAD98D9667599ECA"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleCommands.cs",
+                      "sha256":  "E2004E2BFA6D237E4A2655A26F3EF4B0FFB3EBBE8B6CFF979540C8555FE7CF00"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleContracts.cs",
+                      "sha256":  "EC98D10F7332109D2321D751352BC544B7904E80615156B138C491C32FC0B149"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/LessonSchedules/LessonScheduleWriter.cs",
+                      "sha256":  "E13860DDF01D7C2BF2E157C0D46A8D38E8FE3BD16949028C10E594B073F10D07"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Reports/AttendanceLeave.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Reports/AttendanceReport.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Reports/AttendanceRoster.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Catalog/Workbook/Import/CatalogWorkbookImport.cs",
+                      "sha256":  "9F203BD1F4528D30D83D3043CBB406A3C43AF74966999217EC9EFA5F5BE8FC02"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/Dashboards/DashboardConfiguration.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Application/DependencyInjection.cs",
+                      "sha256":  "425FF25BA3B95B1AD91ACDA52B24B9937D0D834264405039124B30662608DDF6"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/AttendanceReporting/AttendanceLeave.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Catalog/AttendanceReporting/AttendanceRoster.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Domain/Dashboards/DashboardLayout.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Access/AccessPolicyReader.cs",
+                      "sha256":  "966BB901F8A3DBDF9DC6C4A2F634FEABB0E8C5077EF95A985F38CE3C42D0266A"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/CatechistAttendance/AttendanceMonthStorage.cs",
+                      "sha256":  "8DF1FC1748074DCCF649449E6EDE0E66AF477534D44A306FFB48F74A6E4DB872"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/LessonSchedules/SqlLessonScheduleStore.cs",
+                      "sha256":  "7002AA2DAAF17831A53954BFA3F82CF02E0CC8F1AF32888A41A0F49BAF8290BB"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/Reports/AttendanceReportWorkbookWriter.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/Reports/AttendanceReportingModel.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/Reports/SqlAttendanceLeaveStore.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/Reports/SqlAttendanceReportReader.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Catalog/Reports/SqlAttendanceRosterStore.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Dashboards/DashboardModel.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Dashboards/SqlDashboardStore.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/DependencyInjection.cs",
+                      "sha256":  "80CDDB30D8324D4FCD882C77DDB402F66D93114945E3C64DD7B00C35F55FF1D3"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/CatalogDbContext.cs",
+                      "sha256":  "B0AB6FBBDFF5F399961DB7B7B06280E589C158979A7C957456E7FDE4EFF7F907"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/CatalogModel.cs",
+                      "sha256":  "2F6F9800DCA3387331AC6804D3833F0A6FD587835DCB8781022A6D43290517E7"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20270101000000_AddAttendanceReporting.Designer.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20270101000000_AddAttendanceReporting.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20270101000100_AddDashboardLayouts.Designer.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/20270101000100_AddDashboardLayouts.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs",
+                      "sha256":  "470906F0FA967FD759FFDDD71036C7DEC6072636BA22A6717959BAE10CBE4BDD"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Infrastructure/Persistence/SqlServerUnitOfWork.cs",
+                      "sha256":  "20EAB764814E11B53322CFA5FDFE6BA72498FC64894D981E374B50BB8C6703D4"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/openapi/v1.json",
+                      "sha256":  "E58F40637910B6D0466A4FFB7C05FAACEFADFE67E7A2BBAE76BA011159ACD927"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/access/permissions.ts",
+                      "sha256":  "17A959CD3ABE5E127258415E5E79A1DAADF86F272A7BC97959FCD56C3E3D27BD"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-reporting/AttendanceReportWorkspace.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-reporting/attendanceReportQuery.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-reporting/attendanceReportService.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-reporting/index.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceSchedulesWorkspace.tsx",
+                      "sha256":  "B7E1FA7E02011D72B203B6FC16FEB65EB39CE1A5A3C11689136B49983BC75184"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/attendanceSchedulesLiveService.ts",
+                      "sha256":  "8953F092F5091973205A0B950FAD840D387B9F1C84682A8C15B3F68073E95082"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-attendance/AttendanceLeaveDialog.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-attendance/CatechistAttendanceWorkspace.tsx",
+                      "sha256":  "DACDBED4A85EC6E74C5CA812B6768710C46E59E93B07540583A775F52FED245A"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/catechist-attendance/catechistAttendanceLiveService.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/ConfiguredDashboard.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/DashboardConfigurationWorkspace.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/DashboardWidgets.tsx",
+                      "sha256":  "46E65724D77A64A765E634DF0B358284230EDC2E77ABF8369D38944273816A6F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/DashboardWorkspace.tsx",
+                      "sha256":  "0761E02B12D775C908E0217B86CAEDDC96FAF04E6DBBE67E7E0F87441010D5C2"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/dashboardLiveService.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/dashboard/index.ts",
+                      "sha256":  "919AC0C4A731E747177B18E3B728FAEC6E2A214EF265C566FC6045F7AD584FD3"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/AttendanceReportPage.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/DashboardConfigurationPage.tsx",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/pages/DashboardPage.tsx",
+                      "sha256":  "A56269ED3930DC57D5CBB4F6E6E5FF43681934FADFA4AB5EFEE4A8BFF0BDB6DC"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/routes/index.tsx",
+                      "sha256":  "310C2E69142E768FA251FA90BC99235DEA10BEB8ACB923C3C440761D84D3DB67"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/attendance-leave/attendance-leave.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/attendance-report/attendance-report.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/dashboards/dashboards.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/lesson-schedules/lesson-schedules.ts",
+                      "sha256":  "B28BCEC20754DDDDCD65BC558BB297B3EE999F41F588B3184B34F412CE5ED1FF"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceLeaveBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceLeaveDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceReportDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceReportQuery.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceReportRow.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceReportSummary.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardArrangementBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardLayoutBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardLayoutDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardSelectionBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardWidgetDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/index.ts",
+                      "sha256":  "1EF884FFA12669A3E9F67ED951C3F6891F1E6CBAA5D3D092528AAF52566D0F86"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonRosterSelection.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleCreateBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleDetail.ts",
+                      "sha256":  "8D3B9B771BA461A980B6EA9335BB346A7BFB5D50A5EB94E072C4F353D23D75F8"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests-attendance-reporting/attendance-reporting.spec.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/tests-attendance-reporting/playwright.config.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/DashboardTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/EYMManagement.Api.AttendanceReporting.Tests.csproj",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/LeaveTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportConcurrencyTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportMigrationTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportingFixture.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/ReportingWorkloadTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.AttendanceReporting.Tests/RosterTests.cs",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "workflow.project.json",
+                      "sha256":  "42092B163763F2D07220548A0EE4858E0806C89E94F155D17B0B9379F2B8396C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/AttendanceScheduleEditorDialog.tsx",
+                      "sha256":  "057B1BA8FF857E4955763B302B47E59F78ABA2DA6FC92D17316E3F39304B1C8E"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleSchema.ts",
+                      "sha256":  "09D4843C930BCAA3F953F8F4515470CF0FB4CD82A7F22D52BA7819552462DF2F"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/features/attendance-schedules/attendanceScheduleTypes.ts",
+                      "sha256":  "BB5B3B6F8DB092AA9A42826B738A0B758C5AD57DA6F39C9E902AC484BAC01452"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
+                      "sha256":  "C7EDF5E978ECFCA10343DD4B8E24FE5B4CA033ED7B8F5BED69C458EFCC49A247"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
+                      "sha256":  "DD3A9EA0D6FD80D973EF1ACBA9C7F52B6396EB28DBDC640E272C0AA7A7F7D04E"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
+                      "sha256":  "42D70B431EE0654E1D7F70AD961C7D4142A0FA147982DC07224E7FDC6CD75E3C"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
+                      "sha256":  "2D51D7D84A7FDA07498F28ADBE3EB8F3142526B8326C9169F59812C0D1B77793"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
+                      "sha256":  "B558356C0423EAC614D1009482F5433D6D3DF948ADCA14906F08C50F34292705"
+                  },
+                  {
+                      "path":  "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
+                      "sha256":  "1ECB569BC2B9EF80FE813CC8D47DF16DC0630414F1EE1657925FFAA7E9CC035C"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/index.ts",
+                      "sha256":  "48E4CFE5E5FD6D036E1ADAAD8F4E7FC58760B48EA27BF0320FFB228022F47026"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/lessonScheduleBody.ts",
+                      "sha256":  "E79188780EECFA218F20407AE78B954338B8F035AD42F852793C843165FB8E9E"
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceLeaveAudit.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceLeaveReason.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceReportOption.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceReportOptions.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/exportAttendanceReportParams.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getAttendanceReportParams.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/attendanceLeaveState.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardArrangementDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardEligibleDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardLayoutChoice.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardWidgetBody.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardWidgetOptions.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/dashboardWidgetsDto.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getDashboardWidgets200.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getDashboardWidgets200ItemsItem.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getDashboardWidgets200ItemsItemData.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/getDashboardWidgetsParams.ts",
+                      "sha256":  null
+                  },
+                  {
+                      "path":  "src/EYMManagement.Web/src/services/generated/models/jsonElement.ts",
+                      "sha256":  null
+                  }
+              ],
+    "notes":  "Workflow configuration original taken from clean Git HEAD before adding the feature override. Other existing paths were copied byte for byte from the working tree. Six legacy regression test sources added at Test scope recheck were copied byte for byte from the clean working files before any changes to them."
+}

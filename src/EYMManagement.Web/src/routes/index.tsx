@@ -1,5 +1,6 @@
 import {
   Baby,
+  BarChart3,
   BookOpen,
   CalendarDays,
   CalendarPlus,
@@ -32,12 +33,14 @@ import { WorkspaceLayout } from "@/layouts/WorkspaceLayout";
 import { AcademicYearsPage } from "@/pages/AcademicYearsPage";
 import { AdminAccountsPage } from "@/pages/AdminAccountsPage";
 import { AdminRolesPage } from "@/pages/AdminRolesPage";
+import { AttendanceReportPage } from "@/pages/AttendanceReportPage";
 import { AttendanceSchedulesPage } from "@/pages/AttendanceSchedulesPage";
 import { CatechistAssignmentsPage } from "@/pages/CatechistAssignmentsPage";
 import { CatechistAttendancePage } from "@/pages/CatechistAttendancePage";
 import { CatechistsPage } from "@/pages/CatechistsPage";
 import { ChildrenPage } from "@/pages/ChildrenPage";
 import { ClassroomsPage } from "@/pages/ClassroomsPage";
+import { DashboardConfigurationPage } from "@/pages/DashboardConfigurationPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { DivisionsPage } from "@/pages/DivisionsPage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -111,6 +114,12 @@ const qrAttendance: NavigationItem = {
   to: "/qr-attendance",
   requirement: { kind: "catalog", permission: "QR_ATTENDANCE:SCAN" },
 };
+const attendanceReport: NavigationItem = {
+  icon: BarChart3,
+  label: "Báo cáo điểm danh",
+  to: "/reports/catechist-attendance",
+  requirement: { kind: "catalog", permission: "REPORT:VIEW" },
+};
 const adminAccounts: NavigationItem = {
   icon: UserRound,
   label: "Tài khoản",
@@ -121,6 +130,12 @@ const adminRoles: NavigationItem = {
   icon: ShieldCheck,
   label: "Vai trò và phân quyền",
   to: "/admin/roles",
+  requirement: { kind: "administrator" },
+};
+const adminDashboards: NavigationItem = {
+  icon: LayoutDashboard,
+  label: "Cấu hình Dashboard",
+  to: "/admin/dashboards",
   requirement: { kind: "administrator" },
 };
 
@@ -137,11 +152,20 @@ export function createWorkspaceRouter() {
       items: [children, catechists, catechistAssignments, catechistQr],
     },
     {
-      label: "Giảng dạy",
+      label: "Điểm danh",
       icon: BookOpen,
-      items: [attendanceSchedules, catechistAttendance, qrAttendance],
+      items: [
+        attendanceSchedules,
+        catechistAttendance,
+        qrAttendance,
+        attendanceReport,
+      ],
     },
-    { label: "Quản trị", icon: Shield, items: [adminAccounts, adminRoles] },
+    {
+      label: "Quản trị",
+      icon: Shield,
+      items: [adminAccounts, adminRoles, adminDashboards],
+    },
   ];
   const routes: RouteObject[] = [
     {
@@ -211,12 +235,26 @@ export function createWorkspaceRouter() {
       },
     },
     {
+      path: attendanceReport.to,
+      element: protect(
+        attendanceReport.requirement!,
+        <AttendanceReportPage />,
+      ),
+    },
+    {
       path: adminAccounts.to,
       element: protect(adminAccounts.requirement!, <AdminAccountsPage />),
     },
     {
       path: adminRoles.to,
       element: protect(adminRoles.requirement!, <AdminRolesPage />),
+    },
+    {
+      path: adminDashboards.to,
+      element: protect(
+        adminDashboards.requirement!,
+        <DashboardConfigurationPage />,
+      ),
     },
     {
       path: "*",

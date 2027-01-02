@@ -103,6 +103,7 @@ export function useAttendanceSchedulesController() {
   const cancel = useMutation({
     mutationFn: (id: AttendanceScheduleId) => service.cancel(id),
     onSuccess: refresh,
+    onError: refresh,
   });
 
   const loadDetail = useCallback(

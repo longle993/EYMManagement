@@ -1,0 +1,13 @@
+{
+  "featureId": "frontend-operations-followup",
+  "stage": "business",
+  "approver": "User",
+  "reference": "Coordinator chat, user reply on 2026-12-30: 'Lên plan nhé' (proceed to Plan), directly following presentation of the exact English Business Spec and its candidate digest.",
+  "reviewedDigest": "BF2421E89463203384BD2998AAFECD539EE4C32296638EF882148B57578EE6BB",
+  "inputs": [
+    {
+      "path": "docs/features/frontend-operations-followup/spec.business.en.md",
+      "sha256": "C151317D94AE3AE7988D93B9FBF6FD0152F082F24C9A3D876813AE3B8750C987"
+    }
+  ]
+}

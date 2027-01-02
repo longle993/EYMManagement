@@ -1,5 +1,10 @@
 import type { AttendanceScheduleListQuery } from "./attendanceScheduleTypes";
 
+export const attendanceScheduleRegistrationContextKey = [
+  "attendance-schedules",
+  "registration-context",
+] as const;
+
 export const attendanceScheduleListKey = [
   "attendance-schedules",
   "list",

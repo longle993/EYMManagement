@@ -1,0 +1,83 @@
+Status: FAIL
+
+# Independent QA Checklist for catechist attendance Report and Dashboard
+
+Hard stage 5, Codex profile, qa-test-engineer role, GPT-6.2 Sol Medium. The reviewed checkout is `main` at `b29b114c851800834640830bceb2ae64b40c2f16` with pre-existing local changes.
+
+- Fresh project chat: [Independent Checklist — Catechist Attendance Report and Dashboard](t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:0bd5eddb95bd41276f23a5d6646a9455b0d6a849e709f91184c0b32a138a1bbe). T3 identifies it as a separate top-level project chat. Codex context `01a2cfa9-10b4-7b30-912a-4a52cc061dea`.
+- Author context: coordinator `/root` in [Báo cáo điểm danh GLV](t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/46223a21-15c4-461f-bb8b-403925e3b512). The saved Plan approval names `/root/tech_lead_plan_review`. This QA chat received the frozen handoff and took no part in authoring its inputs.
+- `pwsh -NoProfile -File workflow/scripts/Verify-Workflow.ps1 CheckApprovals catechist-attendance-report-dashboard` exited 0 using the local portable PowerShell 7. Both recorded approval digests match the current English inputs. The coordinator owns verification of the original approval messages.
+- `CheckMode` exited 0 and reported Hard, Checklist, non-legacy. The handoff and all 16 listed file hashes matched.
+- Applied project-local Pstack `principle-test-behavior-not-implementation`. The results below assess test intent. Executable test authoring, execution, and lock approval belong to stage 6 and later.
+
+## Blocking findings
+
+| ID | Return stage | Evidence and required correction |
+| --- | --- | --- |
+| QA-01 | 4 — Tasks, before repeating Checklist | `workflow.project.json` has no feature key in either `testCommandsByFeature` or `testPathsByFeature`. The verifier therefore selects the default API acceptance command and default paths, which omit the proposed feature-owned API and Web suites, composite runner, and reused inputs. Tasks names the intended command but leaves its configuration to later work. The setup guide requires the actual command and paths before Hard Checklist. Configure the feature command and the project-relative input scope. Enumerate the reused fixture and runner inputs, including those read transitively by the composite command. Preserve the other feature mappings. The candidate must select the isolated Web tests explicitly because the default Playwright and Vitest configurations target the existing test roots. The executable runner and red evidence are stage 6 deliverables. |
+| QA-02 | 4 — Tasks, before test authoring | Tasks lists packages and directories and defers the exact freeze until production implementation. It has no `json workflow-scope` block, and the frozen handoff contains no original-state manifest. Hard requires original states by the end of Tasks, before tests or production edits. List every authorized test, production and configuration file, including the feature runner, workflow configuration entry, generated OpenAPI/client files, migrations and model snapshot. Baseline each existing file by hash and record each planned addition as absent. Identify deleted and renamed paths explicitly where applicable. Record workflow evidence separately. Preserve reconstructable working-tree originals for authorized paths already edited locally, such as API composition and affected generated files if included. The Git base alone does not capture those bytes. |
+| QA-03 | 4 — Tasks, before repeating Checklist | The Plan calls for migration checks on clean and populated databases, a full-year workload check with unfiltered and selective queries, and production Web route checks. Tasks gives these no explicit owning verification and omits the workload check from the candidate test scope. Assign the migration compatibility proof to Unit 1, the full-year Report/export and multi-widget read proof to Units 4 and 7, and the production Report/Overview route proof to Units 5 and 7. Record reproducible setup and pass conditions. Capture correctness alongside runtime evidence for the realistic workload. |
+
+Regenerate the frozen handoff with updated hashes after Tasks is corrected. Repeat Checklist in an eligible fresh chat for the changed inputs. The current gate blocks stage 6 and implementation.
+
+## Criterion coverage and test intent
+
+Sources are `spec.business.en.md` for AC rows and `spec.technical.en.md` for TC rows. Plan refers to the numbered delivery steps in `plan.en.md`. Unit refers to `tasks.md`. “Mapped” means the frozen material identifies a meaningful behavior check. “Gap” points to a blocking omission in the planned verification. The scope and runner findings apply across the table.
+
+| Criterion | Plan / Unit | Observable proof for stage 6 | Result |
+| --- | --- | --- | --- |
+| AC-01 | Plan 2–3 / Units 4–5 | Open Report at the designated year start through local today. Select a division and assert its classroom choices. Apply name and date filters and compare literal rows in each tab. Submit an out-of-year date and verify rejection. | Mapped |
+| AC-02 | Plan 2–3 / Units 4–5 | Assert a past designation uses full bounds, a future designation opens empty, and a missing designation offers explicit eligible years only to an authorized viewer. | Mapped |
+| AC-03 | Plan 1 / Units 1–2 | Submit a range ending 1 June with its last occurrence on 30 May. Verify rejection and zero new schedule or roster state. Accept 31 May and verify persisted occurrences. Compare unrostered legacy behavior and retrofitting under valid bounds. | Mapped |
+| AC-04 | Plan 1 / Units 1–2 | Give one person two memberships. Change catalog assignments and the roster across the opening boundary. Read one expected person with both original labels on the opened occurrence and the revised cohort on the unopened one. | Mapped |
+| AC-05 | Plan 2, 4 / Units 4, 7 | On a real 08:00 occurrence, save 08:05 QR first and backfill 08:00:59 manual. Read one on-time fact, then delete the first timestamp and read one late fact of five minutes in Report and Dashboard. Include the 08:01:00 boundary. | Mapped |
+| AC-06 | Plan 2 / Unit 4 | Read a mixed fixture on both sides of actual start and end. Assert omission of future and cancelled lessons, live check-ins without provisional absences, absences on a completed zero-scan roster, and actual-only attendance on a legacy lesson. | Mapped |
+| AC-07 | Plan 2–3 / Units 3–5 | Add, change and revoke leave, verify required reason and actor/time/history, compare resulting absence and rate, and then check attendance precedence. Read the same record under reason-enabled and reason-denied accounts. | Mapped |
+| AC-08 | Plan 2 / Unit 4 | Assert 3 observed attendees, 2 absences and a rate of 2/3 in the off-roster example. Add the seven-person perfect lesson and assert 9/10. Check the displayed dash for zero denominator. | Mapped |
+| AC-09 | Plan 2–3 / Units 2, 4–5 | Read each class and the combined view, asserting exact labels, one combined count per person-lesson and inclusion of the unassigned attendee only under the applicable clear cohort filters. | Mapped |
+| AC-10 | Plan 2–3 / Units 4–5 | Parse all three sheets from a filtered result larger than a page and compare expected cells and metadata, including literal label text. Exercise empty export and verify its user-visible outcome and lack of downloadable XLSX. | Mapped |
+| AC-11 | Plan 1–4 / Units 1, 3–7 | Use paired accounts and direct HTTP with a historical URL and saved layout. Revoke source grants during the same session, retain the eligible year and layout, and assert unauthorized content clears, including while loading. | Mapped |
+| AC-12 | Plan 4 / Unit 6 | Exercise role union and duplicate layout links, persist a choice across visits, and verify fallback on disable or revocation. Include a role change with unchanged effective grants and the original Overview when no layout is eligible. | Mapped |
+| AC-13 | Plan 4 / Unit 7 | Configure two instances of one widget kind with different filters. Assert their distinct values, rendered order and sizes, weighted chart values, past/upcoming calendar and timeline entries, no future counts, and the authorized Report URL and rows. | Gap QA-03 for workload and production route proof |
+| TC-01 | Plan 1 / Unit 1 | Compare untouched legacy occurrences with known-empty and populated rosters through report/schedule reads. Check one row per eligible person and historical membership labels. Test migration on both database starting states. | Gap QA-03 for migration proof |
+| TC-02 | Plan 1, 3 / Units 1–2, 5 | Validate full inclusive range, caller's year and cohort rights, default year, and legacy payload compatibility. Verify invalid linked-year edits and deletion leave state intact and valid Admin roster edits preserve recurrence. | Mapped |
+| TC-03 | Plan 1 / Unit 2 | Use an overridden start, frozen lesson with no scans, and a clock advanced while a writer waits. Show original memberships remain readable and commit or rollback keeps catalog and future roster state aligned. Check changed allowances cannot reopen a frozen roster and verify the affected bulk/workbook paths. | Mapped |
+| TC-04 | Plan 2–3 / Units 3–5 | Race two versions, assert one successful state change and one 409, then remove and restore roster membership with active and revoked leave. Verify history access and revocation after removal, write grants, and the absence of reason or audit leakage in report responses, exports and relevant client state. | Mapped |
+| TC-05 | Plan 2–3 / Units 4–5 | Compare default to explicit current ID for current-only access, reject inaccessible IDs and malformed/reversed dates, and verify trimmed name search and historical choices through authorized filters. | Mapped |
+| TC-06 | Plan 2 / Unit 4 | Use duplicate timestamps and distinct schedules on the same date, and span two lesson-date storage months. Correct or delete the earliest record. Pair a legitimately unused month with invalid registration or orphaned references and assert the latter produces an explicit storage failure. | Mapped |
+| TC-07 | Plan 2 / Unit 4 | Assert distinct people, lessons and person-lessons separately. Compare ongoing expected-without-check-in behavior before and at actual end. Verify unfiltered empty lessons, qualifying filtered lessons, weighted figures, and both off-roster and legacy actual-only facts. | Mapped |
+| TC-08 | Plan 2–3 / Units 4–5 | Race a new registration and a check-in correction against staging on a separate connection. Assert internally consistent counts/rows/sheets or a defined failure. Check stable paging, workbook literal cells, no-store, cancellation and temp-file cleanup. | Gap QA-03 for full-year read/export proof |
+| TC-09 | Plan 2–4 / Units 3–5, 7 | Exercise operation, core data, and optional metadata grants independently. Reject forbidden cohort filters or widget grouping at the endpoint. Compare option/column visibility, required export year-heading access and independently authorized drill-down. | Mapped |
+| TC-10 | Plan 4 / Unit 6 | Reject non-Administrator writes and invalid role IDs/widget options. Race edits to the arrangement and assert the stale writer conflicts, with one committed default and stable order across subsequent reads. | Mapped |
+| TC-11 | Plan 4 / Units 6–7 | Read selection in a new session. Revoke saved layout eligibility and follow each fallback. Separately revoke widget access while layout stays eligible and assert stale report, widget and sensitive register data retire promptly on discovery. | Mapped |
+| TC-12 | Plan 4 / Unit 7 | Assert literal weighted day/week/month rates and cohort bars separately from combined deduplication. Assert chronological order for equal-time lessons, exclusion of cancellations, and parity with Report for filtered widgets while an upcoming lesson is visible only on timeline/calendar. | Gap QA-03 for multi-widget workload proof |
+
+## Feasibility and lock impact
+
+- Direct source inspection used the current checkout because no Graphify graph was found. `SqlServerUnitOfWork` starts separate transactions for its existing catalog and schedule writer entry points. The composed operation is feasible as a single transaction with both gates acquired before row work. Hold the schedule gate on one connection and let a real affected catalog write wait on the other. Verify rollback or committed consistency and the roster observed around the cutoff. Gate instrumentation can synchronize the scenario. The acceptance assertions should establish externally observable results.
+- `InitialSqlServerCatalog` enables `READ_COMMITTED_SNAPSHOT` and `CatalogApiFactory` has a helper to enable it for LocalDB tests. Verify the workload and staging races with that database setting and separate SQL connections. `SqlCatechistAttendanceStore` chooses monthly storage by lesson date and corrects the stored timestamp in place. Use distinct lesson dates in two storage months.
+- The Lesson Scheduling project already compiles the shared `CatalogApiFactory.cs` by linked source. The Web QR suite already uses a separate Playwright configuration. These are feasible reuse patterns. Include the actual linked files, reused HTTPS fixture, package/lock files, and configurations consumed by each selected runner in the feature lock inputs.
+- Read-only `CheckTestLock` rechecks exited 1 with scope/content drift for `catechist-attendance`, `catechist-classroom-excel`, `current-academic-year`, `catechist-qr-attendance`, `lesson-scheduling`, and `backend-operations-followup`. This reproduces the pre-existing drift documented in Analysis. Preserve those locks and edits. If the feature needs to mutate a shared locked input, route that change and replacement candidate to each affected QA owner. If it only reads shared inputs, fingerprint the actual bytes and distinguish fresh regression results from the historical lock states.
+- Before implementation, stage 6 must record the actual test discovery, criterion mapping, exact command, and expected red failures or observed evidence for already-correct behavior. Check separately that the tests observe concrete HTTP results, persisted state, parsed workbook cells or rendered values. A successful status, mock invocation, or parity alone can miss a defect shared by both consumers. The independent QA lock must cover the candidate then used by Implement.
+
+## Verified SHA-256 fingerprints
+
+| Path | SHA-256 |
+| --- | --- |
+| docs/features/catechist-attendance-report-dashboard/handoff-checklist.md | 3EED8A13C9545B4DA9F599AED502D71F417185C478A7A6CEFFDBFEEEB5C4EEE7 |
+| docs/features/catechist-attendance-report-dashboard/spec.business.en.md | DB2728D0C4EACA90C91C762AB0471DA14CC721CDF3D3EBD0379B12287F5A839B |
+| docs/features/catechist-attendance-report-dashboard/spec.technical.en.md | 20C6926B8A413322DFF2DDF4E5A9767B529D9EB829332062AC3D6AABE9601C46 |
+| docs/features/catechist-attendance-report-dashboard/plan.en.md | 71560894D3929EF79EB407C015009C220A4B4CBDF4B50381B3B708EED1C16BDE |
+| docs/features/catechist-attendance-report-dashboard/approval-business.json | AA460635EF62ADD36B11A9E514453D3A144E4CD499D25D68641502368103CF09 |
+| docs/features/catechist-attendance-report-dashboard/approval-plan.json | 1CAA19FEC324E4269330EE00310FD4CA64B475C8C5BC8F755DAA845457E72E67 |
+| docs/features/catechist-attendance-report-dashboard/analysis.md | 75DC152CC2446E2ECC7BF5A3FC0BD3158B1B072EC5695E783C6E57D36421070D |
+| docs/features/catechist-attendance-report-dashboard/tasks.md | 269F1333FC818E6646047FC11220A56A06244C2B0B18026F6F3AE64AA5D2F518 |
+| AGENTS.md | 0FC39EF7AEB25C0BFF43EE294EBCB96AF53F5FD634985C34071A1DDF589C2269 |
+| src/EYMManagement.Web/AGENTS.md | F301CA6AA2B0BD31BCE4B704B6D759FE82DAA8523F081F5BCBB3B28B0E15DA6A |
+| docs/context/technical/README.md | 699F12FB07FF96BE3F1C6A28C4A794300D00E40D52104750F0183BD10BB2CFF7 |
+| docs/context/technical/frontend.en.md | 690339EE7DCE9D3E7AF1334EC60BFF8E479DF3BB293E9EC4F81001C9EABEAA16 |
+| workflow/modes/HARD.en.md | 1F12EC3F2BF835EB5D948F7E8AE74AC01FD1279359EEDE3D126ADFD11D0C4319 |
+| workflow/templates/handoff-checklist.md | AC3A843D3FA5AB71EFD07340948C26088DB9020C6E4187FF60512810E47709B6 |
+| .artifacts/pstack-codex/plugins/pstack/skills/blast-radius/SKILL.md | 8F9EB264D5F92A7A9197B4ABCD531F52A08E32894FEE1B53FA6AB56C3E67C049 |
+| .artifacts/pstack-codex/plugins/pstack/skills/principle-sequence-verifiable-units/SKILL.md | 25152F09D4EE2D0140D3A1A8A9D58EA2DE70CFD7AC1C799296D13296AE13F743 |
+| .artifacts/pstack-codex/plugins/pstack/skills/principle-test-behavior-not-implementation/SKILL.md | 7CE8CC57DFB7328E6B0FB159AC896A83CD9CFD73F14CE689FEFDA9DB2119D5C4 |

@@ -375,6 +375,7 @@ try {
         $closure.reviewTarget[$side] = @{ path = $manifestPath; sha256 = (Get-FileHash -LiteralPath "$root/$manifestPath").Hash }
     }
     Write-HardClosureFixture
+    Set-Content -LiteralPath "$feature/converge-round-1-fix-evidence.en.md" -Value 'Supporting evidence'
     Invoke-Check CheckClosure
     $afterPath = $closure.reviewTarget.after.path
     $afterHash = $closure.reviewTarget.after.sha256

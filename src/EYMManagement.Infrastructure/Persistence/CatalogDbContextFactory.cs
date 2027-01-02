@@ -29,7 +29,7 @@ internal static class CatalogSqlServer
 
     public static DbContextOptionsBuilder UseCatalogSqlServer(this DbContextOptionsBuilder builder, string? connectionString)
     {
-        builder.UseSqlServer(RequireUserDatabase(connectionString), sql => sql.CommandTimeout(30));
+        builder.UseSqlServer(RequireUserDatabase(connectionString), sql => sql.UseCompatibilityLevel(130).CommandTimeout(30));
         builder.AddInterceptors(new CatalogSqlServerConnectionInterceptor());
         return builder;
     }

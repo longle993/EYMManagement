@@ -44,5 +44,6 @@
     <EmbeddedResource Include="Catalog/Classrooms/Export/Templates/roster.xml" LogicalName="EYMManagement.Workbook.Classrooms.export.roster.xml" />
     <EmbeddedResource Include="Catalog/Classrooms/Export/Templates/export-template-v1.xsd" LogicalName="EYMManagement.Workbook.Classrooms.export.schema.xsd" />
     <EmbeddedResource Include="Catalog/CatechistQr/Fonts/BeVietnamPro-Regular.ttf" LogicalName="EYMManagement.CatechistQr.Fonts.BeVietnamPro-Regular.ttf" />
+    <EmbeddedResource Include="Catalog/CatechistQr/Assets/eym-logo.png" LogicalName="EYMManagement.CatechistQr.Assets.eym-logo.png" />
   </ItemGroup>
 </Project>

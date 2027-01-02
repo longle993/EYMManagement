@@ -392,6 +392,7 @@ export function AcademicYearsWorkspace({
           open={!closing}
           onExited={finishClose}
           year={isLive && dialog.year ? detail.data : dialog.year}
+          canDesignateCurrent={isLive && canUpdate}
           close={close}
           restoreFocus={restoreFocus}
           save={async (draft) => {

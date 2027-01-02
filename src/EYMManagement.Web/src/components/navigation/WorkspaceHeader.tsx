@@ -36,15 +36,10 @@ export interface NavigationGroup {
 }
 
 const menuLink =
-  "flex min-h-9 items-center gap-1.5 rounded-field px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent hover:text-primary";
+  "flex min-h-9 items-center gap-1.5 rounded-field px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-primary";
 
-const navGroupTones = [
-  "text-widget-blue",
-  "text-widget-teal",
-  "text-widget-violet",
-  "text-widget-orange",
-  "text-primary",
-] as const;
+const tier2MenuLink =
+  "flex min-h-9 items-center gap-1.5 rounded-field px-2.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-white/15 hover:text-primary-foreground";
 
 function normalizeVietnamese(value: string): string {
   return value
@@ -422,12 +417,12 @@ export function WorkspaceHeader({
       </div>
 
       {/* Tier 2: Horizontal Grouped Navigation (preserves exact eym-nav-popup reveal) */}
-      <div className="border-t border-border/60 bg-background/40">
+      <div className="border-t border-primary/80 bg-primary text-primary-foreground">
         <nav
           aria-label="Điều hướng chính"
           id="workspace-navigation"
           className={cn(
-            "mx-auto max-w-[1600px] border-b border-border bg-surface p-3 lg:flex lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:px-6 lg:py-1",
+            "mx-auto max-w-[1600px] border-b border-primary/80 bg-primary p-3 text-primary-foreground lg:flex lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:px-6 lg:py-1",
             !mobile && "hidden",
           )}
         >
@@ -436,7 +431,10 @@ export function WorkspaceHeader({
             end
             onClick={close}
             className={({ isActive }) =>
-              cn(menuLink, isActive && "bg-accent font-semibold text-primary")
+              cn(
+                tier2MenuLink,
+                isActive && "bg-white/20 font-semibold text-primary-foreground ring-1 ring-white/25",
+              )
             }
           >
             <overview.icon aria-hidden className="size-3.5 shrink-0" />
@@ -499,10 +497,10 @@ export function WorkspaceHeader({
                   aria-expanded={expanded}
                   aria-controls={panelId}
                   className={cn(
-                    menuLink,
+                    tier2MenuLink,
                     "w-full justify-between gap-1.5",
                     group.items.some((item) => item.to === pathname) &&
-                      "bg-accent font-semibold text-primary",
+                      "bg-white/20 font-semibold text-primary-foreground ring-1 ring-white/25",
                   )}
                   onClick={(event) => {
                     clearTimeout(leaveTimer.current);
@@ -516,19 +514,14 @@ export function WorkspaceHeader({
                   <span className="flex items-center gap-1.5">
                     <group.icon
                       aria-hidden
-                      className={cn(
-                        "size-3.5 shrink-0",
-                        group.items.some((item) => item.to === pathname)
-                          ? "text-primary"
-                          : navGroupTones[index % navGroupTones.length],
-                      )}
+                      className="size-3.5 shrink-0 text-primary-foreground/90"
                     />
                     {group.label}
                   </span>
                   <ChevronDown
                     aria-hidden
                     className={cn(
-                      "size-3.5 transition-transform",
+                      "size-3.5 text-primary-foreground/85 transition-transform",
                       expanded && "rotate-180",
                     )}
                   />
@@ -538,7 +531,7 @@ export function WorkspaceHeader({
                   inert={!expanded}
                   aria-hidden={!expanded || undefined}
                   data-state={expanded ? "open" : "closed"}
-                  className="eym-nav-popup px-3 lg:absolute lg:top-full lg:min-w-48 lg:rounded-card lg:border lg:border-border lg:bg-surface lg:p-1.5 lg:shadow-lg"
+                  className="eym-nav-popup mt-1 rounded-card border border-border bg-surface p-1.5 text-foreground shadow-lg lg:absolute lg:top-full lg:mt-0 lg:min-w-48"
                 >
                   {group.items.map((item) => (
                     <NavLink

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<importTemplate schemaVersion="1" screen="catechists" id="basic" label="Catechists basic" isDefault="true">
-  <layout sheet="Catechists" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
-    <title>Catechists import</title>
-    <subtitle>Standard layout</subtitle>
+<importTemplate schemaVersion="1" screen="catechists" id="basic" label="Giáo lý viên - Cơ bản" isDefault="true">
+  <layout sheet="Giáo lý viên" headerRow="3" fontFamily="Calibri" fontSize="11" bold="false" italic="false">
+    <title>Nhập danh sách giáo lý viên</title>
+    <subtitle>Mẫu cơ bản</subtitle>
   </layout>
   <columns>
-    <column index="1" field="catechistId" header="Catechist ID"/>
-    <column index="2" field="surnameAndMiddleName" header="Surname and middle name"/>
-    <column index="3" field="givenName" header="Given name"/>
-    <column index="4" field="dateOfBirth" header="Date of birth"/>
+    <column index="1" field="catechistId" header="Mã giáo lý viên"/>
+    <column index="2" field="surnameAndMiddleName" header="Họ và tên đệm"/>
+    <column index="3" field="givenName" header="Tên"/>
+    <column index="4" field="dateOfBirth" header="Ngày sinh"/>
   </columns>
   <writeModes keyField="catechistId" default="non-overwrite"><mode>non-overwrite</mode><mode>overwrite</mode></writeModes>
 </importTemplate>

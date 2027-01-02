@@ -1,0 +1,217 @@
+{
+    "schemaVersion":  2,
+    "featureId":  "catechist-attendance-report-dashboard",
+    "runtimeProfile":  "codex",
+    "mode":  "hard",
+    "phase":  "converge",
+    "status":  "pass",
+    "baseRevision":  "b29b114c851800834640830bceb2ae64b40c2f16",
+    "businessCandidate":  {
+                              "status":  "approved",
+                              "path":  "docs/features/catechist-attendance-report-dashboard/spec.business.en.md",
+                              "sha256":  "DB2728D0C4EACA90C91C762AB0471DA14CC721CDF3D3EBD0379B12287F5A839B",
+                              "previewBusinessDigest":  "74EDC08CDEA9117AA1BF9BCCC8BE13EF44BB494717D94D69AE17521809EEBCB4"
+                          },
+    "specificationContext":  {
+                                 "reference":  "/root/specification",
+                                 "role":  "specification",
+                                 "model":  "gpt-6.2-sol",
+                                 "reasoningEffort":  "medium"
+                             },
+    "planAuthorContext":  {
+                              "reference":  "/root",
+                              "role":  "coordinator",
+                              "model":  "gpt-6.2-sol",
+                              "reasoningEffort":  "high"
+                          },
+    "designContexts":  {
+                           "runners":  [
+                                           "/root/design_live_read",
+                                           "/root/design_read_model"
+                                       ],
+                           "blindJudge":  "/root/design_judge"
+                       },
+    "planApprovalContext":  {
+                                "reference":  "/root/tech_lead_plan_review",
+                                "role":  "tech-lead",
+                                "model":  "gpt-6.2-sol",
+                                "reasoningEffort":  "high"
+                            },
+    "checkpoint":  {
+                       "completed":  "converge",
+                       "next":  null,
+                       "evidence":  "docs/features/catechist-attendance-report-dashboard/converge-report.md",
+                       "reviewedPlanDigest":  "76D09063A8F89EE26E0E921ED1DCCF5329D3B9BC6B188D8E1239D828FEA01AD1"
+                   },
+    "checklistContext":  {
+                             "reference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:eeaa7a40f40f09493ac503e83ab95590f78f0643c022853e6eb33c0ec20e25f0",
+                             "role":  "qa-test-engineer",
+                             "handoffSha256":  "518E935CF6046EF9C60C5D80F4F448B9BF98D3D7B7FA603C1AF14940AB461A00",
+                             "previousReports":  [
+                                                     "docs/features/catechist-attendance-report-dashboard/checklist-report-round-1.md",
+                                                     "docs/features/catechist-attendance-report-dashboard/checklist-report-round-2.md",
+                                                     "docs/features/catechist-attendance-report-dashboard/checklist-report-round-3.md"
+                                                 ],
+                             "reportSha256":  "119ABBF7E802C890D9677789A1287BCC7F2852C8346D4E3BCAB53B7857CC16EA"
+                         },
+    "routing":  {
+                    "reason":  "The feature introduces access grants and links schedule rosters, year-restricted assignments, check-ins and excused absences. Role-based Dashboard selection must preserve the viewer\u0027s data access.",
+                    "scope":  "Deliver the catechist attendance report first, including rosters bounded by academic-year dates, historical assignments per lesson, excused absences, statistics, three report tabs and Excel export. Filter by date range, classroom, division, academic year and catechist, defaulting to the designated current academic year. Then add administrator-ordered dashboards to Overview with role-based availability, per-account selection, statistics, bar and line charts, a timeline of past and upcoming lessons, a calendar and attendance details. Preserve the existing Overview when no dashboard order is configured.",
+                    "risks":  [
+                                  "A summary or filter could expose attendance or assignment data outside the viewer\u0027s authorized scope.",
+                                  "Repeated check-ins or multiple classroom assignments could inflate counts.",
+                                  "Changing assignments could alter past attendance rates. Legacy lessons have no expected roster.",
+                                  "Leave reasons could be exposed through reports, exports or Dashboard widgets.",
+                                  "A saved Dashboard choice could outlive the permissions that allowed it."
+                              ],
+                    "hardTriggers":  [
+                                         "Authorization and academic-year visibility",
+                                         "Cross-module business invariants for attendance, schedules and assignments"
+                                     ]
+                },
+    "requiredGates":  [
+                          "business-approval",
+                          "plan-approval",
+                          "independent-review",
+                          "test-lock",
+                          "acceptance",
+                          "tests",
+                          "diff-review"
+                      ],
+    "escalationHistory":  [
+
+                          ],
+    "reworkHistory":  [
+                          {
+                              "from":  "test",
+                              "to":  "checklist",
+                              "reason":  "Review exact scope extension for existing migration and permission vocabulary assertions discovered in Test.",
+                              "evidence":  "docs/features/catechist-attendance-report-dashboard/handoff-checklist-round-3.md"
+                          },
+                          {
+                              "from":  "implement",
+                              "to":  "tasks",
+                              "reason":  "Verify the generated client paths required by the refreshed Report OpenAPI contract and capture their originals before Web edits.",
+                              "evidence":  "docs/features/catechist-attendance-report-dashboard/handoff-checklist-round-5.md",
+                              "checklistReference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:323489f878e1d7265f47256b7425a0bd11c3c2fc543774763e0040660fbac663",
+                              "checklistStatus":  "PASS",
+                              "checklistReport":  "docs/features/catechist-attendance-report-dashboard/checklist-report-round-5.md",
+                              "checklistReportSha256":  "3FD77C7D4A81B96EE213C1E596F3DF8A4766EFDD34520CA8B45A44955CA08556"
+                          },
+                          {
+                              "from":  "implement",
+                              "to":  "test",
+                              "reason":  "Replace the wall-clock-dependent browser lesson setup with a future minute boundary and anchor the out-of-year request to the seeded year. Preserve the frozen roster cutoff and all user-visible assertions.",
+                              "testReviewStatus":  "approved",
+                              "reviewEvidence":  "docs/features/catechist-attendance-report-dashboard/web-test-relock-review-round-2.en.md",
+                              "reviewEvidenceSha256":  "F06E013F515995AFCCE40E90880D29D1496E99A49DF64E13628DD7F87C0A3869",
+                              "replacementLockSha256":  "930F0E7DF0D1E9398068AAB5C31FA8F317F8CBCBC7779311AD54B7185067117C"
+                          },
+                          {
+                              "from":  "implement",
+                              "to":  "tasks",
+                              "reason":  "Verify the eleven new generated Dashboard model paths before integrating the Dashboard OpenAPI snapshot.",
+                              "evidence":  "docs/features/catechist-attendance-report-dashboard/handoff-checklist-round-6.md",
+                              "checklistReference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:3029ffdc2846e796e017a5af1c22c1a61a3ae59a2626d734043510f98c1b1415",
+                              "checklistStatus":  "PASS",
+                              "checklistReport":  "docs/features/catechist-attendance-report-dashboard/checklist-report-round-6.md",
+                              "checklistReportSha256":  "CBD4343211209697C5FE0C6AEABAC139692FB96F7AB3F8129A910FB12AC20382"
+                          },
+                          {
+                              "from":  "implement",
+                              "to":  "test",
+                              "reason":  "The Dashboard administration Web scenario seeds a role name outside the established access API contract and stops before reaching the Dashboard UI. Replace the fixture with a valid role name and verify the administration workflow using the existing acceptance scenario.",
+                              "evidence":  "docs/features/catechist-attendance-report-dashboard/dashboard-web-implementation-evidence.en.md",
+                              "previousWebSpecSha256":  "4C120F5B55233C77D2AC722F14721ED2454AB0208C0094D60778211F1B9B2FCB",
+                              "rejectedCandidateDigest":  "D2153CC1FF1AA3412C4FA6D25674592C8E7E3441AE7A35F9981ED2CCD3E75101",
+                              "reviewEvidence":  "docs/features/catechist-attendance-report-dashboard/dashboard-web-test-relock-review.en.md",
+                              "secondRejectedCandidateDigest":  "FD27C75AC850C806827D96DFB2F712F48B2D3125C0D618C020BE2FB103445C15",
+                              "secondReviewEvidence":  "docs/features/catechist-attendance-report-dashboard/dashboard-web-test-relock-review-round-2.en.md",
+                              "thirdReviewEvidenceSha256":  "739DE91976DB584EAA132EDB3D04DE100EDEE6292D65AAB2B99D3FDDEBDCCA28",
+                              "testReviewStatus":  "approved",
+                              "thirdCandidateDigest":  "68EC10FE7D6CC23B08D4CD6069D4416008588F92EFA1FC404E39634AC1537121",
+                              "thirdReviewEvidence":  "docs/features/catechist-attendance-report-dashboard/dashboard-web-test-relock-review-round-3.en.md",
+                              "replacementLockSha256":  "E0C2662EB16888CC784384278BC76871EF976680B90E3F2F8B603ADBB299BE72"
+                          }
+                      ],
+    "frontendAssignment":  {
+                               "provider":  "antigravity",
+                               "model":  "gemini-4-neon",
+                               "thoughtLevel":  "medium",
+                               "scope":  "Web acceptance tests at Test and Web implementation after independent QA approval of the test lock",
+                               "testContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Acbce3d20-a5df-4a82-b2d3-a62e48395c24%3Adelegate-task%3Aeym-attendance-reporting-gemini-web-test",
+                               "implementationContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aa40351d1-cb40-440a-8261-96683607beab%3Adelegate-task%3A4738a4ec-f461-4692-b18f-ff7cd8dcb842",
+                               "reportOpenApiSha256":  "96EB0F3887A80704D84FFF6DAE07395C2E6BCB5A59DDD9E6B1D63C0A7D9C93A7",
+                               "dashboardOpenApiSha256":  "3D44469AF1D73A6CDC715911F6C89C320A7C6E2BAEEF157B80EEDB01C305BE37",
+                               "dashboardImplementationContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aa40351d1-cb40-440a-8261-96683607beab%3Adelegate-task%3A4738a4ec-f461-4692-b18f-ff7cd8dcb842",
+                               "testContexts":  [
+                                                    "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Acbce3d20-a5df-4a82-b2d3-a62e48395c24%3Adelegate-task%3Aeym-attendance-reporting-gemini-web-test",
+                                                    "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Acbce3d20-a5df-4a82-b2d3-a62e48395c24%3Adelegate-task%3Aeym-attendance-web-stale-inflight-tests",
+                                                    "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Acbce3d20-a5df-4a82-b2d3-a62e48395c24%3Adelegate-task%3Aeym-attendance-web-qa-stale-revisit"
+                                                ]
+                           },
+    "testReview":  {
+                       "authorReference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aa40351d1-cb40-440a-8261-96683607beab%3Adelegate-task%3A4738a4ec-f461-4692-b18f-ff7cd8dcb842",
+                       "reviewerReference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Ab7a2e908-1bcd-42c0-9f16-cc05cd63ffb0%3Adelegate-task%3A709d6025-8c7e-4ade-bf48-9926efd93fb2",
+                       "status":  "approved",
+                       "reviewedDigest":  "68EC10FE7D6CC23B08D4CD6069D4416008588F92EFA1FC404E39634AC1537121",
+                       "reviewEvidence":  "docs/features/catechist-attendance-report-dashboard/dashboard-web-test-relock-review-round-3.en.md"
+                   },
+    "implementationContext":  {
+                                  "role":  "senior-dev",
+                                  "reference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aa40351d1-cb40-440a-8261-96683607beab%3Adelegate-task%3A1b0a8bb7-7853-4bac-954f-1dfc4bb01803",
+                                  "scope":  "Report backend units 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“4"
+                              },
+    "reportWebVerification":  {
+                                  "status":  "passed",
+                                  "evidence":  "docs/features/catechist-attendance-report-dashboard/report-web-implementation-evidence.en.md",
+                                  "evidenceSha256":  "574805BB6A956C889871AEF02F87684069DA38FA716BA3CB3590B74B7CA4BD3E"
+                              },
+    "dashboardImplementationContext":  {
+                                           "role":  "senior-dev",
+                                           "reference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3A18fa1fbb-cb68-4d2d-9efa-5c6549128447%3Adelegate-task%3A7dd5488b-e8bd-4b79-9406-48a83281f048",
+                                           "serviceTier":  "default",
+                                           "scope":  "Dashboard backend units 6 and 7",
+                                           "implementationEvidence":  "docs/features/catechist-attendance-report-dashboard/dashboard-api-implementation-evidence.en.md",
+                                           "implementationEvidenceSha256":  "1BC26F044D22ECDF8832807FC32636638865080E304D70387C6AD8A1598965F3",
+                                           "openApiSha256":  "3D44469AF1D73A6CDC715911F6C89C320A7C6E2BAEEF157B80EEDB01C305BE37"
+                                       },
+    "convergeCandidate":  {
+                              "round":  2,
+                              "handoff":  "docs/features/catechist-attendance-report-dashboard/handoff-converge.md",
+                              "handoffSha256":  "0D54EB5C639D7A60FC54F5BF477017F2D7F61BE13F48753FDCCA191F84DC796A",
+                              "afterManifest":  "docs/features/catechist-attendance-report-dashboard/converge-after-manifest-round-2.json",
+                              "lockedExitCode":  0,
+                              "snapshotSha256":  "17AFFC5DC6A771D96DEF0B228F7F8546C251595E3CDFFE7E0EA0F41887363399",
+                              "reviewerContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:9cda8fb9d466a68b5244808772f89c6c0b0e8e06935c4173578b27539b78e907",
+                              "interruptedContext":  {
+                                                         "reference":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:9cda8fb9d466a68b5244808772f89c6c0b0e8e06935c4173578b27539b78e907",
+                                                         "reason":  "Account usage limit before review began. No verdict or findings recorded."
+                                                     },
+                              "supersededReviewerContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:launch:6248b92fe3e2731c779141df152aad2c8f7ad5e3ce46559e7f350b0ba2854ca7",
+                              "verdict":  "PASS"
+                          },
+    "precedingConvergeCandidate":  {
+                                       "round":  1,
+                                       "handoff":  "docs/features/catechist-attendance-report-dashboard/handoff-converge.md",
+                                       "handoffSha256":  "EEC3140076D41A78865FBFADF567ADB6F5ED7D0EE55122D27236C47E85D3CE02",
+                                       "afterManifest":  "docs/features/catechist-attendance-report-dashboard/converge-after-manifest.json",
+                                       "lockedExitCode":  1,
+                                       "snapshotSha256":  "5D8F559CF67D4A6B73C55E0D81E05F07A57B5A246D7534CF17076425A2ED62BE",
+                                       "reviewerContext":  "t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/mcp:b11a2dbe-ee50-41df-8402-4f30a2dedcb7",
+                                       "verdict":  "FAIL",
+                                       "archivedReportSha256":  "F56CD93B6074782391A7D6F38311B032DFA4AFB8BA6D6F7AA443E89B151750A7",
+                                       "findings":  [
+                                                        "AR-CVG-01",
+                                                        "AR-CVG-02",
+                                                        "AR-CVG-03"
+                                                    ],
+                                       "archivedReport":  "docs/features/catechist-attendance-report-dashboard/converge-round-1.md"
+                                   },
+    "closure":  {
+                    "report":  "docs/features/catechist-attendance-report-dashboard/converge-report.md",
+                    "sha256":  "D48D8FE5E86A26D6F6690C085542CE720FFFBCC43C90FD1B3F36618AC4687004",
+                    "round":  2,
+                    "check":  "CheckClosure"
+                }
+}

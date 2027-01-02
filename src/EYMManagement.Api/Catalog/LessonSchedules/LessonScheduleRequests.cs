@@ -38,6 +38,8 @@ internal sealed class LessonScheduleBody
 
     public required string? Name { get; init; }
     public string? Note { get; init; }
+    public Guid? ExpectedCurrentAcademicYearId { get; init => field = value ?? Guid.Empty; }
+    public LessonRosterSelection? Roster { get; init; }
     public required DateOnly? StartDate { get; init; }
     public required DateOnly? EndDate { get; init; }
     public required string?[]? Weekdays { get; init; }
@@ -92,7 +94,8 @@ internal sealed class LessonScheduleBody
 
     public LessonScheduleInput ToInput() => new(Name, Note, StartDate, EndDate, Weekdays, StartTime, EndTime,
         ResolveAllowance(earlyNumericSpecified, earlyNumericValue, earlyTextSpecified, earlyTextValue),
-        ResolveAllowance(lateNumericSpecified, lateNumericValue, lateTextSpecified, lateTextValue));
+        ResolveAllowance(lateNumericSpecified, lateNumericValue, lateTextSpecified, lateTextValue), Roster,
+        ExpectedCurrentAcademicYearId);
 
     private static LessonAttendanceAllowance ResolveAllowance(
         bool numericSpecified, long? numericValue, bool textSpecified, string? textValue)
@@ -151,6 +154,15 @@ internal sealed class LessonScheduleCreateRequest
 {
     [FromBody]
     public required LessonScheduleBody Body { get; init; }
+}
+
+internal sealed class LessonRosterUpdateRequest
+{
+    [FromRoute(Name = "id")]
+    public Guid Id { get; init; }
+
+    [FromBody]
+    public required LessonRosterSelection Body { get; init; }
 }
 
 internal sealed class LessonScheduleUpdateRequest

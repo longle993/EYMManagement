@@ -5,6 +5,7 @@ import { ActionButton } from "@/components/buttons/ActionButton";
 import { ConfirmationDialog } from "@/components/dialogs/ConfirmationDialog";
 import { FormDialog } from "@/components/dialogs/FormDialog";
 import { FormField } from "@/components/forms/FormField";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { formatDisplayDate } from "@/lib/date-only";
@@ -17,6 +18,7 @@ import {
 
 export function AcademicYearEditorDialog({
   year,
+  canDesignateCurrent,
   close,
   restoreFocus,
   save,
@@ -24,6 +26,7 @@ export function AcademicYearEditorDialog({
   onExited,
 }: {
   year?: AcademicYear;
+  canDesignateCurrent?: boolean;
   close: () => void;
   restoreFocus: () => void;
   save: (values: AcademicYearDraft) => Promise<void>;
@@ -49,6 +52,7 @@ export function AcademicYearEditorDialog({
           name: year.name,
           startDate: formatDisplayDate(year.startDate),
           endDate: formatDisplayDate(year.endDate),
+          setAsCurrent: false,
         }
       : { name: "", startDate: "", endDate: "" },
   });
@@ -93,6 +97,7 @@ export function AcademicYearEditorDialog({
 
   const nameId = `${id}-name`;
   const startId = `${id}-startDate`;
+  const currentId = id + "-current";
   const endId = `${id}-endDate`;
   const busy = isSubmitting;
 
@@ -188,6 +193,23 @@ export function AcademicYearEditorDialog({
             )}
           />
         </FormField>
+        {canDesignateCurrent && year && !year.isCurrent && (
+          <div className="flex items-center gap-2 text-sm">
+            <Controller
+              name="setAsCurrent"
+              control={control}
+              render={({ field }) => (
+                <Checkbox
+                  id={currentId}
+                  checked={field.value ?? false}
+                  onChange={(event) => field.onChange(event.target.checked)}
+                  disabled={busy}
+                />
+              )}
+            />
+            <label htmlFor={currentId}>Đặt làm năm học hiện tại</label>
+          </div>
+        )}
       </FormDialog>
       {discard && (
         <ConfirmationDialog

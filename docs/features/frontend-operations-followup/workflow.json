@@ -1,0 +1,42 @@
+﻿{
+    "schemaVersion":  2,
+    "featureId":  "frontend-operations-followup",
+    "mode":  "hard",
+    "phase":  "converge",
+    "status":  "pass",
+    "profile":  "codex",
+    "specificationContext":  "/root/specification",
+    "testAuthorContext":  "/root/senior_dev_resume",
+    "testQaContext":  "/root/qa_lock_replacement",
+    "implementationContexts":  {
+                                   "catalog":  "/root/senior_dev_resume",
+                                   "lessonSchedules":  "/root/senior_dev_schedules",
+                                   "access":  "/root/senior_dev_access"
+                               },
+    "routing":  {
+                    "reason":  "The proposed UI exposes administrator operations, permission-sensitive records and changes subject to enrollment and attendance rules.",
+                    "scope":  "Frontend only. Specify 25 unused operations. Page catalog and role lists, load more picker options on demand, and exclude unpaged children and unsupported list controls. Preserve QR candidates and Excel templates. Limit assignments to one authorized year and classroom totals to details and Dashboard. Cover enrollment from classrooms and child profiles, monthly attendance, permission-aware labels, fresh catalog details, single and bulk deletion, account recovery, retirement and membership actions including self-service consequences, and time-only edits in schedule detail.",
+                    "risks":  [
+                                  "Loss of administrator access or exposure of replacement credentials.",
+                                  "Disclosure of records outside the caller\u0027s permissions or academic-year scope.",
+                                  "Conflicting transfers, invalid lesson changes or permanent removal of the wrong check-in.",
+                                  "Incomplete results if filtering or sorting is applied to a single page."
+                              ],
+                    "hardTriggers":  [
+                                         "Authentication and authorization",
+                                         "Irreversible deletion",
+                                         "Cross-module business invariants"
+                                     ]
+                },
+    "requiredGates":  [
+                          "business-approval",
+                          "plan-approval",
+                          "acceptance",
+                          "tests",
+                          "test-lock",
+                          "independent-review"
+                      ],
+    "escalationHistory":  [
+
+                          ]
+}

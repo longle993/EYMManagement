@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json.Serialization;
 using EYMManagement.Api.Access;
 using EYMManagement.Api.Catalog;
+using EYMManagement.Api.Dashboards;
 using EYMManagement.Api.Errors;
 using EYMManagement.Api.Security;
 using EYMManagement.Application;
@@ -109,7 +110,8 @@ app.Use(async (context, next) =>
     var traceId = Guid.NewGuid().ToString("D");
     context.Items[CatalogProblemHandler.TraceItem] = traceId;
     var path = context.Request.Path.Value ?? "";
-    if (WorkbookRoute(path) || AccessRoute(path) || QrRoute(path))
+    if (WorkbookRoute(path) || AccessRoute(path) || QrRoute(path) || AttendanceReportingRoute(path) ||
+        path.StartsWith("/api/dashboards/", StringComparison.OrdinalIgnoreCase))
     {
         context.Response.OnStarting(() =>
         {
@@ -136,6 +138,23 @@ app.Use(async (context, next) =>
 });
 app.UseMiddleware<CatalogProblemHandler>();
 app.UseStatusCodePages(CatalogProblemHandler.WriteEmptyAsync);
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? "";
+    if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+        !path.Equals("/api", StringComparison.OrdinalIgnoreCase) &&
+        !path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) &&
+        !path.StartsWith("/openapi", StringComparison.OrdinalIgnoreCase) &&
+        !Path.HasExtension(path) &&
+        app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
+    {
+        context.Request.Path = "/index.html";
+    }
+
+    await next(context);
+});
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.Use(async (context, next) =>
@@ -163,6 +182,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 app.MapAccess();
 app.MapCatalog();
+app.MapDashboards();
 // The DI composite receives these sources when the host builds the pipeline, so registration must read the route builder.
 try
 {
@@ -173,12 +193,23 @@ try
         "/api/access/session/login-attempt/close"
     };
     var seenPreparedRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var applicationLeaveMethods = new HashSet<string>(StringComparer.Ordinal);
     var remainingEndpoints = new List<Endpoint>();
     foreach (var endpoint in dataSources.SelectMany(source => source.Endpoints))
     {
         if (endpoint is RouteEndpoint routeEndpoint)
         {
             var routeText = "/" + (routeEndpoint.RoutePattern.RawText ?? "").Trim('/');
+            if (routeText.Equals("/api/catalog" + AttendanceLeaveEndpoints.Resource, StringComparison.OrdinalIgnoreCase) &&
+                routeEndpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods is [("GET" or "PUT") and var leaveMethod])
+            {
+                if (!applicationLeaveMethods.Add(leaveMethod) ||
+                    routeEndpoint.Metadata.GetMetadata<AttendanceLeaveEndpoints.ApplicationLeavePermission>() is null ||
+                    routeEndpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null ||
+                    routeEndpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().All(data => data.Policy != AccessAuthorization.AuthenticatedPolicy))
+                    throw new InvalidOperationException("Leave state and versioned writes require authentication and an application permission check.");
+                continue;
+            }
             if (preparedSessionRoutes.Contains(routeText))
             {
                 var anonymous = routeEndpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null;
@@ -196,6 +227,8 @@ try
     }
     if (seenPreparedRoutes.Count != preparedSessionRoutes.Count)
         throw new InvalidOperationException("Prepared session routes were not available for authorization validation.");
+    if (!applicationLeaveMethods.SetEquals(["GET", "PUT"]))
+        throw new InvalidOperationException("The leave state or versioned write route was not registered.");
     AccessAuthorization.ValidateEndpoints([new StaticEndpointDataSource(remainingEndpoints)]);
 }
 catch (InvalidOperationException)
@@ -218,6 +251,11 @@ static string RouteTemplate(HttpContext context)
     var template = text.Length > 1 ? text.TrimEnd('/') : text;
     return template.Length == 0 ? "/" : template;
 }
+
+static bool AttendanceReportingRoute(string path) =>
+    path.StartsWith("/api/catalog/reports/catechist-attendance", StringComparison.OrdinalIgnoreCase) ||
+    path.StartsWith("/api/catalog/catechist-attendance/lessons/", StringComparison.OrdinalIgnoreCase) &&
+    path.Contains("/leave/", StringComparison.OrdinalIgnoreCase);
 
 static bool AccessRoute(string path) =>
     path.Equals("/api/access", StringComparison.OrdinalIgnoreCase) ||

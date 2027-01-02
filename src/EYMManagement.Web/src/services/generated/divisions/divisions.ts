@@ -9,6 +9,7 @@ import type {
   DivisionDto,
   DivisionUpdateBody,
   GetApiCatalogDivisionsPagedParams,
+  GetApiCatalogDivisionsParams,
   PageFilteredOfDivisionDto
 } from '../models';
 
@@ -19,10 +20,11 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
   export const getApiCatalogDivisions = (
-
+    params?: GetApiCatalogDivisionsParams,
  options?: SecondParameter<typeof request<DivisionDto[]>>,) => {
       return request<DivisionDto[]>(
-      {url: `/api/catalog/divisions`, method: 'GET'
+      {url: `/api/catalog/divisions`, method: 'GET',
+        params
     },
       options);
     }

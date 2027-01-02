@@ -1,12 +1,12 @@
 {
   "featureId": "catechist-qr-attendance",
   "approver": "QA",
-  "reference": "Independent QA approval in t3-thread://v2/00397ef7-5f01-4291-acb2-b334503fab22/thread:delegated-task:command%3Amcp%3Aebbbc287-6fbc-4ed4-b018-55d5d74318b0%3Adelegate-task%3Aeaa1236b-cd2f-4433-b445-4672e009a03f; docs/features/catechist-qr-attendance/test-review-barrier.en.md SHA-256 978A8D938EA147E7972F16752ADAC9B9AD1A58288F81B49EB0728D824C58D69C",
-  "reviewedDigest": "B748107E92568E4CA85B502CD4D22E5FB686651D5A46C2D181B5077D68D1F61B",
-  "reason": "Count indirect SQL Server lock waiters in the concurrency fixture while preserving the original two-request barrier and all assertions.",
+  "reference": "Independent QA mcp:launch:0cfc0db55e2a652c918493dc97455679ada2e755df73c7184403d3f840a1c24a approved exact candidate in docs/features/attendance-cancellation-and-dashboard/qa-final-amendment-decision.md",
+  "reviewedDigest": "4D47F1B6617F66105D795012CD651A46E86DCF800BEF753A8E8DDB9A23191BFB",
+  "reason": "Approved end-of-final-session assertion and/or QR PDF clipboard retry. Preserve assertions, test command and test scope.",
   "evidence": {
-    "path": "docs/features/catechist-qr-attendance/handoff-test-barrier.md",
-    "sha256": "0D6B45AD9308AC59CFE28B715AF20534ACDA4C98EAEDA62A7427BFA5CAF5852D"
+    "path": "docs/features/attendance-cancellation-and-dashboard/qa-final-amendment-evidence.md",
+    "sha256": "393A8E45BC333DFD10AC1C5FEACCA8C1CAD5A6516CACF853D80FFC5AC6B98BD4"
   },
   "documents": [
     {
@@ -133,15 +133,15 @@
       },
       {
         "path": "src/EYMManagement.Web/tests-qr-attendance/qr-attendance.spec.ts",
-        "sha256": "2B3E2B7E9F359753160F5051244E13E9531794E96FD3794508E3621995E975FD"
+        "sha256": "D263FB2CFE4ADACCB81C05AE1C3B2C1DE3055748EDFA80FCDB61AC956E1F7FF1"
       },
       {
         "path": "src/EYMManagement.Web/tests-qr-attendance/qrFixture.ts",
-        "sha256": "63B6524A012D614B8105CDD484E62DCADCC60E49529A4011C789932875701F64"
+        "sha256": "9D8A3BB412D42EE7C46B82B1D73576FF71045332591983B7BF1D9075AEA6F64B"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/academic-years-workspace.test.tsx",
-        "sha256": "0A95B9662EFA0915880483F2E8D6DD3026B4209D32EC930D3D4D320B363D1419"
+        "sha256": "193BCA08400D68637FEC6FAE1CEC46CABA7B64EF5CED5C8FE1EEC607BDC6D280"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/action-button.test.tsx",
@@ -149,7 +149,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/admin-accounts.test.tsx",
-        "sha256": "E1BBE9B746CAF54B43E3657EE7D4C0FC590980611F776E24093DB3834C3F7D9B"
+        "sha256": "3BFA4C7C4F2C9D0F25E0B1F45806372BAFF0B7543E2B3F8A8A55F9FC486B900C"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/admin-roles.test.tsx",
@@ -157,7 +157,7 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/component/attendance-schedules-workspace.test.tsx",
-        "sha256": "1764505E7A0AB1C7C66075A1E3D0624C59B9ECDC1173549F72604E5286DD532C"
+        "sha256": "D96393F506C69545A4E3DFC6F12CB0EFA99A4A9A509F1C4F98DCA4EDB00B3B2F"
       },
       {
         "path": "src/EYMManagement.Web/tests/component/breadcrumb.test.tsx",
@@ -225,39 +225,47 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/academic-years.spec.ts",
-        "sha256": "FECD83D4C17D369189AC41F3849CEC818C44EB0A8582A6410EE683EA09722AE8"
+        "sha256": "BB016413B0D1F97097B320E6F99EE0FFF223D43DE3B214FE644AE7E08464C739"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-admin.spec.ts",
-        "sha256": "5770A30BC42F4FF992B069717F2F86E43C4A2762A8373A765CD69DC34021089D"
+        "sha256": "3B6C6806E9CEB5ACF34F91A636AA7AF9AC0271B2E050A2E881D2DBF8BFBEF919"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-auth.spec.ts",
-        "sha256": "DB5C316373ECF452B6CBD53B49B0455FCCCF1645F5A42AD95CD103E5D913578C"
+        "sha256": "F40B74E9E5D325F9177D074C46BA6AFC43F591F11C866A08E373D00DA65AC140"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-permissions.spec.ts",
-        "sha256": "622709196AE1081259AB0D13E7B8FABC69398D88C819184B3E77BA463B7196C9"
+        "sha256": "B4970CD26F87F80B1428E3C52DCF00E456A77FE196A13E36C3B90B35D85C8E1D"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/access-redirect.spec.ts",
-        "sha256": "61DED291AC41B226D6372AA6F6E6B5CA6FAE8679D225D5B9E4F8098D525F7509"
+        "sha256": "F2A94480991F7F7ED20C6FBCABBDBA6CFE7A6107CD0CE537E3399BB61D75B3A5"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/attendance-schedules.spec.ts",
-        "sha256": "213202D9D562E70E8C42B5933F52786BA2C155E3E27874E7DB53904DD3D04A3F"
+        "sha256": "E95EB44D01DF2BBFA6F9371A244C3FA5BAE921B4FA9AA2AB2B9DA9AAB97E3CB1"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechist-assignments.spec.ts",
-        "sha256": "314233B62DB1B4C125A4E87C0B54B8F316BFBE05EDD420282C2C8F45B202A3D1"
+        "sha256": "A6FEE7D9922036F52C05B047E1596AFF68552E7DA4B718F798715582F1398F98"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/e2e/catechist-attendance.spec.ts",
+        "sha256": "E9F4EBA5593F022BF1AE5DE5C95F9C4BE20E97BB94121A020F224646E2F4EBFE"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/catechists.spec.ts",
         "sha256": "7D69E927B98DFF443E46EB219C86BDF227C62CFCCCC5FAE264CE54CE20A264CC"
       },
       {
+        "path": "src/EYMManagement.Web/tests/e2e/child-enrollments.spec.ts",
+        "sha256": "7519CF465D77F396F1BB1BE441E004CCD66E4C6EAAF45029620E22F44FF2D696"
+      },
+      {
         "path": "src/EYMManagement.Web/tests/e2e/children.spec.ts",
-        "sha256": "DC9F315A3F8867865D0C1FAC378F905EDDA5C52B47859DA463DB58B30A2FED38"
+        "sha256": "0440356720A083240C29F73EED9F7ECEE2532E6A603E3D12CC3177CE9D8594F8"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/classrooms.spec.ts",
@@ -269,11 +277,15 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/divisions.spec.ts",
-        "sha256": "7AA5856D7ABFB7840158C6DE2BD5BF8966AE93D6D4F5FB7FA3651AD11EF509E4"
+        "sha256": "55C3CB6BF90B5DDD00E8C07428C83722432FB113FD1A7FD67BDB76F15EAF7AB9"
+      },
+      {
+        "path": "src/EYMManagement.Web/tests/e2e/frontend-operations-followup.spec.ts",
+        "sha256": "CB646568118C7A07B7EE5BF60CD27F87908F3D9A070CF8E22FF1B53FB8C44B4A"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/navigation.spec.ts",
-        "sha256": "F26D46B47A35468275163E2F346D0449F9E2F1BCD82054E31309E391F054EAC6"
+        "sha256": "CCD8990EA892E1E147607E520B98FB53FB50C1AD48C3E17681CE0BE0C5F85CAC"
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/showcase-production.spec.ts",
@@ -285,15 +297,15 @@
       },
       {
         "path": "src/EYMManagement.Web/tests/e2e/year-read-scope.spec.ts",
-        "sha256": "4AE3588263CCBF40AC3C4FEC0537E1B9516A3A5C14B6D8911472705108E335B4"
+        "sha256": "EDD13896E973F09271A155AE11588F85AC4D53A5521E6B594D801977CF8453A3"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/attendanceSchedulesApi.ts",
-        "sha256": "940DB5C840F753EB0567A35C662B9AE2D3D252104256B8FDB568622F0E583B8E"
+        "sha256": "BA26851E832D6933201B09883D34BEEDFD6D183D0AEA05A3F2F1A177F0B762F3"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/browser.ts",
-        "sha256": "B238E3739EF20D79A5FA3C5C66906259E28F4732771571CA1A29D7CAB59C952A"
+        "sha256": "A4BA1ED91164FA15DE0543EFB96986936CB5A0C0890C50058BF0B363C9F80DA6"
       },
       {
         "path": "src/EYMManagement.Web/tests/fixtures/children.ts",
@@ -397,11 +409,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonScheduleLifecycleTests.cs",
-        "sha256": "A511302CF889E144872F84404866523E89123D445D70E921438D661869A18015"
+        "sha256": "035EE1FA36CD38713D0EDC94A06A2146A16456E1C3F3EED86E0E254CC78A37ED"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulePersistenceTests.cs",
-        "sha256": "69F1DB3C04F9E7A16E8441856CEED5026AF859A0471C5668BB21CF7BB999BB3E"
+        "sha256": "BE284D3F138097E39370FB35C759D4BB38271652FB62E267575B263AD6989305"
       },
       {
         "path": "tests/EYMManagement.Api.LessonScheduling.Tests/LessonSchedulingFixture.cs",
@@ -421,11 +433,27 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AccessMigrationTests.cs",
-        "sha256": "DD893EE33B2959F4526E13B4D87F68F2EC0FAB4084F722F69A9A703A7F66FB5E"
+        "sha256": "218BD272AD3AF4910DB17B2B310A5065E2831492F92CD274B15C4F4F6EF373FC"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/AuthorizationTests.cs",
         "sha256": "C84B1016EF9070AA611C21A4F7A2D3504BD1D2A8A30228D5938D3F8DB7001D7E"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/AccessLifecycleTests.cs",
+        "sha256": "4A534B741F8E5D545EC5C0D691560B52443FFD692E38E96C8BDD5923F7EBCCF5"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/BackendOperationsOpenApiTests.cs",
+        "sha256": "F167D1F0E67156CD0EEAC0405543F46A1DF490C2FB6654D1F033E383ADB4EB1B"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/ChildEnrollmentTests.cs",
+        "sha256": "E6389DC9748018D0000DB5FE54E19EFFB6D20B0DCFCD4A0F26A5AF1213A6116A"
+      },
+      {
+        "path": "tests/EYMManagement.Api.Tests/Acceptance/BackendOperations/LessonOccurrenceTests.cs",
+        "sha256": "A91A6731D2CB9F9DA6EE270040917B753519395554E05BBA3BAD78676C8616E3"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatalogApiFactory.cs",
@@ -441,19 +469,19 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendanceContractTests.cs",
-        "sha256": "8F77931D0698C3DFC25AEE9D60BEF4CE6A6BEC2D227910D230B521CAB6FDF446"
+        "sha256": "62F467F824D3356CCD7967BF7D496ED298ECB296769C081C92D309B4171C6C81"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistAttendance/AttendancePersistenceTests.cs",
-        "sha256": "1F3E1E5098B7794362238EE6503535F77DF020BFF6C3D0B95AC12DE27371B02D"
+        "sha256": "AD7A6F9DC38DCC37266C046133F868DC877A7F30A0CCA9B6AF39B61763935BBE"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/CatechistImportTests.cs",
-        "sha256": "8DD9102C56DBEF887AEF9E4F928649E675B7326D8550AC74EE94F069F8836F1A"
+        "sha256": "AB95A62359DB3D81D1B27A9D1FBDD41559A345D4D844185E2F6B846F287E2AD0"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ClassroomImportTests.cs",
-        "sha256": "5778CC135E797E1F93EE7DF0270EAB95560C1F1FA1F63A0523F0DCABEFD27190"
+        "sha256": "6BC0ABF35348A8A53940265C9067B825C296799A8980899D25CE6AED130FFD89"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ExportTests.cs",
@@ -461,7 +489,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/ImportConcurrencyTests.cs",
-        "sha256": "A6D8885AF4313CE2FCDD8B7EF4E61B74462A22C70351C848347B53A6A44F6A67"
+        "sha256": "A2AAB80EB1CC9F5EFC63C77C2109BEB87A669C384C80A106461584F7CDA60B76"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/MigrationTests.cs",
@@ -469,15 +497,15 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/PermissionTests.cs",
-        "sha256": "17EE120A4551D2FDF8B2A2EB8BD64B8A7B77EA778C790BDE92A45B96CE5E306F"
+        "sha256": "A1953AEFF86A71F896F4E1E3425B392A7BC16FEAA8A8365049EC154D3322D9F5"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/TemplateTransportTests.cs",
-        "sha256": "B72FFB3A76125BCCBBE5066F92B8FEC69B52E10A1916AE4664B88601885DD1FF"
+        "sha256": "C5E812CC1CF26A62BDBC2D19B917CB136603FB15F183EEA1ACDA9C6D3DEF0A32"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistClassroomExcel/WorkbookFixture.cs",
-        "sha256": "CBBC96D3AEC7942C245FF54A6FDBD273BA381FF423C0FEF3B639CF65DF3FAFCF"
+        "sha256": "486DE759660F75D9CC6B2A531692F3AD9C1D8D22F64D40A949CFE793178792C7"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/CatechistQrAttendance/QrAuthorizationTests.cs",
@@ -501,7 +529,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportHttpTests.cs",
-        "sha256": "F0CEBE98437CF2ACC548CF2259ECDD99BFD14ED84234AA6772F852996B2F8ADA"
+        "sha256": "4AD44106E7BAE7ECFACF6802D39F95AFB223922BE63E2A8A4D30771307D13B2B"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Export/ChildExportTemplateTests.cs",
@@ -517,7 +545,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelPermissionTests.cs",
-        "sha256": "9C22A1DF0D6F78A5B95FECE2B24F75D790F53FA39C97965E27B98886725A3F65"
+        "sha256": "A4C9AD6842E3FCE0099C11ACDAD1BA268B6AEF7523205C3A6D059763D9ED4134"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildExcelTransportTests.cs",
@@ -529,11 +557,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportConfirmationTests.cs",
-        "sha256": "DC071EECE6AEFCB351192C07DEC7F80D4D2BBB97C2DA55B56692F945C6B77222"
+        "sha256": "BADFBBB3E4F352133901DA82608C2302E5FD74351AA2D008D7B48C2860F208CC"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportHttpTests.cs",
-        "sha256": "91987A60636F41C7DD5000B07653AFE8E9C398DA1A8D7D664E8E61F6A320CC08"
+        "sha256": "A0932A6B0FB2133D53493F3B1B36CB5D9D92BA70140AF8A5E865EAA4C55B7DE1"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportPreviewTests.cs",
@@ -545,11 +573,11 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookFixture.cs",
-        "sha256": "DA5029449FAD56668B2F129985DABEBCF4F95BB39B034F53CA5D271B706B8B3F"
+        "sha256": "7CA9B8717D2826568B2E39844C392A9A454D9D89FF66058D7B867C19EFB11925"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/ChildImportWorkbookTests.cs",
-        "sha256": "DED4D155DA6D8809BB1CFE1965E16ED69C34C5ED81624DF893D4EBCF778707C6"
+        "sha256": "53D3B9AA388AFAD6C0384ECBD6EE6DDF77F9056B20BCD9A33EE80F2E39591A76"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/Children/Import/Fixtures/excel-saved-calc-chain.xlsx",
@@ -593,7 +621,7 @@
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersistenceTests.cs",
-        "sha256": "D742C0F3D7A5BDB839C3AEF12E7E5D228E45A29B37F8357208A2DF7EF1A51985"
+        "sha256": "64489019C2424DDF7A26655DAD026843EDEC2953D82216EEDB357B01CC6FE48A"
       },
       {
         "path": "tests/EYMManagement.Api.Tests/Acceptance/PersonCatalogTests.cs",

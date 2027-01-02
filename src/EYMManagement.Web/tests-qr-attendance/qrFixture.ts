@@ -171,7 +171,7 @@ export async function verifyPdfQr(
   origin: string,
   pdf: Buffer,
   png: Buffer,
-  expectedName: string,
+  expectedNameFields: readonly string[],
 ) {
   const viewport = { width: 1100, height: 900 };
   const context = await browser.newContext({
@@ -205,12 +205,14 @@ export async function verifyPdfQr(
       route.fulfill({ status: 200, contentType: "application/pdf", body: pdf }));
     await pdfPage.goto(`${origin}/qr-test-print.pdf#toolbar=0`);
     await expect.poll(async () => (await decode(await pdfPage.screenshot())) === single).toBe(true);
-    await pdfPage.mouse.click(viewport.width / 2, 140);
-    await pdfPage.keyboard.press("ControlOrMeta+a");
-    await pdfPage.keyboard.press("ControlOrMeta+c");
+    await pdfPage.bringToFront();
     await expect.poll(async () => {
+      await pdfPage.mouse.click(viewport.width / 2, 140);
+      await pdfPage.keyboard.press("ControlOrMeta+a");
+      await pdfPage.keyboard.press("ControlOrMeta+c");
       const text = await pdfPage.evaluate(() => navigator.clipboard.readText());
-      return text.normalize("NFC").includes(expectedName.normalize("NFC"));
+      const normalized = text.normalize("NFC").replace(/\s+/g, " ");
+      return expectedNameFields.every((field) => normalized.includes(field.normalize("NFC")));
     }).toBe(true);
   } finally {
     await context.close();

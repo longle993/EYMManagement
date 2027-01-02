@@ -72,7 +72,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "forbidden" => 403,
         "import_preview_required" or "import_preview_stale" => 409,
         "administrator_role_protected" or "last_active_administrator" => 409,
-        "lesson_schedule_started" or "lesson_schedule_cancelled" or "lesson_schedule_overlap" or "lesson_occurrence_started" => 409,
+        "lesson_schedule_started" or "lesson_schedule_ended" or "lesson_schedule_cancelled" or "lesson_schedule_overlap"
+            or "lesson_occurrence_started" or "current_academic_year_changed" => 409,
         "qr_reissue_requires_code" or "qr_lesson_unavailable" or "qr_window_closed" or "qr_already_checked_in" => 409,
         "workbook_too_large" or "request_too_large" => 413,
         "unsupported_workbook_media_type" => 415,
@@ -81,7 +82,8 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
         "duplicate_name" or "duplicate_class_code" or "duplicate_assignment" or "overlapping_academic_year"
             or "resource_in_use" or "duplicate_username" or "duplicate_role_name" or "duplicate_attendance" or "logout_unconfirmed" or "current_academic_year_requires_replacement" or "account_catechist_link_conflict" or "account_inactive" => 409,
         "invalid_credentials" => 401,
-        "storage_busy" => 503,
+        "leave_version_conflict" or "dashboard_version_conflict" => 409,
+        "storage_busy" or "roster_cutoff_crossed" => 503,
         _ => 500
     };
 
@@ -103,6 +105,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "duplicate_role_name" => "That role name is already registered.",
                 "route_not_found" or "resource_not_found" => "The requested resource was not found.",
                 "current_academic_year_not_selected" => "Select a current academic year first.",
+                "current_academic_year_changed" => "The current academic year has changed.",
                 "duplicate_name" or "duplicate_class_code" => "The catalog already contains that value.",
                 "duplicate_assignment" => "The catechist is already assigned to that classroom.",
                 "duplicate_attendance" => "This catechist already has a check-in for that lesson and second.",
@@ -115,6 +118,7 @@ internal sealed class CatalogProblemHandler(RequestDelegate next, ILogger<Catalo
                 "administrator_role_protected" => "The built-in Administrator role cannot be retired.",
                 "last_active_administrator" => "At least one active Administrator must remain.",
                 "lesson_schedule_started" => "The first lesson in this schedule has started.",
+                "lesson_schedule_ended" => "The final lesson in this schedule has ended.",
                 "lesson_occurrence_started" => "The selected lesson or its check-in window has already started.",
                 "lesson_schedule_cancelled" => "The lesson schedule is already cancelled.",
                 "lesson_schedule_overlap" => "A proposed lesson overlaps an active lesson.",

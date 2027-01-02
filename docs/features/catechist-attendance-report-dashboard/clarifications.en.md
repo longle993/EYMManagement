@@ -1,0 +1,29 @@
+# Catechist attendance report and Dashboard clarifications
+
+Status: interview decisions from rounds 1–3. Approval of the canonical English business specification is pending.
+
+| Question | Decision |
+| --- | --- |
+| Q1 | Deliver the catechist attendance Report first with filters, statistics, and details. Deliver Dashboard attendance views next using the same figures. |
+| Q2 | Include total catechists, total lessons, present, on time, late, absent, and attendance rate. Use the expected-attendee roster defined in Q8. |
+| Q3 | Use the earliest saved check-in for each catechist and lesson. Manual and QR check-ins count under the same rule. |
+| Q4 | Use catechist assignments in the selected academic year to apply classroom and division filters. Count a catechist assigned to multiple matching classrooms only once in the combined totals. Include unassigned catechists with saved check-ins when no classroom or division filter is applied. |
+| Q5 | Default to the designated current academic year, with dates from the academic year's start through the earlier of today and the academic year's end. Default to all divisions and classrooms, narrow classroom choices by division, and support search by catechist name. Existing academic-year access restrictions apply. |
+| Q6 | Use `REPORT:VIEW`, `REPORT:EXPORT`, and `DASHBOARD:VIEW` with the existing data access restrictions. |
+| Q7 | Keep Dashboard on the existing Overview page. Users can select a dashboard set up by an Administrator. |
+| Q8 | When creating a schedule, the scheduler chooses the expected catechists from all assigned catechists (the default), selected divisions, selected classrooms, or selected individuals. An Administrator can adjust the roster by schedule. Older lessons without a known roster show recorded attendance only. |
+| Q9 | Classify the earliest manual or QR check-in through the scheduled start minute as on time. Classify later check-ins as late, including check-ins made during the QR allowance. |
+| Q10 | Use Vietnam local time. Exclude future and cancelled lessons from Report attendance results. An ongoing lesson shows recorded check-ins. A completed lesson also shows absences when the roster is known. Corrections recalculate results. |
+| Q11 | Authorized staff can record excused leave with a reason for a catechist and lesson. Show labeled statuses with green for on time, orange for late, blue for excused absence, and red for unexcused absence. |
+| Q12 | Show summary cards and three Report tabs that share filters. By Catechist shows name, class, lesson count, present, on time, late, absence, and attendance rate. By Lesson shows date, schedule, expected, present, late, and absence. Details shows catechist, date, scheduled start, first check-in, time status, and minutes late. |
+| Q13 | Export one XLSX workbook with three sheets matching the Report tabs. Include all matching rows across pages, the report heading, academic year, reporting period, and export date. |
+| Q14 | An Administrator names dashboards, adds or removes widgets, selects bar charts, line charts, timelines, calendars, or statistics cards, and controls their order and size. The Administrator can set a default and enable or disable dashboards. Start with catechist attendance data. |
+| Q15 | Assign dashboards by role and combine eligible layouts across a user's roles. Data access grants still apply. Remember the last dashboard selected for each account. |
+| Q16 | Save the expected catechists and their classroom and division memberships for each lesson. Preserve the roster history. Assignment and roster changes apply only to lessons whose attendance has yet to open. |
+| Q17 | Default the roster to the designated current academic year. The schedule's full date range must fall within the selected academic year's inclusive dates, regardless of the dates it generates. Existing schedules remain usable. Adding a roster for future lessons on an existing schedule requires the schedule to meet the same bounds. |
+| Q18 | For completed lessons with a known roster, calculate attendance rate from the number of expected person-lessons with on-time or late attendance divided by expected person-lessons after excluding excused absences. Aggregate person-lessons before dividing. Show a dash when the denominator is zero. |
+| Q19 | The user will configure assignments of permissions to roles. The interview did not add a separate role, label, or check-in rule for off-roster attendance. The business candidate states the interaction of Q4 and Q18 for approval. |
+| Q20 | Authorized staff can add, edit, or revoke excused leave for a catechist and lesson in the attendance register, before or after the lesson. A reason is required. Manage leave and view reasons through distinct permissions. Keep actor, time, and change history. A saved check-in takes precedence. Self-service and approval are outside scope. |
+| Q21 | The Administrator arranges Dashboard layouts. If the Administrator has not arranged any layouts, show the existing Overview. The business candidate states the fallback order for arranged layouts for approval. |
+| Q22 | The timeline lists lessons whose time has arrived and upcoming lessons. Support statistics, bars comparing divisions or classes, time-series attendance rates by day, week, or month, a calendar of past, current, and upcoming lessons, and a late and absent table. Allow multiple configured widgets of the same type. Report drill-down requires report access. |
+| Q23 | If no year is current, show a message and allow manual year selection where permitted. A future designated year opens empty. Reject dates outside the selected year. A completed lesson with a known roster and zero check-ins shows absences except where leave is excused. Display all associated classroom labels and deduplicate combined statistics. Reflect attendance and leave corrections in Report and Dashboard. Do not export empty results. |

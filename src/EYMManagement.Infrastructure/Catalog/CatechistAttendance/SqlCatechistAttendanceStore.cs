@@ -417,7 +417,7 @@ internal sealed class SqlCatechistAttendanceStore(
     {
         await using var command = storage.Command("""
             SELECT q.[TokenDigest],
-                CONCAT_WS(N' ', NULLIF(c.[SaintName], N''), c.[SurnameAndMiddleName], c.[GivenName])
+                CONCAT(CASE WHEN NULLIF(c.[SaintName], N'') IS NOT NULL THEN c.[SaintName] + N' ' END, c.[SurnameAndMiddleName], N' ', c.[GivenName])
             FROM [dbo].[CatechistQrCodes] q
             JOIN [dbo].[Catechists] c ON c.[Id] = q.[CatechistId]
             WHERE q.[CatechistId] = @catechistId;

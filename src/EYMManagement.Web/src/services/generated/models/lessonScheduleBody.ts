@@ -4,6 +4,7 @@
  * EYMManagement.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { LessonRosterSelection } from './lessonRosterSelection.ts';
 
 export interface LessonScheduleBody {
   /**
@@ -16,6 +17,8 @@ export interface LessonScheduleBody {
   /** @nullable */
   endDate: string | null;
   endTime: unknown;
+  /** @nullable */
+  expectedCurrentAcademicYearId?: string | null;
   /**
      * @nullable
      * @pattern ^-?(?:0|[1-9]\d*)$
@@ -27,6 +30,7 @@ export interface LessonScheduleBody {
   name: string | null;
   /** @nullable */
   note?: string | null;
+  roster?: null | LessonRosterSelection;
   /** @nullable */
   startDate: string | null;
   startTime: unknown;

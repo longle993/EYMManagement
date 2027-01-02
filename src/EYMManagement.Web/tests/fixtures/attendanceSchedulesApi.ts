@@ -20,6 +20,7 @@ function problem(status: number, code: string, conflict?: AttendanceScheduleSess
 
 type WireDraft = Pick<AttendanceScheduleDraft, "name" | "note" | "startDate" | "endDate" | "startTime" | "endTime"> & {
   weekdays: string[];
+  expectedCurrentAcademicYearId?: string;
   earlyAttendanceMinutes?: number;
   lateAttendanceMinutes?: number;
   earlyAttendanceMinutesText?: string;
@@ -40,8 +41,13 @@ export function createAttendanceSchedulesApi(now: () => Date) {
     external.set(s.id, id);
     return id;
   };
+  const blockedCancellations = new Set<string>();
   const represent = (s: AttendanceSchedule, detail = false) => {
     const first = s.sessions[0];
+    const last = s.sessions.at(-1);
+    const cancellationDeadline = s.status === "Active" && last && !blockedCancellations.has(s.name)
+      ? `${last.date}T${apiTime(last.endTime)}+07:00`
+      : null;
     return {
       id: idFor(s), name: s.name, note: s.note, startDate: s.startDate, endDate: s.endDate,
       weekdays: s.weekdays.map((day) => weekdays[day - 1]),
@@ -49,14 +55,34 @@ export function createAttendanceSchedulesApi(now: () => Date) {
       earlyAttendanceMinutes: s.earlyMinutes, lateAttendanceMinutes: s.lateMinutes,
       earlyAttendanceMinutesText: String(s.earlyMinutes), lateAttendanceMinutesText: String(s.lateMinutes),
       sessionCount: s.sessions.length, firstLesson: first ? occurrence(first) : null,
+      cancellationDeadline,
       ...(detail ? { lessons: s.sessions.map(occurrence) } : {}),
     };
   };
   let readFailure = false;
+  let registrationFailure = false;
+  let registrationYear: string | null = validId(101);
+  let staleCancellation = false;
+  const requests: { method: string; url: URL; body?: unknown }[] = [];
   return {
+    requests,
     failNextRead() { readFailure = true; },
+    failNextRegistrationLookup() { registrationFailure = true; },
+    setRegistrationYear(id: string | null) { registrationYear = id; },
+    blockCancellation(name: string) { blockedCancellations.add(name); },
+    rejectNextCancellation() { staleCancellation = true; },
     async handle(method: string, url: URL, payload?: unknown) {
+      requests.push({ method, url, body: payload });
       const [, id, action] = url.pathname.slice(routePath.length).split("/");
+      if (method === "GET" && id === "registration-context") {
+        if (registrationFailure) {
+          registrationFailure = false;
+          return problem(503, "storage_busy");
+        }
+        return registrationYear
+          ? { status: 200, body: { academicYearId: registrationYear } }
+          : problem(404, "current_academic_year_not_selected");
+      }
       if (method === "GET") {
         if (readFailure) {
           readFailure = false;
@@ -79,10 +105,18 @@ export function createAttendanceSchedulesApi(now: () => Date) {
       const record = id && fakeScheduleCatalog.snapshot().find((s) => idFor(s) === id);
       if (id && !record) return problem(404, "resource_not_found");
       if (record && action === "cancel") {
+        if (staleCancellation) {
+          staleCancellation = false;
+          blockedCancellations.add(record.name);
+          return problem(409, "lesson_schedule_ended");
+        }
         await fakeScheduleCatalog.cancel(record.id);
         return { status: 204, body: undefined };
       }
       const input = payload as WireDraft;
+      if (!id && input.expectedCurrentAcademicYearId && input.expectedCurrentAcademicYearId !== registrationYear) {
+        return problem(409, "current_academic_year_changed");
+      }
       const draft = {
         name: input.name, note: input.note ?? "", startDate: input.startDate, endDate: input.endDate,
         startTime: input.startTime.slice(0, 5), endTime: input.endTime.slice(0, 5),
