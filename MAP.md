@@ -9,10 +9,9 @@
 | Skills available for a stage | [Skill registry](workflow/SKILLS.md) · [Pstack setup](workflow/PROFILES.md#install-pstack) |
 | Frontend development | [Web runbook](src/EYMManagement.Web/README.md) · [Technical context](docs/context/technical/frontend.en.md) · [Design system](design-system/eymmanagement/MASTER.md) |
 | Templates and handoffs | [Template inventory](workflow/README.md#templates) |
-| Historical workflow setup records | [Design](docs/workflow-history/specs/2026-12-08-spec-driven-workflow-design.en.md) · [Implementation plan](docs/workflow-history/plans/2026-12-08-spec-driven-workflow.en.md) |
 
 Save feature records under `docs/features/<feature-id>/`. Preserve ticket ID casing.
 
-Use the current workflow and skill registry for instructions. Historical records describe the setup at the time they were written.
+Use the current workflow and skill registry for instructions.
 
 [Vietnamese reference](MAP.vi.md)

@@ -8,6 +8,46 @@ One coordinator uses the [routing policy](ROUTING.en.md), [skill registry](SKILL
 | [Standard](modes/STANDARD.en.md) | Specify, Plan, Build, Verify |
 | [Hard](modes/HARD.en.md) | Specify & Clarify, Plan, Analyze, Tasks, Checklist, Test, Implement, Converge, Afterwards |
 
+## Token-saving rules
+
+Apply these rules in every mode and runtime profile, including handoffs.
+
+- Lead with the result. Skip introductions, restating the request, praise, closing recaps, and unsolicited suggestions. Refer to an earlier point with “như trên” instead of repeating it. When showing edits, show only changed lines as old → new. Use additions or deletions for lines with only one side.
+- Read only files directly required for the current task. Ask before scanning directories or opening files for extra context. For long files, read only the relevant sections. Reuse material already read in this conversation. If a required check needs a fresh read, identify the exact section and ask first.
+- Before writing or running tests, trace the impact of the feature or document change on existing behavior and dependencies. Write and run only affected tests. Reuse valid evidence for unaffected work. If a required command or active Test Lock covers more, pause and explain the conflict before running it. Preserve the lock and any pending gate until resolved.
+- Use existing knowledge when it suffices. Search the web only when necessary.
+- Work sequentially. Before spawning a subagent or running steps in parallel, explain why it is needed, estimate the work and expected token savings, and wait for explicit user approval. If a gate requires an independent participant, pause at that dependency until an authorized independent context is available.
+- Before token-intensive work, warn the user and propose a lighter approach.
+- When the conversation grows long or the topic changes, suggest a new chat and provide a paste-ready handoff of at most nine lines, or ask to open the chat for the user. When the user delegates the entire task, decide when to switch and carry forward the current state, decisions, and next step.
+
+### Context limits
+
+Start with the required entry points and the current task. Read only the relevant sections of project context, skill registries, and source files. Scope searches to the paths needed for the task. These defaults apply across runtime profiles and preserve every required approval, independent review, Test Lock, and verification gate.
+
+| Mode | Default working context |
+|---|---|
+| Fast | Files to change and affected tests |
+| Standard | Current spec and plan, affected files, direct dependencies, and relevant tests |
+| Hard | Current stage artifacts, required inputs, and evidence relevant to that stage |
+
+Exclude these paths from general searches. Access them only for the purposes below.
+
+| Path | When to use it |
+|---|---|
+| `docs/features/` | The current feature, a direct dependency, or an affected gate |
+| `.artifacts/` | Diagnose a failure, verify evidence, or load a required skill |
+| `graphify-out/` | Run scoped dependency queries |
+| `bin/`, `obj/`, `dist/` | Diagnose build or deployment failures |
+| `node_modules/` | Investigate a specific dependency issue |
+| `publish/` | Handle deployment work |
+| `.git/` | Use Git commands to inspect repository state and history |
+
+For a new feature, start with current source and relevant business and technical context. Consult an older spec only to resolve an unclear rule or technical contract. Skip unrelated Checklist and Converge reports, handoffs, and logs. To identify affected Test Locks, first match changed paths against lock metadata and protected paths across features, including shared test roots. Then inspect each affected lock and its required evidence.
+
+Between stages, pass results, decisions, artifact paths, and remaining work. Link to required evidence and preserve mandatory handoff fields and fingerprints. Do not copy entire documents or chat transcripts. Reuse unchanged context. The nine-line limit applies to the chat summary, not the required handoff files.
+
+Before expanding beyond the agreed scope, explain why, identify the additional material, estimate the token cost, propose a lighter alternative, and wait for explicit user approval. Keep any dependent gate pending until its requirements are met.
+
 ## Entry and resume
 
 Start with [MAP.md](../MAP.md), the root instructions and the active wrapper. For new application work, read the routing policy and applicable profile instructions before selecting the mode. Then load the selected mode's shared rules and current stage, its required role instructions and skill bindings, and the relevant English context, templates, evidence and source. Use the indexes to locate inputs as needed. Open other modes, later stages, additional skills, templates, or historical records only when the current work or a mandatory check requires them.
@@ -17,7 +57,7 @@ An incoming Checklist or Converge handoff resumes the existing gate with its sav
 ### Reuse named agents and sessions
 
 - Prefer the existing coordinator chat and live named agent for follow-up on the same feature when the checkout, profile, and assigned role still apply. Reuse the actual agent ID or chat reference through the client. For example, a `senior-dev` that authored Test can continue at Implement after independent QA approves the lock. The role name identifies the configuration and does not establish session identity.
-- Confirm the checkout, saved stage, current revision or snapshot, and required input fingerprints. Reread changed files and affected dependencies. Reuse verified context while its inputs still match. If the session or required context cannot be verified or resumed, initialize an eligible context from the saved English handoff or stage artifacts. Carry forward only approvals and evidence whose exact inputs and applicability still match. Run the required checks for the current candidate.
+- Confirm the checkout, saved stage, current revision or snapshot, and required input fingerprints. Use the new diff to identify changed sections and affected dependencies, following the token-saving rules above. Reuse verified context while its inputs still match. If the session or required context cannot be verified or resumed, initialize an eligible context from the saved English handoff or stage artifacts. Carry forward only approvals and evidence whose exact inputs and applicability still match. Run the required checks for the current candidate.
 - Keep authors and fixers independent of the applicable Plan approval, QA test baseline approval, and review. A changed role name or model does not change authorship. Existing reviewer context can continue only within its authorized assignment and while it remains independent.
 - Hard Checklist and Converge each start in their own fresh project chat with the frozen handoff, separate from the coordinator, authors, fixers, and each other. A named subagent in the coordinator chat cannot satisfy either gate. Resume an interrupted gate in its own chat only for the same verified handoff. Start the affected gate again with a fresh chat and updated handoff when its reviewed inputs change. Send the preceding report and review only the new diff on a follow-up Converge round. Record actual context references and return the outcome through files.
 
