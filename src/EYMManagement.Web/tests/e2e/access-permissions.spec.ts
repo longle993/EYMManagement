@@ -54,11 +54,17 @@ test("CLASS:VIEW-only user sees classroom list without edit/create controls, and
 
   // Write/import/export controls are absent because user only holds CLASS:VIEW.
   const toolbar = page.getByRole("toolbar");
-  await expect(toolbar.getByRole("button", { name: "Thêm mới" })).toHaveCount(0);
+  await expect(toolbar.getByRole("button", { name: "Thêm mới" })).toHaveCount(
+    0,
+  );
   await expect(toolbar.getByRole("button", { name: "Sửa" })).toHaveCount(0);
   await expect(toolbar.getByRole("button", { name: "Xóa" })).toHaveCount(0);
-  await expect(toolbar.getByRole("button", { name: "Nhập Excel" })).toHaveCount(0);
-  await expect(toolbar.getByRole("button", { name: "Xuất Excel" })).toHaveCount(0);
+  await expect(toolbar.getByRole("button", { name: "Nhập Excel" })).toHaveCount(
+    0,
+  );
+  await expect(toolbar.getByRole("button", { name: "Xuất Excel" })).toHaveCount(
+    0,
+  );
 
   // Navigation omits unauthorized groups (Quản lý has no permitted leaves).
   const header = page.getByRole("banner");
@@ -112,8 +118,14 @@ test("multi-role revocation reflects on next successful web access refresh witho
 
   // Revoke second (last) role -> next navigation refresh removes CLASS:VIEW without requiring re-login!
   access.setPermissions([]);
-  await page.getByRole("banner").getByRole("button", { name: "Danh mục" }).click();
-  await page.getByRole("link", { name: "Lớp học", exact: true }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Danh mục" })
+    .click();
+  await page
+    .getByRole("navigation", { name: "Điều hướng chính" })
+    .getByRole("link", { name: "Lớp học", exact: true })
+    .click();
 
   await expect(page).not.toHaveURL(/\/login/);
   await expect(

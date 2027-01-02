@@ -45,16 +45,18 @@ test("paginates in one compact equal-height row under the actions and counts cum
   const controls = [
     paging.getByText("Số dòng", { exact: true }),
     sizeTrigger,
+    paging.getByText("25/100 Bản ghi"),
     prevButton,
     jumpForm,
     nextButton,
-    paging.getByText("25/100 Bản ghi"),
   ];
-  await expect(controls[5]).toBeVisible();
+  await expect(paging.getByText("25/100 Bản ghi")).toBeVisible();
   let rightEdge = 0;
   const row = (await paging.boundingBox())!;
-  const actions = (await page.getByRole("toolbar").boundingBox())!;
-  expect(row.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+  const table = (await page
+    .getByRole("region", { name: "Danh sách thiếu nhi" })
+    .boundingBox())!;
+  expect(row.y).toBeGreaterThanOrEqual(table.y + table.height);
   for (const control of controls) {
     const box = (await control.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(rightEdge);
@@ -641,15 +643,19 @@ test("row selection and toolbar geometry agree at desktop widths", async ({
     const left = (await toolbar.boundingBox())!;
     const right = (await filters.boundingBox())!;
     const paging = (await page
-      .getByRole("button", { name: labels.pageSize })
+      .getByRole("navigation", { name: "Phân trang thiếu nhi" })
       .boundingBox())!;
-    const table = (await page.getByRole("table").boundingBox())!;
+    const table = (await page
+      .getByRole("region", { name: "Danh sách thiếu nhi" })
+      .boundingBox())!;
     if (width >= 1024) {
       expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
-      expect(Math.abs(right.y - left.y)).toBeLessThan(8);
+      expect(
+        Math.abs(right.y + right.height - (left.y + left.height)),
+      ).toBeLessThan(8);
     }
-    expect(paging.y).toBeGreaterThan(right.y);
-    expect(table.y).toBeGreaterThan(paging.y);
+    expect(table.y).toBeGreaterThan(right.y);
+    expect(paging.y).toBeGreaterThanOrEqual(table.y + table.height);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);

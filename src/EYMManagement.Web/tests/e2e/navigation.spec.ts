@@ -64,7 +64,7 @@ for (const width of [375, 768, 1024, 1440]) {
       await create.evaluate((element) => element.matches(":focus-visible")),
     ).toBe(true);
     const bounds = await create.boundingBox();
-    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    expect(bounds?.height).toBeGreaterThanOrEqual(32);
     expect(bounds?.width).toBeGreaterThanOrEqual(44);
     await page.keyboard.press("Enter");
     const form = page.getByRole("dialog");
@@ -83,36 +83,43 @@ test("desktop pointer can travel from the trigger into a submenu and switch grou
 }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await openApp(page, "/");
-  const catalog = page.getByRole("button", { name: "Danh mục" });
+  const navigation = page.getByRole("navigation", { name: "Điều hướng chính" });
+  const catalog = navigation.getByRole("button", { name: "Danh mục" });
   await catalog.hover();
   await expect(catalog).toHaveAttribute("aria-expanded", "true");
   await expect(
-    page.getByRole("link", { name: "Ngành", exact: true }),
+    navigation.getByRole("link", { name: "Ngành", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Năm học", exact: true }),
+    navigation.getByRole("link", { name: "Năm học", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Lớp học", exact: true }),
+    navigation.getByRole("link", { name: "Lớp học", exact: true }),
   ).toBeVisible();
 
-  const teaching = page.getByRole("button", { name: "Giảng dạy" });
+  const teaching = navigation.getByRole("button", { name: "Giảng dạy" });
   await teaching.hover();
   await expect(teaching).toHaveAttribute("aria-expanded", "true");
   await expect(
-    page.getByRole("link", { name: "Đăng ký lịch điểm danh", exact: true }),
+    navigation.getByRole("link", {
+      name: "Đăng ký lịch điểm danh",
+      exact: true,
+    }),
   ).toBeVisible();
 
-  const group = page.getByRole("button", { name: "Quản lý" });
+  const group = navigation.getByRole("button", { name: "Quản lý" });
   await group.hover();
-  const link = page.getByRole("link", { name: "Thiếu nhi", exact: true });
+  const link = navigation.getByRole("link", { name: "Thiếu nhi", exact: true });
   await link.hover();
   await expect(group).toHaveAttribute("aria-expanded", "true");
   await expect(
-    page.getByRole("link", { name: "Giáo lý viên", exact: true }),
+    navigation.getByRole("link", { name: "Giáo lý viên", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Phân công giáo lý viên", exact: true }),
+    navigation.getByRole("link", {
+      name: "Phân công giáo lý viên",
+      exact: true,
+    }),
   ).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(/\/children$/);

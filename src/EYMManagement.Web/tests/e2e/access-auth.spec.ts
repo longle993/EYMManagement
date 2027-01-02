@@ -143,15 +143,17 @@ test("reload and same-origin tab restore renewable session, while independent br
   await page.getByRole("banner").getByRole("button", { name: "Tài khoản" }).click();
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
-  expect(
-    access.trace.some(
-      (entry) =>
-        entry.endpoint === "logout" &&
-        entry.status === 204 &&
-        entry.requestSessionId === familyId &&
-        entry.responseSessionId === familyId,
-    ),
-  ).toBe(true);
+  await expect
+    .poll(() =>
+      access.trace.some(
+        (entry) =>
+          entry.endpoint === "logout" &&
+          entry.status === 204 &&
+          entry.requestSessionId === familyId &&
+          entry.responseSessionId === familyId,
+      ),
+    )
+    .toBe(true);
 
   await page.goBack();
   await expect(page).toHaveURL(/\/login/);
